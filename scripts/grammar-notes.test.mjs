@@ -34,6 +34,7 @@
  * #234: the `gram-a1-demonstrativos` drill appended as the 5th A1 drill (8 min, 8 questions of all four kinds \u2014 #234 asks for at least 8), its coverage (este/esse/aquele three-way distance, isto/isso neutrals, em/de contractions neste/daquele) and its ptNote (PT three-way split vs BR "esse" for near); GLOSSARY A1 count updated in the same PR.
  * #241: the `gram-b1-diminutivos` drill appended as the 8th B1 drill (10 min, 8 questions of all four kinds), its coverage (-inho/-zinho, the rarer -ito/-ita, -\u00edssimo vs muito) and its ptNote (diminutives as everyday politeness in PT, bica vs cafezinho); GLOSSARY B1 count updated in the same PR.
  * #245: the `gram-b2-se-tivesse` drill appended as the 4th B2 drill (10 min, at least 8 questions of all four kinds \u2014 #245 asks for at least 8), its coverage (se + imperfeito do conjuntivo + condicional, quem me dera, the se chover contrast); GLOSSARY B2 count updated in the same PR.
+ * #246: the `gram-b2-mesoclase` drill appended as the 5th B2 drill (10 min, 8 questions of all four kinds), its coverage (mes\u00f3clise in the future/conditional, dou-lho \u00e9nclise, the lho/lha/mo/to pairs) with recognition items before the production item; GLOSSARY B2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -714,4 +715,49 @@ test("gram-b2-se-tivesse covers se + imperfeito do conjuntivo + condicional and 
   assert.ok(/condicional/i.test(all) && /\bia\b|poderias/i.test(all), "the condicional half must be drilled");
   assert.ok(/quem me dera/i.test(all), "quem me dera must be drilled");
   assert.ok(/se chover|se fizer/i.test(all), "the future if-clause contrast (se chover / se fizer) must be drilled");
+});
+
+test("gram-b2-mesoclase is the 5th B2 drill: 10 min, at least 8 questions of all four kinds (#246)", () => {
+  const b2 = grammarDrills.filter((d) => d.level === "B2");
+  const drill = b2.find((d) => d.id === "gram-b2-mesoclase");
+  assert.ok(drill, "gram-b2-mesoclase missing");
+  assert.equal(
+    b2.indexOf(drill),
+    4,
+    "gram-b2-mesoclase must be the 5th B2 drill, appended after gram-b2-se-tivesse (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#246: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#246: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b2-mesoclase covers mes\u00f3clise, dou-lho and the lho/lha/mo/to pairs, recognition before production (#246)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b2-mesoclase");
+  assert.ok(drill, "gram-b2-mesoclase missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/mes\u00f3clise/i.test(all), "mes\u00f3clise must be named");
+  assert.ok(/dir-lhe-ei/i.test(all), "dir-lhe-ei must be drilled");
+  assert.ok(/dou-lho/i.test(all), "the present-tense \u00e9nclise contrast (dou-lho) must be drilled");
+  for (const pair of ["lho", "lha", "mo", "to"]) {
+    assert.ok(new RegExp(`\\b${pair}\\b`, "i").test(all), `the pronoun pair ${pair} must be drilled`);
+  }
+  const firstType = drill.quiz.findIndex((q) => q.kind === "type");
+  assert.ok(firstType >= 5, "#246: recognition items come first \u2014 the production (type) item must not be among the first five");
 });

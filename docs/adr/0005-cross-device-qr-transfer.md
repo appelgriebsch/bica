@@ -49,3 +49,11 @@ The decision above capped `n` at 16. Measured after #168 (lesson `a2-saude` adde
 The cap is raised to **24** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives ~7 frames of headroom (roughly 50 more vocab cards, i.e. several lessons) before content growth reaches it again; the round-trip test in `scripts/transfer.test.mjs` asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
 
 Unchanged: per-frame density (450–500 payload chars, frames completed at 600 — the cap only bounds the frame *count*, i.e. scan-session length, still well inside the 5-minute session), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".
+
+## Addendum 2026-12-01 (#229, ADR 0033): frame cap raised 24 → 32
+
+Issue #229 widened the max-profile fixture in `scripts/transfer.test.mjs` to every id that can appear in `completed` — all 49 Lessons, 26 Gramática drills, 9 Rádio bulletins, 14 Uma página pieces and 5 Verbos desks (103 rows), plus all catalogue vocab cards. Measured on 2026-12-01: that absolute max profile is 44,624 JSON bytes, deflates to ~8.4 KB, base45-encodes to ~12,630 chars and needs **27 frames** at 480 payload chars — past the cap of 24, so a genuinely maxed-out user would again hit the visible "too-large" failure.
+
+The cap is raised to **32** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives 5 frames of headroom (roughly 2,400 base45 chars, about 1.6 KB deflated — on the order of twenty more completed rows or a few dozen more vocab cards) before content growth reaches it again; the round-trip test asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
+
+Unchanged: per-frame density (450–500 payload chars, frames completed at 600), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".

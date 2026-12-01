@@ -500,3 +500,74 @@ test(
     await page.close();
   },
 );
+
+// ------------------------------------------------------- #229 Progress by Level (ADR 0033)
+
+test("#229: the You section is a labelled region with caption, scoped headers and per-cell accessible text", () => {
+  const comp = read("src/components/progress-by-level.tsx");
+  assert.match(comp, /aria-labelledby="progress-by-level-heading"/);
+  assert.match(comp, /<h2 id="progress-by-level-heading"[^>]*>\s*Progress by Level\s*<\/h2>/);
+  assert.match(comp, /<caption className="sr-only">Finished items per Level and area<\/caption>/);
+  assert.match(comp, /<th scope="col"/);
+  assert.match(comp, /<th scope="row"/);
+  assert.match(comp, /<span className="sr-only">Level<\/span>/, "empty Level corner still named for screen readers");
+  assert.match(
+    comp,
+    /`\$\{row\.level\}, \$\{area\.label\}: \$\{done\} of \$\{cellTotal\} finished`/,
+    "cell text reads like \"A1, Lessons: 13 of 13 finished\"",
+  );
+  assert.match(comp, /aria-hidden="true"[\s\S]{0,200}tabular-nums/, "visible numbers are aria-hidden");
+  assert.ok(!/<(a|button)\b/.test(comp), "no interactive elements in the section");
+  const me = read("src/routes/me.tsx");
+  assert.ok(!me.includes("lessons on the path"), "the old lessons line is gone");
+  assert.ok(
+    me.indexOf("<ProgressByLevel") > me.indexOf("grid grid-cols-3") &&
+      me.indexOf("<ProgressByLevel") < me.indexOf("Move progress"),
+    "the section sits after the stat tiles and before Move progress",
+  );
+});
+
+test(
+  "#229: /me SSR shows the heading and the loading placeholder, not zeros or the empty state",
+  { timeout: 180_000 },
+  async () => {
+    const { status, body } = await get("/me");
+    assert.equal(status, 200);
+    assert.ok(body.includes("Progress by Level"), "heading renders");
+    assert.match(body, /aria-busy="true"/, "loading state is busy");
+    assert.ok(body.includes("Finished items per Level."), "loading lead line renders");
+    assert.ok(body.includes("–/"), "placeholder cells render");
+    assert.ok(body.includes("not loaded"), "screen-reader placeholder text renders");
+    assert.ok(!body.includes("Nothing yet"), "no empty-state flash before progress is read");
+    assert.ok(!/>0\/\d/.test(body), "no 0/N flash before progress is read");
+  },
+);
+
+test(
+  "#229: /me fits at 320, 375 and 390 px with no horizontal overflow, light and dark",
+  { timeout: 180_000 },
+  async (t) => {
+    if (needBrowser(t)) return;
+    for (const colorScheme of ["light", "dark"]) {
+      for (const width of [320, 375, 390]) {
+        const page = await browser.newPage({
+          viewport: { width, height: 844 },
+          colorScheme,
+        });
+        await page.goto(`${base}/me`, { waitUntil: "networkidle", timeout: 60_000 });
+        await page.waitForSelector("text=Progress by Level", { timeout: 15_000 });
+        const res = await page.evaluate(() => {
+          const section = document.querySelector('section[aria-labelledby="progress-by-level-heading"]');
+          const table = section?.querySelector("table");
+          return {
+            docOverflow:
+              document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            tableScrollsInsideCard: table ? table.scrollWidth > table.clientWidth : null,
+          };
+        });
+        await page.close();
+        assert.ok(res.docOverflow <= 0, `${colorScheme} @${width}px: page overflow ${res.docOverflow}px`);
+      }
+    }
+  },
+);

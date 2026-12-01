@@ -24,9 +24,15 @@ Seen in: `src/components/app-shell.tsx`, `src/routes/practice.tsx`
 
 ## You
 
-Profile tab: Streak, the start Level ("Treat me as") and Phrasebook.
+Profile tab: Streak, Progress by Level, the start Level ("Treat me as") and Phrasebook.
 
 Seen in: `src/components/app-shell.tsx`, `src/routes/me.tsx`
+
+## Progress by Level
+
+The You table of finished items per Level (A1–C1) and area: Lessons, Gramática, Rádio and Uma página, each cell `done/total` (#229, ADR 0033). Finished means the item's id is stored as completed — any quiz score counts, no pass mark, a replay counts once. Derived at render time by `progressByLevel`; nothing new is stored. Conversas and Verbos are not counted (Conversas stores no completion record). Today's Levels line reads its Lessons and Gramática counts from the same helper.
+
+Seen in: `src/routes/me.tsx`, `src/components/progress-by-level.tsx`, `src/data/curriculum.ts` (`progressByLevel`), `src/routes/index.tsx`
 
 ## Level
 

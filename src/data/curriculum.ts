@@ -377,6 +377,47 @@ export function workingLevel(completedIds: Set<string>, floor: CefrLevel = "A1")
   return cefrRank[est] >= cefrRank[floor] ? est : floor;
 }
 
+/** #229 (ADR 0033): the areas whose finished items count on You, in table order.
+ * Conversas is not listed (it stores no completion record); a later Verbos column
+ * is one more entry here. */
+export const progressAreas = [
+  { key: "lessons", label: "Lessons", items: lessons },
+  { key: "grammar", label: "Gramática", items: grammarDrills },
+  { key: "radio", label: "Rádio", items: radioBulletins },
+  { key: "reading", label: "Uma página", items: readingPieces },
+] as const;
+
+export type ProgressAreaKey = (typeof progressAreas)[number]["key"];
+
+export type LevelProgress = {
+  level: CefrLevel;
+  areas: Record<ProgressAreaKey, { done: number; total: number }>;
+};
+
+/** #229 (ADR 0033): finished/total per Level and area, derived at render time.
+ * Ids are matched against the curriculum arrays (never by prefix); unknown ids
+ * are ignored, so done <= total always holds. Totals come from the arrays. */
+export function progressByLevel(
+  completed: Set<string> | Record<string, unknown>,
+): LevelProgress[] {
+  const has =
+    completed instanceof Set
+      ? (id: string) => completed.has(id)
+      : (id: string) => Boolean((completed as Record<string, unknown>)[id]);
+  return levels.map((lv) => ({
+    level: lv.id,
+    areas: Object.fromEntries(
+      progressAreas.map((area) => {
+        const inLevel = area.items.filter((item) => item.level === lv.id);
+        return [
+          area.key,
+          { done: inLevel.filter((item) => has(item.id)).length, total: inLevel.length },
+        ];
+      }),
+    ) as LevelProgress["areas"],
+  }));
+}
+
 export function firstIncompleteOf<T extends { id: string; level: CefrLevel }>(
   items: T[],
   completedIds: Set<string>,

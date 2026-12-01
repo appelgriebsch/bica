@@ -78,7 +78,7 @@ Seen in: `src/routes/practice.tsx`, `src/data/reading.ts`, `src/routes/read/$id.
 
 ## Grammar / Verbs
 
-Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Gramática is at least three drills on every level — A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries six, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`). Verbos is one desk per level.
+Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Gramática is at least three drills on every level — A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries seven, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`). Verbos is one desk per level.
 
 Seen in: `src/routes/practice.tsx`, `src/routes/grammar/index.tsx`, `src/routes/verbs/index.tsx`, `src/data/types.ts`
 

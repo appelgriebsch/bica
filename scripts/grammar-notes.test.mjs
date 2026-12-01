@@ -30,6 +30,7 @@
  * #230: the `gram-a2-mais-que-perfeito` drill appended as the 7th A2 drill (8 min, 8 questions of all four kinds \u2014 #230 asks for at least 8), its coverage (ter imperfeito + partic\u00edpio, j\u00e1 tinha sa\u00eddo set against the pret\u00e9rito perfeito sa\u00ed, irregular participles) and its ptNote (PT "tinha sa\u00eddo" vs BR simple pret\u00e9rito); GLOSSARY A2 count updated in the same PR.
  * #231: the `gram-a2-indefinidos` drill appended as the 8th A2 drill (8 min, 8 questions of all four kinds \u2014 #231 asks for at least 8), its coverage (algu\u00e9m/ningu\u00e9m, algum/nenhum with gender agreement, algo/nada, tudo, the double negative n\u00e3o + negative word); GLOSSARY A2 count updated in the same PR.
  * #232: the `gram-b1-discurso` drill appended as the 6th B1 drill (10 min, 8 questions of all four kinds \u2014 #232 asks for at least 8 including `type`), its coverage (disse que with tense shifts choveria/estava/viesse, perguntou se + indicative, pediu que + conjuntivo); GLOSSARY B1 count updated in the same PR.
+ * #233: the `gram-b1-conjuntivo-conjuncoes` drill appended as the 7th B1 drill (10 min, 8 questions of all four kinds), its coverage (para que, embora, antes que, caso + conjuntivo, relatives with an indefinite antecedent such as algu\u00e9m que fale) and the Glossary term Conjuntivo in the titlePt (ADR 0026); GLOSSARY B1 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -519,4 +520,48 @@ test("gram-b1-discurso covers tense/person shifts after disse que, perguntou se 
   assert.ok(/pediu (que|me que)/i.test(all), "pediu que must be drilled");
   assert.ok(/choveria|estava|viesse/i.test(all), "a tense/person shift (choveria / estava / viesse) must be drilled");
   assert.ok(/fechasse/i.test(all), "the conjuntivo after pediu que must be drilled");
+});
+
+test("gram-b1-conjuntivo-conjuncoes is the 7th B1 drill: 10 min, 8 questions of all four kinds (#233)", () => {
+  const b1 = grammarDrills.filter((d) => d.level === "B1");
+  const drill = b1.find((d) => d.id === "gram-b1-conjuntivo-conjuncoes");
+  assert.ok(drill, "gram-b1-conjuntivo-conjuncoes missing");
+  assert.equal(
+    b1.indexOf(drill),
+    6,
+    "gram-b1-conjuntivo-conjuncoes must be the 7th B1 drill, appended after gram-b1-discurso (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "8 questions, like the other new B1 drill");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and indefinite relatives, and says conjuntivo (ADR 0026, #233)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b1-conjuntivo-conjuncoes");
+  assert.ok(drill, "gram-b1-conjuntivo-conjuncoes missing");
+  assert.ok(/conjuntivo/i.test(drill.titlePt), "#233: the titlePt must use the Glossary term Conjuntivo");
+  assert.ok(!/subjuntivo/i.test(`${drill.title}\n${drill.titlePt}`), "ADR 0026: no 'subjuntivo' in the titles");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["para que", "embora", "antes que", "caso"]) {
+    assert.ok(new RegExp(w, "i").test(all), `conjunction '${w}' missing`);
+  }
+  assert.ok(/algu\u00e9m que/i.test(all), "a relative with an indefinite antecedent (algu\u00e9m que\u2026) must be drilled");
+  assert.ok(/fale|saiba|passe|esteja|chova|haja/i.test(all), "conjuntivo verb forms must be drilled");
 });

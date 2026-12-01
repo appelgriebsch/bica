@@ -35,7 +35,8 @@
  * #241: the `gram-b1-diminutivos` drill appended as the 8th B1 drill (10 min, 8 questions of all four kinds), its coverage (-inho/-zinho, the rarer -ito/-ita, -\u00edssimo vs muito) and its ptNote (diminutives as everyday politeness in PT, bica vs cafezinho); GLOSSARY B1 count updated in the same PR.
  * #245: the `gram-b2-se-tivesse` drill appended as the 4th B2 drill (10 min, at least 8 questions of all four kinds \u2014 #245 asks for at least 8), its coverage (se + imperfeito do conjuntivo + condicional, quem me dera, the se chover contrast); GLOSSARY B2 count updated in the same PR.
  * #246: the `gram-b2-mesoclase` drill appended as the 5th B2 drill (10 min, 8 questions of all four kinds), its coverage (mes\u00f3clise in the future/conditional, dou-lho \u00e9nclise, the lho/lha/mo/to pairs) with recognition items before the production item; GLOSSARY B2 count updated in the same PR.
- * #247: the `gram-b2-gerundio` drill appended as the 6th B2 drill (10 min, 8 questions of all four kinds), its coverage (the adverbial ger\u00fandio, ir + ger\u00fandio, the estar a contrast) and its ptNote (PT plain ger\u00fandio vs BR estar + ger\u00fandio); GLOSSARY B2 count updated in the same PR.
+ * #247: the `gram-b2-gerundio` drill appended as the 6th B2 drill (10 min, 8 questions of all four kinds), its coverage (the adverbial gerúndio, ir + gerúndio, the estar a contrast) and its ptNote (PT plain gerúndio vs BR estar + gerúndio); GLOSSARY B2 count updated in the same PR.
+ * #248: the `gram-b2-condicional-composto` drill appended as the 7th B2 drill (10 min, at least 8 questions of all four kinds — #248 asks for at least 8), its coverage (se + mais-que-perfeito do conjuntivo paired with teria + particípio); GLOSSARY B2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -810,4 +811,46 @@ test("the gram-b2-gerundio ptNote contrasts the PT plain ger\u00fandio with BR e
   const { pt, br } = drill.ptNote;
   assert.ok(/chegando/i.test(pt) && !/estou chegando/i.test(pt), "pt side uses the plain ger\u00fandio, not estar + ger\u00fandio");
   assert.ok(/estou chegando/i.test(br), "br side uses estar + ger\u00fandio");
+});
+
+test("gram-b2-condicional-composto is the 7th B2 drill: 10 min, at least 8 questions of all four kinds (#248)", () => {
+  const b2 = grammarDrills.filter((d) => d.level === "B2");
+  const drill = b2.find((d) => d.id === "gram-b2-condicional-composto");
+  assert.ok(drill, "gram-b2-condicional-composto missing");
+  assert.equal(
+    b2.indexOf(drill),
+    6,
+    "gram-b2-condicional-composto must be the 7th B2 drill, appended after gram-b2-gerundio (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#248: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#248: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b2-condicional-composto covers the counterfactual se + tivesse + particípio paired with teria + particípio (#248)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b2-condicional-composto");
+  assert.ok(drill, "gram-b2-condicional-composto missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/tivesse sabido/i.test(all), "se tivesse sabido must be drilled");
+  assert.ok(/teria v/i.test(all), "teria + particípio (teria vindo) must be drilled");
+  assert.ok(/mais-que-perfeito/i.test(all), "the mais-que-perfeito do conjuntivo must be named");
+  assert.ok(/condicional composto/i.test(all), "the condicional composto must be named");
+  assert.ok(/particípio/i.test(all), "the participle must be drilled");
 });

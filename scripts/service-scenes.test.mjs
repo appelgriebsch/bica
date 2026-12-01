@@ -3,7 +3,11 @@
  * `lessonId` that resolves to a lesson with vocab (feeds Palavras), a 1:1 Conversas
  * `scenarioId` partner at the same level that carries the register, an existing image
  * under public/, 6-10 scripted lines, and a setting ending with the register sentence.
- * `getScriptedScene` resolves the kind as "service". Run with `bun run test`. */
+ * `getScriptedScene` resolves the kind as "service".
+ * #227 (depends on C2/#225, no ADR, owner decision): the second service scene
+ * `service-pedir-nif` (pedir o NIF nas Finanças) pairs with lesson `a2-papeis`
+ * and the 1:1 A2/home/register você Conversas partner `pedir-nif`, pinned below.
+ * Run with `bun run test`. */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -84,6 +88,31 @@ test("the first service scene (#173): service-marcar-consulta pairs with a2-saud
   assert.ok(
     scenario && scenario.level === "A2" && scenario.topic === "health" && scenario.register === "você",
     "the marcar-consulta Conversas partner must be A2/health/register você",
+  );
+  assert.ok(scenario.goals.length >= 3, "partner needs >=3 goals");
+  assert.ok(scenario.openerPt && scenario.openerEn, "partner opener feeds the prompt");
+});
+
+test("the second service scene (#227): service-pedir-nif pairs with a2-papeis and the pedir-nif partner", () => {
+  const scene = getServiceScene("service-pedir-nif");
+  assert.ok(scene, "service-pedir-nif missing");
+  assert.equal(scene.level, "A2");
+  assert.equal(scene.lessonId, "a2-papeis", "lesson link feeds a2-papeis vocab to Palavras (#225)");
+  assert.equal(scene.scenarioId, "pedir-nif");
+  assert.equal(scene.image, "/scenes/ticket.jpg");
+  assert.ok(existsSync(join(root, "public", scene.image)), "image must exist under public/");
+  assert.ok(
+    scene.lines.some((l) => l.speaker === "You") && scene.lines.some((l) => l.speaker === "Clerk"),
+    "You/clerk speakers",
+  );
+  const all = [scene.title, scene.titlePt, scene.setting, scene.partner, ...scene.lines.flatMap((l) => [l.speaker, l.pt, l.en])].join(" ");
+  for (const re of [/nif/i, /finanças/i, /segurança social/i, /cartão de cidadão/i, /consigo|o seu/i]) {
+    assert.ok(re.test(all), `coverage: ${re} missing from service-pedir-nif`);
+  }
+  const scenario = speakScenarios.find((x) => x.id === "pedir-nif");
+  assert.ok(
+    scenario && scenario.level === "A2" && scenario.topic === "home" && scenario.register === "você",
+    "the pedir-nif Conversas partner must be A2/home/register você",
   );
   assert.ok(scenario.goals.length >= 3, "partner needs >=3 goals");
   assert.ok(scenario.openerPt && scenario.openerEn, "partner opener feeds the prompt");

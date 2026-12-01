@@ -35,6 +35,7 @@
  * #241: the `gram-b1-diminutivos` drill appended as the 8th B1 drill (10 min, 8 questions of all four kinds), its coverage (-inho/-zinho, the rarer -ito/-ita, -\u00edssimo vs muito) and its ptNote (diminutives as everyday politeness in PT, bica vs cafezinho); GLOSSARY B1 count updated in the same PR.
  * #245: the `gram-b2-se-tivesse` drill appended as the 4th B2 drill (10 min, at least 8 questions of all four kinds \u2014 #245 asks for at least 8), its coverage (se + imperfeito do conjuntivo + condicional, quem me dera, the se chover contrast); GLOSSARY B2 count updated in the same PR.
  * #246: the `gram-b2-mesoclase` drill appended as the 5th B2 drill (10 min, 8 questions of all four kinds), its coverage (mes\u00f3clise in the future/conditional, dou-lho \u00e9nclise, the lho/lha/mo/to pairs) with recognition items before the production item; GLOSSARY B2 count updated in the same PR.
+ * #247: the `gram-b2-gerundio` drill appended as the 6th B2 drill (10 min, 8 questions of all four kinds), its coverage (the adverbial ger\u00fandio, ir + ger\u00fandio, the estar a contrast) and its ptNote (PT plain ger\u00fandio vs BR estar + ger\u00fandio); GLOSSARY B2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -760,4 +761,53 @@ test("gram-b2-mesoclase covers mes\u00f3clise, dou-lho and the lho/lha/mo/to pai
   }
   const firstType = drill.quiz.findIndex((q) => q.kind === "type");
   assert.ok(firstType >= 5, "#246: recognition items come first \u2014 the production (type) item must not be among the first five");
+});
+
+test("gram-b2-gerundio is the 6th B2 drill: 10 min, at least 8 questions of all four kinds (#247)", () => {
+  const b2 = grammarDrills.filter((d) => d.level === "B2");
+  const drill = b2.find((d) => d.id === "gram-b2-gerundio");
+  assert.ok(drill, "gram-b2-gerundio missing");
+  assert.equal(
+    b2.indexOf(drill),
+    5,
+    "gram-b2-gerundio must be the 6th B2 drill, appended after gram-b2-mesoclase (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#247: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#247: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b2-gerundio covers the adverbial ger\u00fandio, ir + ger\u00fandio and the estar a contrast (#247)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b2-gerundio");
+  assert.ok(drill, "gram-b2-gerundio missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/ger\u00fandio/i.test(all), "the ger\u00fandio must be named");
+  assert.ok(/chegando/i.test(all), "the adverbial ger\u00fandio (chegando a casa) must be drilled");
+  assert.ok(/vou chegando|vais chegando|ir \+ ger/i.test(all), "ir + ger\u00fandio must be drilled");
+  assert.ok(/estar a/i.test(all), "the estar a + infinitive contrast must be drilled");
+});
+
+test("the gram-b2-gerundio ptNote contrasts the PT plain ger\u00fandio with BR estar + ger\u00fandio (#247)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b2-gerundio");
+  assert.ok(drill?.ptNote, "gram-b2-gerundio needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/chegando/i.test(pt) && !/estou chegando/i.test(pt), "pt side uses the plain ger\u00fandio, not estar + ger\u00fandio");
+  assert.ok(/estou chegando/i.test(br), "br side uses estar + ger\u00fandio");
 });

@@ -28,6 +28,7 @@
  * -no/-na after a nasal) and its ptNote (PT compro-o vs BR "eu o compro");
  * GLOSSARY A2 count updated in the same PR.
  * #230: the `gram-a2-mais-que-perfeito` drill appended as the 7th A2 drill (8 min, 8 questions of all four kinds \u2014 #230 asks for at least 8), its coverage (ter imperfeito + partic\u00edpio, j\u00e1 tinha sa\u00eddo set against the pret\u00e9rito perfeito sa\u00ed, irregular participles) and its ptNote (PT "tinha sa\u00eddo" vs BR simple pret\u00e9rito); GLOSSARY A2 count updated in the same PR.
+ * #231: the `gram-a2-indefinidos` drill appended as the 8th A2 drill (8 min, 8 questions of all four kinds \u2014 #231 asks for at least 8), its coverage (algu\u00e9m/ningu\u00e9m, algum/nenhum with gender agreement, algo/nada, tudo, the double negative n\u00e3o + negative word); GLOSSARY A2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -433,4 +434,46 @@ test("the gram-a2-mais-que-perfeito ptNote contrasts PT 'tinha sa\u00eddo' with 
   const { pt, br } = drill.ptNote;
   assert.ok(/\btinha\b/i.test(pt), "pt side keeps ter (imperfeito) + participle (tinha sa\u00eddo)");
   assert.ok(/(sa\u00ed|comi|fui)/i.test(br) && !/\btinha\b/i.test(br), "br side uses the simple pret\u00e9rito (j\u00e1 sa\u00ed)");
+});
+
+test("gram-a2-indefinidos is the 8th A2 drill: 8 min, at least 8 questions of all four kinds (#231)", () => {
+  const a2 = grammarDrills.filter((d) => d.level === "A2");
+  const drill = a2.find((d) => d.id === "gram-a2-indefinidos");
+  assert.ok(drill, "gram-a2-indefinidos missing");
+  assert.equal(
+    a2.indexOf(drill),
+    7,
+    "gram-a2-indefinidos must be the 8th A2 drill, appended after gram-a2-mais-que-perfeito (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#231: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#231: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a2-indefinidos covers algu\u00e9m/ningu\u00e9m, algum/nenhum, tudo/nada and the double negative (#231)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-indefinidos");
+  assert.ok(drill, "gram-a2-indefinidos missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["algu\u00e9m", "ningu\u00e9m", "algum", "nenhum", "tudo", "nada"]) {
+    assert.ok(new RegExp(w, "i").test(all), `indefinite ${w} missing`);
+  }
+  assert.ok(/n\u00e3o vi ningu\u00e9m/i.test(all), "the double negative (n\u00e3o + ningu\u00e9m) must be drilled");
+  assert.ok(/nenhuma/i.test(all), "feminine agreement (nenhuma) must be drilled");
 });

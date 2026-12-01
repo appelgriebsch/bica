@@ -85,6 +85,8 @@ const NOTED_LESSONS = [
   "a1-metro",
   "a1-mesa",
   "a1-roupa",
+  "a1-rotina",
+  "a1-parabens",
   "a2-tempo",
   "a2-tempos-livres",
   "a2-planos",

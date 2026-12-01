@@ -27,6 +27,7 @@
  * its coverage (o/a/os/as + lhe, énclise compro-o, -lo/-la after -r/-s/-z,
  * -no/-na after a nasal) and its ptNote (PT compro-o vs BR "eu o compro");
  * GLOSSARY A2 count updated in the same PR.
+ * #230: the `gram-a2-mais-que-perfeito` drill appended as the 7th A2 drill (8 min, 8 questions of all four kinds \u2014 #230 asks for at least 8), its coverage (ter imperfeito + partic\u00edpio, j\u00e1 tinha sa\u00eddo set against the pret\u00e9rito perfeito sa\u00ed, irregular participles) and its ptNote (PT "tinha sa\u00eddo" vs BR simple pret\u00e9rito); GLOSSARY A2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -383,4 +384,53 @@ test("the old 'three on every level' phrasing is gone from the three copy sites"
     );
     assert.ok(/at least three/i.test(src), `${f}: missing the reworded 'at least three'`);
   }
+});
+
+test("gram-a2-mais-que-perfeito is the 7th A2 drill: 8 min, at least 8 questions of all four kinds (#230)", () => {
+  const a2 = grammarDrills.filter((d) => d.level === "A2");
+  const drill = a2.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill, "gram-a2-mais-que-perfeito missing");
+  assert.equal(
+    a2.indexOf(drill),
+    6,
+    "gram-a2-mais-que-perfeito must be the 7th A2 drill, appended after gram-a2-pronomes (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#230: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#230: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a2-mais-que-perfeito covers ter (imperfeito) + participle set against the pret\u00e9rito perfeito (#230)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill, "gram-a2-mais-que-perfeito missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/tinha sa\u00eddo/i.test(all), "tinha sa\u00eddo must be drilled");
+  assert.ok(/imperfeito/i.test(all), "the imperfeito auxiliary must be named");
+  assert.ok(/pret\u00e9rito perfeito/i.test(all) && /(sa\u00ed|comi|fui)/i.test(all), "the contrast with the pret\u00e9rito perfeito must be drilled");
+  assert.ok(/\bfeito\b|\bdito\b|\bvisto\b|\bposto\b/i.test(all), "an irregular participle must appear");
+});
+
+test("the gram-a2-mais-que-perfeito ptNote contrasts PT 'tinha sa\u00eddo' with the BR simple pret\u00e9rito (#230)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill?.ptNote, "gram-a2-mais-que-perfeito needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/\btinha\b/i.test(pt), "pt side keeps ter (imperfeito) + participle (tinha sa\u00eddo)");
+  assert.ok(/(sa\u00ed|comi|fui)/i.test(br) && !/\btinha\b/i.test(br), "br side uses the simple pret\u00e9rito (j\u00e1 sa\u00ed)");
 });

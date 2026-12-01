@@ -672,7 +672,8 @@ test("the gram-b1-diminutivos ptNote notes how often diminutives are used in Por
   const { pt, br, en } = drill.ptNote;
   assert.ok(pt.trim() && br.trim() && en.trim(), "empty ptNote field");
   assert.notEqual(pt, br, "pt and br must differ");
-  assert.ok(/zinho/i.test(pt) && /zinho/i.test(br), "both sides use a diminutive");
+  assert.ok(/bica/i.test(pt) && /dinho/i.test(pt), "pt side shows the Lisbon form (uma bica + diminutive)");
+  assert.ok(/cafezinho/i.test(br) && /pedacinho/i.test(br), "br side uses cafezinho + pedacinho");
   assert.ok(/politeness|affection|everywhere|friendliness|constante/i.test(en), "the en side must say how often they are used");
 });
 

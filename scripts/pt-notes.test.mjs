@@ -30,6 +30,12 @@
  * andebol vs basquete/vôlei/handebol contrast, inserted at order 5 in
  * a2-talk (a2-amigos renumbered 5→6), plus a guard pin (shape, vocab ≥5,
  * image, quiz kinds, futebol/praia/arraial/convite coverage).
+ * #225 (movers' week-one paperwork, no ADR, owner decision): lesson
+ * `a2-papeis` joins NOTED_LESSONS with the Cartão de Cidadão/NIF/Finanças
+ * vs RG/CPF/Receita Federal contrast, appended at max a2-life order + 1,
+ * plus a guard pin (shape, vocab ≥5, image, quiz kinds, você-register
+ * counter dialogue, NIF/Finanças/Segurança Social/Cartão de Cidadão/
+ * Loja do Cidadão/marca coverage).
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -88,6 +94,7 @@ const NOTED_LESSONS = [
   "a2-telefone",
   "a2-ctt-banco",
   "a2-casa",
+  "a2-papeis",
 ];
 
 test("the A1/A2 lessons carrying a note are exactly the planned set", () => {
@@ -149,6 +156,8 @@ test("the T2 widening contrasts are present (spelling, words, word order)", () =
   assert.ok(hasNote("a1-roupa", "cinzento", "cinza"), "grey contrast missing (a1-roupa)");
   assert.ok(hasNote("a1-roupa", "camisola", "suéter"), "sweater contrast missing (a1-roupa)");
   assert.ok(hasNote("a2-tempos-livres", "basquetebol", "basquete"), "basketball contrast missing (a2-tempos-livres)");
+  assert.ok(hasNote("a2-papeis", "finanças", "receita federal"), "tax-office contrast missing (a2-papeis)");
+  assert.ok(hasNote("a2-papeis", "cartão de cidadão", "rg"), "ID-card contrast missing (a2-papeis)");
   assert.ok(hasNote("a2-tempos-livres", "voleibol", "vôlei"), "volleyball contrast missing (a2-tempos-livres)");
 });
 
@@ -456,4 +465,59 @@ test("lesson-player renders the note below the current non-quiz section", () => 
     /section\.ptNote && <PortugalNote note=\{section\.ptNote\} \/>/.test(src),
     "ptNote render site below SectionView",
   );
+});
+
+test("a2-papeis (#225): appended at max a2-life order + 1, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage, você dialogue", () => {
+  const lesson = lessons.find((l) => l.id === "a2-papeis");
+  assert.ok(lesson, "a2-papeis missing");
+  assert.equal(lesson.level, "A2");
+  assert.equal(lesson.unitId, "a2-life");
+  assert.equal(lesson.unit, "Out in life");
+  // Same append-stable formulation as the a2-telefone/a2-ctt-banco/a2-casa pins.
+  const life = lessons.filter((l) => l.unitId === "a2-life");
+  const before = life.slice(0, life.findIndex((l) => l.id === "a2-papeis"));
+  assert.equal(
+    lesson.order,
+    Math.max(...before.map((l) => l.order)) + 1,
+    "appended in a2-life: order = max+1 of the lessons before it, never renumber existing lessons",
+  );
+  assert.equal(lesson.minutes, 12);
+  assert.equal(lesson.skill, "mix");
+  assert.equal(lesson.image, "/scenes/centro-saude.jpg");
+  assert.ok(existsSync(join(root, "public", lesson.image)), "lesson image must exist under public/");
+  const vocab = lesson.sections.find((s) => s.type === "vocab");
+  assert.ok(vocab && vocab.items.length >= 5, "vocab section with >=5 items (feeds Palavras on completion, offline via localStorage)");
+  assert.deepEqual(
+    [...new Set(lesson.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "quiz uses only the four existing kinds",
+  );
+  for (const q of lesson.quiz) {
+    assert.ok(q.explain.trim(), `${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  const all = [
+    lesson.summary,
+    ...lesson.goals,
+    ...lesson.sections.flatMap((s) => [
+      "title" in s ? s.title : "",
+      "body" in s ? s.body : "",
+      "kicker" in s ? s.kicker : "",
+      ...("setting" in s ? [s.setting] : []),
+      ...("items" in s ? s.items.flatMap((i) => [i.pt, i.en, i.examplePt, i.exampleEn]) : []),
+      ...("examples" in s ? s.examples.flatMap((e) => [e.pt, e.en]) : []),
+      ...("lines" in s ? s.lines.flatMap((l) => [l.pt, l.en]) : []),
+      ...("phrase" in s ? [s.phrase.pt, s.phrase.en] : []),
+    ]),
+    ...lesson.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const re of [/nif/i, /finanças/i, /segurança social/i, /cartão de cidadão/i, /loja do cidadão/i, /marca/i, /você/i]) {
+    assert.ok(re.test(all), `coverage: ${re} missing from a2-papeis`);
+  }
+  const dialogue = lesson.sections.find((s) => s.type === "dialogue");
+  assert.ok(dialogue && "lines" in dialogue, "a counter dialogue is required (#225 AC)");
+  const clerk = dialogue.lines.filter((l) => l.speaker === "Clerk").map((l) => l.pt).join(" ");
+  assert.ok(/consigo|o seu|vá ao guichê/i.test(clerk), "the clerk must use the você register");
+  assert.ok(!/\b(tu és|tu tens|tu queres|és de onde)\b/i.test(clerk), "no tu forms from the clerk");
 });

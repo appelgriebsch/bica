@@ -72,7 +72,7 @@ Without any secrets, staging serves `/api/health`, every app page, the precached
 
 ## No database
 
-The D1 binding and its CI provisioning were removed in #33. `migrations/` stays in the repo as history of what staging's old `bica-staging` D1 database got; nothing applies it any more. That database is no longer bound and can be deleted by hand (`wrangler d1 delete bica-staging`). #36 became QR transfer without a server (ADR 0005), so no database is planned.
+The D1 binding, its CI provisioning and the old `migrations/` SQL were removed in #33; nothing applies them any more. Staging's old `bica-staging` D1 database is no longer bound and can be deleted by hand (`wrangler d1 delete bica-staging`). #36 became QR transfer without a server (ADR 0005), so no database is planned.
 
 ### API token scopes
 

@@ -48,4 +48,27 @@ export const serviceScenes: ServiceScene[] = [
     lessonId: "a2-saude",
     scenarioId: "marcar-consulta",
   },
+  {
+    id: "service-pedir-nif",
+    level: "A2",
+    minutes: 8,
+    title: "Asking for a NIF",
+    titlePt: "Pedir o NIF",
+    setting:
+      "You are at the counter of a repartição das Finanças in Lisbon, weekday morning. Ask for your NIF and your Segurança Social number, show your passport. Falam de você.",
+    partner: "The clerk at the Finanças counter",
+    lines: [
+      { speaker: "You", pt: "Bom dia. Queria pedir o meu NIF, por favor.", en: "Good morning. I'd like to request my NIF, please." },
+      { speaker: "Clerk", pt: "Bom dia. Tem o passaporte consigo?", en: "Good morning. Do you have your passport with you?" },
+      { speaker: "You", pt: "Sim, aqui está. Sou novo residente em Portugal.", en: "Yes, here it is. I'm a new resident in Portugal." },
+      { speaker: "Clerk", pt: "Muito bem. Qual é a sua morada cá em Portugal?", en: "Very well. What's your address here in Portugal?" },
+      { speaker: "You", pt: "Rua das Flores, doze, em Lisboa.", en: "Rua das Flores, number twelve, in Lisbon." },
+      { speaker: "Clerk", pt: "O seu NIF é este aqui. A Segurança Social manda a carta para casa.", en: "Here is your NIF. Social security sends the letter home." },
+      { speaker: "You", pt: "Obrigado. E o Cartão de Cidadão — é aqui?", en: "Thank you. And the Citizen Card — is that here?" },
+      { speaker: "Clerk", pt: "Sim, vá ao guichê três e tire uma senha.", en: "Yes, go to counter three and take a ticket." },
+    ],
+    image: "/scenes/ticket.jpg",
+    lessonId: "a2-papeis",
+    scenarioId: "pedir-nif",
+  },
 ];

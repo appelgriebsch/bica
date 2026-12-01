@@ -417,4 +417,25 @@ export const speakScenarios: SpeakScenario[] = [
     image: "/scenes/centro-saude.jpg",
     register: "você",
   },
+  {
+    id: "pedir-nif",
+    level: "A2",
+    topic: "home",
+    minutes: 8,
+    title: "Asking for a NIF",
+    titlePt: "Pedir o NIF",
+    setting:
+      "You are at the counter of a repartição das Finanças, weekday morning. Ask for your NIF, give your morada in Portugal, ask about a Segurança Social and o Cartão de Cidadão. Falam de você.",
+    partner: "The clerk at the Finanças counter",
+    openerPt: "Bom dia. Em que posso ajudar?",
+    openerEn: "Good morning. How can I help?",
+    goals: [
+      "Open politely: bom dia + queria pedir o meu NIF",
+      "Name your document and show it: tem o passaporte consigo?",
+      "Give your morada in Portugal",
+      "Ask about a Segurança Social and o Cartão de Cidadão",
+    ],
+    image: "/scenes/ticket.jpg",
+    register: "você",
+  },
 ];

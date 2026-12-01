@@ -780,4 +780,28 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q7", kind: "choice", prompt: "Quote a view you don't own…", options: ["Eu exijo que", "Há quem diga que", "É mentira ponto", "Cala"], answer: 1, explain: "Há quem diga." },
     ],
   },
+  {
+    id: "gram-c1-tempos-compostos",
+    level: "C1",
+    minutes: 10,
+    title: "Que tenha feito, terá saído — the compound tenses",
+    titlePt: "Perfeito composto do conjuntivo e futuro composto",
+    focus: "que eu tenha feito, terá saído — and the futuro composto for conjecture",
+    body: "The perfeito composto do conjuntivo: ter in the presente do conjuntivo + particípio — que eu tenha feito, embora ele tenha saído. The futuro composto: ter in the futuro + particípio — terá saído, teremos feito. Its second job is conjecture about the past: Terá chegado tarde? = He must have arrived late / probably arrived late. In the news it reports what someone is said to have done: o ministro terá dito…",
+    examples: [
+      { pt: "É pena que tu não tenhas visto o filme.", en: "It's a pity you didn't see the film." },
+      { pt: "A esta hora, eles já terão chegado.", en: "By now, they will have arrived already." },
+      { pt: "Terá esquecido as chaves em casa?", en: "Could he have forgotten his keys at home? (I wonder)" },
+    ],
+    quiz: [
+      { id: "q1", kind: "choice", prompt: "'Que eu _____ (fazer), fico contente.'", options: ["tenho feito", "tenha feito", "tive feito", "terei feito"], answer: 1, explain: "Perfeito composto do conjuntivo: tenha feito." },
+      { id: "q2", kind: "choice", prompt: "Futuro composto, ele + sair:…", options: ["terá saído", "tem saído", "teve saído", "vai ter saído"], answer: 0, explain: "terá saído — ter (futuro) + particípio." },
+      { id: "q3", kind: "choice", prompt: "'Terá chegado tarde?' as a question means…", options: ["Did he arrive late?", "He probably arrived late (conjecture)", "Will he arrive late?", "He never arrives late"], answer: 1, explain: "Futuro composto for conjecture about the past." },
+      { id: "q4", kind: "truefalse", prompt: "The futuro composto can report what someone is said to have done (news register): terá dito.", options: ["True", "False"], answer: 0, explain: "O ministro terá dito…" },
+      { id: "q5", kind: "choice", prompt: "Presente do conjuntivo of ter (eu):…", options: ["tenha", "tenho", "tive", "terei"], answer: 0, explain: "que eu tenha." },
+      { id: "q6", kind: "choice", prompt: "Futuro, nós + fazer:…", options: ["teremos feito", "temos feito", "tínhamos feito", "temos fazendo"], answer: 0, explain: "teremos feito." },
+      { id: "q7", kind: "type", prompt: "Type 'It's a pity you didn't see it' with the perfeito composto do conjuntivo.", accept: ["é pena que não tenhas visto", "é pena que tu não tenhas visto", "e pena que nao tenhas visto"], explain: "que não tenhas visto." },
+      { id: "q8", kind: "listen", prompt: "What is said about them?", speak: "A esta hora, eles já terão chegado.", options: ["They arrived at this hour exactly", "By now they will have arrived", "They will arrive at this hour", "They never arrive"], answer: 1, explain: "Já terão chegado = by now they will have arrived." },
+    ],
+  },
 ];

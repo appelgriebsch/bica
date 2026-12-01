@@ -37,6 +37,7 @@
  * #246: the `gram-b2-mesoclase` drill appended as the 5th B2 drill (10 min, 8 questions of all four kinds), its coverage (mes\u00f3clise in the future/conditional, dou-lho \u00e9nclise, the lho/lha/mo/to pairs) with recognition items before the production item; GLOSSARY B2 count updated in the same PR.
  * #247: the `gram-b2-gerundio` drill appended as the 6th B2 drill (10 min, 8 questions of all four kinds), its coverage (the adverbial gerúndio, ir + gerúndio, the estar a contrast) and its ptNote (PT plain gerúndio vs BR estar + gerúndio); GLOSSARY B2 count updated in the same PR.
  * #248: the `gram-b2-condicional-composto` drill appended as the 7th B2 drill (10 min, at least 8 questions of all four kinds — #248 asks for at least 8), its coverage (se + mais-que-perfeito do conjuntivo paired with teria + particípio); GLOSSARY B2 count updated in the same PR.
+ * #249: the `gram-c1-tempos-compostos` drill appended as the 4th C1 drill (10 min, at least 8 questions of all four kinds — #249 asks for at least 8), its coverage (perfeito composto do conjuntivo que tenha feito, futuro composto terá saído, conjecture); GLOSSARY C1 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -853,4 +854,48 @@ test("gram-b2-condicional-composto covers the counterfactual se + tivesse + part
   assert.ok(/mais-que-perfeito/i.test(all), "the mais-que-perfeito do conjuntivo must be named");
   assert.ok(/condicional composto/i.test(all), "the condicional composto must be named");
   assert.ok(/particípio/i.test(all), "the participle must be drilled");
+});
+
+test("gram-c1-tempos-compostos is the 4th C1 drill: 10 min, at least 8 questions of all four kinds (#249)", () => {
+  const c1 = grammarDrills.filter((d) => d.level === "C1");
+  const drill = c1.find((d) => d.id === "gram-c1-tempos-compostos");
+  assert.ok(drill, "gram-c1-tempos-compostos missing");
+  assert.equal(
+    c1.indexOf(drill),
+    3,
+    "gram-c1-tempos-compostos must be the 4th C1 drill, appended after gram-c1-registo (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#249: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#249: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-c1-tempos-compostos covers the perfeito composto do conjuntivo, the futuro composto and conjecture (#249)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-c1-tempos-compostos");
+  assert.ok(drill, "gram-c1-tempos-compostos missing");
+  assert.ok(/conjuntivo/i.test(drill.titlePt), "#249: the titlePt must use the Glossary term Conjuntivo");
+  assert.ok(!/subjuntivo/i.test(`${drill.title}\n${drill.titlePt}`), "ADR 0026: no 'subjuntivo' in the titles");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/tenha feito/i.test(all), "the perfeito composto do conjuntivo (que tenha feito) must be drilled");
+  assert.ok(/terá saído|teremos feito/i.test(all), "the futuro composto (terá saído) must be drilled");
+  assert.ok(/futuro composto/i.test(all), "the futuro composto must be named");
+  assert.ok(/perfeito composto do conjuntivo/i.test(all), "the perfeito composto do conjuntivo must be named");
+  assert.ok(/conjecture|terá chegado/i.test(all), "the conjecture use of the futuro composto must be drilled");
 });

@@ -32,6 +32,7 @@
  * #232: the `gram-b1-discurso` drill appended as the 6th B1 drill (10 min, 8 questions of all four kinds \u2014 #232 asks for at least 8 including `type`), its coverage (disse que with tense shifts choveria/estava/viesse, perguntou se + indicative, pediu que + conjuntivo); GLOSSARY B1 count updated in the same PR.
  * #233: the `gram-b1-conjuntivo-conjuncoes` drill appended as the 7th B1 drill (10 min, 8 questions of all four kinds), its coverage (para que, embora, antes que, caso + conjuntivo, relatives with an indefinite antecedent such as algu\u00e9m que fale) and the Glossary term Conjuntivo in the titlePt (ADR 0026); GLOSSARY B1 count updated in the same PR.
  * #234: the `gram-a1-demonstrativos` drill appended as the 5th A1 drill (8 min, 8 questions of all four kinds \u2014 #234 asks for at least 8), its coverage (este/esse/aquele three-way distance, isto/isso neutrals, em/de contractions neste/daquele) and its ptNote (PT three-way split vs BR "esse" for near); GLOSSARY A1 count updated in the same PR.
+ * #241: the `gram-b1-diminutivos` drill appended as the 8th B1 drill (10 min, 8 questions of all four kinds), its coverage (-inho/-zinho, the rarer -ito/-ita, -\u00edssimo vs muito) and its ptNote (diminutives as everyday politeness in PT, bica vs cafezinho); GLOSSARY B1 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -616,4 +617,56 @@ test("the gram-a1-demonstrativos ptNote contrasts the PT three-way split with BR
   const { pt, br } = drill.ptNote;
   assert.ok(/\beste\b/i.test(pt) && /\besse\b/i.test(pt), "pt side keeps este (near speaker) and esse (near listener)");
   assert.ok(/\besse\b/i.test(br) && !/\beste\b/i.test(br), "br side uses esse for the near object");
+});
+
+test("gram-b1-diminutivos is the 8th B1 drill: 10 min, at least 8 questions of all four kinds (#241)", () => {
+  const b1 = grammarDrills.filter((d) => d.level === "B1");
+  const drill = b1.find((d) => d.id === "gram-b1-diminutivos");
+  assert.ok(drill, "gram-b1-diminutivos missing");
+  assert.equal(
+    b1.indexOf(drill),
+    7,
+    "gram-b1-diminutivos must be the 8th B1 drill, appended after gram-b1-conjuntivo-conjuncoes (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#241: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#241: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b1-diminutivos covers -inho/-zinho, -ito, -\u00edssimo and muito (#241)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b1-diminutivos");
+  assert.ok(drill, "gram-b1-diminutivos missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/zinho/i.test(all), "the -zinho form must be drilled");
+  assert.ok(/casinha|cafezinho|florzinha|bocadinho|volinha/i.test(all), "an -inho/-zinho form must be drilled");
+  assert.ok(/pequenito|livrito/i.test(all), "the rarer -ito/-ita variant must be drilled");
+  assert.ok(/\u00edssimo/i.test(all), "the -\u00edssimo superlative must be drilled");
+  assert.ok(/\bmuito\b/i.test(all), "the muito + adjective alternative must be drilled");
+});
+
+test("the gram-b1-diminutivos ptNote notes how often diminutives are used in Portugal (#241)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b1-diminutivos");
+  assert.ok(drill?.ptNote, "gram-b1-diminutivos needs a ptNote");
+  const { pt, br, en } = drill.ptNote;
+  assert.ok(pt.trim() && br.trim() && en.trim(), "empty ptNote field");
+  assert.notEqual(pt, br, "pt and br must differ");
+  assert.ok(/zinho/i.test(pt) && /zinho/i.test(br), "both sides use a diminutive");
+  assert.ok(/politeness|affection|everywhere|friendliness|constante/i.test(en), "the en side must say how often they are used");
 });

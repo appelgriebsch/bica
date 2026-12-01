@@ -132,9 +132,9 @@ Seen in: `src/components/scene-review.tsx`, `src/routes/speak/$id.tsx`, `src/lib
 
 ## Portugal note
 
-Lesson note contrasting European and Brazilian forms side by side, rendered as the `PortugalNote` component below the lesson section that teaches it (#82, ADR 0018). Culture sections are labelled "Portugal", and some of those notes (and other Lesson lines) make the contrast, for example eléctrico / bonde and connosco / conosco.
+Note contrasting European and Brazilian forms side by side, rendered as the `PortugalNote` component below the content that teaches it: a Lesson section (#82, ADR 0018), a Gram\u00e1tica drill below its examples (#160, ADR 0024), or a Uma p\u00e1gina reading below its notes (#164, ADR 0027). Culture sections are labelled "Portugal", and some of those notes (and other Lesson lines) make the contrast, for example eléctrico / bonde and connosco / conosco.
 
-Seen in: `src/components/portugal-note.tsx`, `src/components/lesson-player.tsx` (renders a section's `ptNote`; kicker "Portugal"), `src/data/types.ts` (`PtNote`), `src/data/a1.ts`, `src/data/a2.ts`
+Seen in: `src/components/portugal-note.tsx`, `src/components/lesson-player.tsx` (renders a section's `ptNote`; kicker "Portugal"), `src/routes/grammar/$id.tsx`, `src/routes/read/$id.tsx`, `src/data/types.ts` (`PtNote`), `src/data/a1.ts`, `src/data/a2.ts`, `src/data/grammar.ts`, `src/data/reading.ts`
 
 ## Speak button
 
@@ -174,7 +174,7 @@ Seen in: `src/routes/me.tsx`, `src/data/phrasebook.ts`
 
 ## Social Scenes
 
-A named set in Conversas: family, friends and colleagues situations tagged `topic: "social"` on `SpeakScenario`, from A2 up, grouped under the "Social" topic of their level on `/speak` (#154, ADR 0022). Each Scene states its register (tu or você) — as a pill on the `/speak` card, in the `/speak/$id` kicker and in the setting text — and the partner prompt pins that register (`registerPrompt` in `src/lib/chat-core.ts`), with the end-of-scene review repeating it as a `Register:` line (ADR 0021). 8 chat scenes: the family lunch, meeting the partner's friends and the colleagues' coffee are new (#135); the 5 existing friend/colleague situations were retagged (#134). The same 8 situations also run as offline scripted scenes on Practice under "Cenas sociais" (`SocialScene`: 1:1 `scenarioId` link to the Conversas partner, a required `lessonId` whose words feed Palavras), opened via `/scene/$id`. The 3 new situations got their own illustrations via `scripts/scene-regen` (#136); the 5 existing ones keep their current images.
+A named set in Conversas: family, friends and colleagues situations tagged `topic: "social"` on `SpeakScenario`, from A2 up, grouped under the "Social" topic of their level on `/speak` (#154, ADR 0022). Each Scene states its register (tu or você) — as a pill on the `/speak` card, in the `/speak/$id` kicker and in the setting text — and the partner prompt pins that register (`registerPrompt` in `src/lib/chat-core.ts`), with the end-of-scene review repeating it as a `Register:` line (ADR 0021). 9 chat scenes, by level A2 5, B1 1, B2 2, C1 1: the family lunch, meeting the partner's friends and the colleagues' coffee are new (#135); the 5 existing friend/colleague situations were retagged (#134). The same 9 situations also run as offline scripted scenes on Practice under "Cenas sociais" (`SocialScene`: 1:1 `scenarioId` link to the Conversas partner, a required `lessonId` whose words feed Palavras), opened via `/scene/$id`. The 3 new situations got their own illustrations via `scripts/scene-regen` (#136); the 5 existing ones keep their current images.
 
 Seen in: `src/data/scenarios.ts`, `src/data/social-scenes.ts`, `src/data/types.ts`, `src/routes/speak/index.tsx`, `src/routes/speak/$id.tsx`, `src/routes/scene/$id.tsx`, `src/routes/practice.tsx`, `src/components/register-pill.tsx`, `src/lib/chat-core.ts`, `docs/adr/0021-social-scenes.md`
 
@@ -183,3 +183,15 @@ Seen in: `src/data/scenarios.ts`, `src/data/social-scenes.ts`, `src/data/types.t
 Scripted public-service scenes on Practice, under "Cenas de serviço" (`ServiceScene`, ADR 0032): the Travel Scenes pattern (ADR 0016) — `lines`, an image under `/scenes/`, a required `lessonId` whose words feed Palavras when the lesson is finished — plus a 1:1 Conversas `scenarioId` partner that carries the register (ADR 0021). Each opens `/scene/$id` from Practice without finishing the Path, works offline (text and on-device audio); only the Conversas partner needs internet. First scene: marcar consulta at the centro de saúde by phone (#173).
 
 Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum.ts`, `src/routes/practice.tsx`, `src/routes/scene/$id.tsx`, `src/data/scenarios.ts`, `scripts/service-scenes.test.mjs`, `docs/adr/0032-service-scenes.md`
+
+## Ditado
+
+A Portuguese proverb (ditado popular): one saying per day, with the literal meaning and when to use it. The roadmap name for the daily-proverb feature.
+
+Seen in: not in the tree yet.
+
+## Personas
+
+The learners Bica serves, in roadmap order. Resident first: people living in or moving to Portugal \u2014 the core persona (D0) \u2014 who need daily-life Portuguese: paperwork, health, housing, school, the building. Then Traveller and Social learner, equally: the Traveller needs trip situations (transport, hotels, the chemist), the Social learner needs scenes to practise talking with people \u2014 family, friends, colleagues.
+
+Seen in: roadmap issues and ADRs (D0 persona decisions); not a screen.

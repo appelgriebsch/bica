@@ -31,6 +31,7 @@
  * #231: the `gram-a2-indefinidos` drill appended as the 8th A2 drill (8 min, 8 questions of all four kinds \u2014 #231 asks for at least 8), its coverage (algu\u00e9m/ningu\u00e9m, algum/nenhum with gender agreement, algo/nada, tudo, the double negative n\u00e3o + negative word); GLOSSARY A2 count updated in the same PR.
  * #232: the `gram-b1-discurso` drill appended as the 6th B1 drill (10 min, 8 questions of all four kinds \u2014 #232 asks for at least 8 including `type`), its coverage (disse que with tense shifts choveria/estava/viesse, perguntou se + indicative, pediu que + conjuntivo); GLOSSARY B1 count updated in the same PR.
  * #233: the `gram-b1-conjuntivo-conjuncoes` drill appended as the 7th B1 drill (10 min, 8 questions of all four kinds), its coverage (para que, embora, antes que, caso + conjuntivo, relatives with an indefinite antecedent such as algu\u00e9m que fale) and the Glossary term Conjuntivo in the titlePt (ADR 0026); GLOSSARY B1 count updated in the same PR.
+ * #234: the `gram-a1-demonstrativos` drill appended as the 5th A1 drill (8 min, 8 questions of all four kinds \u2014 #234 asks for at least 8), its coverage (este/esse/aquele three-way distance, isto/isso neutrals, em/de contractions neste/daquele) and its ptNote (PT three-way split vs BR "esse" for near); GLOSSARY A1 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -564,4 +565,55 @@ test("gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and
   }
   assert.ok(/algu\u00e9m que/i.test(all), "a relative with an indefinite antecedent (algu\u00e9m que\u2026) must be drilled");
   assert.ok(/fale|saiba|passe|esteja|chova|haja/i.test(all), "conjuntivo verb forms must be drilled");
+});
+
+test("gram-a1-demonstrativos is the 5th A1 drill: 8 min, at least 8 questions of all four kinds (#234)", () => {
+  const a1 = grammarDrills.filter((d) => d.level === "A1");
+  const drill = a1.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill, "gram-a1-demonstrativos missing");
+  assert.equal(
+    a1.indexOf(drill),
+    4,
+    "gram-a1-demonstrativos must be the 5th A1 drill, appended after gram-a1-enclise (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#234: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#234: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a1-demonstrativos covers the three-way distance, the neutrals and the em/de contractions (#234)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill, "gram-a1-demonstrativos missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["este", "esse", "aquele"]) {
+    assert.ok(new RegExp(`\\b${w}\\b`, "i").test(all), `demonstrative ${w} missing`);
+  }
+  assert.ok(/\bisto\b/i.test(all), "the neutral isto must be drilled");
+  assert.ok(/\bneste\b/i.test(all), "em + este = neste must be drilled");
+  assert.ok(/\bdaquele\b/i.test(all), "de + aquele = daquele must be drilled");
+});
+
+test("the gram-a1-demonstrativos ptNote contrasts the PT three-way split with BR 'esse' for near (#234)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill?.ptNote, "gram-a1-demonstrativos needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/\beste\b/i.test(pt) && /\besse\b/i.test(pt), "pt side keeps este (near speaker) and esse (near listener)");
+  assert.ok(/\besse\b/i.test(br) && !/\beste\b/i.test(br), "br side uses esse for the near object");
 });

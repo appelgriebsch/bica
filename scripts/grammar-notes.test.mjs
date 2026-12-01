@@ -27,6 +27,11 @@
  * its coverage (o/a/os/as + lhe, énclise compro-o, -lo/-la after -r/-s/-z,
  * -no/-na after a nasal) and its ptNote (PT compro-o vs BR "eu o compro");
  * GLOSSARY A2 count updated in the same PR.
+ * #230: the `gram-a2-mais-que-perfeito` drill appended as the 7th A2 drill (8 min, 8 questions of all four kinds \u2014 #230 asks for at least 8), its coverage (ter imperfeito + partic\u00edpio, j\u00e1 tinha sa\u00eddo set against the pret\u00e9rito perfeito sa\u00ed, irregular participles) and its ptNote (PT "tinha sa\u00eddo" vs BR simple pret\u00e9rito); GLOSSARY A2 count updated in the same PR.
+ * #231: the `gram-a2-indefinidos` drill appended as the 8th A2 drill (8 min, 8 questions of all four kinds \u2014 #231 asks for at least 8), its coverage (algu\u00e9m/ningu\u00e9m, algum/nenhum with gender agreement, algo/nada, tudo, the double negative n\u00e3o + negative word); GLOSSARY A2 count updated in the same PR.
+ * #232: the `gram-b1-discurso` drill appended as the 6th B1 drill (10 min, 8 questions of all four kinds \u2014 #232 asks for at least 8 including `type`), its coverage (disse que with tense shifts choveria/estava/viesse, perguntou se + indicative, pediu que + conjuntivo); GLOSSARY B1 count updated in the same PR.
+ * #233: the `gram-b1-conjuntivo-conjuncoes` drill appended as the 7th B1 drill (10 min, 8 questions of all four kinds), its coverage (para que, embora, antes que, caso + conjuntivo, relatives with an indefinite antecedent such as algu\u00e9m que fale) and the Glossary term Conjuntivo in the titlePt (ADR 0026); GLOSSARY B1 count updated in the same PR.
+ * #234: the `gram-a1-demonstrativos` drill appended as the 5th A1 drill (8 min, 8 questions of all four kinds \u2014 #234 asks for at least 8), its coverage (este/esse/aquele three-way distance, isto/isso neutrals, em/de contractions neste/daquele) and its ptNote (PT three-way split vs BR "esse" for near); GLOSSARY A1 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -383,4 +388,232 @@ test("the old 'three on every level' phrasing is gone from the three copy sites"
     );
     assert.ok(/at least three/i.test(src), `${f}: missing the reworded 'at least three'`);
   }
+});
+
+test("gram-a2-mais-que-perfeito is the 7th A2 drill: 8 min, at least 8 questions of all four kinds (#230)", () => {
+  const a2 = grammarDrills.filter((d) => d.level === "A2");
+  const drill = a2.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill, "gram-a2-mais-que-perfeito missing");
+  assert.equal(
+    a2.indexOf(drill),
+    6,
+    "gram-a2-mais-que-perfeito must be the 7th A2 drill, appended after gram-a2-pronomes (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#230: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#230: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a2-mais-que-perfeito covers ter (imperfeito) + participle set against the pret\u00e9rito perfeito (#230)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill, "gram-a2-mais-que-perfeito missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/tinha sa\u00eddo/i.test(all), "tinha sa\u00eddo must be drilled");
+  assert.ok(/imperfeito/i.test(all), "the imperfeito auxiliary must be named");
+  assert.ok(/pret\u00e9rito perfeito/i.test(all) && /(sa\u00ed|comi|fui)/i.test(all), "the contrast with the pret\u00e9rito perfeito must be drilled");
+  assert.ok(/\bfeito\b|\bdito\b|\bvisto\b|\bposto\b/i.test(all), "an irregular participle must appear");
+});
+
+test("the gram-a2-mais-que-perfeito ptNote contrasts PT 'tinha sa\u00eddo' with the BR simple pret\u00e9rito (#230)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-mais-que-perfeito");
+  assert.ok(drill?.ptNote, "gram-a2-mais-que-perfeito needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/\btinha\b/i.test(pt), "pt side keeps ter (imperfeito) + participle (tinha sa\u00eddo)");
+  assert.ok(/(sa\u00ed|comi|fui)/i.test(br) && !/\btinha\b/i.test(br), "br side uses the simple pret\u00e9rito (j\u00e1 sa\u00ed)");
+});
+
+test("gram-a2-indefinidos is the 8th A2 drill: 8 min, at least 8 questions of all four kinds (#231)", () => {
+  const a2 = grammarDrills.filter((d) => d.level === "A2");
+  const drill = a2.find((d) => d.id === "gram-a2-indefinidos");
+  assert.ok(drill, "gram-a2-indefinidos missing");
+  assert.equal(
+    a2.indexOf(drill),
+    7,
+    "gram-a2-indefinidos must be the 8th A2 drill, appended after gram-a2-mais-que-perfeito (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#231: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#231: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a2-indefinidos covers algu\u00e9m/ningu\u00e9m, algum/nenhum, tudo/nada and the double negative (#231)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-indefinidos");
+  assert.ok(drill, "gram-a2-indefinidos missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["algu\u00e9m", "ningu\u00e9m", "algum", "nenhum", "tudo", "nada"]) {
+    assert.ok(new RegExp(w, "i").test(all), `indefinite ${w} missing`);
+  }
+  assert.ok(/n\u00e3o vi ningu\u00e9m/i.test(all), "the double negative (n\u00e3o + ningu\u00e9m) must be drilled");
+  assert.ok(/nenhuma/i.test(all), "feminine agreement (nenhuma) must be drilled");
+});
+
+test("gram-b1-discurso is the 6th B1 drill: 10 min, at least 8 questions of all four kinds incl. type (#232)", () => {
+  const b1 = grammarDrills.filter((d) => d.level === "B1");
+  const drill = b1.find((d) => d.id === "gram-b1-discurso");
+  assert.ok(drill, "gram-b1-discurso missing");
+  assert.equal(
+    b1.indexOf(drill),
+    5,
+    "gram-b1-discurso must be the 6th B1 drill, appended after gram-b1-passiva (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#232: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#232: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b1-discurso covers tense/person shifts after disse que, perguntou se and pediu que (#232)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b1-discurso");
+  assert.ok(drill, "gram-b1-discurso missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/disse que/i.test(all), "disse que must be drilled");
+  assert.ok(/perguntou se/i.test(all), "perguntou se must be drilled");
+  assert.ok(/pediu (que|me que)/i.test(all), "pediu que must be drilled");
+  assert.ok(/choveria|estava|viesse/i.test(all), "a tense/person shift (choveria / estava / viesse) must be drilled");
+  assert.ok(/fechasse/i.test(all), "the conjuntivo after pediu que must be drilled");
+});
+
+test("gram-b1-conjuntivo-conjuncoes is the 7th B1 drill: 10 min, 8 questions of all four kinds (#233)", () => {
+  const b1 = grammarDrills.filter((d) => d.level === "B1");
+  const drill = b1.find((d) => d.id === "gram-b1-conjuntivo-conjuncoes");
+  assert.ok(drill, "gram-b1-conjuntivo-conjuncoes missing");
+  assert.equal(
+    b1.indexOf(drill),
+    6,
+    "gram-b1-conjuntivo-conjuncoes must be the 7th B1 drill, appended after gram-b1-discurso (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "8 questions, like the other new B1 drill");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and indefinite relatives, and says conjuntivo (ADR 0026, #233)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b1-conjuntivo-conjuncoes");
+  assert.ok(drill, "gram-b1-conjuntivo-conjuncoes missing");
+  assert.ok(/conjuntivo/i.test(drill.titlePt), "#233: the titlePt must use the Glossary term Conjuntivo");
+  assert.ok(!/subjuntivo/i.test(`${drill.title}\n${drill.titlePt}`), "ADR 0026: no 'subjuntivo' in the titles");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["para que", "embora", "antes que", "caso"]) {
+    assert.ok(new RegExp(w, "i").test(all), `conjunction '${w}' missing`);
+  }
+  assert.ok(/algu\u00e9m que/i.test(all), "a relative with an indefinite antecedent (algu\u00e9m que\u2026) must be drilled");
+  assert.ok(/fale|saiba|passe|esteja|chova|haja/i.test(all), "conjuntivo verb forms must be drilled");
+});
+
+test("gram-a1-demonstrativos is the 5th A1 drill: 8 min, at least 8 questions of all four kinds (#234)", () => {
+  const a1 = grammarDrills.filter((d) => d.level === "A1");
+  const drill = a1.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill, "gram-a1-demonstrativos missing");
+  assert.equal(
+    a1.indexOf(drill),
+    4,
+    "gram-a1-demonstrativos must be the 5th A1 drill, appended after gram-a1-enclise (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#234: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#234: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a1-demonstrativos covers the three-way distance, the neutrals and the em/de contractions (#234)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill, "gram-a1-demonstrativos missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const w of ["este", "esse", "aquele"]) {
+    assert.ok(new RegExp(`\\b${w}\\b`, "i").test(all), `demonstrative ${w} missing`);
+  }
+  assert.ok(/\bisto\b/i.test(all), "the neutral isto must be drilled");
+  assert.ok(/\bneste\b/i.test(all), "em + este = neste must be drilled");
+  assert.ok(/\bdaquele\b/i.test(all), "de + aquele = daquele must be drilled");
+});
+
+test("the gram-a1-demonstrativos ptNote contrasts the PT three-way split with BR 'esse' for near (#234)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a1-demonstrativos");
+  assert.ok(drill?.ptNote, "gram-a1-demonstrativos needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/\beste\b/i.test(pt) && /\besse\b/i.test(pt), "pt side keeps este (near speaker) and esse (near listener)");
+  assert.ok(/\besse\b/i.test(br) && !/\beste\b/i.test(br), "br side uses esse for the near object");
 });

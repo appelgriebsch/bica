@@ -78,7 +78,7 @@ Seen in: `src/routes/practice.tsx`, `src/data/reading.ts`, `src/routes/read/$id.
 
 ## Grammar / Verbs
 
-Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Gramática is at least three drills on every level — A2 carries five, the fifth being comparativos e superlativos (`gram-a2-comparativos`); B1 carries five, the fifth being a voz passiva (`gram-b1-passiva`). Verbos is one desk per level.
+Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Gramática is at least three drills on every level — A2 carries six, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`); B1 carries five, the fifth being a voz passiva (`gram-b1-passiva`). Verbos is one desk per level.
 
 Seen in: `src/routes/practice.tsx`, `src/routes/grammar/index.tsx`, `src/routes/verbs/index.tsx`, `src/data/types.ts`
 

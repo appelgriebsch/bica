@@ -33,6 +33,7 @@
  * #233: the `gram-b1-conjuntivo-conjuncoes` drill appended as the 7th B1 drill (10 min, 8 questions of all four kinds), its coverage (para que, embora, antes que, caso + conjuntivo, relatives with an indefinite antecedent such as algu\u00e9m que fale) and the Glossary term Conjuntivo in the titlePt (ADR 0026); GLOSSARY B1 count updated in the same PR.
  * #234: the `gram-a1-demonstrativos` drill appended as the 5th A1 drill (8 min, 8 questions of all four kinds \u2014 #234 asks for at least 8), its coverage (este/esse/aquele three-way distance, isto/isso neutrals, em/de contractions neste/daquele) and its ptNote (PT three-way split vs BR "esse" for near); GLOSSARY A1 count updated in the same PR.
  * #241: the `gram-b1-diminutivos` drill appended as the 8th B1 drill (10 min, 8 questions of all four kinds), its coverage (-inho/-zinho, the rarer -ito/-ita, -\u00edssimo vs muito) and its ptNote (diminutives as everyday politeness in PT, bica vs cafezinho); GLOSSARY B1 count updated in the same PR.
+ * #245: the `gram-b2-se-tivesse` drill appended as the 4th B2 drill (10 min, at least 8 questions of all four kinds \u2014 #245 asks for at least 8), its coverage (se + imperfeito do conjuntivo + condicional, quem me dera, the se chover contrast); GLOSSARY B2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -669,4 +670,48 @@ test("the gram-b1-diminutivos ptNote notes how often diminutives are used in Por
   assert.notEqual(pt, br, "pt and br must differ");
   assert.ok(/zinho/i.test(pt) && /zinho/i.test(br), "both sides use a diminutive");
   assert.ok(/politeness|affection|everywhere|friendliness|constante/i.test(en), "the en side must say how often they are used");
+});
+
+test("gram-b2-se-tivesse is the 4th B2 drill: 10 min, at least 8 questions of all four kinds (#245)", () => {
+  const b2 = grammarDrills.filter((d) => d.level === "B2");
+  const drill = b2.find((d) => d.id === "gram-b2-se-tivesse");
+  assert.ok(drill, "gram-b2-se-tivesse missing");
+  assert.equal(
+    b2.indexOf(drill),
+    3,
+    "gram-b2-se-tivesse must be the 4th B2 drill, appended after gram-b2-relativos (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 10);
+  assert.ok(drill.quiz.length >= 8, "#245: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#245: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-b2-se-tivesse covers se + imperfeito do conjuntivo + condicional and quem me dera (#245)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-b2-se-tivesse");
+  assert.ok(drill, "gram-b2-se-tivesse missing");
+  assert.ok(/conjuntivo/i.test(drill.titlePt), "#245: the titlePt must use the Glossary term Conjuntivo");
+  assert.ok(!/subjuntivo/i.test(`${drill.title}\n${drill.titlePt}`), "ADR 0026: no 'subjuntivo' in the titles");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/se eu tivesse/i.test(all), "se eu tivesse must be drilled");
+  assert.ok(/imperfeito do conjuntivo/i.test(all), "the tense must be named");
+  assert.ok(/condicional/i.test(all) && /\bia\b|poderias/i.test(all), "the condicional half must be drilled");
+  assert.ok(/quem me dera/i.test(all), "quem me dera must be drilled");
+  assert.ok(/se chover|se fizer/i.test(all), "the future if-clause contrast (se chover / se fizer) must be drilled");
 });

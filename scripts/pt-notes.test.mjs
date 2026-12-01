@@ -36,6 +36,12 @@
  * plus a guard pin (shape, vocab ≥5, image, quiz kinds, você-register
  * counter dialogue, NIF/Finanças/Segurança Social/Cartão de Cidadão/
  * Loja do Cidadão/marca coverage).
+ * #251 (school of the children, no ADR, owner decision): lesson `a2-escola`
+ * joins NOTED_LESSONS with the encarregado de educação vs responsável
+ * contrast, appended at max a2-life order + 1.
+ * #252 (intercity travel, no ADR, owner decision): lesson
+ * `a2-comboio-carro` joins NOTED_LESSONS with the comboio vs trem contrast,
+ * appended at max a2-life order + 1.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -95,6 +101,8 @@ const NOTED_LESSONS = [
   "a2-ctt-banco",
   "a2-casa",
   "a2-papeis",
+  "a2-escola",
+  "a2-comboio-carro",
 ];
 
 test("the A1/A2 lessons carrying a note are exactly the planned set", () => {

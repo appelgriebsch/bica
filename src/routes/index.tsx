@@ -13,6 +13,7 @@ import {
   grammarDrills,
   lessons,
   levels,
+  progressByLevel,
   radioBulletins,
   readingPieces,
   verbDesks,
@@ -59,6 +60,12 @@ function Home() {
   const nextVerb = firstIncompleteOf(verbDesks, doneIds, level);
   const dueCount = dueVocab(Object.keys(completed), cards, todayKey(), undefined, savedWords).length;
   const doneCount = lessons.filter((l) => doneIds.has(l.id)).length;
+  // #229 (ADR 0033): the Levels line reads Lessons and Gramática from the same
+  // helper as You's Progress by Level; the rendered text is unchanged.
+  const byLevel = useMemo(
+    () => new Map(progressByLevel(completed).map((row) => [row.level, row.areas])),
+    [completed],
+  );
   const pct = Math.round((doneCount / lessons.length) * 100);
   const todayDone = Object.values(completed).some((r) => {
     const d = new Date(r.completedAt);
@@ -250,10 +257,11 @@ function Home() {
         <h2 className="font-display text-xl font-medium">Levels</h2>
         <ul className="mt-3 grid gap-3">
           {levels.map((lv) => {
-            const inLevel = lessons.filter((l) => l.level === lv.id);
-            const done = inLevel.filter((l) => doneIds.has(l.id)).length;
-            const grams = grammarDrills.filter((d) => d.level === lv.id);
-            const gDone = grams.filter((d) => doneIds.has(d.id)).length;
+            const areas = byLevel.get(lv.id)!;
+            const done = areas.lessons.done;
+            const inLevelTotal = areas.lessons.total;
+            const gDone = areas.grammar.done;
+            const gramsTotal = areas.grammar.total;
             const desks = verbDesks.filter((d) => d.level === lv.id);
             const vDone = desks.filter((d) => doneIds.has(d.id)).length;
             return (
@@ -269,8 +277,8 @@ function Home() {
                     <span className="block font-medium text-fg">{lv.title}</span>
                     <span className="mt-0.5 block text-sm text-muted">{lv.blurb}</span>
                     <span className="mt-2 block text-xs tabular-nums text-subtle">
-                      {done}/{inLevel.length} lessons · {gDone}/{grams.length}{" "}
-                      grammar · {vDone}/{desks.length} verbs
+                      {done}/{inLevelTotal} lessons · {gDone}/{gramsTotal} grammar ·{" "}
+                      {vDone}/{desks.length} verbs
                     </span>
                   </span>
                 </Link>

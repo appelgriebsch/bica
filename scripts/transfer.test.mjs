@@ -54,7 +54,8 @@ const T = await load("src/lib/transfer.ts");
 const S = await load("src/lib/transfer-schema.ts");
 const M = await load("src/lib/transfer-merge.ts");
 const { useProgress, mergeProgress } = await load("src/lib/progress-store.ts");
-const { catalogVocab, lessons } = await load("src/data/curriculum.ts");
+const { catalogVocab, lessons, grammarDrills, radioBulletins, readingPieces, verbDesks } =
+  await load("src/data/curriculum.ts");
 const { todayKey } = await load("src/lib/utils.ts");
 
 const enc = (s) => new TextEncoder().encode(s);
@@ -75,23 +76,27 @@ function light() {
     floorUpdatedAt: null,
   };
 }
-/** Every lesson and every vocab card of the real catalogue: the largest real snapshot.
- * Must stay within the ADR 0005 frame cap — the round-trip test asserts
- * frames.length <= MAX_PARTS, so content growth past the cap fails loudly.
- * (Cap raised 16 → 24 by the 2026-11-22 addendum after #168's a2-saude pushed
- * the max profile to 17 frames.) */
+/** Every completable item of the real catalogue — all Lessons, Gramática drills,
+ * Rádio bulletins, Uma página pieces and Verbos desks (#229) — plus every vocab
+ * card: the largest real snapshot. Must stay within the ADR 0005 frame cap — the
+ * round-trip test asserts frames.length <= MAX_PARTS, so content growth past the
+ * cap fails loudly. (Cap raised 16 → 24 by the 2026-11-22 addendum after #168's
+ * a2-saude pushed the max profile to 17 frames; #229 widened the fixture to all
+ * four areas plus Verbos.) */
 function heavy() {
   const completed = {};
-  lessons.forEach((l, i) => {
-    completed[l.id] = {
-      quizScore: i % 5,
-      quizTotal: 5,
-      xp: 8 + (i % 5) * 2,
-      completedAt: new Date(
-        Date.UTC(2026, 0, 1 + (i % 300), i % 24, i % 60, 7, i % 1000),
-      ).toISOString(),
-    };
-  });
+  [...lessons, ...grammarDrills, ...radioBulletins, ...readingPieces, ...verbDesks].forEach(
+    (item, i) => {
+      completed[item.id] = {
+        quizScore: i % 5,
+        quizTotal: 5,
+        xp: 8 + (i % 5) * 2,
+        completedAt: new Date(
+          Date.UTC(2026, 0, 1 + (i % 300), i % 24, i % 60, 7, i % 1000),
+        ).toISOString(),
+      };
+    },
+  );
   const cards = {};
   catalogVocab().forEach((v, i) => {
     cards[v.id] = {
@@ -524,7 +529,15 @@ test("commit: preview parity, recompute, no-op skips the write, settings-only ch
   const remote = heavy();
   const preview = M.previewMerge(useProgress.getState().snapshot(), remote);
   assert.equal(preview.changed, true);
-  assert.equal(preview.newLessons, lessons.length);
+  assert.equal(
+    preview.newLessons,
+    lessons.length +
+      grammarDrills.length +
+      radioBulletins.length +
+      readingPieces.length +
+      verbDesks.length,
+    "every completable id of the catalogue arrives as a new row",
+  );
   // Local study during the review changes the result: a new review, no write.
   useProgress.getState().setFloor("C1");
   const writes = storage.writes;

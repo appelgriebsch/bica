@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookmarkPlus, Camera, Check, QrCode } from "lucide-react";
+import { useMemo } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -7,11 +8,12 @@ import { SpeakButton } from "@/components/speak-button";
 import { StartLevelPicker } from "@/components/start-level";
 import { DailyReminder } from "@/components/daily-reminder";
 import { InstallHint } from "@/components/pwa";
-import { HYDRATION_FAILED } from "@/lib/transfer-merge";
+import { ProgressByLevel } from "@/components/progress-by-level";
+import { HYDRATION_FAILED, useStoreReady } from "@/lib/transfer-merge";
 import { announce } from "@/lib/online";
 import {
-  lessons,
   phraseGroups,
+  progressByLevel,
   travelPhrases,
   vocabFromCompleted,
   workingLevel,
@@ -30,9 +32,11 @@ function MePage() {
   const streak = useProgress((s) => s.streak);
   const floor = useProgress((s) => s.floor);
   const hydrationFailed = useProgress((s) => s.hydrationFailed);
+  const ready = useStoreReady();
   const doneIds = Object.keys(completed);
   const doneSet = new Set(doneIds);
-  const lessonDone = lessons.filter((l) => doneSet.has(l.id)).length;
+  // #229 (ADR 0033): per-Level counts are derived at render time, never stored.
+  const byLevel = useMemo(() => progressByLevel(completed), [completed]);
   const vocab = vocabFromCompleted(doneIds).slice(0, 24);
   const groups = phraseGroups();
   const savedCount = travelPhrases.filter((p) => cards[p.id]).length;
@@ -75,9 +79,10 @@ function MePage() {
           <p className="font-display text-2xl tabular-nums">{xp}</p>
         </div>
       </section>
-      <p className="mt-2 text-sm text-subtle">
-        {lessonDone} lessons on the path. Review lives under Practice.
-      </p>
+
+      <div className="mt-8">
+        <ProgressByLevel status={ready} rows={byLevel} />
+      </div>
 
       <section className="paper-card mt-8 rounded-[var(--radius-lg)] p-4">
         <h2 className="font-display text-xl font-medium">Move progress</h2>

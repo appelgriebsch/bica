@@ -1,6 +1,6 @@
 # 0033. Progress by Level on You is derived from stored completions
 
-- **Status**: Proposed
+- **Status**: Accepted (2026-12-01; Proposed in #263, accepted when #229 shipped)
 - **Date**: 2026-12-01
 - **Deciders**: repository owner
 - **Supersedes**: none

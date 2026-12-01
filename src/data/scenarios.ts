@@ -438,4 +438,24 @@ export const speakScenarios: SpeakScenario[] = [
     image: "/scenes/ticket.jpg",
     register: "você",
   },
+  {
+    id: "negociar",
+    level: "B2",
+    topic: "leisure",
+    minutes: 12,
+    title: "Plan a weekend together",
+    titlePt: "Planear um fim de semana",
+    setting:
+      "Two friends at a kitchen table with a map. Plan a long weekend away: propose a place, object softly, concede, and close the deal. Pair with the B2 lesson b2-negociar. Falam de tu.",
+    partner: "Rui, your friend",
+    openerPt: "Então, já pensaste no fim de semana prolongado? Eu queria ir para algum lado.",
+    openerEn: "So, have you thought about the long weekend? I wanted to go somewhere.",
+    goals: [
+      "Propose with que tal…? / e se fôssemos…?",
+      "Object softly: não me parece, tenho dúvidas, prefiro…",
+      "Concede and close: concedo, ficamos assim",
+    ],
+    image: "/scenes/friends.jpg",
+    register: "tu",
+  },
 ];

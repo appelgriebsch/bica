@@ -773,4 +773,76 @@ export const readingPieces: ReadingPiece[] = [
       },
     ],
   },
+  {
+    id: "read-bula",
+    level: "B1",
+    minutes: 8,
+    kind: "page",
+    source: "The leaflet (a bula) inside a box of medicine",
+    title: "The leaflet in the box",
+    titlePt: "A bula na caixa",
+    paragraphs: [
+      {
+        pt: "PARACETAMOL 500 mg — comprimidos. Substância ativa: paracetamol. Lea atentamente esta bula antes de tomar este medicamento.",
+        en: "PARACETamol 500 mg — tablets. Active substance: paracetamol. Read this leaflet carefully before taking this medicine.",
+      },
+      {
+        pt: "POSOLOGIA: Adultos e adolescentes com mais de 40 kg: 1 a 2 comprimidos, até 3 vezes ao dia. Não exceda 6 comprimidos em 24 horas.",
+        en: "DOSAGE: Adults and adolescents over 40 kg: 1 to 2 tablets, up to 3 times a day. Do not exceed 6 tablets in 24 hours.",
+      },
+      {
+        pt: "CONTRAINDICAÇÕES: Não tome se for alérgico ao paracetamol. EFEITOS SECUNDÁRIOS: como todos os medicamentos, este pode causar efeitos secundários, embora nem todas as pessoas os sintam.",
+        en: "CONTRAINDICATIONS: Do not take if you are allergic to paracetamol. SIDE EFFECTS: like all medicines, this one can cause side effects, although not everybody gets them.",
+      },
+      {
+        pt: "Conservar fora do alcance e da vista das crianças. Não deite fora os medicamentos na canalização. Pergunte ao seu farmacêutico como eliminar os medicamentos de que já não necessita.",
+        en: "Keep out of the reach and sight of children. Do not throw medicines down the drain. Ask your pharmacist how to dispose of medicines you no longer need.",
+      },
+    ],
+    notes: [
+      { pt: "leia atentamente", en: "read carefully — the standard leaflet opener (imperative você)" },
+      { pt: "não exceda", en: "do not exceed (negative imperative)" },
+      { pt: "embora nem todas as pessoas os sintam", en: "although not everyone gets them — although + subjunctive" },
+      { pt: "fora do alcance das crianças", en: "out of reach of children" },
+    ],
+    ptNote: {
+      pt: "Substância ativa: paracetamol.",
+      br: "Princípio ativo: paracetamol.",
+      en: "PT leaflets say substância ativa; BR leaflets say princípio ativo. Posologia and contraindicações are the same in both.",
+    },
+    image: "/scenes/farmacia.jpg",
+    quiz: [
+      {
+        id: "q1",
+        kind: "choice",
+        prompt: "Maximum in 24 hours?",
+        options: ["3 tablets", "6 tablets", "2 tablets", "Unlimited"],
+        answer: 1,
+        explain: "Não exceda 6 comprimidos em 24 horas.",
+      },
+      {
+        id: "q2",
+        kind: "choice",
+        prompt: "When must you NOT take it?",
+        options: ["If you are allergic to paracetamol", "After breakfast", "With water", "In the morning only"],
+        answer: 0,
+        explain: "Alergia ao paracetamol é uma contraindicação.",
+      },
+      {
+        id: "q3",
+        kind: "truefalse",
+        prompt: "The leaflet says to throw leftover medicine down the drain.",
+        options: ["True", "False"],
+        answer: 1,
+        explain: "Não deite fora os medicamentos na canalização — ask the pharmacist.",
+      },
+      {
+        id: "q4",
+        kind: "type",
+        prompt: "Type the dosage heading (a posologia).",
+        accept: ["posologia"],
+        explain: "POSOLOGIA.",
+      },
+    ],
+  },
 ];

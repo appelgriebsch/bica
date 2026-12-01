@@ -22,6 +22,11 @@
  * its coverage (ser + participle agreement foi escrita / foram escritas, the
  * por agent, the dizem que contrast) and its ptNote (PT analytic passive vs
  * BR active / se-passive); GLOSSARY B1 count updated in the same PR.
+ * #223: the `gram-a2-pronomes` drill appended as the 6th A2 drill (8 min, 8
+ * questions of all four kinds — #223 asks for at least 8 including `type`),
+ * its coverage (o/a/os/as + lhe, énclise compro-o, -lo/-la after -r/-s/-z,
+ * -no/-na after a nasal) and its ptNote (PT compro-o vs BR "eu o compro");
+ * GLOSSARY A2 count updated in the same PR.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -82,7 +87,7 @@ test("gram-a1-enclise is the 4th A1 drill: 8 min, 7 questions of all four kinds"
 });
 
 test("ptNote shape on the drills that carry one: non-empty pt/br/en, pt !== br", () => {
-  for (const id of ["gram-a1-enclise", "gram-a2-imperativo", "gram-a2-comparativos", "gram-b1-perfeito-composto", "gram-b1-passiva", "gram-b2-cliticos"]) {
+  for (const id of ["gram-a1-enclise", "gram-a2-imperativo", "gram-a2-comparativos", "gram-a2-pronomes", "gram-b1-perfeito-composto", "gram-b1-passiva", "gram-b2-cliticos"]) {
     const drill = grammarDrills.find((d) => d.id === id);
     assert.ok(drill?.ptNote, `${id} needs a ptNote`);
     const { pt, br, en } = drill.ptNote;
@@ -192,6 +197,57 @@ test("the gram-a2-comparativos ptNote contrasts PT 'do que' with BR 'que'", () =
   const { pt, br } = drill.ptNote;
   assert.ok(/mais\b[^.]{0,20}do que/i.test(pt), "pt side keeps 'do que' (mais … do que)");
   assert.ok(/mais\b[^.]{0,20}que/i.test(br) && !/do que/i.test(br), "br side drops the 'do' (mais … que)");
+});
+
+test("gram-a2-pronomes is the 6th A2 drill: 8 min, at least 8 questions of all four kinds (#223)", () => {
+  const a2 = grammarDrills.filter((d) => d.level === "A2");
+  const drill = a2.find((d) => d.id === "gram-a2-pronomes");
+  assert.ok(drill, "gram-a2-pronomes missing");
+  assert.equal(
+    a2.indexOf(drill),
+    5,
+    "gram-a2-pronomes must be the 6th A2 drill, appended after gram-a2-comparativos (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.minutes, 8);
+  assert.ok(drill.quiz.length >= 8, "#223: the quiz needs at least 8 items");
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "#223: at least one type item");
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.equal(drill.examples.length, 3, "three examples, like every drill");
+});
+
+test("gram-a2-pronomes covers o/a/os/as + lhe, énclise, -lo/-la after -r/-s/-z, -no/-na after a nasal (#223)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-pronomes");
+  assert.ok(drill, "gram-a2-pronomes missing");
+  const all = [
+    drill.focus,
+    drill.body,
+    ...drill.examples.flatMap((e) => [e.pt, e.en]),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  assert.ok(/\bcompro-o\b/i.test(all), "énclise compro-o must be drilled");
+  assert.ok(/\blhe\b/i.test(all), "lhe must be drilled");
+  assert.ok(/\bos\b/i.test(all) && /\bas\b/i.test(all), "the plural forms os/as must appear");
+  assert.ok(/comprá-lo/i.test(all), "-lo after -r (comprá-lo) must be drilled");
+  assert.ok(/lê-lo|fá-lo/i.test(all), "-lo after -s/-z (lê-lo / fá-lo) must be drilled");
+  assert.ok(/compram-no/i.test(all) && /dão-na/i.test(all), "-no/-na after a nasal must be drilled");
+});
+
+test("the gram-a2-pronomes ptNote contrasts PT compro-o with BR 'eu o compro' (#223)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a2-pronomes");
+  assert.ok(drill?.ptNote, "gram-a2-pronomes needs a ptNote");
+  const { pt, br } = drill.ptNote;
+  assert.ok(/compro-o/i.test(pt), "pt side keeps the enclitic compro-o");
+  assert.ok(/eu o compro/i.test(br) && !/compro-o/i.test(br), "br side uses proclise (eu o compro)");
 });
 
 test("gram-b1-perfeito-composto is the 4th B1 drill: 10 min, 7 questions of all four kinds", () => {

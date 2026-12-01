@@ -127,6 +127,14 @@ export const units: Unit[] = [
     image: "/scenes/office.jpg",
   },
   {
+    id: "b1-life",
+    level: "B1",
+    title: "Out in life",
+    titlePt: "Ir \u00e0 vida",
+    blurb: "The leaflet, the building, the environment \u2014 daily life past the A2 errands.",
+    image: "/scenes/stairwell.jpg",
+  },
+  {
     id: "b2-fluent",
     level: "B2",
     title: "Fluency",

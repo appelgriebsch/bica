@@ -234,6 +234,8 @@ export type ReadingTask = {
   maxWords: number;
   /** Visible label: practice, not an official exam (#86 AC). */
   practiceLabel: string;
+  /** #228: optional writing-review Conversas Scene this task links to. A link only — nothing is sent until the learner opens the Scene. */
+  scenarioId?: string;
 };
 
 export type ReadingPiece = {

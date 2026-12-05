@@ -738,6 +738,7 @@ export const readingPieces: ReadingPiece[] = [
       minWords: 60,
       maxWords: 80,
       practiceLabel: "Practice — not an official CIPLE exam",
+      scenarioId: "escrita-mensagem",
     },
     quiz: [
       {

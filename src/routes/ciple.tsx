@@ -42,6 +42,9 @@ function CipleSetPage() {
           <Button asChild className="mt-4 w-full">
             <Link to="/path">Go to the path</Link>
           </Button>
+          <Button asChild variant="outline" className="mt-2 w-full">
+            <Link to="/ciple/listening">Listening practice set</Link>
+          </Button>
         </div>
       </AppShell>
     );
@@ -178,6 +181,9 @@ function SetRunner() {
               <Link to="/read/$id" params={{ id: cipleSet.readingIds[0] }}>
                 Re-read the first text
               </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/ciple/listening">Listening practice set</Link>
             </Button>
           </div>
         </div>

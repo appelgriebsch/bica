@@ -156,7 +156,7 @@ Seen in: `src/lib/speech-input.ts`, `src/components/mic-button.tsx`, `src/routes
 
 ## CIPLE A2 practice
 
-Practice set modelled on the CIPLE A2 exam: timed and offline, unlocked after Level A2, reading (notices + two short texts) plus two writing tasks, result names the weaker part (#226, ADR 0037). Always labelled "Prática, não é o exame oficial".
+Practice set modelled on the CIPLE A2 exam: timed and offline, unlocked after Level A2 — reading (notices + two short texts) plus two writing tasks with a weaker-part result (#226, ADR 0037), three oral Scenes (#224, ADR 0038), and a listening set played twice with a reading fallback (#256, ADR 0039). Always labelled "Prática, não é o exame oficial".
 
 Seen in: `src/routes/ciple.tsx`, `src/data/ciple.ts`, `src/routes/practice.tsx`
 

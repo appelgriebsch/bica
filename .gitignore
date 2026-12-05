@@ -9,3 +9,4 @@ node_modules/
 .dev.vars
 scene-regen-out/
 icon-regen-out/
+.*-test-*/

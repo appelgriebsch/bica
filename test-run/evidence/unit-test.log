@@ -1,0 +1,3883 @@
+$ node scripts/node-check.mjs
+  note  Node v22.23.5 is newer than .nvmrc 22.23.4
+$ node --test scripts/*.test.mjs
+TAP version 13
+# Subtest: m1: /path lesson cards are min-w-0 at every grid/flex level (\#110)
+ok 1 - m1: /path lesson cards are min-w-0 at every grid/flex level (\#110)
+  ---
+  duration_ms: 3174.711675
+  type: 'test'
+  ...
+# Subtest: m2: both Progress call sites pass an accessible-name label (\#110)
+ok 2 - m2: both Progress call sites pass an accessible-name label (\#110)
+  ---
+  duration_ms: 0.345668
+  type: 'test'
+  ...
+# Subtest: m3: OnlineOnly never overrides the accessible name; state is the description (\#110)
+ok 3 - m3: OnlineOnly never overrides the accessible name; state is the description (\#110)
+  ---
+  duration_ms: 0.382275
+  type: 'test'
+  ...
+# Subtest: m4: router registers an in-app 404 with a link to Home (\#110)
+ok 4 - m4: router registers an in-app 404 with a link to Home (\#110)
+  ---
+  duration_ms: 0.228923
+  type: 'test'
+  ...
+# Subtest: \#80: save panel is a labelled form group with a labelled 44px+ input and an aria-live error region
+ok 5 - \#80: save panel is a labelled form group with a labelled 44px+ input and an aria-live error region
+  ---
+  duration_ms: 0.209082
+  type: 'test'
+  ...
+# Subtest: \#80: the save controls on assistant bubbles mirror PhraseRow and stay outside OnlineOnly
+ok 6 - \#80: the save controls on assistant bubbles mirror PhraseRow and stay outside OnlineOnly
+  ---
+  duration_ms: 0.191127
+  type: 'test'
+  ...
+# Subtest: \#80: /me renders the "From your conversas" group with its teaching empty state
+ok 7 - \#80: /me renders the "From your conversas" group with its teaching empty state
+  ---
+  duration_ms: 0.221566
+  type: 'test'
+  ...
+# Subtest: m2: Home progress bar has a non-empty accessible name (\#110)
+ok 8 - m2: Home progress bar has a non-empty accessible name (\#110)
+  ---
+  duration_ms: 29.220407
+  type: 'test'
+  ...
+# Subtest: m2: lesson-header progress bar has a non-empty accessible name (\#110)
+ok 9 - m2: lesson-header progress bar has a non-empty accessible name (\#110)
+  ---
+  duration_ms: 228.431031
+  type: 'test'
+  ...
+# Subtest: m3: Conversas card has no aria-label override and shows its visible label (\#110)
+ok 10 - m3: Conversas card has no aria-label override and shows its visible label (\#110)
+  ---
+  duration_ms: 153.07495
+  type: 'test'
+  ...
+# Subtest: m4: unknown route is a 404 rendering the in-app view with a Home link (\#110)
+ok 11 - m4: unknown route is a 404 rendering the in-app view with a Home link (\#110)
+  ---
+  duration_ms: 22.333028
+  type: 'test'
+  ...
+# Subtest: \#80: /me SSR shows the conversas group; a Conversas scene SSR shows the bookmark button
+ok 12 - \#80: /me SSR shows the conversas group; a Conversas scene SSR shows the bookmark button
+  ---
+  duration_ms: 329.335475
+  type: 'test'
+  ...
+# Subtest: m1: /path lesson cards fit at 320 px and 375 px (\#110)
+ok 13 - m1: /path lesson cards fit at 320 px and 375 px (\#110) # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 4.312671
+  type: 'test'
+  ...
+# Subtest: m3: Conversas card accessible name contains its visible label in a browser (\#110)
+ok 14 - m3: Conversas card accessible name contains its visible label in a browser (\#110) # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.166344
+  type: 'test'
+  ...
+# Subtest: m4: 404 view's Home link navigates back (\#110)
+ok 15 - m4: 404 view's Home link navigates back (\#110) # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.08665
+  type: 'test'
+  ...
+# Subtest: s1 (\#154, ADR 0022): /speak renders one h1, then level h2s with topic h3s, and a register pill per social card
+ok 16 - s1 (\#154, ADR 0022): /speak renders one h1, then level h2s with topic h3s, and a register pill per social card
+  ---
+  duration_ms: 50.513544
+  type: 'test'
+  ...
+# Subtest: s2 (\#134): /speak at 390px has no horizontal overflow and shows the register pills
+ok 17 - s2 (\#134): /speak at 390px has no horizontal overflow and shows the register pills # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.213165
+  type: 'test'
+  ...
+# Subtest: \#80: select a word in the opener bubble, save via the chip, it lands due on /review and in the /me group
+ok 18 - \#80: select a word in the opener bubble, save via the chip, it lands due on /review and in the /me group # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.242019
+  type: 'test'
+  ...
+# Subtest: \#80: the bookmark saves the whole opener line with its gloss (T1 flow, 390 px)
+ok 19 - \#80: the bookmark saves the whole opener line with its gloss (T1 flow, 390 px) # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.141285
+  type: 'test'
+  ...
+# Subtest: \#229: the You section is a labelled region with caption, scoped headers and per-cell accessible text
+ok 20 - \#229: the You section is a labelled region with caption, scoped headers and per-cell accessible text
+  ---
+  duration_ms: 4.604888
+  type: 'test'
+  ...
+# Subtest: \#229: /me SSR shows the heading and the loading placeholder, not zeros or the empty state
+ok 21 - \#229: /me SSR shows the heading and the loading placeholder, not zeros or the empty state
+  ---
+  duration_ms: 52.533747
+  type: 'test'
+  ...
+# Subtest: \#229: /me fits at 320, 375 and 390 px with no horizontal overflow, light and dark
+ok 22 - \#229: /me fits at 320, 375 and 390 px with no horizontal overflow, light and dark # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 0.239284
+  type: 'test'
+  ...
+# Subtest: about page credits the azulejo-logo-based icon (ADR 0010, \#104) and bakes the build SHA
+ok 23 - about page credits the azulejo-logo-based icon (ADR 0010, \#104) and bakes the build SHA
+  ---
+  duration_ms: 1.458946
+  type: 'test'
+  ...
+# Subtest: about page credits Mistral AI with its mark icon for the scenes and the Conversas replies (ADR 0006/0009)
+ok 24 - about page credits Mistral AI with its mark icon for the scenes and the Conversas replies (ADR 0006/0009)
+  ---
+  duration_ms: 0.204508
+  type: 'test'
+  ...
+# Subtest: about states what is counted: cookieless Cloudflare Web Analytics, production only (ADR 0011)
+ok 25 - about states what is counted: cookieless Cloudflare Web Analytics, production only (ADR 0011)
+  ---
+  duration_ms: 0.128086
+  type: 'test'
+  ...
+# Subtest: me links to about
+ok 26 - me links to about
+  ---
+  duration_ms: 0.126335
+  type: 'test'
+  ...
+# Subtest: about links back to You
+ok 27 - about links back to You
+  ---
+  duration_ms: 0.079499
+  type: 'test'
+  ...
+# Subtest: THIRD-PARTY.md names scenes, og.jpg, and the app mark with the right attributions
+ok 28 - THIRD-PARTY.md names scenes, og.jpg, and the app mark with the right attributions
+  ---
+  duration_ms: 1.15223
+  type: 'test'
+  ...
+# Subtest: built JS has the injected SHA and precaches the about chunk
+ok 29 - built JS has the injected SHA and precaches the about chunk # SKIP set BICA_BUILT=1 after bun run build
+  ---
+  duration_ms: 0.124894
+  type: 'test'
+  ...
+# Subtest: production with a token injects the beacon exactly once
+ok 30 - production with a token injects the beacon exactly once
+  ---
+  duration_ms: 1.140036
+  type: 'test'
+  ...
+# Subtest: staging, health failure, and empty token inject nothing
+ok 31 - staging, health failure, and empty token inject nothing
+  ---
+  duration_ms: 1.08008
+  type: 'test'
+  ...
+# Subtest: default health probe: 503/offline/staging inject nothing, 200 production injects
+ok 32 - default health probe: 503/offline/staging inject nothing, 200 production injects
+  ---
+  duration_ms: 0.556331
+  type: 'test'
+  ...
+# Subtest: loadBeacon is idempotent per document
+ok 33 - loadBeacon is idempotent per document
+  ---
+  duration_ms: 0.110803
+  type: 'test'
+  ...
+# Subtest: the shipped CSP allows the beacon host in script-src and the RUM host in connect-src
+ok 34 - the shipped CSP allows the beacon host in script-src and the RUM host in connect-src
+  ---
+  duration_ms: 0.271995
+  type: 'test'
+  ...
+# Subtest: a wired card under the scraper budget is silent
+ok 35 - a wired card under the scraper budget is silent
+  ---
+  duration_ms: 2.374177
+  type: 'test'
+  ...
+# Subtest: no card on disk: nothing to judge, silent
+ok 36 - no card on disk: nothing to judge, silent
+  ---
+  duration_ms: 0.330459
+  type: 'test'
+  ...
+# Subtest: no root file and no card: nothing to judge, silent
+ok 37 - no root file and no card: nothing to judge, silent
+  ---
+  duration_ms: 0.273032
+  type: 'test'
+  ...
+# Subtest: card exists but og:image is not wired to it warns
+ok 38 - card exists but og:image is not wired to it warns
+  ---
+  duration_ms: 0.528959
+  type: 'test'
+  ...
+# Subtest: wiring split across __root.tsx (ogImageUrl call) and public-host.ts (path literal) is silent
+ok 39 - wiring split across __root.tsx (ogImageUrl call) and public-host.ts (path literal) is silent
+  ---
+  duration_ms: 0.961878
+  type: 'test'
+  ...
+# Subtest: no-arg call judges the real repo (default workspaceRoot is the module's repo root) and is silent
+ok 40 - no-arg call judges the real repo (default workspaceRoot is the module's repo root) and is silent
+  ---
+  duration_ms: 0.462291
+  type: 'test'
+  ...
+# Subtest: oversized card warns on the scraper budget (jpg and legacy png)
+ok 41 - oversized card warns on the scraper budget (jpg and legacy png)
+  ---
+  duration_ms: 5.166428
+  type: 'test'
+  ...
+# Subtest: card exactly at the budget is silent
+ok 42 - card exactly at the budget is silent
+  ---
+  duration_ms: 0.955699
+  type: 'test'
+  ...
+# Subtest: BICA_BUILD_SHA wins over git and GITHUB_SHA
+ok 43 - BICA_BUILD_SHA wins over git and GITHUB_SHA
+  ---
+  duration_ms: 0.939073
+  type: 'test'
+  ...
+# Subtest: without BICA_BUILD_SHA, git wins over GITHUB_SHA
+ok 44 - without BICA_BUILD_SHA, git wins over GITHUB_SHA
+  ---
+  duration_ms: 0.151027
+  type: 'test'
+  ...
+# Subtest: GITHUB_SHA fallback when git throws or is empty, truncated to 7
+ok 45 - GITHUB_SHA fallback when git throws or is empty, truncated to 7
+  ---
+  duration_ms: 0.102404
+  type: 'test'
+  ...
+# Subtest: dev when nothing resolves, and dev stays dev
+ok 46 - dev when nothing resolves, and dev stays dev
+  ---
+  duration_ms: 0.124739
+  type: 'test'
+  ...
+# Subtest: chatCardId: `chat:<normalizePt(pt)>`, and the id parses through the transfer CARD_ID
+ok 47 - chatCardId: `chat:<normalizePt(pt)>`, and the id parses through the transfer CARD_ID
+  ---
+  duration_ms: 9.917168
+  type: 'test'
+  ...
+# Subtest: schema: savedWords optional (old envelopes pass), bounded values, over-cap/proto-key/bad-level rejected
+ok 48 - schema: savedWords optional (old envelopes pass), bounded values, over-cap/proto-key/bad-level rejected
+  ---
+  duration_ms: 25.162073
+  type: 'test'
+  ...
+# Subtest: saveChatWord: due-today chat: card + savedWords entry, idempotent, no XP/streak, rejects bad input
+ok 49 - saveChatWord: due-today chat: card + savedWords entry, idempotent, no XP/streak, rejects bad input
+  ---
+  duration_ms: 1.581803
+  type: 'test'
+  ...
+# Subtest: mergeProgress: savedWords union, same id with different content selects remote
+ok 50 - mergeProgress: savedWords union, same id with different content selects remote
+  ---
+  duration_ms: 1.049123
+  type: 'test'
+  ...
+# Subtest: reviewPool/dueVocab: saved chat words join the pile once they have a card, level filter applies
+ok 51 - reviewPool/dueVocab: saved chat words join the pile once they have a card, level filter applies
+  ---
+  duration_ms: 4.462987
+  type: 'test'
+  ...
+# Subtest: transfer round-trip carries savedWords (Send → Receive)
+ok 52 - transfer round-trip carries savedWords (Send → Receive)
+  ---
+  duration_ms: 187.78817
+  type: 'test'
+  ...
+# Subtest: hydration: an old stored snapshot without savedWords hydrates to {} — no migration, key unchanged
+ok 53 - hydration: an old stored snapshot without savedWords hydrates to {} — no migration, key unchanged
+  ---
+  duration_ms: 7.392092
+  type: 'test'
+  ...
+# Subtest: transfer capacity with a savedWords pile (ADR 0019 consequence, measured in \#144)
+ok 54 - transfer capacity with a savedWords pile (ADR 0019 consequence, measured in \#144)
+  ---
+  duration_ms: 193.825044
+  type: 'test'
+  ...
+# 100 saved words: 5 frames of <= 32 (cap)
+# Subtest: glossOf: `pt\\n(en)` → en without parens; missing/odd second line → empty
+ok 55 - glossOf: `pt\\n(en)` → en without parens; missing/odd second line → empty
+  ---
+  duration_ms: 0.314815
+  type: 'test'
+  ...
+# Subtest: clampSelection / needsGlossCaveat: selection outside the bubble → full line
+ok 56 - clampSelection / needsGlossCaveat: selection outside the bubble → full line
+  ---
+  duration_ms: 0.28561
+  type: 'test'
+  ...
+# Subtest: ipKey: IPv4 as is, IPv6 by /64, mapped IPv4, missing → unknown
+ok 57 - ipKey: IPv4 as is, IPv6 by /64, mapped IPv4, missing → unknown
+  ---
+  duration_ms: 1.331261
+  type: 'test'
+  ...
+# Subtest: burst: memory per minute per key; the binding is used when present, keyed by IP
+ok 58 - burst: memory per minute per key; the binding is used when present, keyed by IP
+  ---
+  duration_ms: 0.878146
+  type: 'test'
+  ...
+# Subtest: checkChatLimit: a burst refusal is 60 s and never touches the daily budget
+ok 59 - checkChatLimit: a burst refusal is 60 s and never touches the daily budget
+  ---
+  duration_ms: 0.297249
+  type: 'test'
+  ...
+# Subtest: budget: per-IP daily cap → ip_day with seconds to UTC midnight; other IPs unaffected
+ok 60 - budget: per-IP daily cap → ip_day with seconds to UTC midnight; other IPs unaffected
+  ---
+  duration_ms: 4.209758
+  type: 'test'
+  ...
+# Subtest: budget: global daily cap → global_day; refusals use no per-IP turns
+ok 61 - budget: global daily cap → global_day; refusals use no per-IP turns
+  ---
+  duration_ms: 0.395197
+  type: 'test'
+  ...
+# Subtest: budget: day rollover at 00:00 UTC resets both caps and drops old keys
+ok 62 - budget: day rollover at 00:00 UTC resets both caps and drops old keys
+  ---
+  duration_ms: 0.228266
+  type: 'test'
+  ...
+# Subtest: ChatBudget DO: the global cap holds under 60 concurrent turns (serialized take)
+ok 63 - ChatBudget DO: the global cap holds under 60 concurrent turns (serialized take)
+  ---
+  duration_ms: 503.156445
+  type: 'test'
+  ...
+# Subtest: budget wiring: the CHAT_BUDGET binding (one global instance) when present, else memory
+ok 64 - budget wiring: the CHAT_BUDGET binding (one global instance) when present, else memory
+  ---
+  duration_ms: 0.400247
+  type: 'test'
+  ...
+# Subtest: limits: CHAT_DAILY_GLOBAL / CHAT_DAILY_PER_IP override, bad values ignored
+ok 65 - limits: CHAT_DAILY_GLOBAL / CHAT_DAILY_PER_IP override, bad values ignored
+  ---
+  duration_ms: 0.595807
+  type: 'test'
+  ...
+# Subtest: Turnstile test keys are Cloudflare's documented ones
+ok 66 - Turnstile test keys are Cloudflare's documented ones
+  ---
+  duration_ms: 0.310906
+  type: 'test'
+  ...
+# Subtest: verifyTurnstile: canonical POST: form-encoded secret, response, remoteip; 10 s timeout
+ok 67 - verifyTurnstile: canonical POST: form-encoded secret, response, remoteip; 10 s timeout
+  ---
+  duration_ms: 19.891474
+  type: 'test'
+  ...
+# Subtest: verifyTurnstile: empty and oversize tokens and an empty allowlist never reach fetch
+ok 68 - verifyTurnstile: empty and oversize tokens and an empty allowlist never reach fetch
+  ---
+  duration_ms: 0.404316
+  type: 'test'
+  ...
+# Subtest: verifyTurnstile: requires success === true, action 'chat' and an allowed hostname
+ok 69 - verifyTurnstile: requires success === true, action 'chat' and an allowed hostname
+  ---
+  duration_ms: 3.939192
+  type: 'test'
+  ...
+# Subtest: TURNSTILE_HOSTNAMES parsing: comma list, trimmed, lower-cased, empty → none
+ok 70 - TURNSTILE_HOSTNAMES parsing: comma list, trimmed, lower-cased, empty → none
+  ---
+  duration_ms: 0.336588
+  type: 'test'
+  ...
+# Subtest: session cookie: signed, expires, tamper-proof
+ok 71 - session cookie: signed, expires, tamper-proof
+  ---
+  duration_ms: 23.251757
+  type: 'test'
+  ...
+# Subtest: gate: no token and no cookie → refused, siteverify never called
+ok 72 - gate: no token and no cookie → refused, siteverify never called
+  ---
+  duration_ms: 0.302453
+  type: 'test'
+  ...
+# Subtest: gate: an invalid token → refused, no cookie
+ok 73 - gate: an invalid token → refused, no cookie
+  ---
+  duration_ms: 0.270159
+  type: 'test'
+  ...
+# Subtest: gate: a valid token → a 30-min session covering 10 turns
+ok 74 - gate: a valid token → a 30-min session covering 10 turns
+  ---
+  duration_ms: 26.483649
+  type: 'test'
+  ...
+# Subtest: gate: the first turn of a conversation needs a token even with a valid cookie
+ok 75 - gate: the first turn of a conversation needs a token even with a valid cookie
+  ---
+  duration_ms: 0.658096
+  type: 'test'
+  ...
+# Subtest: gate: without CHAT_SESSION_SECRET every turn needs a token and no cookie is set
+ok 76 - gate: without CHAT_SESSION_SECRET every turn needs a token and no cookie is set
+  ---
+  duration_ms: 0.466647
+  type: 'test'
+  ...
+# Subtest: sendChat: no MISTRAL_API_KEY or no TURNSTILE_SECRET_KEY → unavailable, nothing called
+ok 77 - sendChat: no MISTRAL_API_KEY or no TURNSTILE_SECRET_KEY → unavailable, nothing called
+  ---
+  duration_ms: 0.517844
+  type: 'test'
+  ...
+# Subtest: sendChat: a non-Mistral MISTRAL_API_BASE fails closed before gate, limiter and upstream
+ok 78 - sendChat: a non-Mistral MISTRAL_API_BASE fails closed before gate, limiter and upstream
+  ---
+  duration_ms: 0.139049
+  type: 'test'
+  ...
+# Subtest: sendChat: missing token → 403, no limiter, no Mistral
+ok 79 - sendChat: missing token → 403, no limiter, no Mistral
+  ---
+  duration_ms: 0.265896
+  type: 'test'
+  ...
+# Subtest: sendChat: Turnstile replay: the second use of a token gets timeout-or-duplicate → 403
+ok 80 - sendChat: Turnstile replay: the second use of a token gets timeout-or-duplicate → 403
+  ---
+  duration_ms: 1.42312
+  type: 'test'
+  ...
+# Subtest: sendChat: empty/oversize token never reaches siteverify; wrong action/hostname, fetch error, non-OK → 403
+ok 81 - sendChat: empty/oversize token never reaches siteverify; wrong action/hostname, fetch error, non-OK → 403
+  ---
+  duration_ms: 0.737459
+  type: 'test'
+  ...
+# Subtest: sendChat: remoteip sent to siteverify is the CF-Connecting-IP; the secret never leaves the body
+ok 82 - sendChat: remoteip sent to siteverify is the CF-Connecting-IP; the secret never leaves the body
+  ---
+  duration_ms: 1.023737
+  type: 'test'
+  ...
+# Subtest: sendChat: invalid token → 403 after siteverify, no Mistral
+ok 83 - sendChat: invalid token → 403 after siteverify, no Mistral
+  ---
+  duration_ms: 0.223493
+  type: 'test'
+  ...
+# Subtest: sendChat: valid token → cookie set, Mistral answers; later turns ride the cookie
+ok 84 - sendChat: valid token → cookie set, Mistral answers; later turns ride the cookie
+  ---
+  duration_ms: 6.589567
+  type: 'test'
+  ...
+# Subtest: S1: sendChat takes the limiter: a burst refusal → 429 + retry-after, keyed by IP/64, no Mistral
+ok 85 - S1: sendChat takes the limiter: a burst refusal → 429 + retry-after, keyed by IP/64, no Mistral
+  ---
+  duration_ms: 0.634364
+  type: 'test'
+  ...
+# Subtest: S1: the limiter runs once per allowed turn, after the gate, with the IP key
+ok 86 - S1: the limiter runs once per allowed turn, after the gate, with the IP key
+  ---
+  duration_ms: 0.765906
+  type: 'test'
+  ...
+# Subtest: sendChat: more than 6 turns / 60 s from one IP → 429 (memory burst fallback)
+ok 87 - sendChat: more than 6 turns / 60 s from one IP → 429 (memory burst fallback)
+  ---
+  duration_ms: 2.265215
+  type: 'test'
+  ...
+# Subtest: sendChat: per-IP daily cap → 429 with the reset time; another IP still passes
+ok 88 - sendChat: per-IP daily cap → 429 with the reset time; another IP still passes
+  ---
+  duration_ms: 2.471787
+  type: 'test'
+  ...
+# Subtest: sendChat: global daily cap → 429 global_day for every IP
+ok 89 - sendChat: global daily cap → 429 global_day for every IP
+  ---
+  duration_ms: 1.847936
+  type: 'test'
+  ...
+# Subtest: chatTurn: the gate runs before the limiter; refused → challenge_required
+ok 90 - chatTurn: the gate runs before the limiter; refused → challenge_required
+  ---
+  duration_ms: 0.157304
+  type: 'test'
+  ...
+# Subtest: UI messages: solve the challenge, slow down, today's budget used up
+ok 91 - UI messages: solve the challenge, slow down, today's budget used up
+  ---
+  duration_ms: 0.255618
+  type: 'test'
+  ...
+# Subtest: \#35: the \#33 CHAT_ENABLED flag is gone; sendChat wires the request into the handler
+ok 92 - \#35: the \#33 CHAT_ENABLED flag is gone; sendChat wires the request into the handler
+  ---
+  duration_ms: 4.818663
+  type: 'test'
+  ...
+# Subtest: chatTurn: over the limit returns rate_limited without calling Mistral
+ok 93 - chatTurn: over the limit returns rate_limited without calling Mistral
+  ---
+  duration_ms: 0.163109
+  type: 'test'
+  ...
+# Subtest: chatTurn: a hung upstream returns BUSY within the timeout
+ok 94 - chatTurn: a hung upstream returns BUSY within the timeout
+  ---
+  duration_ms: 199.939194
+  type: 'test'
+  ...
+# Subtest: chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw
+ok 95 - chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw
+  ---
+  duration_ms: 1.100085
+  type: 'test'
+  ...
+# Subtest: chatTurn: Mistral request shape — global endpoint, mistral-small-latest, Bearer key, caps
+ok 96 - chatTurn: Mistral request shape — global endpoint, mistral-small-latest, Bearer key, caps
+  ---
+  duration_ms: 0.75046
+  type: 'test'
+  ...
+# Subtest: chatTurn (\#134, ADR 0021): a social scene pins the partner to its register; others unchanged
+ok 97 - chatTurn (\#134, ADR 0021): a social scene pins the partner to its register; others unchanged
+  ---
+  duration_ms: 3.09452
+  type: 'test'
+  ...
+# Subtest: chatTurn: a non-Mistral apiBase fails closed and never sends the Bearer key
+ok 98 - chatTurn: a non-Mistral apiBase fails closed and never sends the Bearer key
+  ---
+  duration_ms: 0.414545
+  type: 'test'
+  ...
+# Subtest: chatTurn: content as a blocks array (Mistral) is joined; non-text blocks ignored
+ok 99 - chatTurn: content as a blocks array (Mistral) is joined; non-text blocks ignored
+  ---
+  duration_ms: 0.389307
+  type: 'test'
+  ...
+# Subtest: sendChat: MISTRAL_API_BASE / MISTRAL_MODEL (plain vars) override endpoint and model
+ok 100 - sendChat: MISTRAL_API_BASE / MISTRAL_MODEL (plain vars) override endpoint and model
+  ---
+  duration_ms: 1.169976
+  type: 'test'
+  ...
+# Subtest: validator: known scene, at most 16 messages, 8000 chars in total
+ok 101 - validator: known scene, at most 16 messages, 8000 chars in total
+  ---
+  duration_ms: 4.121045
+  type: 'test'
+  ...
+# Subtest: client: explicit render (widget id, action chat), execute, reset after every request
+ok 102 - client: explicit render (widget id, action chat), execute, reset after every request
+  ---
+  duration_ms: 0.532833
+  type: 'test'
+  ...
+# Subtest: \#17: clientIp uses CF-Connecting-IP only; never X-Forwarded-For or x-real-ip
+ok 103 - \#17: clientIp uses CF-Connecting-IP only; never X-Forwarded-For or x-real-ip
+  ---
+  duration_ms: 0.116611
+  type: 'test'
+  ...
+# Subtest: S1: the session cookie is bound to the client IP (IPv4, or IPv6 /64)
+ok 104 - S1: the session cookie is bound to the client IP (IPv4, or IPv6 /64)
+  ---
+  duration_ms: 4.234995
+  type: 'test'
+  ...
+# Subtest: S3: sendChat signs with CHAT_SESSION_SECRET; missing or < 32 bytes → unavailable, nothing called
+ok 105 - S3: sendChat signs with CHAT_SESSION_SECRET; missing or < 32 bytes → unavailable, nothing called
+  ---
+  duration_ms: 1.841612
+  type: 'test'
+  ...
+# Subtest: S4: a turn refused by the burst limit or daily budget doesn't renew or spend the cookie
+ok 106 - S4: a turn refused by the burst limit or daily budget doesn't renew or spend the cookie
+  ---
+  duration_ms: 6.273792
+  type: 'test'
+  ...
+# Subtest: review validator (\#131): known scene, at least one user turn, 16 msgs / 2000-per-msg / 8000 chars
+ok 107 - review validator (\#131): known scene, at least one user turn, 16 msgs / 2000-per-msg / 8000 chars
+  ---
+  duration_ms: 0.898893
+  type: 'test'
+  ...
+# Subtest: reviewTurn (\#131): JSON-mode request (temp 0.2, max_tokens 600, transcript); validated reply
+ok 108 - reviewTurn (\#131): JSON-mode request (temp 0.2, max_tokens 600, transcript); validated reply
+  ---
+  duration_ms: 4.000289
+  type: 'test'
+  ...
+# Subtest: reviewTurn (\#134, ADR 0021): social scenes add a Register context line; other scenes don't
+ok 109 - reviewTurn (\#134, ADR 0021): social scenes add a Register context line; other scenes don't
+  ---
+  duration_ms: 0.344109
+  type: 'test'
+  ...
+# Subtest: reviewTurn (\#131): non-JSON, wrong shape, over-long fields → BAD_REPLY; upstream 500/network → BUSY; never throws
+ok 110 - reviewTurn (\#131): non-JSON, wrong shape, over-long fields → BAD_REPLY; upstream 500/network → BUSY; never throws
+  ---
+  duration_ms: 1.074294
+  type: 'test'
+  ...
+# Subtest: reviewTurn (\#131): at most MAX_CORRECTIONS entries come back
+ok 111 - reviewTurn (\#131): at most MAX_CORRECTIONS entries come back
+  ---
+  duration_ms: 0.408413
+  type: 'test'
+  ...
+# Subtest: reviewTurn (\#131): shared preamble — no key / bad base / unknown scene refuse before gate+limit; gate before limit before upstream
+ok 112 - reviewTurn (\#131): shared preamble — no key / bad base / unknown scene refuse before gate+limit; gate before limit before upstream
+  ---
+  duration_ms: 0.357864
+  type: 'test'
+  ...
+# Subtest: sendReview (\#131): missing token → 403 challenge_required, no limiter, no Mistral, no cookie
+ok 113 - sendReview (\#131): missing token → 403 challenge_required, no limiter, no Mistral, no cookie
+  ---
+  duration_ms: 0.446311
+  type: 'test'
+  ...
+# Subtest: sendReview (\#131): valid token → cookie set, corrections returned; later reviews ride the cookie
+ok 114 - sendReview (\#131): valid token → cookie set, corrections returned; later reviews ride the cookie
+  ---
+  duration_ms: 2.146429
+  type: 'test'
+  ...
+# Subtest: sendReview (\#131): the review is billed — burst refusal → 429 retry-after, no cookie, no Mistral
+ok 115 - sendReview (\#131): the review is billed — burst refusal → 429 retry-after, no cookie, no Mistral
+  ---
+  duration_ms: 4.375552
+  type: 'test'
+  ...
+# Subtest: sendReview (\#131): per-IP daily cap → 429 ip_day; another IP still passes
+ok 116 - sendReview (\#131): per-IP daily cap → 429 ip_day; another IP still passes
+  ---
+  duration_ms: 1.480255
+  type: 'test'
+  ...
+# Subtest: \#131: reviewScene is wired like sendChat — validator + handler, no auth; panel renders text only
+ok 117 - \#131: reviewScene is wired like sendChat — validator + handler, no auth; panel renders text only
+  ---
+  duration_ms: 0.279526
+  type: 'test'
+  ...
+# Subtest: \#132: corrections panel UI states + a11y (source level)
+ok 118 - \#132: corrections panel UI states + a11y (source level)
+  ---
+  duration_ms: 0.213478
+  type: 'test'
+  ...
+# Subtest: at least 6 items, announcements and dialogues, each with a question (\#256 AC1)
+ok 119 - at least 6 items, announcements and dialogues, each with a question (\#256 AC1)
+  ---
+  duration_ms: 0.666751
+  type: 'test'
+  ...
+# Subtest: the set is labelled as practice
+ok 120 - the set is labelled as practice
+  ---
+  duration_ms: 0.175215
+  type: 'test'
+  ...
+# Subtest: the route plays each item twice, gates after A2, and falls back to reading without a voice (\#256 AC2/AC4)
+ok 121 - the route plays each item twice, gates after A2, and falls back to reading without a voice (\#256 AC2/AC4)
+  ---
+  duration_ms: 0.288664
+  type: 'test'
+  ...
+# Subtest: the /ciple page links to the listening set
+ok 122 - the /ciple page links to the listening set
+  ---
+  duration_ms: 0.159008
+  type: 'test'
+  ...
+# Subtest: three CIPLE oral Scenes exist at A2, shaped like the exam parts (\#224 AC1)
+ok 123 - three CIPLE oral Scenes exist at A2, shaped like the exam parts (\#224 AC1)
+  ---
+  duration_ms: 1.020628
+  type: 'test'
+  ...
+# Subtest: the practice label renders on the /speak card and the scene page (\#224 AC3)
+ok 124 - the practice label renders on the /speak card and the scene page (\#224 AC3)
+  ---
+  duration_ms: 0.292408
+  type: 'test'
+  ...
+# Subtest: typed answering needs no new code: the composer and mic gate are unchanged (\#224 AC2)
+ok 125 - typed answering needs no new code: the composer and mic gate are unchanged (\#224 AC2)
+  ---
+  duration_ms: 0.231243
+  type: 'test'
+  ...
+# Subtest: the set is A2, 75 minutes, and labelled as practice (\#226)
+ok 126 - the set is A2, 75 minutes, and labelled as practice (\#226)
+  ---
+  duration_ms: 0.749709
+  type: 'test'
+  ...
+# Subtest: reading part: two notices + two short texts, all real A2 pieces
+ok 127 - reading part: two notices + two short texts, all real A2 pieces
+  ---
+  duration_ms: 0.251317
+  type: 'test'
+  ...
+# Subtest: writing part: exactly two task items, each with model + self-check
+ok 128 - writing part: exactly two task items, each with model + self-check
+  ---
+  duration_ms: 0.194675
+  type: 'test'
+  ...
+# Subtest: the set route gates on Level A2 and names the weaker part (\#226 AC1/AC3)
+ok 129 - the set route gates on Level A2 and names the weaker part (\#226 AC1/AC3)
+  ---
+  duration_ms: 0.306201
+  type: 'test'
+  ...
+# Subtest: Practice links to the set
+ok 130 - Practice links to the set
+  ---
+  duration_ms: 0.249409
+  type: 'test'
+  ...
+# Subtest: \#74: CI fails a build whose sw.js has a dev VERSION, empty PRECACHE or missing files
+ok 131 - \#74: CI fails a build whose sw.js has a dev VERSION, empty PRECACHE or missing files
+  ---
+  duration_ms: 0.999657
+  type: 'test'
+  ...
+# Subtest: \#17: default build is the Cloudflare Nitro build
+ok 132 - \#17: default build is the Cloudflare Nitro build
+  ---
+  duration_ms: 0.295877
+  type: 'test'
+  ...
+# Subtest: deploy scripts always target the staging environment
+ok 133 - deploy scripts always target the staging environment
+  ---
+  duration_ms: 0.398825
+  type: 'test'
+  ...
+# Subtest: root wrangler config: top level inert, staging and production envs
+ok 134 - root wrangler config: top level inert, staging and production envs
+  ---
+  duration_ms: 0.229133
+  type: 'test'
+  ...
+# Subtest: build:cf precaches the Cloudflare output and never migrates
+ok 135 - build:cf precaches the Cloudflare output and never migrates
+  ---
+  duration_ms: 0.155587
+  type: 'test'
+  ...
+# Subtest: \#52: job-level concurrency never cancels staging or production
+ok 136 - \#52: job-level concurrency never cancels staging or production
+  ---
+  duration_ms: 0.205615
+  type: 'test'
+  ...
+# Subtest: \#52: release build, then staging smoke, then production
+ok 137 - \#52: release build, then staging smoke, then production
+  ---
+  duration_ms: 0.274523
+  type: 'test'
+  ...
+# Subtest: ADR 0011: the release build bakes the Web Analytics token from an Actions variable, never a secret
+ok 138 - ADR 0011: the release build bakes the Web Analytics token from an Actions variable, never a secret
+  ---
+  duration_ms: 0.154732
+  type: 'test'
+  ...
+# Subtest: \#33: no D1 anywhere: no binding, no D1 steps, no provisioning
+ok 139 - \#33: no D1 anywhere: no binding, no D1 steps, no provisioning
+  ---
+  duration_ms: 0.343817
+  type: 'test'
+  ...
+# Subtest: no Postgres, Neon, Hyperdrive or DATABASE_URL left outside the ADRs
+ok 140 - no Postgres, Neon, Hyperdrive or DATABASE_URL left outside the ADRs
+  ---
+  duration_ms: 32.313498
+  type: 'test'
+  ...
+# Subtest: assets: explicit html and not-found handling, shell and worker headers
+ok 141 - assets: explicit html and not-found handling, shell and worker headers
+  ---
+  duration_ms: 0.286638
+  type: 'test'
+  ...
+# Subtest: \#28: _headers /* carries every static security header, same values as the Worker
+ok 142 - \#28: _headers /* carries every static security header, same values as the Worker
+  ---
+  duration_ms: 1.044161
+  type: 'test'
+  ...
+# Subtest: \#28: staging smoke checks the security headers and a nonce CSP
+ok 143 - \#28: staging smoke checks the security headers and a nonce CSP
+  ---
+  duration_ms: 0.142393
+  type: 'test'
+  ...
+# Subtest: \#31: header smoke retries HEAD+GET on / and /me, then fails loudly
+ok 144 - \#31: header smoke retries HEAD+GET on / and /me, then fails loudly
+  ---
+  duration_ms: 0.477933
+  type: 'test'
+  ...
+# Subtest: \#55: staging chat-gate smoke is release-only, between headers and summary
+ok 145 - \#55: staging chat-gate smoke is release-only, between headers and summary
+  ---
+  duration_ms: 60.45803
+  type: 'test'
+  ...
+# Subtest: \#55: chat-gate smoke against a stub
+ok 146 - \#55: chat-gate smoke against a stub
+  ---
+  duration_ms: 287.537055
+  type: 'test'
+  ...
+# Subtest: \#31: /api/health smoke fails with ::error:: when health never answers
+ok 147 - \#31: /api/health smoke fails with ::error:: when health never answers
+  ---
+  duration_ms: 0.172089
+  type: 'test'
+  ...
+# Subtest: deploy runs only after green CI for a push to main, on exactly that sha
+ok 148 - deploy runs only after green CI for a push to main, on exactly that sha
+  ---
+  duration_ms: 0.201236
+  type: 'test'
+  ...
+# Subtest: CI: PRs and pushes to main, job CI, no secrets, cancels superseded PR runs, never main
+ok 149 - CI: PRs and pushes to main, job CI, no secrets, cancels superseded PR runs, never main
+  ---
+  duration_ms: 0.378083
+  type: 'test'
+  ...
+# Subtest: CI audits production dependencies immediately after bun install
+ok 150 - CI audits production dependencies immediately after bun install
+  ---
+  duration_ms: 0.096988
+  type: 'test'
+  ...
+# Subtest: Node 22.23.4 is pinned: .nvmrc, engines, packageManager, both workflows
+ok 151 - Node 22.23.4 is pinned: .nvmrc, engines, packageManager, both workflows
+  ---
+  duration_ms: 0.672428
+  type: 'test'
+  ...
+# Subtest: tests never assign globalThis.navigator directly (getter-only since Node 21)
+ok 152 - tests never assign globalThis.navigator directly (getter-only since Node 21)
+  ---
+  duration_ms: 8.004777
+  type: 'test'
+  ...
+# Subtest: \#52: Cloudflare secrets only in wrangler steps of staging and production
+ok 153 - \#52: Cloudflare secrets only in wrangler steps of staging and production
+  ---
+  duration_ms: 0.90419
+  type: 'test'
+  ...
+# Subtest: health check curl has a per-request timeout
+ok 154 - health check curl has a per-request timeout
+  ---
+  duration_ms: 0.125651
+  type: 'test'
+  ...
+# Subtest: manual-run guard takes the newest CI check run, and a pending one blocks
+ok 155 - manual-run guard takes the newest CI check run, and a pending one blocks
+  ---
+  duration_ms: 29.403911
+  type: 'test'
+  ...
+# Subtest: \#35: CHAT_RATE and the ChatBudget DO binding for staging, one sqlite migration
+ok 156 - \#35: CHAT_RATE and the ChatBudget DO binding for staging, one sqlite migration
+  ---
+  duration_ms: 0.365946
+  type: 'test'
+  ...
+# Subtest: \#35: the Worker entry exports ChatBudget from a copy of chat-budget.mjs
+ok 157 - \#35: the Worker entry exports ChatBudget from a copy of chat-budget.mjs
+  ---
+  duration_ms: 2.67769
+  type: 'test'
+  ...
+# Subtest: \#35: the site key is committed (staging for build:cf, test key otherwise); no GitHub var
+ok 158 - \#35: the site key is committed (staging for build:cf, test key otherwise); no GitHub var
+  ---
+  duration_ms: 1.665614
+  type: 'test'
+  ...
+# Subtest: \#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never localhost
+ok 159 - \#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never localhost
+  ---
+  duration_ms: 93.770778
+  type: 'test'
+  ...
+# Subtest: \#8: [env.production] custom domain, stage, CHAT_RATE and DO; no D1, no auth
+ok 160 - \#8: [env.production] custom domain, stage, CHAT_RATE and DO; no D1, no auth
+  ---
+  duration_ms: 0.349786
+  type: 'test'
+  ...
+# Subtest: \#52: triggers, build guard, and no push or pull_request
+ok 161 - \#52: triggers, build guard, and no push or pull_request
+  ---
+  duration_ms: 0.198698
+  type: 'test'
+  ...
+# Subtest: \#52: every action is pinned to a 40-hex SHA
+ok 162 - \#52: every action is pinned to a 40-hex SHA
+  ---
+  duration_ms: 0.211557
+  type: 'test'
+  ...
+# Subtest: \#52: environments are staging, production, and none on build
+ok 163 - \#52: environments are staging, production, and none on build
+  ---
+  duration_ms: 0.238756
+  type: 'test'
+  ...
+# Subtest: \#52: staging needs build; production needs staging and build
+ok 164 - \#52: staging needs build; production needs staging and build
+  ---
+  duration_ms: 0.093655
+  type: 'test'
+  ...
+# Subtest: \#52: build:cf only in the release build, with BICA_BUILD_SHA
+ok 165 - \#52: build:cf only in the release build, with BICA_BUILD_SHA
+  ---
+  duration_ms: 0.172548
+  type: 'test'
+  ...
+# Subtest: \#52: tip of main is checked before each deploy and again after wrangler install
+ok 166 - \#52: tip of main is checked before each deploy and again after wrangler install
+  ---
+  duration_ms: 0.12111
+  type: 'test'
+  ...
+# Subtest: \#52: one bica-worker artifact, 30 days, digest checked in every job
+ok 167 - \#52: one bica-worker artifact, 30 days, digest checked in every job
+  ---
+  duration_ms: 0.30898
+  type: 'test'
+  ...
+# Subtest: \#52: wrangler comes from the lockfile; no npx or bunx wrangler deploy
+ok 168 - \#52: wrangler comes from the lockfile; no npx or bunx wrangler deploy
+  ---
+  duration_ms: 0.179912
+  type: 'test'
+  ...
+# Subtest: \#56 W-2: the lockfile wrangler install and version check fail closed
+ok 169 - \#56 W-2: the lockfile wrangler install and version check fail closed
+  ---
+  duration_ms: 0.368239
+  type: 'test'
+  ...
+# Subtest: \#56 W-2: the bun.lock wrangler read returns the installed version; the guard rejects empty
+ok 170 - \#56 W-2: the bun.lock wrangler read returns the installed version; the guard rejects empty
+  ---
+  duration_ms: 14.094775
+  type: 'test'
+  ...
+# Subtest: \#56 W-1: no dependency install scripts run (bunfig ignoreScripts, empty trustedDependencies)
+ok 171 - \#56 W-1: no dependency install scripts run (bunfig ignoreScripts, empty trustedDependencies)
+  ---
+  duration_ms: 0.18434
+  type: 'test'
+  ...
+# Subtest: \#52: artifact_run_id is an env var and never interpolated into a script
+ok 172 - \#52: artifact_run_id is an env var and never interpolated into a script
+  ---
+  duration_ms: 0.284847
+  type: 'test'
+  ...
+# Subtest: \#52/\#60: both jobs smoke health for their stage and the expected sha
+ok 173 - \#52/\#60: both jobs smoke health for their stage and the expected sha
+  ---
+  duration_ms: 0.111331
+  type: 'test'
+  ...
+# Subtest: \#73: version_metadata bound per env; staging smoke fails without the deployed version id
+ok 174 - \#73: version_metadata bound per env; staging smoke fails without the deployed version id
+  ---
+  duration_ms: 0.137545
+  type: 'test'
+  ...
+# Subtest: \#60: smoke-health.sh keeps the last body and reports it
+ok 175 - \#60: smoke-health.sh keeps the last body and reports it
+  ---
+  duration_ms: 0.111011
+  type: 'test'
+  ...
+# Subtest: \#60: smoke-health.sh behaviour
+ok 176 - \#60: smoke-health.sh behaviour
+  ---
+  duration_ms: 169.413683
+  type: 'test'
+  ...
+# Subtest: \#67 S-3: staging and production have no job-level if; the manual-run CI guard is fatal
+ok 177 - \#67 S-3: staging and production have no job-level if; the manual-run CI guard is fatal
+  ---
+  duration_ms: 0.301408
+  type: 'test'
+  ...
+# Subtest: \#52: production failure summary says do not re-run and names the rollback
+ok 178 - \#52: production failure summary says do not re-run and names the rollback
+  ---
+  duration_ms: 0.117969
+  type: 'test'
+  ...
+# Subtest: \#52: the old deploy workflows are gone
+ok 179 - \#52: the old deploy workflows are gone
+  ---
+  duration_ms: 20.361317
+  type: 'test'
+  ...
+# Subtest: \#17: docs: wrangler-only rollback, no Vercel fallback; env protection and token
+ok 180 - \#17: docs: wrangler-only rollback, no Vercel fallback; env protection and token
+  ---
+  duration_ms: 0.441895
+  type: 'test'
+  ...
+# Subtest: \#17: no Vercel leftovers in src, scripts, package.json, workflows or config
+ok 181 - \#17: no Vercel leftovers in src, scripts, package.json, workflows or config
+  ---
+  duration_ms: 4.170949
+  type: 'test'
+  ...
+# Subtest: prod smoke retries health and GET / ~60 s, tolerates DNS lag, then fails loudly
+ok 182 - prod smoke retries health and GET / ~60 s, tolerates DNS lag, then fails loudly
+  ---
+  duration_ms: 0.2639
+  type: 'test'
+  ...
+# Subtest: \#55: staging sets CSP_ENFORCE; production does not yet
+ok 183 - \#55: staging sets CSP_ENFORCE; production does not yet
+  ---
+  duration_ms: 0.147593
+  type: 'test'
+  ...
+# Subtest: \#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no public host
+ok 184 - \#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no public host
+  ---
+  duration_ms: 8.653399
+  type: 'test'
+  ...
+# Subtest: \#61: CI build:cf sets PUBLIC_HOSTNAME in a step env, nowhere else in ci.yml
+ok 185 - \#61: CI build:cf sets PUBLIC_HOSTNAME in a step env, nowhere else in ci.yml
+  ---
+  duration_ms: 0.17947
+  type: 'test'
+  ...
+# Subtest: \#8: CI dry-runs the production env without a token
+ok 186 - \#8: CI dry-runs the production env without a token
+  ---
+  duration_ms: 0.059514
+  type: 'test'
+  ...
+# Subtest: \#67 W-2: tip and digest guards fail with ::error:: and exit 1
+ok 187 - \#67 W-2: tip and digest guards fail with ::error:: and exit 1
+  ---
+  duration_ms: 0.588922
+  type: 'test'
+  ...
+# Subtest: \#67 W-2: checkouts pin the ref and do not persist credentials
+ok 188 - \#67 W-2: checkouts pin the ref and do not persist credentials
+  ---
+  duration_ms: 0.198626
+  type: 'test'
+  ...
+# Subtest: \#67 W-2: resolve-redeploy.sh failure behaviour
+ok 189 - \#67 W-2: resolve-redeploy.sh failure behaviour
+  ---
+  duration_ms: 180.23562
+  type: 'test'
+  ...
+# Subtest: every text-*/NN opacity class in src/ is covered by ALPHA_PAIRS
+ok 190 - every text-*/NN opacity class in src/ is covered by ALPHA_PAIRS
+  ---
+  duration_ms: 15.001363
+  type: 'test'
+  ...
+# Subtest: alpha() composites like the browser
+ok 191 - alpha() composites like the browser
+  ---
+  duration_ms: 0.195807
+  type: 'test'
+  ...
+# Subtest: contrast() matches WCAG reference values
+ok 192 - contrast() matches WCAG reference values
+  ---
+  duration_ms: 0.363218
+  type: 'test'
+  ...
+# Subtest: corner Cloud on accent cards is accent-fg, and text-muted fails 3:1 (\#158)
+ok 193 - corner Cloud on accent cards is accent-fg, and text-muted fails 3:1 (\#158)
+  ---
+  duration_ms: 0.460746
+  type: 'test'
+  ...
+# Subtest: light: fg on bg >= 4.5:1
+ok 194 - light: fg on bg >= 4.5:1
+  ---
+  duration_ms: 0.305176
+  type: 'test'
+  ...
+# Subtest: light: fg on surface >= 4.5:1
+ok 195 - light: fg on surface >= 4.5:1
+  ---
+  duration_ms: 0.126956
+  type: 'test'
+  ...
+# Subtest: light: fg on surface-2 >= 4.5:1
+ok 196 - light: fg on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.06888
+  type: 'test'
+  ...
+# Subtest: light: muted on bg >= 4.5:1
+ok 197 - light: muted on bg >= 4.5:1
+  ---
+  duration_ms: 0.054114
+  type: 'test'
+  ...
+# Subtest: light: muted on surface >= 4.5:1
+ok 198 - light: muted on surface >= 4.5:1
+  ---
+  duration_ms: 0.541057
+  type: 'test'
+  ...
+# Subtest: light: muted on surface-2 >= 4.5:1
+ok 199 - light: muted on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.265232
+  type: 'test'
+  ...
+# Subtest: light: subtle on bg >= 4.5:1
+ok 200 - light: subtle on bg >= 4.5:1
+  ---
+  duration_ms: 0.093132
+  type: 'test'
+  ...
+# Subtest: light: subtle on surface >= 4.5:1
+ok 201 - light: subtle on surface >= 4.5:1
+  ---
+  duration_ms: 0.052297
+  type: 'test'
+  ...
+# Subtest: light: subtle on surface-2 >= 4.5:1
+ok 202 - light: subtle on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.045882
+  type: 'test'
+  ...
+# Subtest: light: accent on bg >= 4.5:1
+ok 203 - light: accent on bg >= 4.5:1
+  ---
+  duration_ms: 0.03582
+  type: 'test'
+  ...
+# Subtest: light: accent on surface >= 4.5:1
+ok 204 - light: accent on surface >= 4.5:1
+  ---
+  duration_ms: 0.03277
+  type: 'test'
+  ...
+# Subtest: light: accent on surface-2 >= 4.5:1
+ok 205 - light: accent on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.030647
+  type: 'test'
+  ...
+# Subtest: light: success on bg >= 4.5:1
+ok 206 - light: success on bg >= 4.5:1
+  ---
+  duration_ms: 0.03301
+  type: 'test'
+  ...
+# Subtest: light: success on surface >= 4.5:1
+ok 207 - light: success on surface >= 4.5:1
+  ---
+  duration_ms: 0.031011
+  type: 'test'
+  ...
+# Subtest: light: success on surface-2 >= 4.5:1
+ok 208 - light: success on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.030708
+  type: 'test'
+  ...
+# Subtest: light: danger on bg >= 4.5:1
+ok 209 - light: danger on bg >= 4.5:1
+  ---
+  duration_ms: 0.031227
+  type: 'test'
+  ...
+# Subtest: light: danger on surface >= 4.5:1
+ok 210 - light: danger on surface >= 4.5:1
+  ---
+  duration_ms: 0.029673
+  type: 'test'
+  ...
+# Subtest: light: danger on surface-2 >= 4.5:1
+ok 211 - light: danger on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.02679
+  type: 'test'
+  ...
+# Subtest: light: warn on bg >= 4.5:1
+ok 212 - light: warn on bg >= 4.5:1
+  ---
+  duration_ms: 0.025805
+  type: 'test'
+  ...
+# Subtest: light: warn on surface >= 4.5:1
+ok 213 - light: warn on surface >= 4.5:1
+  ---
+  duration_ms: 0.347261
+  type: 'test'
+  ...
+# Subtest: light: warn on surface-2 >= 4.5:1
+ok 214 - light: warn on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.041158
+  type: 'test'
+  ...
+# Subtest: light: fg on soft >= 4.5:1
+ok 215 - light: fg on soft >= 4.5:1
+  ---
+  duration_ms: 0.027455
+  type: 'test'
+  ...
+# Subtest: light: muted on soft >= 4.5:1
+ok 216 - light: muted on soft >= 4.5:1
+  ---
+  duration_ms: 0.026804
+  type: 'test'
+  ...
+# Subtest: light: accent on soft >= 4.5:1
+ok 217 - light: accent on soft >= 4.5:1
+  ---
+  duration_ms: 0.026998
+  type: 'test'
+  ...
+# Subtest: light: accent-fg on accent >= 4.5:1
+ok 218 - light: accent-fg on accent >= 4.5:1
+  ---
+  duration_ms: 0.025423
+  type: 'test'
+  ...
+# Subtest: light: accent-fg on accent >= 3:1
+ok 219 - light: accent-fg on accent >= 3:1
+  ---
+  duration_ms: 0.024109
+  type: 'test'
+  ...
+# Subtest: light: accent-fg on tile >= 4.5:1
+ok 220 - light: accent-fg on tile >= 4.5:1
+  ---
+  duration_ms: 0.024056
+  type: 'test'
+  ...
+# Subtest: light: success-fg on success >= 4.5:1
+ok 221 - light: success-fg on success >= 4.5:1
+  ---
+  duration_ms: 0.024798
+  type: 'test'
+  ...
+# Subtest: light: danger-fg on danger >= 4.5:1
+ok 222 - light: danger-fg on danger >= 4.5:1
+  ---
+  duration_ms: 0.024332
+  type: 'test'
+  ...
+# Subtest: light: accent on bg >= 3:1
+ok 223 - light: accent on bg >= 3:1
+  ---
+  duration_ms: 0.041765
+  type: 'test'
+  ...
+# Subtest: light: accent on surface >= 3:1
+ok 224 - light: accent on surface >= 3:1
+  ---
+  duration_ms: 0.070629
+  type: 'test'
+  ...
+# Subtest: light: accent on surface-2 >= 3:1
+ok 225 - light: accent on surface-2 >= 3:1
+  ---
+  duration_ms: 0.031158
+  type: 'test'
+  ...
+# Subtest: light: tile on bg >= 3:1
+ok 226 - light: tile on bg >= 3:1
+  ---
+  duration_ms: 0.024903
+  type: 'test'
+  ...
+# Subtest: light: subtle on surface-2 >= 4.5:1
+ok 227 - light: subtle on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.026453
+  type: 'test'
+  ...
+# Subtest: light: subtle on bg >= 4.5:1
+ok 228 - light: subtle on bg >= 4.5:1
+  ---
+  duration_ms: 0.02454
+  type: 'test'
+  ...
+# Subtest: light: muted on bg >= 4.5:1
+ok 229 - light: muted on bg >= 4.5:1
+  ---
+  duration_ms: 0.063816
+  type: 'test'
+  ...
+# Subtest: light: accent-fg/80 on accent >= 4.5:1
+ok 230 - light: accent-fg/80 on accent >= 4.5:1
+  ---
+  duration_ms: 0.082317
+  type: 'test'
+  ...
+# Subtest: light: accent-fg/70 on accent >= 3:1
+ok 231 - light: accent-fg/70 on accent >= 3:1
+  ---
+  duration_ms: 0.031334
+  type: 'test'
+  ...
+# Subtest: light: tile/60 on bg >= 3:1
+ok 232 - light: tile/60 on bg >= 3:1
+  ---
+  duration_ms: 0.027466
+  type: 'test'
+  ...
+# Subtest: light: tile/60 on surface >= 3:1
+ok 233 - light: tile/60 on surface >= 3:1
+  ---
+  duration_ms: 0.029008
+  type: 'test'
+  ...
+# Subtest: light: tile/60 on surface-2 >= 3:1
+ok 234 - light: tile/60 on surface-2 >= 3:1
+  ---
+  duration_ms: 0.043691
+  type: 'test'
+  ...
+# Subtest: light: tile/60 on soft >= 3:1
+ok 235 - light: tile/60 on soft >= 3:1
+  ---
+  duration_ms: 0.026433
+  type: 'test'
+  ...
+# Subtest: light: accent-fg/60 on accent >= 3:1
+ok 236 - light: accent-fg/60 on accent >= 3:1
+  ---
+  duration_ms: 0.026857
+  type: 'test'
+  ...
+# Subtest: light: fg/60 on surface >= 3:1
+ok 237 - light: fg/60 on surface >= 3:1
+  ---
+  duration_ms: 0.029633
+  type: 'test'
+  ...
+# Subtest: dark: fg on bg >= 4.5:1
+ok 238 - dark: fg on bg >= 4.5:1
+  ---
+  duration_ms: 0.024793
+  type: 'test'
+  ...
+# Subtest: dark: fg on surface >= 4.5:1
+ok 239 - dark: fg on surface >= 4.5:1
+  ---
+  duration_ms: 0.023988
+  type: 'test'
+  ...
+# Subtest: dark: fg on surface-2 >= 4.5:1
+ok 240 - dark: fg on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.024117
+  type: 'test'
+  ...
+# Subtest: dark: muted on bg >= 4.5:1
+ok 241 - dark: muted on bg >= 4.5:1
+  ---
+  duration_ms: 0.02378
+  type: 'test'
+  ...
+# Subtest: dark: muted on surface >= 4.5:1
+ok 242 - dark: muted on surface >= 4.5:1
+  ---
+  duration_ms: 0.023765
+  type: 'test'
+  ...
+# Subtest: dark: muted on surface-2 >= 4.5:1
+ok 243 - dark: muted on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.023698
+  type: 'test'
+  ...
+# Subtest: dark: subtle on bg >= 4.5:1
+ok 244 - dark: subtle on bg >= 4.5:1
+  ---
+  duration_ms: 0.024158
+  type: 'test'
+  ...
+# Subtest: dark: subtle on surface >= 4.5:1
+ok 245 - dark: subtle on surface >= 4.5:1
+  ---
+  duration_ms: 0.024461
+  type: 'test'
+  ...
+# Subtest: dark: subtle on surface-2 >= 4.5:1
+ok 246 - dark: subtle on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.023107
+  type: 'test'
+  ...
+# Subtest: dark: accent on bg >= 4.5:1
+ok 247 - dark: accent on bg >= 4.5:1
+  ---
+  duration_ms: 0.02599
+  type: 'test'
+  ...
+# Subtest: dark: accent on surface >= 4.5:1
+ok 248 - dark: accent on surface >= 4.5:1
+  ---
+  duration_ms: 0.031363
+  type: 'test'
+  ...
+# Subtest: dark: accent on surface-2 >= 4.5:1
+ok 249 - dark: accent on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.029693
+  type: 'test'
+  ...
+# Subtest: dark: success on bg >= 4.5:1
+ok 250 - dark: success on bg >= 4.5:1
+  ---
+  duration_ms: 0.029391
+  type: 'test'
+  ...
+# Subtest: dark: success on surface >= 4.5:1
+ok 251 - dark: success on surface >= 4.5:1
+  ---
+  duration_ms: 0.030669
+  type: 'test'
+  ...
+# Subtest: dark: success on surface-2 >= 4.5:1
+ok 252 - dark: success on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.02945
+  type: 'test'
+  ...
+# Subtest: dark: danger on bg >= 4.5:1
+ok 253 - dark: danger on bg >= 4.5:1
+  ---
+  duration_ms: 0.029956
+  type: 'test'
+  ...
+# Subtest: dark: danger on surface >= 4.5:1
+ok 254 - dark: danger on surface >= 4.5:1
+  ---
+  duration_ms: 0.03105
+  type: 'test'
+  ...
+# Subtest: dark: danger on surface-2 >= 4.5:1
+ok 255 - dark: danger on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.030459
+  type: 'test'
+  ...
+# Subtest: dark: warn on bg >= 4.5:1
+ok 256 - dark: warn on bg >= 4.5:1
+  ---
+  duration_ms: 0.032082
+  type: 'test'
+  ...
+# Subtest: dark: warn on surface >= 4.5:1
+ok 257 - dark: warn on surface >= 4.5:1
+  ---
+  duration_ms: 0.031732
+  type: 'test'
+  ...
+# Subtest: dark: warn on surface-2 >= 4.5:1
+ok 258 - dark: warn on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.031352
+  type: 'test'
+  ...
+# Subtest: dark: fg on soft >= 4.5:1
+ok 259 - dark: fg on soft >= 4.5:1
+  ---
+  duration_ms: 0.03086
+  type: 'test'
+  ...
+# Subtest: dark: muted on soft >= 4.5:1
+ok 260 - dark: muted on soft >= 4.5:1
+  ---
+  duration_ms: 0.030196
+  type: 'test'
+  ...
+# Subtest: dark: accent on soft >= 4.5:1
+ok 261 - dark: accent on soft >= 4.5:1
+  ---
+  duration_ms: 0.031217
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg on accent >= 4.5:1
+ok 262 - dark: accent-fg on accent >= 4.5:1
+  ---
+  duration_ms: 0.029273
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg on accent >= 3:1
+ok 263 - dark: accent-fg on accent >= 3:1
+  ---
+  duration_ms: 0.028906
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg on tile >= 4.5:1
+ok 264 - dark: accent-fg on tile >= 4.5:1
+  ---
+  duration_ms: 0.028327
+  type: 'test'
+  ...
+# Subtest: dark: success-fg on success >= 4.5:1
+ok 265 - dark: success-fg on success >= 4.5:1
+  ---
+  duration_ms: 0.028757
+  type: 'test'
+  ...
+# Subtest: dark: danger-fg on danger >= 4.5:1
+ok 266 - dark: danger-fg on danger >= 4.5:1
+  ---
+  duration_ms: 0.028228
+  type: 'test'
+  ...
+# Subtest: dark: accent on bg >= 3:1
+ok 267 - dark: accent on bg >= 3:1
+  ---
+  duration_ms: 0.842421
+  type: 'test'
+  ...
+# Subtest: dark: accent on surface >= 3:1
+ok 268 - dark: accent on surface >= 3:1
+  ---
+  duration_ms: 0.06499
+  type: 'test'
+  ...
+# Subtest: dark: accent on surface-2 >= 3:1
+ok 269 - dark: accent on surface-2 >= 3:1
+  ---
+  duration_ms: 0.036065
+  type: 'test'
+  ...
+# Subtest: dark: tile on bg >= 3:1
+ok 270 - dark: tile on bg >= 3:1
+  ---
+  duration_ms: 0.101775
+  type: 'test'
+  ...
+# Subtest: dark: subtle on surface-2 >= 4.5:1
+ok 271 - dark: subtle on surface-2 >= 4.5:1
+  ---
+  duration_ms: 0.037712
+  type: 'test'
+  ...
+# Subtest: dark: subtle on bg >= 4.5:1
+ok 272 - dark: subtle on bg >= 4.5:1
+  ---
+  duration_ms: 0.031851
+  type: 'test'
+  ...
+# Subtest: dark: muted on bg >= 4.5:1
+ok 273 - dark: muted on bg >= 4.5:1
+  ---
+  duration_ms: 0.032913
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg/80 on accent >= 4.5:1
+ok 274 - dark: accent-fg/80 on accent >= 4.5:1
+  ---
+  duration_ms: 0.046058
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg/70 on accent >= 3:1
+ok 275 - dark: accent-fg/70 on accent >= 3:1
+  ---
+  duration_ms: 0.044637
+  type: 'test'
+  ...
+# Subtest: dark: tile/60 on bg >= 3:1
+ok 276 - dark: tile/60 on bg >= 3:1
+  ---
+  duration_ms: 0.035199
+  type: 'test'
+  ...
+# Subtest: dark: tile/60 on surface >= 3:1
+ok 277 - dark: tile/60 on surface >= 3:1
+  ---
+  duration_ms: 0.035002
+  type: 'test'
+  ...
+# Subtest: dark: tile/60 on surface-2 >= 3:1
+ok 278 - dark: tile/60 on surface-2 >= 3:1
+  ---
+  duration_ms: 0.031408
+  type: 'test'
+  ...
+# Subtest: dark: tile/60 on soft >= 3:1
+ok 279 - dark: tile/60 on soft >= 3:1
+  ---
+  duration_ms: 0.02987
+  type: 'test'
+  ...
+# Subtest: dark: accent-fg/60 on accent >= 3:1
+ok 280 - dark: accent-fg/60 on accent >= 3:1
+  ---
+  duration_ms: 0.030208
+  type: 'test'
+  ...
+# Subtest: dark: fg/60 on surface >= 3:1
+ok 281 - dark: fg/60 on surface >= 3:1
+  ---
+  duration_ms: 0.029795
+  type: 'test'
+  ...
+# Subtest: a small report is logged and answered 204
+ok 282 - a small report is logged and answered 204
+  ---
+  duration_ms: 17.867927
+  type: 'test'
+  ...
+# Subtest: only 20 reports per 60 s window are logged; the window resets
+ok 283 - only 20 reports per 60 s window are logged; the window resets
+  ---
+  duration_ms: 3.357187
+  type: 'test'
+  ...
+# Subtest: 413 when content-length is over 8 KB, without reading the body
+ok 284 - 413 when content-length is over 8 KB, without reading the body
+  ---
+  duration_ms: 0.533355
+  type: 'test'
+  ...
+# Subtest: 413 by streamed size: no/lying content-length, reading stops past 8 KB
+ok 285 - 413 by streamed size: no/lying content-length, reading stops past 8 KB
+  ---
+  duration_ms: 0.452064
+  type: 'test'
+  ...
+# Subtest: a body of exactly 8 KB is accepted
+ok 286 - a body of exactly 8 KB is accepted
+  ---
+  duration_ms: 0.297753
+  type: 'test'
+  ...
+# Subtest: 25 concurrent reports log exactly 20
+ok 287 - 25 concurrent reports log exactly 20
+  ---
+  duration_ms: 2.610802
+  type: 'test'
+  ...
+# Subtest: oversized streams do not consume a rate-limit slot
+ok 288 - oversized streams do not consume a rate-limit slot
+  ---
+  duration_ms: 4.040946
+  type: 'test'
+  ...
+# Subtest: readCapped cancels the reader once the stream passes 8 KB
+ok 289 - readCapped cancels the reader once the stream passes 8 KB
+  ---
+  duration_ms: 0.213623
+  type: 'test'
+  ...
+# Subtest: the window does not reset at exactly WINDOW_MS (`>` not `>=`)
+ok 290 - the window does not reset at exactly WINDOW_MS (`>` not `>=`)
+  ---
+  duration_ms: 1.285001
+  type: 'test'
+  ...
+# Subtest: the log line is cut to 2048 characters
+ok 291 - the log line is cut to 2048 characters
+  ---
+  duration_ms: 0.43186
+  type: 'test'
+  ...
+# Subtest: a full window answers 204 without reading the body
+ok 292 - a full window answers 204 without reading the body
+  ---
+  duration_ms: 1.350669
+  type: 'test'
+  ...
+# Subtest: bumpKind classifies updates
+ok 293 - bumpKind classifies updates
+  ---
+  duration_ms: 0.750566
+  type: 'test'
+  ...
+# Subtest: passes a clean project and ignores tables after the BOM
+ok 294 - passes a clean project and ignores tables after the BOM
+  ---
+  duration_ms: 55.716079
+  type: 'test'
+  ...
+# Subtest: fails a BOM row that differs from the lockfile
+ok 295 - fails a BOM row that differs from the lockfile
+  ---
+  duration_ms: 17.367848
+  type: 'test'
+  ...
+# Subtest: fails a pinned BOM row that is no longer locked, but not an unknown one
+ok 296 - fails a pinned BOM row that is no longer locked, but not an unknown one
+  ---
+  duration_ms: 18.025886
+  type: 'test'
+  ...
+# Subtest: fails missing integrity
+ok 297 - fails missing integrity
+  ---
+  duration_ms: 13.098746
+  type: 'test'
+  ...
+# Subtest: fails a non-default registry
+ok 298 - fails a non-default registry
+  ---
+  duration_ms: 12.271036
+  type: 'test'
+  ...
+# Subtest: fails an action pinned to a tag
+ok 299 - fails an action pinned to a tag
+  ---
+  duration_ms: 15.87801
+  type: 'test'
+  ...
+# Subtest: fails an action pinned without a version comment
+ok 300 - fails an action pinned without a version comment
+  ---
+  duration_ms: 13.856455
+  type: 'test'
+  ...
+# Subtest: fails a direct dependency missing from THIRD-PARTY.md
+ok 301 - fails a direct dependency missing from THIRD-PARTY.md
+  ---
+  duration_ms: 15.00016
+  type: 'test'
+  ...
+# Subtest: fails a direct dependency whose BOM version differs from the lockfile
+ok 302 - fails a direct dependency whose BOM version differs from the lockfile
+  ---
+  duration_ms: 14.820499
+  type: 'test'
+  ...
+# Subtest: fails when the lock root dependencies differ from package.json
+ok 303 - fails when the lock root dependencies differ from package.json
+  ---
+  duration_ms: 19.663482
+  type: 'test'
+  ...
+# Subtest: skips a latest that needs a newer Node and reports the newest Node 22 one
+ok 304 - skips a latest that needs a newer Node and reports the newest Node 22 one
+  ---
+  duration_ms: 32.249187
+  type: 'test'
+  ...
+# Subtest: reports a latest whose engines allow Node 22
+ok 305 - reports a latest whose engines allow Node 22
+  ---
+  duration_ms: 15.142806
+  type: 'test'
+  ...
+# Subtest: in-range updates warn by default and fail with --strict
+ok 306 - in-range updates warn by default and fail with --strict
+  ---
+  duration_ms: 42.550887
+  type: 'test'
+  ...
+# Subtest: fails when the install tool cannot run
+ok 307 - fails when the install tool cannot run
+  ---
+  duration_ms: 30.419078
+  type: 'test'
+  ...
+# Subtest: fails on a registry error
+ok 308 - fails on a registry error
+  ---
+  duration_ms: 18.225431
+  type: 'test'
+  ...
+# Subtest: fails on a registry timeout
+ok 309 - fails on a registry timeout
+  ---
+  duration_ms: 213.685258
+  type: 'test'
+  ...
+# Subtest: fails on a non-200 registry response
+ok 310 - fails on a non-200 registry response
+  ---
+  duration_ms: 17.689663
+  type: 'test'
+  ...
+# Subtest: fails when dist-tags.latest is missing
+ok 311 - fails when dist-tags.latest is missing
+  ---
+  duration_ms: 14.599494
+  type: 'test'
+  ...
+# Subtest: fails when bun.lock is missing
+ok 312 - fails when bun.lock is missing
+  ---
+  duration_ms: 8.782466
+  type: 'test'
+  ...
+# Subtest: fails when bun.lock is unparsable
+ok 313 - fails when bun.lock is unparsable
+  ---
+  duration_ms: 7.557377
+  type: 'test'
+  ...
+# Subtest: fails when lockfileVersion is not 2
+ok 314 - fails when lockfileVersion is not 2
+  ---
+  duration_ms: 7.199724
+  type: 'test'
+  ...
+# Subtest: fails when there are no package entries
+ok 315 - fails when there are no package entries
+  ---
+  duration_ms: 14.593498
+  type: 'test'
+  ...
+# Subtest: fails when there is no root workspace
+ok 316 - fails when there is no root workspace
+  ---
+  duration_ms: 13.321515
+  type: 'test'
+  ...
+# Subtest: fails when a non-empty dependency set gets zero registry answers
+ok 317 - fails when a non-empty dependency set gets zero registry answers
+  ---
+  duration_ms: 13.668001
+  type: 'test'
+  ...
+# Subtest: fails an override that is not applied
+ok 318 - fails an override that is not applied
+  ---
+  duration_ms: 14.839525
+  type: 'test'
+  ...
+# Subtest: fails an override missing from the lock
+ok 319 - fails an override missing from the lock
+  ---
+  duration_ms: 14.775992
+  type: 'test'
+  ...
+# Subtest: passes with no npm on PATH
+ok 320 - passes with no npm on PATH
+  ---
+  duration_ms: 16.185704
+  type: 'test'
+  ...
+# Subtest: run under this Node fails with "requires Bun"
+ok 321 - run under this Node fails with "requires Bun"
+  ---
+  duration_ms: 28.761667
+  type: 'test'
+  ...
+# Subtest: run under Node < 22 (no import.meta.main) fails with "requires Bun"
+ok 322 - run under Node < 22 (no import.meta.main) fails with "requires Bun" # SKIP no Node < 22 here
+  ---
+  duration_ms: 0.05074
+  type: 'test'
+  ...
+# Subtest: the entry guard runs main unless import.meta.main is exactly false
+ok 323 - the entry guard runs main unless import.meta.main is exactly false
+  ---
+  duration_ms: 0.138359
+  type: 'test'
+  ...
+# Subtest: gram-a1-enclise is the 4th A1 drill: 8 min, 7 questions of all four kinds
+ok 324 - gram-a1-enclise is the 4th A1 drill: 8 min, 7 questions of all four kinds
+  ---
+  duration_ms: 1.360349
+  type: 'test'
+  ...
+# Subtest: ptNote shape on the drills that carry one: non-empty pt/br/en, pt !== br
+ok 325 - ptNote shape on the drills that carry one: non-empty pt/br/en, pt !== br
+  ---
+  duration_ms: 0.148961
+  type: 'test'
+  ...
+# Subtest: the gram-a1-enclise ptNote shows the Brazilian order side by side
+ok 326 - the gram-a1-enclise ptNote shows the Brazilian order side by side
+  ---
+  duration_ms: 0.228168
+  type: 'test'
+  ...
+# Subtest: gram-a2-imperativo is the 4th A2 drill: 8 min, 7 questions of all four kinds
+ok 327 - gram-a2-imperativo is the 4th A2 drill: 8 min, 7 questions of all four kinds
+  ---
+  duration_ms: 0.157023
+  type: 'test'
+  ...
+# Subtest: gram-a2-imperativo covers affirmative + negative, tu / você / o senhor, dá-me vs dá-lhe
+ok 328 - gram-a2-imperativo covers affirmative + negative, tu / você / o senhor, dá-me vs dá-lhe
+  ---
+  duration_ms: 0.253278
+  type: 'test'
+  ...
+# Subtest: the gram-a2-imperativo ptNote shows the Brazilian proclise side by side
+ok 329 - the gram-a2-imperativo ptNote shows the Brazilian proclise side by side
+  ---
+  duration_ms: 0.13639
+  type: 'test'
+  ...
+# Subtest: gram-a2-comparativos is the 5th A2 drill: 8 min, 7 questions of all four kinds
+ok 330 - gram-a2-comparativos is the 5th A2 drill: 8 min, 7 questions of all four kinds
+  ---
+  duration_ms: 0.201441
+  type: 'test'
+  ...
+# Subtest: gram-a2-comparativos covers mais/menos … do que, o mais/o menos + adjective, and the irregulars
+ok 331 - gram-a2-comparativos covers mais/menos … do que, o mais/o menos + adjective, and the irregulars
+  ---
+  duration_ms: 0.278013
+  type: 'test'
+  ...
+# Subtest: the gram-a2-comparativos ptNote contrasts PT 'do que' with BR 'que'
+ok 332 - the gram-a2-comparativos ptNote contrasts PT 'do que' with BR 'que'
+  ---
+  duration_ms: 0.338083
+  type: 'test'
+  ...
+# Subtest: gram-a2-pronomes is the 6th A2 drill: 8 min, at least 8 questions of all four kinds (\#223)
+ok 333 - gram-a2-pronomes is the 6th A2 drill: 8 min, at least 8 questions of all four kinds (\#223)
+  ---
+  duration_ms: 0.387638
+  type: 'test'
+  ...
+# Subtest: gram-a2-pronomes covers o/a/os/as + lhe, énclise, -lo/-la after -r/-s/-z, -no/-na after a nasal (\#223)
+ok 334 - gram-a2-pronomes covers o/a/os/as + lhe, énclise, -lo/-la after -r/-s/-z, -no/-na after a nasal (\#223)
+  ---
+  duration_ms: 0.307847
+  type: 'test'
+  ...
+# Subtest: the gram-a2-pronomes ptNote contrasts PT compro-o with BR 'eu o compro' (\#223)
+ok 335 - the gram-a2-pronomes ptNote contrasts PT compro-o with BR 'eu o compro' (\#223)
+  ---
+  duration_ms: 0.127072
+  type: 'test'
+  ...
+# Subtest: gram-b1-perfeito-composto is the 4th B1 drill: 10 min, 7 questions of all four kinds
+ok 336 - gram-b1-perfeito-composto is the 4th B1 drill: 10 min, 7 questions of all four kinds
+  ---
+  duration_ms: 0.144807
+  type: 'test'
+  ...
+# Subtest: gram-b1-perfeito-composto covers ter + participle, the irregulars, and the composto-vs-simples contrast
+ok 337 - gram-b1-perfeito-composto covers ter + participle, the irregulars, and the composto-vs-simples contrast
+  ---
+  duration_ms: 0.241723
+  type: 'test'
+  ...
+# Subtest: the gram-b1-perfeito-composto ptNote contrasts PT 'tenho …' with BR simple pretérito
+ok 338 - the gram-b1-perfeito-composto ptNote contrasts PT 'tenho …' with BR simple pretérito
+  ---
+  duration_ms: 0.144529
+  type: 'test'
+  ...
+# Subtest: gram-b1-passiva is the 5th B1 drill: 10 min, 7 questions of all four kinds
+ok 339 - gram-b1-passiva is the 5th B1 drill: 10 min, 7 questions of all four kinds
+  ---
+  duration_ms: 0.13967
+  type: 'test'
+  ...
+# Subtest: gram-b1-passiva covers ser + participle agreement, the por agent, and the dizem que contrast
+ok 340 - gram-b1-passiva covers ser + participle agreement, the por agent, and the dizem que contrast
+  ---
+  duration_ms: 0.231599
+  type: 'test'
+  ...
+# Subtest: the gram-b1-passiva ptNote contrasts the PT analytic passive with BR active / se-passive
+ok 341 - the gram-b1-passiva ptNote contrasts the PT analytic passive with BR active / se-passive
+  ---
+  duration_ms: 0.125475
+  type: 'test'
+  ...
+# Subtest: grammar/$id.tsx renders <PortugalNote> only under drill.ptNote, after the examples list
+ok 342 - grammar/$id.tsx renders <PortugalNote> only under drill.ptNote, after the examples list
+  ---
+  duration_ms: 0.131717
+  type: 'test'
+  ...
+# Subtest: portugal-note.tsx keeps exactly one SpeakButton, on note.pt
+ok 343 - portugal-note.tsx keeps exactly one SpeakButton, on note.pt
+  ---
+  duration_ms: 0.147913
+  type: 'test'
+  ...
+# Subtest: every level keeps at least three drills
+ok 344 - every level keeps at least three drills
+  ---
+  duration_ms: 0.080089
+  type: 'test'
+  ...
+# Subtest: the old 'three on every level' phrasing is gone from the three copy sites
+ok 345 - the old 'three on every level' phrasing is gone from the three copy sites
+  ---
+  duration_ms: 0.288655
+  type: 'test'
+  ...
+# Subtest: gram-a2-mais-que-perfeito is the 7th A2 drill: 8 min, at least 8 questions of all four kinds (\#230)
+ok 346 - gram-a2-mais-que-perfeito is the 7th A2 drill: 8 min, at least 8 questions of all four kinds (\#230)
+  ---
+  duration_ms: 0.165939
+  type: 'test'
+  ...
+# Subtest: gram-a2-mais-que-perfeito covers ter (imperfeito) + participle set against the pretérito perfeito (\#230)
+ok 347 - gram-a2-mais-que-perfeito covers ter (imperfeito) + participle set against the pretérito perfeito (\#230)
+  ---
+  duration_ms: 0.583005
+  type: 'test'
+  ...
+# Subtest: the gram-a2-mais-que-perfeito ptNote contrasts PT 'tinha saído' with the BR simple pretérito (\#230)
+ok 348 - the gram-a2-mais-que-perfeito ptNote contrasts PT 'tinha saído' with the BR simple pretérito (\#230)
+  ---
+  duration_ms: 0.169019
+  type: 'test'
+  ...
+# Subtest: gram-a2-indefinidos is the 8th A2 drill: 8 min, at least 8 questions of all four kinds (\#231)
+ok 349 - gram-a2-indefinidos is the 8th A2 drill: 8 min, at least 8 questions of all four kinds (\#231)
+  ---
+  duration_ms: 0.153916
+  type: 'test'
+  ...
+# Subtest: gram-a2-indefinidos covers alguém/ninguém, algum/nenhum, tudo/nada and the double negative (\#231)
+ok 350 - gram-a2-indefinidos covers alguém/ninguém, algum/nenhum, tudo/nada and the double negative (\#231)
+  ---
+  duration_ms: 0.208463
+  type: 'test'
+  ...
+# Subtest: gram-b1-discurso is the 6th B1 drill: 10 min, at least 8 questions of all four kinds incl. type (\#232)
+ok 351 - gram-b1-discurso is the 6th B1 drill: 10 min, at least 8 questions of all four kinds incl. type (\#232)
+  ---
+  duration_ms: 0.192944
+  type: 'test'
+  ...
+# Subtest: gram-b1-discurso covers tense/person shifts after disse que, perguntou se and pediu que (\#232)
+ok 352 - gram-b1-discurso covers tense/person shifts after disse que, perguntou se and pediu que (\#232)
+  ---
+  duration_ms: 0.203657
+  type: 'test'
+  ...
+# Subtest: gram-b1-conjuntivo-conjuncoes is the 7th B1 drill: 10 min, 8 questions of all four kinds (\#233)
+ok 353 - gram-b1-conjuntivo-conjuncoes is the 7th B1 drill: 10 min, 8 questions of all four kinds (\#233)
+  ---
+  duration_ms: 0.153682
+  type: 'test'
+  ...
+# Subtest: gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and indefinite relatives, and says conjuntivo (ADR 0026, \#233)
+ok 354 - gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and indefinite relatives, and says conjuntivo (ADR 0026, \#233)
+  ---
+  duration_ms: 0.306431
+  type: 'test'
+  ...
+# Subtest: gram-a1-demonstrativos is the 5th A1 drill: 8 min, at least 8 questions of all four kinds (\#234)
+ok 355 - gram-a1-demonstrativos is the 5th A1 drill: 8 min, at least 8 questions of all four kinds (\#234)
+  ---
+  duration_ms: 0.143146
+  type: 'test'
+  ...
+# Subtest: gram-a1-demonstrativos covers the three-way distance, the neutrals and the em/de contractions (\#234)
+ok 356 - gram-a1-demonstrativos covers the three-way distance, the neutrals and the em/de contractions (\#234)
+  ---
+  duration_ms: 0.243882
+  type: 'test'
+  ...
+# Subtest: the gram-a1-demonstrativos ptNote contrasts the PT three-way split with BR 'esse' for near (\#234)
+ok 357 - the gram-a1-demonstrativos ptNote contrasts the PT three-way split with BR 'esse' for near (\#234)
+  ---
+  duration_ms: 0.127289
+  type: 'test'
+  ...
+# Subtest: gram-b1-diminutivos is the 8th B1 drill: 10 min, at least 8 questions of all four kinds (\#241)
+ok 358 - gram-b1-diminutivos is the 8th B1 drill: 10 min, at least 8 questions of all four kinds (\#241)
+  ---
+  duration_ms: 0.143068
+  type: 'test'
+  ...
+# Subtest: gram-b1-diminutivos covers -inho/-zinho, -ito, -íssimo and muito (\#241)
+ok 359 - gram-b1-diminutivos covers -inho/-zinho, -ito, -íssimo and muito (\#241)
+  ---
+  duration_ms: 0.253465
+  type: 'test'
+  ...
+# Subtest: the gram-b1-diminutivos ptNote notes how often diminutives are used in Portugal (\#241)
+ok 360 - the gram-b1-diminutivos ptNote notes how often diminutives are used in Portugal (\#241)
+  ---
+  duration_ms: 0.170536
+  type: 'test'
+  ...
+# Subtest: gram-b2-se-tivesse is the 4th B2 drill: 10 min, at least 8 questions of all four kinds (\#245)
+ok 361 - gram-b2-se-tivesse is the 4th B2 drill: 10 min, at least 8 questions of all four kinds (\#245)
+  ---
+  duration_ms: 0.172486
+  type: 'test'
+  ...
+# Subtest: gram-b2-se-tivesse covers se + imperfeito do conjuntivo + condicional and quem me dera (\#245)
+ok 362 - gram-b2-se-tivesse covers se + imperfeito do conjuntivo + condicional and quem me dera (\#245)
+  ---
+  duration_ms: 0.273847
+  type: 'test'
+  ...
+# Subtest: gram-b2-mesoclase is the 5th B2 drill: 10 min, at least 8 questions of all four kinds (\#246)
+ok 363 - gram-b2-mesoclase is the 5th B2 drill: 10 min, at least 8 questions of all four kinds (\#246)
+  ---
+  duration_ms: 0.144363
+  type: 'test'
+  ...
+# Subtest: gram-b2-mesoclase covers mesóclise, dou-lho and the lho/lha/mo/to pairs, recognition before production (\#246)
+ok 364 - gram-b2-mesoclase covers mesóclise, dou-lho and the lho/lha/mo/to pairs, recognition before production (\#246)
+  ---
+  duration_ms: 0.262162
+  type: 'test'
+  ...
+# Subtest: gram-b2-gerundio is the 6th B2 drill: 10 min, at least 8 questions of all four kinds (\#247)
+ok 365 - gram-b2-gerundio is the 6th B2 drill: 10 min, at least 8 questions of all four kinds (\#247)
+  ---
+  duration_ms: 0.129024
+  type: 'test'
+  ...
+# Subtest: gram-b2-gerundio covers the adverbial gerúndio, ir + gerúndio and the estar a contrast (\#247)
+ok 366 - gram-b2-gerundio covers the adverbial gerúndio, ir + gerúndio and the estar a contrast (\#247)
+  ---
+  duration_ms: 0.186291
+  type: 'test'
+  ...
+# Subtest: the gram-b2-gerundio ptNote contrasts the PT plain gerúndio with BR estar + gerúndio (\#247)
+ok 367 - the gram-b2-gerundio ptNote contrasts the PT plain gerúndio with BR estar + gerúndio (\#247)
+  ---
+  duration_ms: 0.151859
+  type: 'test'
+  ...
+# Subtest: gram-b2-condicional-composto is the 7th B2 drill: 10 min, at least 8 questions of all four kinds (\#248)
+ok 368 - gram-b2-condicional-composto is the 7th B2 drill: 10 min, at least 8 questions of all four kinds (\#248)
+  ---
+  duration_ms: 0.179277
+  type: 'test'
+  ...
+# Subtest: gram-b2-condicional-composto covers the counterfactual se + tivesse + particípio paired with teria + particípio (\#248)
+ok 369 - gram-b2-condicional-composto covers the counterfactual se + tivesse + particípio paired with teria + particípio (\#248)
+  ---
+  duration_ms: 0.27457
+  type: 'test'
+  ...
+# Subtest: gram-c1-tempos-compostos is the 4th C1 drill: 10 min, at least 8 questions of all four kinds (\#249)
+ok 370 - gram-c1-tempos-compostos is the 4th C1 drill: 10 min, at least 8 questions of all four kinds (\#249)
+  ---
+  duration_ms: 0.140721
+  type: 'test'
+  ...
+# Subtest: gram-c1-tempos-compostos covers the perfeito composto do conjuntivo, the futuro composto and conjecture (\#249)
+ok 371 - gram-c1-tempos-compostos covers the perfeito composto do conjuntivo, the futuro composto and conjecture (\#249)
+  ---
+  duration_ms: 0.225485
+  type: 'test'
+  ...
+# Subtest: /: security headers and a nonce CSP matching every script
+ok 372 - /: security headers and a nonce CSP matching every script # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.66251
+  type: 'test'
+  ...
+# Subtest: /me: security headers and a nonce CSP matching every script
+ok 373 - /me: security headers and a nonce CSP matching every script # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.079159
+  type: 'test'
+  ...
+# Subtest: /practice: security headers and a nonce CSP matching every script
+ok 374 - /practice: security headers and a nonce CSP matching every script # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.061348
+  type: 'test'
+  ...
+# Subtest: HEAD /: same security headers and nonce CSP as GET
+ok 375 - HEAD /: same security headers and nonce CSP as GET # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.066266
+  type: 'test'
+  ...
+# Subtest: HEAD /me: same security headers and nonce CSP as GET
+ok 376 - HEAD /me: same security headers and nonce CSP as GET # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.129805
+  type: 'test'
+  ...
+# Subtest: / renders the home page, not the Not Found fallback; unknown paths 404
+ok 377 - / renders the home page, not the Not Found fallback; unknown paths 404 # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.053789
+  type: 'test'
+  ...
+# Subtest: each response gets a fresh nonce
+ok 378 - each response gets a fresh nonce # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.096884
+  type: 'test'
+  ...
+# Subtest: \#55: production stays Report-Only
+ok 379 - \#55: production stays Report-Only # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.154514
+  type: 'test'
+  ...
+# Subtest: static assets get the _headers security headers
+ok 380 - static assets get the _headers security headers # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.22755
+  type: 'test'
+  ...
+# Subtest: \#51: one build serves both public hosts; health sha matches the injected id
+ok 381 - \#51: one build serves both public hosts; health sha matches the injected id # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.168073
+  type: 'test'
+  ...
+# Subtest: \#62: document share tags survive and stay on this stage's host
+ok 382 - \#62: document share tags survive and stay on this stage's host # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.056414
+  type: 'test'
+  ...
+# Subtest: \#51 W-1: the precached shell bakes no public host
+ok 383 - \#51 W-1: the precached shell bakes no public host # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.047435
+  type: 'test'
+  ...
+# Subtest: the static manifest is served at /manifest.webmanifest and named Bica
+ok 384 - the static manifest is served at /manifest.webmanifest and named Bica # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.043344
+  type: 'test'
+  ...
+# Subtest: GET / serves both theme-color metas and no black one
+ok 385 - GET / serves both theme-color metas and no black one # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.04368
+  type: 'test'
+  ...
+# Subtest: \#33: /login and /api/auth/* are 404 (GET and POST); / has no Sign in
+ok 386 - \#33: /login and /api/auth/* are 404 (GET and POST); / has no Sign in # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.045758
+  type: 'test'
+  ...
+# Subtest: \#33: the CSP names no auth broker; COOP is plain same-origin
+ok 387 - \#33: the CSP names no auth broker; COOP is plain same-origin # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.041624
+  type: 'test'
+  ...
+# Subtest: \#35: sendChat without a Turnstile token or cookie → 403; bad tokens 403; bad bodies 400
+ok 388 - \#35: sendChat without a Turnstile token or cookie → 403; bad tokens 403; bad bodies 400 # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.041792
+  type: 'test'
+  ...
+# Subtest: \#132: reviewScene is gated like sendChat — no token/cookie → 403 challenge_required, forged cookie 403, no data 400
+ok 389 - \#132: reviewScene is gated like sendChat — no token/cookie → 403 challenge_required, forged cookie 403, no data 400 # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.233465
+  type: 'test'
+  ...
+# Subtest: \#35 + ADR 0011: the CSP allows Turnstile and the two Web Analytics hosts, no other third party
+ok 390 - \#35 + ADR 0011: the CSP allows Turnstile and the two Web Analytics hosts, no other third party # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.043084
+  type: 'test'
+  ...
+# Subtest: \#55: unsupported methods are 405; GET, HEAD and POST stay
+ok 391 - \#55: unsupported methods are 405; GET, HEAD and POST stay # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.041279
+  type: 'test'
+  ...
+# Subtest: CSP reports are accepted with 204
+ok 392 - CSP reports are accepted with 204 # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.04019
+  type: 'test'
+  ...
+# Subtest: CSP reports over 8 KB get 413
+ok 393 - CSP reports over 8 KB get 413 # SKIP set BICA_BUILT=1 after bun run build:cf
+  ---
+  duration_ms: 0.046255
+  type: 'test'
+  ...
+# Subtest: staging and production are the only accepted stages
+ok 394 - staging and production are the only accepted stages
+  ---
+  duration_ms: 0.970901
+  type: 'test'
+  ...
+# Subtest: a 200 with no sha defaults to dev; 503 never includes sha
+ok 395 - a 200 with no sha defaults to dev; 503 never includes sha
+  ---
+  duration_ms: 0.236953
+  type: 'test'
+  ...
+# Subtest: \#73: the 200 carries the CF_VERSION_METADATA id, defaulting to dev; 503 never includes it
+ok 396 - \#73: the 200 carries the CF_VERSION_METADATA id, defaulting to dev; 503 never includes it
+  ---
+  duration_ms: 0.175231
+  type: 'test'
+  ...
+# Subtest: missing, blank, and unknown values fail closed
+ok 397 - missing, blank, and unknown values fail closed
+  ---
+  duration_ms: 0.161092
+  type: 'test'
+  ...
+# Subtest: worker env wins over process.env
+ok 398 - worker env wins over process.env
+  ---
+  duration_ms: 0.112031
+  type: 'test'
+  ...
+# Subtest: health route does not touch auth or the database
+ok 399 - health route does not touch auth or the database
+  ---
+  duration_ms: 0.24378
+  type: 'test'
+  ...
+# Subtest: \#55: unsupported methods are 405 via one helper
+ok 400 - \#55: unsupported methods are 405 via one helper
+  ---
+  duration_ms: 15.183675
+  type: 'test'
+  ...
+# Subtest: composer input can shrink (min-w-0 flex-1) so Send stays in the row
+ok 401 - composer input can shrink (min-w-0 flex-1) so Send stays in the row
+  ---
+  duration_ms: 0.856893
+  type: 'test'
+  ...
+# Subtest: Finish scene is aria-disabled without a learner line and not native-disabled for that case
+ok 402 - Finish scene is aria-disabled without a learner line and not native-disabled for that case
+  ---
+  duration_ms: 6.124913
+  type: 'test'
+  ...
+# Subtest: Start at X navigates home after setFloor, and keeps the announcement
+ok 403 - Start at X navigates home after setFloor, and keeps the announcement
+  ---
+  duration_ms: 0.196055
+  type: 'test'
+  ...
+# Subtest: bands 1–4 end on Next band and the last band on See results
+ok 404 - bands 1–4 end on Next band and the last band on See results
+  ---
+  duration_ms: 0.488437
+  type: 'test'
+  ...
+# Subtest: level buttons expose aria-pressed
+ok 405 - level buttons expose aria-pressed
+  ---
+  duration_ms: 0.764372
+  type: 'test'
+  ...
+# Subtest: Today's level toggle exposes aria-expanded and aria-controls
+ok 406 - Today's level toggle exposes aria-expanded and aria-controls
+  ---
+  duration_ms: 0.188389
+  type: 'test'
+  ...
+# Subtest: a2-q2 uses a, not à, before Belém
+ok 407 - a2-q2 uses a, not à, before Belém
+  ---
+  duration_ms: 3.265632
+  type: 'test'
+  ...
+# Subtest: \#236: a1-parabens — A1, unitId a1-city, appended at order 13, 12 min, skill speak, image exists
+ok 408 - \#236: a1-parabens — A1, unitId a1-city, appended at order 13, 12 min, skill speak, image exists
+  ---
+  duration_ms: 0.700062
+  type: 'test'
+  ...
+# Subtest: \#236: vocab section feeds Palavras — >=8 items and catalogVocab rows carry lessonId a1-parabens
+ok 409 - \#236: vocab section feeds Palavras — >=8 items and catalogVocab rows carry lessonId a1-parabens
+  ---
+  duration_ms: 0.822169
+  type: 'test'
+  ...
+# Subtest: \#236: quiz — 7 questions, only the four existing kinds, explain/speak/accept invariants
+ok 410 - \#236: quiz — 7 questions, only the four existing kinds, explain/speak/accept invariants
+  ---
+  duration_ms: 0.528555
+  type: 'test'
+  ...
+# Subtest: \#236: coverage — wishes, invitations and the Portugal customs note across the whole lesson
+ok 411 - \#236: coverage — wishes, invitations and the Portugal customs note across the whole lesson
+  ---
+  duration_ms: 0.459949
+  type: 'test'
+  ...
+# Subtest: \#236: the culture section carries the Portugal customs note (bolo-rei on Dia de Reis)
+ok 412 - \#236: the culture section carries the Portugal customs note (bolo-rei on Dia de Reis)
+  ---
+  duration_ms: 0.149478
+  type: 'test'
+  ...
+# Subtest: \#236: the ptNote carries the Bom Ano Novo / Feliz Ano Novo contrast
+ok 413 - \#236: the ptNote carries the Bom Ano Novo / Feliz Ano Novo contrast
+  ---
+  duration_ms: 0.194845
+  type: 'test'
+  ...
+# Subtest: \#235: a1-rotina — A1, unitId a1-city, appended at order 12, 12 min, skill mix, image exists
+ok 414 - \#235: a1-rotina — A1, unitId a1-city, appended at order 12, 12 min, skill mix, image exists
+  ---
+  duration_ms: 0.625103
+  type: 'test'
+  ...
+# Subtest: \#235: vocab section feeds Palavras — >=8 items and catalogVocab rows carry lessonId a1-rotina
+ok 415 - \#235: vocab section feeds Palavras — >=8 items and catalogVocab rows carry lessonId a1-rotina
+  ---
+  duration_ms: 0.705274
+  type: 'test'
+  ...
+# Subtest: \#235: the grammar section links the énclise drill gram-a1-enclise
+ok 416 - \#235: the grammar section links the énclise drill gram-a1-enclise
+  ---
+  duration_ms: 0.159125
+  type: 'test'
+  ...
+# Subtest: \#235: quiz — 7 questions, only the four existing kinds, explain/speak/accept invariants
+ok 417 - \#235: quiz — 7 questions, only the four existing kinds, explain/speak/accept invariants
+  ---
+  duration_ms: 0.513744
+  type: 'test'
+  ...
+# Subtest: \#235: coverage — daily verbs, times of day and frequency words across the whole lesson
+ok 418 - \#235: coverage — daily verbs, times of day and frequency words across the whole lesson
+  ---
+  duration_ms: 5.017051
+  type: 'test'
+  ...
+# Subtest: \#235: the ptNote carries the énclise contrast (deito-me vs eu me deito)
+ok 419 - \#235: the ptNote carries the énclise contrast (deito-me vs eu me deito)
+  ---
+  duration_ms: 0.214907
+  type: 'test'
+  ...
+# Subtest: \#179: the b1-work unit exists at B1, placed after b1-nuance, with a precached image
+ok 420 - \#179: the b1-work unit exists at B1, placed after b1-nuance, with a precached image
+  ---
+  duration_ms: 0.623724
+  type: 'test'
+  ...
+# Subtest: \#179: b1-trabalho-serio — B1, unitId b1-work, order 1, 15 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+ok 421 - \#179: b1-trabalho-serio — B1, unitId b1-work, order 1, 15 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.97594
+  type: 'test'
+  ...
+# Subtest: \#179: the ptNote carries the formal-email contrast (Exmo. Senhor / cumprimentos vs Prezado / Atenciosamente)
+ok 422 - \#179: the ptNote carries the formal-email contrast (Exmo. Senhor / cumprimentos vs Prezado / Atenciosamente)
+  ---
+  duration_ms: 0.207806
+  type: 'test'
+  ...
+# Subtest: a guest lesson completion persists locally, with no server call, and survives a reload
+ok 423 - a guest lesson completion persists locally, with no server call, and survives a reload
+  ---
+  duration_ms: 14.778323
+  type: 'test'
+  ...
+# Subtest: review, streak and floor persist locally too; nothing sync-related is stored
+ok 424 - review, streak and floor persist locally too; nothing sync-related is stored
+  ---
+  duration_ms: 2.11521
+  type: 'test'
+  ...
+# Subtest: getItem throws on load: hydrated stays false and hydrationFailed is set
+ok 425 - getItem throws on load: hydrated stays false and hydrationFailed is set
+  ---
+  duration_ms: 11.143919
+  type: 'test'
+  ...
+# Subtest: mergeRemote: floor by recency, a tie keeps local, rank max only when undated
+ok 426 - mergeRemote: floor by recency, a tie keeps local, rank max only when undated
+  ---
+  duration_ms: 1.412351
+  type: 'test'
+  ...
+# Subtest: mergeRemote: cards never roll back, best lesson score wins, streak follows the later day
+ok 427 - mergeRemote: cards never roll back, best lesson score wins, streak follows the later day
+  ---
+  duration_ms: 1.299388
+  type: 'test'
+  ...
+# Subtest: \#33 acceptance: no auth leftovers in src, server, scripts, docs or .github (ADR note only)
+ok 428 - \#33 acceptance: no auth leftovers in src, server, scripts, docs or .github (ADR note only)
+  ---
+  duration_ms: 20.996683
+  type: 'test'
+  ...
+# Subtest: \#33: the auth, sync and D1 modules and routes are gone, and nothing imports them
+ok 429 - \#33: the auth, sync and D1 modules and routes are gone, and nothing imports them
+  ---
+  duration_ms: 9.056923
+  type: 'test'
+  ...
+# Subtest: \#33: no Sign in UI: header, /me and the speak pages
+ok 430 - \#33: no Sign in UI: header, /me and the speak pages
+  ---
+  duration_ms: 0.319816
+  type: 'test'
+  ...
+# Subtest: passes v22.23.4 with --exact
+ok 431 - passes v22.23.4 with --exact
+  ---
+  duration_ms: 1.116184
+  type: 'test'
+  ...
+# Subtest: passes a newer 22.x patch without --exact and notes it
+ok 432 - passes a newer 22.x patch without --exact and notes it
+  ---
+  duration_ms: 0.246666
+  type: 'test'
+  ...
+# Subtest: fails below the floor
+ok 433 - fails below the floor
+  ---
+  duration_ms: 0.093906
+  type: 'test'
+  ...
+# Subtest: fails a wrong major
+ok 434 - fails a wrong major
+  ---
+  duration_ms: 0.08525
+  type: 'test'
+  ...
+# Subtest: fails when Bun stands in for node
+ok 435 - fails when Bun stands in for node
+  ---
+  duration_ms: 0.08844
+  type: 'test'
+  ...
+# Subtest: fails an unreadable process.version
+ok 436 - fails an unreadable process.version
+  ---
+  duration_ms: 0.099016
+  type: 'test'
+  ...
+# Subtest: fails when .nvmrc is missing or not X.Y.Z
+ok 437 - fails when .nvmrc is missing or not X.Y.Z
+  ---
+  duration_ms: 0.155728
+  type: 'test'
+  ...
+# Subtest: fails when engines.node disagrees with .nvmrc
+ok 438 - fails when engines.node disagrees with .nvmrc
+  ---
+  duration_ms: 0.116809
+  type: 'test'
+  ...
+# Subtest: fails --exact when the patch is newer
+ok 439 - fails --exact when the patch is newer
+  ---
+  duration_ms: 0.226839
+  type: 'test'
+  ...
+# Subtest: CLI --root checks a temp tree whose .nvmrc equals this node
+ok 440 - CLI --root checks a temp tree whose .nvmrc equals this node
+  ---
+  duration_ms: 29.627068
+  type: 'test'
+  ...
+# Subtest: CLI exits 1 against a temp --root whose floor is above this node
+ok 441 - CLI exits 1 against a temp --root whose floor is above this node
+  ---
+  duration_ms: 25.258547
+  type: 'test'
+  ...
+# Subtest: CLI entry guard does not rely on import.meta.main
+ok 442 - CLI entry guard does not rely on import.meta.main
+  ---
+  duration_ms: 0.14987
+  type: 'test'
+  ...
+# Subtest: CLI run through a symlinked path still checks and fails below the floor
+ok 443 - CLI run through a symlinked path still checks and fails below the floor
+  ---
+  duration_ms: 38.798622
+  type: 'test'
+  ...
+# Subtest: online state: events, HEAD probe, debounce, request-failure flip
+    # Subtest: offline event flips at once
+    ok 1 - offline event flips at once
+      ---
+      duration_ms: 0.444817
+      type: 'test'
+      ...
+    # Subtest: online event waits the debounce, then a passing HEAD probe
+    ok 2 - online event waits the debounce, then a passing HEAD probe
+      ---
+      duration_ms: 2203.09353
+      type: 'test'
+      ...
+    # Subtest: failed probe keeps it offline
+    ok 3 - failed probe keeps it offline
+      ---
+      duration_ms: 2201.10233
+      type: 'test'
+      ...
+    # Subtest: a non-204 answer (captive portal) keeps it offline
+    ok 4 - a non-204 answer (captive portal) keeps it offline
+      ---
+      duration_ms: 2200.672504
+      type: 'test'
+      ...
+    # Subtest: any failed request flips offline
+    ok 5 - any failed request flips offline
+      ---
+      duration_ms: 2211.432274
+      type: 'test'
+      ...
+    # Subtest: a failing third-party request does not flip it
+    ok 6 - a failing third-party request does not flip it
+      ---
+      duration_ms: 2200.370529
+      type: 'test'
+      ...
+    # Subtest: fake offline wins over a working network
+    ok 7 - fake offline wins over a working network
+      ---
+      duration_ms: 2200.541986
+      type: 'test'
+      ...
+    1..7
+ok 444 - online state: events, HEAD probe, debounce, request-failure flip
+  ---
+  duration_ms: 13219.765352
+  type: 'test'
+  ...
+# Subtest: registry is complete and every gated control uses a registered feature
+ok 445 - registry is complete and every gated control uses a registered feature
+  ---
+  duration_ms: 5.939303
+  type: 'test'
+  ...
+# [zustand persist middleware] Unable to update item 'bica.progress.v1', the given storage is currently unavailable.
+# [zustand persist middleware] Unable to update item 'bica.progress.v1', the given storage is currently unavailable.
+# Subtest: 30 phrases derived from the scenes' You lines: valid situations, scene levels
+ok 446 - 30 phrases derived from the scenes' You lines: valid situations, scene levels
+  ---
+  duration_ms: 1.115111
+  type: 'test'
+  ...
+# Subtest: \#126: 8 'anywhere' staples, A1, deduped against the 38 total
+ok 447 - \#126: 8 'anywhere' staples, A1, deduped against the 38 total
+  ---
+  duration_ms: 0.212121
+  type: 'test'
+  ...
+# Subtest: phraseGroups: 'anywhere' first, then one group per situation in TRAVEL_SITUATIONS order
+ok 448 - phraseGroups: 'anywhere' first, then one group per situation in TRAVEL_SITUATIONS order
+  ---
+  duration_ms: 0.641756
+  type: 'test'
+  ...
+# Subtest: every phrase card id is accepted by the QR transfer schema (CARD_ID pattern)
+ok 449 - every phrase card id is accepted by the QR transfer schema (CARD_ID pattern)
+  ---
+  duration_ms: 8.925419
+  type: 'test'
+  ...
+# Subtest: reviewPool/dueVocab: a phrase joins the pile only once saved, and is due today
+ok 450 - reviewPool/dueVocab: a phrase joins the pile only once saved, and is due today
+  ---
+  duration_ms: 4.203688
+  type: 'test'
+  ...
+# Subtest: saveToPalavras: creates a due-today card, is idempotent, leaves xp/streak alone
+ok 451 - saveToPalavras: creates a due-today card, is idempotent, leaves xp/streak alone
+  ---
+  duration_ms: 27.875515
+  type: 'test'
+  ...
+# Subtest: \#158: placement and Today never drop focus on body
+ok 452 - \#158: placement and Today never drop focus on body # SKIP Chromium is not installed in this environment
+  ---
+  duration_ms: 13.268291
+  type: 'test'
+  ...
+# Subtest: bank: 5 bands in cefrRank order, PLACEMENT_PER_BAND items each, unique ids
+ok 453 - bank: 5 bands in cefrRank order, PLACEMENT_PER_BAND items each, unique ids
+  ---
+  duration_ms: 1.04481
+  type: 'test'
+  ...
+# Subtest: bank: valid QuizQuestion shapes; every kind is used
+ok 454 - bank: valid QuizQuestion shapes; every kind is used
+  ---
+  duration_ms: 0.241988
+  type: 'test'
+  ...
+# Subtest: placement.ts is pure data: no progress-store import
+ok 455 - placement.ts is pure data: no progress-store import
+  ---
+  duration_ms: 0.13311
+  type: 'test'
+  ...
+# Subtest: recommendLevel: all perfect -> C1, all zero -> A1
+ok 456 - recommendLevel: all perfect -> C1, all zero -> A1
+  ---
+  duration_ms: 0.135785
+  type: 'test'
+  ...
+# Subtest: recommendLevel: highest cleared band wins
+ok 457 - recommendLevel: highest cleared band wins
+  ---
+  duration_ms: 0.145794
+  type: 'test'
+  ...
+# Subtest: recommendLevel: lucky-hard-hit guard caps at the lowest failed band
+ok 458 - recommendLevel: lucky-hard-hit guard caps at the lowest failed band
+  ---
+  duration_ms: 0.079428
+  type: 'test'
+  ...
+# Subtest: recommendLevel: cleared means at least CLEAR_THRESHOLD of PLACEMENT_PER_BAND
+ok 459 - recommendLevel: cleared means at least CLEAR_THRESHOLD of PLACEMENT_PER_BAND
+  ---
+  duration_ms: 0.10657
+  type: 'test'
+  ...
+# Subtest: manifest lists shell, every chunk, scene and the static webmanifest; skips sw.js and _headers
+ok 460 - manifest lists shell, every chunk, scene and the static webmanifest; skips sw.js and _headers
+  ---
+  duration_ms: 10.430208
+  type: 'test'
+  ...
+# Subtest: version changes when any asset changes
+ok 461 - version changes when any asset changes
+  ---
+  duration_ms: 12.043339
+  type: 'test'
+  ...
+# Subtest: \#74: editing only the sw.js source template rotates the version; same inputs keep it
+ok 462 - \#74: editing only the sw.js source template rotates the version; same inputs keep it
+  ---
+  duration_ms: 27.946629
+  type: 'test'
+  ...
+# Subtest: injects into the real sw.js placeholders
+ok 463 - injects into the real sw.js placeholders
+  ---
+  duration_ms: 0.719722
+  type: 'test'
+  ...
+# Subtest: the built worker precaches every scene and route chunk
+ok 464 - the built worker precaches every scene and route chunk # SKIP set BICA_BUILT=1 after bun run build
+  ---
+  duration_ms: 0.089237
+  type: 'test'
+  ...
+# Subtest: an empty or asset-less output folder fails the build
+ok 465 - an empty or asset-less output folder fails the build
+  ---
+  duration_ms: 0.839575
+  type: 'test'
+  ...
+# Subtest: cloudflare-module output paths
+ok 466 - cloudflare-module output paths
+  ---
+  duration_ms: 0.117626
+  type: 'test'
+  ...
+# Subtest: unknown Nitro preset has no output paths
+ok 467 - unknown Nitro preset has no output paths
+  ---
+  duration_ms: 0.073355
+  type: 'test'
+  ...
+# Subtest: shell path has no .html (Workers auto-trailing-slash would redirect it)
+ok 468 - shell path has no .html (Workers auto-trailing-slash would redirect it)
+  ---
+  duration_ms: 0.172946
+  type: 'test'
+  ...
+# Subtest: CLI output does not depend on PUBLIC_HOSTNAME
+ok 469 - CLI output does not depend on PUBLIC_HOSTNAME
+  ---
+  duration_ms: 94.839926
+  type: 'test'
+  ...
+# Subtest: the area list is Lessons, Gramática, Rádio, Uma página over the real arrays
+ok 470 - the area list is Lessons, Gramática, Rádio, Uma página over the real arrays
+  ---
+  duration_ms: 1.037512
+  type: 'test'
+  ...
+# Subtest: empty completed: every cell done = 0, totals from the arrays, sums equal array lengths
+ok 471 - empty completed: every cell done = 0, totals from the arrays, sums equal array lengths
+  ---
+  duration_ms: 0.547528
+  type: 'test'
+  ...
+# Subtest: one finished item per area and Level moves only its own cell
+ok 472 - one finished item per area and Level moves only its own cell
+  ---
+  duration_ms: 0.431329
+  type: 'test'
+  ...
+# Subtest: unknown, Verbos and scene ids are ignored; done <= total in every cell
+ok 473 - unknown, Verbos and scene ids are ignored; done <= total in every cell
+  ---
+  duration_ms: 0.426591
+  type: 'test'
+  ...
+# Subtest: a quiz score of 0 counts; a replay counts once
+ok 474 - a quiz score of 0 counts; a replay counts once
+  ---
+  duration_ms: 0.247283
+  type: 'test'
+  ...
+# Subtest: ids are unique across Lessons, Gramática, Rádio, Uma página and Verbos
+ok 475 - ids are unique across Lessons, Gramática, Rádio, Uma página and Verbos
+  ---
+  duration_ms: 0.151811
+  type: 'test'
+  ...
+# Subtest: merge: helper on mergeProgress(local, remote).completed is the per-cell union
+ok 476 - merge: helper on mergeProgress(local, remote).completed is the per-cell union
+  ---
+  duration_ms: 0.681191
+  type: 'test'
+  ...
+# Subtest: transfer invariants: snapshot keys and persisted keys unchanged; all area ids pass the schema
+ok 477 - transfer invariants: snapshot keys and persisted keys unchanged; all area ids pass the schema
+  ---
+  duration_ms: 8.912002
+  type: 'test'
+  ...
+# Subtest: Today parity: the helper's Lessons and Gramática cells equal the old inline counts
+ok 478 - Today parity: the helper's Lessons and Gramática cells equal the old inline counts
+  ---
+  duration_ms: 0.535628
+  type: 'test'
+  ...
+# Subtest: the A1/A2 lessons carrying a note are exactly the planned set
+ok 479 - the A1/A2 lessons carrying a note are exactly the planned set
+  ---
+  duration_ms: 1.168942
+  type: 'test'
+  ...
+# Subtest: every ptNote has non-empty pt/br/en and pt !== br
+ok 480 - every ptNote has non-empty pt/br/en and pt !== br
+  ---
+  duration_ms: 0.27398
+  type: 'test'
+  ...
+# Subtest: the three required contrasts are present in A1 and A2
+ok 481 - the three required contrasts are present in A1 and A2
+  ---
+  duration_ms: 0.138172
+  type: 'test'
+  ...
+# Subtest: the T2 widening contrasts are present (spelling, words, word order)
+ok 482 - the T2 widening contrasts are present (spelling, words, word order)
+  ---
+  duration_ms: 0.238546
+  type: 'test'
+  ...
+# Subtest: every A1/A2 lesson whose section body or quiz explain mentions Brazil has a ptNote (\#82 AC1)
+ok 483 - every A1/A2 lesson whose section body or quiz explain mentions Brazil has a ptNote (\#82 AC1)
+  ---
+  duration_ms: 0.343018
+  type: 'test'
+  ...
+# Subtest: a2-saude (\#168, ADR 0031): order 6 in a2-life, 12 min, vocab >= 5, image exists, quiz kinds, coverage; compras/hotel renumbered 7/8
+ok 484 - a2-saude (\#168, ADR 0031): order 6 in a2-life, 12 min, vocab >= 5, image exists, quiz kinds, coverage; compras/hotel renumbered 7/8
+  ---
+  duration_ms: 0.396571
+  type: 'test'
+  ...
+# Subtest: a2-telefone (\#169, plan \#197): appended at max a2-life order + 1, 12 min, vocab >= 5, image exists, quiz kinds, coverage
+ok 485 - a2-telefone (\#169, plan \#197): appended at max a2-life order + 1, 12 min, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.428694
+  type: 'test'
+  ...
+# Subtest: a2-ctt-banco (\#170, plan \#198): appended at max a2-life order + 1, 12 min, vocab >= 5, image exists, quiz kinds, coverage
+ok 486 - a2-ctt-banco (\#170, plan \#198): appended at max a2-life order + 1, 12 min, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.390674
+  type: 'test'
+  ...
+# Subtest: a2-casa (\#171, plan \#199): appended at max a2-life order + 1, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+ok 487 - a2-casa (\#171, plan \#199): appended at max a2-life order + 1, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.52455
+  type: 'test'
+  ...
+# Subtest: a1-roupa (\#174, plan \#205): order 10 in a1-city after a1-metro, a1-mesa renumbered 11, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+ok 488 - a1-roupa (\#174, plan \#205): order 10 in a1-city after a1-metro, a1-mesa renumbered 11, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.626762
+  type: 'test'
+  ...
+# Subtest: a2-tempos-livres (\#177, plan \#209): order 5 in a2-talk, a2-amigos renumbered 6, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+ok 489 - a2-tempos-livres (\#177, plan \#209): order 5 in a2-talk, a2-amigos renumbered 6, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage
+  ---
+  duration_ms: 0.483466
+  type: 'test'
+  ...
+# Subtest: portugal-note.tsx renders SpeakButton only for the pt form
+ok 490 - portugal-note.tsx renders SpeakButton only for the pt form
+  ---
+  duration_ms: 0.190871
+  type: 'test'
+  ...
+# Subtest: lesson-player renders the note below the current non-quiz section
+ok 491 - lesson-player renders the note below the current non-quiz section
+  ---
+  duration_ms: 0.116952
+  type: 'test'
+  ...
+# Subtest: a2-papeis (\#225): appended at max a2-life order + 1, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage, você dialogue
+ok 492 - a2-papeis (\#225): appended at max a2-life order + 1, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage, você dialogue
+  ---
+  duration_ms: 0.591062
+  type: 'test'
+  ...
+# Subtest: at least two B2 drills use the rewrite kind (\#255 AC2)
+ok 493 - at least two B2 drills use the rewrite kind (\#255 AC2)
+  ---
+  duration_ms: 0.622206
+  type: 'test'
+  ...
+# Subtest: every rewrite question has a startWith opening, an accept list, and self-matching answers
+ok 494 - every rewrite question has a startWith opening, an accept list, and self-matching answers
+  ---
+  duration_ms: 0.347289
+  type: 'test'
+  ...
+# Subtest: QuizBlock renders rewrite like a typed answer and shows the opening (\#255 AC1)
+ok 495 - QuizBlock renders rewrite like a typed answer and shows the opening (\#255 AC1)
+  ---
+  duration_ms: 0.292831
+  type: 'test'
+  ...
+# Subtest: 15 bulletins: three new A2 and three new B1 (\#253 AC1)
+ok 496 - 15 bulletins: three new A2 and three new B1 (\#253 AC1)
+  ---
+  duration_ms: 0.721121
+  type: 'test'
+  ...
+# Subtest: the new bulletins include weather and short news at both levels
+ok 497 - the new bulletins include weather and short news at both levels
+  ---
+  duration_ms: 0.363815
+  type: 'test'
+  ...
+# Subtest: every new bulletin is complete: script, translation, image, quiz of 3+
+ok 498 - every new bulletin is complete: script, translation, image, quiz of 3+
+  ---
+  duration_ms: 0.282937
+  type: 'test'
+  ...
+# Subtest: the listen page offers a play-twice option and keeps the transcript (\#253 AC2)
+ok 499 - the listen page offers a play-twice option and keeps the transcript (\#253 AC2)
+  ---
+  duration_ms: 0.210083
+  type: 'test'
+  ...
+# Subtest: every bulletin script yields at least two Ditado sentences
+ok 500 - every bulletin script yields at least two Ditado sentences
+  ---
+  duration_ms: 0.71501
+  type: 'test'
+  ...
+# Subtest: Ditado sentences are non-empty, end with sentence punctuation, and self-match
+ok 501 - Ditado sentences are non-empty, end with sentence punctuation, and self-match
+  ---
+  duration_ms: 2.980971
+  type: 'test'
+  ...
+# Subtest: splitSentences splits on . ! ? followed by whitespace and drops empties
+ok 502 - splitSentences splits on . ! ? followed by whitespace and drops empties
+  ---
+  duration_ms: 0.548385
+  type: 'test'
+  ...
+# Subtest: the Glossary keeps a Ditado entry for the Rádio dictation step
+ok 503 - the Glossary keeps a Ditado entry for the Rádio dictation step
+  ---
+  duration_ms: 0.239943
+  type: 'test'
+  ...
+# Subtest: every reading ptNote has non-empty pt/br/en and pt !== br
+ok 504 - every reading ptNote has non-empty pt/br/en and pt !== br
+  ---
+  duration_ms: 0.606784
+  type: 'test'
+  ...
+# Subtest: read/$id.tsx renders <PortugalNote> only under piece.ptNote, after Notes, above the quiz CTA
+ok 505 - read/$id.tsx renders <PortugalNote> only under piece.ptNote, after Notes, above the quiz CTA
+  ---
+  duration_ms: 0.213715
+  type: 'test'
+  ...
+# Subtest: portugal-note.tsx keeps exactly one SpeakButton, on note.pt
+ok 506 - portugal-note.tsx keeps exactly one SpeakButton, on note.pt
+  ---
+  duration_ms: 0.248023
+  type: 'test'
+  ...
+# Subtest: every reading whose paragraphs or quiz mention Brazil carries a ptNote
+ok 507 - every reading whose paragraphs or quiz mention Brazil carries a ptNote
+  ---
+  duration_ms: 0.242411
+  type: 'test'
+  ...
+# Subtest: the three new aviso pieces: level, kind notice, 8 min, notes, 3–4-question quiz, precached image
+ok 508 - the three new aviso pieces: level, kind notice, 8 min, notes, 3–4-question quiz, precached image
+  ---
+  duration_ms: 0.232618
+  type: 'test'
+  ...
+# Subtest: read-aviso-horario carries the PT encerrado vs BR fechado ptNote
+ok 509 - read-aviso-horario carries the PT encerrado vs BR fechado ptNote
+  ---
+  duration_ms: 0.111757
+  type: 'test'
+  ...
+# Subtest: "task" is a ReadingPiece kind and the A2 task piece exists with the right shape
+ok 510 - "task" is a ReadingPiece kind and the A2 task piece exists with the right shape
+  ---
+  duration_ms: 0.911153
+  type: 'test'
+  ...
+# Subtest: read/$id.tsx renders the task block in the read phase, before the quiz CTA
+ok 511 - read/$id.tsx renders the task block in the read phase, before the quiz CTA
+  ---
+  duration_ms: 0.198888
+  type: 'test'
+  ...
+# Subtest: the task flow is offline and server-free: no sendChat, no fetch, no chat imports in read/$id.tsx
+ok 512 - the task flow is offline and server-free: no sendChat, no fetch, no chat imports in read/$id.tsx
+  ---
+  duration_ms: 0.292476
+  type: 'test'
+  ...
+# Subtest: the Pages list on /practice pills task items as escrita
+ok 513 - the Pages list on /practice pills task items as escrita
+  ---
+  duration_ms: 0.2026
+  type: 'test'
+  ...
+# Subtest: existing reading pieces are untouched: kinds stay within the union and quiz kinds stay within the four
+ok 514 - existing reading pieces are untouched: kinds stay within the union and quiz kinds stay within the four
+  ---
+  duration_ms: 0.230726
+  type: 'test'
+  ...
+# Subtest: \#43: every relative markdown link in README.md resolves
+ok 515 - \#43: every relative markdown link in README.md resolves
+  ---
+  duration_ms: 1.475474
+  type: 'test'
+  ...
+# Subtest: \#43: every backticked repo path in README.md exists
+ok 516 - \#43: every backticked repo path in README.md exists
+  ---
+  duration_ms: 1.281193
+  type: 'test'
+  ...
+# Subtest: \#43: README has no sign-in, D1, Better Auth or old-host claims, and no secret values
+ok 517 - \#43: README has no sign-in, D1, Better Auth or old-host claims, and no secret values
+  ---
+  duration_ms: 0.601853
+  type: 'test'
+  ...
+# Subtest: \#43: MIT license file and package.json field
+ok 518 - \#43: MIT license file and package.json field
+  ---
+  duration_ms: 0.270041
+  type: 'test'
+  ...
+# Subtest: SCENES keys == JPG files in public/scenes/
+ok 519 - SCENES keys == JPG files in public/scenes/
+  ---
+  duration_ms: 0.928823
+  type: 'test'
+  ...
+# Subtest: every /scenes/*.jpg referenced in src/ exists as a file with a regen prompt
+ok 520 - every /scenes/*.jpg referenced in src/ exists as a file with a regen prompt
+  ---
+  duration_ms: 0.14831
+  type: 'test'
+  ...
+# Subtest: qc.html NAMES covers every SCENES key
+ok 521 - qc.html NAMES covers every SCENES key
+  ---
+  duration_ms: 0.090622
+  type: 'test'
+  ...
+# Subtest: every scene file is a non-empty JPEG and promptFor resolves both styles
+ok 522 - every scene file is a non-empty JPEG and promptFor resolves both styles
+  ---
+  duration_ms: 3.927191
+  type: 'test'
+  ...
+# Subtest: static headers: HSTS without preload, DENY, referrer, nosniff, COOP same-origin (no sign-in popup, \#33)
+ok 523 - static headers: HSTS without preload, DENY, referrer, nosniff, COOP same-origin (no sign-in popup, \#33)
+  ---
+  duration_ms: 0.738964
+  type: 'test'
+  ...
+# Subtest: CSP: nonce scripts with strict-dynamic, no unsafe-inline scripts, locked framing
+ok 524 - CSP: nonce scripts with strict-dynamic, no unsafe-inline scripts, locked framing
+  ---
+  duration_ms: 0.794266
+  type: 'test'
+  ...
+# Subtest: Report-Only unless CSP_ENFORCE is 1/true
+ok 525 - Report-Only unless CSP_ENFORCE is 1/true
+  ---
+  duration_ms: 0.15844
+  type: 'test'
+  ...
+# Subtest: nonces are fresh, 128-bit base64
+ok 526 - nonces are fresh, 128-bit base64
+  ---
+  duration_ms: 1.528033
+  type: 'test'
+  ...
+# Subtest: applyStaticSecurityHeaders fills gaps, keeps a value already set
+ok 527 - applyStaticSecurityHeaders fills gaps, keeps a value already set
+  ---
+  duration_ms: 12.95051
+  type: 'test'
+  ...
+#  WARN  inlineDynamicImports option is deprecated, please use codeSplitting: false instead.
+# Subtest: a zod failure (sendChat's validator) → 400 invalid_input
+ok 528 - a zod failure (sendChat's validator) → 400 invalid_input
+  ---
+  duration_ms: 2.289637
+  type: 'test'
+  ...
+# Subtest: a server fault keeps its error and sets no status (stays 500)
+ok 529 - a server fault keeps its error and sets no status (stays 500)
+  ---
+  duration_ms: 0.132013
+  type: 'test'
+  ...
+# Subtest: a valid call passes through untouched
+ok 530 - a valid call passes through untouched
+  ---
+  duration_ms: 0.462177
+  type: 'test'
+  ...
+# Subtest: classifier ignores statuses and plain objects; 401/403 are no longer mapped (\#33)
+ok 531 - classifier ignores statuses and plain objects; 401/403 are no longer mapped (\#33)
+  ---
+  duration_ms: 0.157723
+  type: 'test'
+  ...
+# Subtest: Seroval decode failures are recognised, other 500s are not
+ok 532 - Seroval decode failures are recognised, other 500s are not
+  ---
+  duration_ms: 0.122559
+  type: 'test'
+  ...
+# Subtest: \#55: unknown server-fn ids are recognised; a real error is not
+ok 533 - \#55: unknown server-fn ids are recognised; a real error is not
+  ---
+  duration_ms: 0.296578
+  type: 'test'
+  ...
+# Subtest: service scenes (\#173, ADR 0032): contract — ids, level, lesson with vocab, partner link, image, lines, register words
+ok 534 - service scenes (\#173, ADR 0032): contract — ids, level, lesson with vocab, partner link, image, lines, register words
+  ---
+  duration_ms: 0.757276
+  type: 'test'
+  ...
+# Subtest: the first service scene (\#173): service-marcar-consulta pairs with a2-saude and the marcar-consulta partner
+ok 535 - the first service scene (\#173): service-marcar-consulta pairs with a2-saude and the marcar-consulta partner
+  ---
+  duration_ms: 0.175698
+  type: 'test'
+  ...
+# Subtest: the second service scene (\#227): service-pedir-nif pairs with a2-papeis and the pedir-nif partner
+ok 536 - the second service scene (\#227): service-pedir-nif pairs with a2-papeis and the pedir-nif partner
+  ---
+  duration_ms: 0.310578
+  type: 'test'
+  ...
+# Subtest: getScriptedScene resolves the service kind (\#173, ADR 0032)
+ok 537 - getScriptedScene resolves the service kind (\#173, ADR 0032)
+  ---
+  duration_ms: 0.497437
+  type: 'test'
+  ...
+# Subtest: social scenarios (\#134, ADR 0021): unique ids, register declared, level >= A2, precached image
+ok 538 - social scenarios (\#134, ADR 0021): unique ids, register declared, level >= A2, precached image
+  ---
+  duration_ms: 0.713866
+  type: 'test'
+  ...
+# Subtest: the three new social chat scenes (\#135): ids, levels, registers
+ok 539 - the three new social chat scenes (\#135): ids, levels, registers
+  ---
+  duration_ms: 0.170582
+  type: 'test'
+  ...
+# Subtest: social scenes (\#135, ADR 0021): contract — ids, level, lesson with vocab, partner link, image, register words
+ok 540 - social scenes (\#135, ADR 0021): contract — ids, level, lesson with vocab, partner link, image, register words
+  ---
+  duration_ms: 0.713619
+  type: 'test'
+  ...
+# Subtest: getScriptedScene resolves all three kinds (\#135 ADR 0021, \#173 ADR 0032)
+ok 541 - getScriptedScene resolves all three kinds (\#135 ADR 0021, \#173 ADR 0032)
+  ---
+  duration_ms: 0.154245
+  type: 'test'
+  ...
+# Subtest: every scenario has a valid topic and a label (\#154, ADR 0022)
+ok 542 - every scenario has a valid topic and a label (\#154, ADR 0022)
+  ---
+  duration_ms: 0.774476
+  type: 'test'
+  ...
+# Subtest: speakScenarioGroups covers each scenario exactly once (\#154)
+ok 543 - speakScenarioGroups covers each scenario exactly once (\#154)
+  ---
+  duration_ms: 0.925217
+  type: 'test'
+  ...
+# Subtest: group order: levels in cefrRank order, topics in SCENARIO_TOPICS order, no empty groups (\#154)
+ok 544 - group order: levels in cefrRank order, topics in SCENARIO_TOPICS order, no empty groups (\#154)
+  ---
+  duration_ms: 0.407284
+  type: 'test'
+  ...
+# Subtest: authored array order is kept within each group (\#154)
+ok 545 - authored array order is kept within each group (\#154)
+  ---
+  duration_ms: 0.433559
+  type: 'test'
+  ...
+# Subtest: \#172 (gap S2, plan \#200): entrevista/reclamacao/reuniao — B1/B2/C1, topic work, register você, precached image, >=3 goals, register sentence, grouped under level/work
+ok 546 - \#172 (gap S2, plan \#200): entrevista/reclamacao/reuniao — B1/B2/C1, topic work, register você, precached image, >=3 goals, register sentence, grouped under level/work
+  ---
+  duration_ms: 0.496636
+  type: 'test'
+  ...
+# Subtest: no SpeechRecognition on the device: unsupported, startSpeechInput returns null
+ok 547 - no SpeechRecognition on the device: unsupported, startSpeechInput returns null
+  ---
+  duration_ms: 1.051251
+  type: 'test'
+  ...
+# Subtest: webkitSpeechRecognition (Safari) is accepted as the constructor
+ok 548 - webkitSpeechRecognition (Safari) is accepted as the constructor
+  ---
+  duration_ms: 0.315915
+  type: 'test'
+  ...
+# Subtest: a session pins pt-PT, interim results, single-utterance, one alternative, and starts
+ok 549 - a session pins pt-PT, interim results, single-utterance, one alternative, and starts
+  ---
+  duration_ms: 0.211733
+  type: 'test'
+  ...
+# Subtest: interim streams live; finals accumulate and replace the interim
+ok 550 - interim streams live; finals accumulate and replace the interim
+  ---
+  duration_ms: 0.874357
+  type: 'test'
+  ...
+# Subtest: stop() stops recognition and ends the session exactly once
+ok 551 - stop() stops recognition and ends the session exactly once
+  ---
+  duration_ms: 5.127749
+  type: 'test'
+  ...
+# Subtest: starting a second session aborts the first
+ok 552 - starting a second session aborts the first
+  ---
+  duration_ms: 0.680539
+  type: 'test'
+  ...
+# Subtest: language-not-supported: error surfaces and support flips to unsupported (sticky)
+ok 553 - language-not-supported: error surfaces and support flips to unsupported (sticky)
+  ---
+  duration_ms: 0.572361
+  type: 'test'
+  ...
+# Subtest: service-not-allowed is also fatal; not-allowed is not
+ok 554 - service-not-allowed is also fatal; not-allowed is not
+  ---
+  duration_ms: 0.321568
+  type: 'test'
+  ...
+# Subtest: no-speech and aborted end the session quietly (no error callback)
+ok 555 - no-speech and aborted end the session quietly (no error callback)
+  ---
+  duration_ms: 0.32365
+  type: 'test'
+  ...
+# Subtest: network / audio-capture errors surface without flipping support
+ok 556 - network / audio-capture errors surface without flipping support
+  ---
+  duration_ms: 0.257866
+  type: 'test'
+  ...
+# Subtest: the /speak/$id composer keeps the typed input and adds the mic button beside it
+ok 557 - the /speak/$id composer keeps the typed input and adds the mic button beside it
+  ---
+  duration_ms: 0.434271
+  type: 'test'
+  ...
+# Subtest: mic-button.tsx follows the no-voice pattern: aria-disabled + NO_SPEECH_NOTE toast
+ok 558 - mic-button.tsx follows the no-voice pattern: aria-disabled + NO_SPEECH_NOTE toast
+  ---
+  duration_ms: 0.2321
+  type: 'test'
+  ...
+# Subtest: knew steps past 30 days: 1, 3, 7, 14, 30, then 90, 180, 365 (\#254 AC1)
+ok 559 - knew steps past 30 days: 1, 3, 7, 14, 30, then 90, 180, 365 (\#254 AC1)
+  ---
+  duration_ms: 1.381537
+  type: 'test'
+  ...
+# Subtest: again resets and counts a lapse; hard keeps ease and grows ×1.2
+ok 560 - again resets and counts a lapse; hard keeps ease and grows ×1.2
+  ---
+  duration_ms: 0.217991
+  type: 'test'
+  ...
+# Subtest: pre-\#254 cards migrate without loss and keep grading
+ok 561 - pre-\#254 cards migrate without loss and keep grading
+  ---
+  duration_ms: 0.134887
+  type: 'test'
+  ...
+# Subtest: the Send progress schema still accepts the longer cards (\#254 AC2)
+ok 562 - the Send progress schema still accepts the longer cards (\#254 AC2)
+  ---
+  duration_ms: 10.512846
+  type: 'test'
+  ...
+# Subtest: the review UI offers Again / Hard / I know this
+ok 563 - the review UI offers Again / Hard / I know this
+  ---
+  duration_ms: 0.381179
+  type: 'test'
+  ...
+# Subtest: accepts a built sw.js: 16-hex VERSION, non-empty PRECACHE, every URL on disk
+ok 564 - accepts a built sw.js: 16-hex VERSION, non-empty PRECACHE, every URL on disk
+  ---
+  duration_ms: 22.751635
+  type: 'test'
+  ...
+# Subtest: rejects the dev placeholder and non-16-hex versions
+ok 565 - rejects the dev placeholder and non-16-hex versions
+  ---
+  duration_ms: 9.03618
+  type: 'test'
+  ...
+# Subtest: rejects an empty or uninjected PRECACHE
+ok 566 - rejects an empty or uninjected PRECACHE
+  ---
+  duration_ms: 4.611378
+  type: 'test'
+  ...
+# Subtest: rejects precached URLs missing from the output folder
+ok 567 - rejects precached URLs missing from the output folder
+  ---
+  duration_ms: 3.335116
+  type: 'test'
+  ...
+# Subtest: rejects a missing sw.js
+ok 568 - rejects a missing sw.js
+  ---
+  duration_ms: 1.334047
+  type: 'test'
+  ...
+# Subtest: offline navigation to /me gets the shell
+ok 569 - offline navigation to /me gets the shell
+  ---
+  duration_ms: 32.045861
+  type: 'test'
+  ...
+# Subtest: offline non-navigate fetch of /me with Accept: text/html gets the shell
+ok 570 - offline non-navigate fetch of /me with Accept: text/html gets the shell
+  ---
+  duration_ms: 1.701828
+  type: 'test'
+  ...
+# Subtest: offline HTML fetch without a cached shell is a 503 page, not undefined
+ok 571 - offline HTML fetch without a cached shell is a 503 page, not undefined
+  ---
+  duration_ms: 1.805494
+  type: 'test'
+  ...
+# Subtest: offline uncached JSON/image GET resolves to a 503 Response
+ok 572 - offline uncached JSON/image GET resolves to a 503 Response
+  ---
+  duration_ms: 1.484495
+  type: 'test'
+  ...
+# Subtest: offline precached entry missing from the cache gives a 503, not a rejection
+ok 573 - offline precached entry missing from the cache gives a 503, not a rejection
+  ---
+  duration_ms: 1.568599
+  type: 'test'
+  ...
+# Subtest: stale-while-revalidate still answers from the runtime cache offline
+ok 574 - stale-while-revalidate still answers from the runtime cache offline
+  ---
+  duration_ms: 8.972828
+  type: 'test'
+  ...
+# Subtest: online: precached hit comes from cache, a page from the network
+ok 575 - online: precached hit comes from cache, a page from the network
+  ---
+  duration_ms: 2.745916
+  type: 'test'
+  ...
+# Subtest: network-only and unknown scripts are left to the browser
+ok 576 - network-only and unknown scripts are left to the browser
+  ---
+  duration_ms: 0.919209
+  type: 'test'
+  ...
+# Subtest: \#55: the precached static manifest is cache-first while offline
+ok 577 - \#55: the precached static manifest is cache-first while offline
+  ---
+  duration_ms: 2.164515
+  type: 'test'
+  ...
+# Subtest: an HTML fetch of an app route is network-first, not a stale runtime-cache hit
+ok 578 - an HTML fetch of an app route is network-first, not a stale runtime-cache hit
+  ---
+  duration_ms: 2.293977
+  type: 'test'
+  ...
+# Subtest: \#35: Turnstile (cross-origin) and the sendChat POST are never cached or answered by the SW
+ok 579 - \#35: Turnstile (cross-origin) and the sendChat POST are never cached or answered by the SW
+  ---
+  duration_ms: 1.499101
+  type: 'test'
+  ...
+# Subtest: \#36: skipWaiting only on an explicit SKIP_WAITING message, never on install
+ok 580 - \#36: skipWaiting only on an explicit SKIP_WAITING message, never on install
+  ---
+  duration_ms: 0.919121
+  type: 'test'
+  ...
+# Subtest: no lesson or grammar-drill title/titlePt contains "subjuntivo"
+ok 581 - no lesson or grammar-drill title/titlePt contains "subjuntivo"
+  ---
+  duration_ms: 1.016388
+  type: 'test'
+  ...
+# Subtest: the B1 lesson and drill ids stay stable so stored progress is not lost
+ok 582 - the B1 lesson and drill ids stay stable so stored progress is not lost
+  ---
+  duration_ms: 0.173998
+  type: 'test'
+  ...
+# Subtest: the B1 lesson and drill titlePt say "conjuntivo"
+ok 583 - the B1 lesson and drill titlePt say "conjuntivo"
+  ---
+  duration_ms: 0.154546
+  type: 'test'
+  ...
+# Subtest: base45: RFC 9285 vectors, odd lengths, malformed input
+ok 584 - base45: RFC 9285 vectors, odd lengths, malformed input
+  ---
+  duration_ms: 3.12695
+  type: 'test'
+  ...
+# Subtest: code: unbiased reduced alphabet, XXXX-XXXX, strict normalisation
+ok 585 - code: unbiased reduced alphabet, XXXX-XXXX, strict normalisation
+  ---
+  duration_ms: 116.277424
+  type: 'test'
+  ...
+# Subtest: codec gate: needs deflate-raw both ways
+ok 586 - codec gate: needs deflate-raw both ways
+  ---
+  duration_ms: 2.980864
+  type: 'test'
+  ...
+# Subtest: round trip: light and heavy snapshots, frame sizes and counts
+ok 587 - round trip: light and heavy snapshots, frame sizes and counts
+  ---
+  duration_ms: 358.09962
+  type: 'test'
+  ...
+# light: 1 frames, longest 307 chars, JSON 197 B
+# heavy: 28 frames, longest 495 chars, JSON 45900 B
+# Subtest: AAD n is computed before encryption and matches the frames
+ok 588 - AAD n is computed before encryption and matches the frames
+  ---
+  duration_ms: 398.370523
+  type: 'test'
+  ...
+# Subtest: overflow: more than MAX_PARTS frames is refused, never truncated
+ok 589 - overflow: more than MAX_PARTS frames is refused, never truncated
+  ---
+  duration_ms: 1.664014
+  type: 'test'
+  ...
+# Subtest: crypto: PBKDF2-SHA256 600k, AES-GCM-256, salt16|iv12|ct+tag, AAD BQ1|n, fresh salt/IV
+ok 590 - crypto: PBKDF2-SHA256 600k, AES-GCM-256, salt16|iv12|ct+tag, AAD BQ1|n, fresh salt/IV
+  ---
+  duration_ms: 311.572398
+  type: 'test'
+  ...
+# Subtest: unlock: wrong code and tampering look the same; no inflate before auth; five failures discard
+ok 591 - unlock: wrong code and tampering look the same; no inflate before auth; five failures discard
+  ---
+  duration_ms: 528.666391
+  type: 'test'
+  ...
+# Subtest: inflate: streaming 256 KB cap, after authentication
+ok 592 - inflate: streaming 256 KB cap, after authentication
+  ---
+  duration_ms: 174.536903
+  type: 'test'
+  ...
+# [bica] progress hydration failed: Error: SecurityError
+#     at Object.getItem (file:///agent/repos/bica/scripts/transfer.test.mjs:39:31)
+#     at Object.getItem (file:///agent/repos/bica/node_modules/zustand/esm/middleware.mjs:294:33)
+#     at file:///agent/repos/bica/node_modules/zustand/esm/middleware.mjs:307:20
+#     at hydrate (file:///agent/repos/bica/node_modules/zustand/esm/middleware.mjs:390:53)
+#     at file:///agent/repos/bica/node_modules/zustand/esm/middleware.mjs:471:5
+#     at createStoreImpl (file:///agent/repos/bica/node_modules/zustand/esm/vanilla.mjs:19:32)
+#     at createStore (file:///agent/repos/bica/node_modules/zustand/esm/vanilla.mjs:22:53)
+#     at createImpl (file:///agent/repos/bica/node_modules/zustand/esm/react.mjs:15:15)
+#     at file:///agent/repos/bica/.transfer-test-YtiV8f/src_lib_progress_store_ts.mjs?reload=2:71:36
+#     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+# Subtest: prototype keys in decrypted JSON are malformed
+ok 593 - prototype keys in decrypted JSON are malformed
+  ---
+  duration_ms: 294.96573
+  type: 'test'
+  ...
+# Subtest: framing: order, duplicates, conflicts, sessions, versions, caps
+ok 594 - framing: order, duplicates, conflicts, sessions, versions, caps
+  ---
+  duration_ms: 0.441879
+  type: 'test'
+  ...
+# Subtest: schema: bounds, dates, ids, enums
+ok 595 - schema: bounds, dates, ids, enums
+  ---
+  duration_ms: 34.569137
+  type: 'test'
+  ...
+# Subtest: merge: existing winners and ties, floor recency, streak can drop
+ok 596 - merge: existing winners and ties, floor recency, streak can drop
+  ---
+  duration_ms: 0.6121
+  type: 'test'
+  ...
+# Subtest: commit: preview parity, recompute, no-op skips the write, settings-only change
+ok 597 - commit: preview parity, recompute, no-op skips the write, settings-only change
+  ---
+  duration_ms: 24.339978
+  type: 'test'
+  ...
+# Subtest: commit: refuses unhydrated stores; quota failure keeps memory and disk as they were
+ok 598 - commit: refuses unhydrated stores; quota failure keeps memory and disk as they were
+  ---
+  duration_ms: 0.424418
+  type: 'test'
+  ...
+# Subtest: persistence (\#34 carried over): floorUpdatedAt survives reload, newer local floor wins over an older import
+ok 599 - persistence (\#34 carried over): floorUpdatedAt survives reload, newer local floor wins over an older import
+  ---
+  duration_ms: 2.387871
+  type: 'test'
+  ...
+# Subtest: Update app: only an installed waiting worker, SKIP_WAITING on request, one reload
+ok 600 - Update app: only an installed waiting worker, SKIP_WAITING on request, one reload
+  ---
+  duration_ms: 14.413983
+  type: 'test'
+  ...
+# Subtest: unlock: a result for a cleared or expired session comes back stale (Avery C1)
+ok 601 - unlock: a result for a cleared or expired session comes back stale (Avery C1)
+  ---
+  duration_ms: 373.942863
+  type: 'test'
+  ...
+# Subtest: schema: times become canonical toISOString before the lexical floor merge (Avery C2)
+ok 602 - schema: times become canonical toISOString before the lexical floor merge (Avery C2)
+  ---
+  duration_ms: 1.468587
+  type: 'test'
+  ...
+# Subtest: decoder: stop() during native detection never creates a worker (Avery W1)
+ok 603 - decoder: stop() during native detection never creates a worker (Avery W1)
+  ---
+  duration_ms: 418.231983
+  type: 'test'
+  ...
+# Subtest: travel scenes exist with unique ids and known situations at A1/A2
+ok 604 - travel scenes exist with unique ids and known situations at A1/A2
+  ---
+  duration_ms: 0.714648
+  type: 'test'
+  ...
+# Subtest: exactly the seven \#76/\#167 situations are present
+ok 605 - exactly the seven \#76/\#167 situations are present
+  ---
+  duration_ms: 0.472502
+  type: 'test'
+  ...
+# Subtest: every scene links a matching lesson whose vocab feeds Palavras
+ok 606 - every scene links a matching lesson whose vocab feeds Palavras
+  ---
+  duration_ms: 0.188242
+  type: 'test'
+  ...
+# Subtest: every scenarioId resolves to a Conversas scenario at the same level
+ok 607 - every scenarioId resolves to a Conversas scenario at the same level
+  ---
+  duration_ms: 0.104394
+  type: 'test'
+  ...
+# Subtest: scene-mercado (\#167, ADR 0030): market situation, linked to a2-compras and the mercado partner
+ok 608 - scene-mercado (\#167, ADR 0030): market situation, linked to a2-compras and the mercado partner
+  ---
+  duration_ms: 0.130635
+  type: 'test'
+  ...
+# Subtest: every scene image exists under public/scenes (precached by sw.js)
+ok 609 - every scene image exists under public/scenes (precached by sw.js)
+  ---
+  duration_ms: 0.133786
+  type: 'test'
+  ...
+# Subtest: scene dialogues are complete: 6-10 lines with speaker, pt and en
+ok 610 - scene dialogues are complete: 6-10 lines with speaker, pt and en
+  ---
+  duration_ms: 0.144189
+  type: 'test'
+  ...
+# Subtest: the built worker precaches every scene image and the chunks carrying scene data and route (\#119 offline criterion)
+ok 611 - the built worker precaches every scene image and the chunks carrying scene data and route (\#119 offline criterion) # SKIP set BICA_BUILT=1 after bun run build
+  ---
+  duration_ms: 0.050863
+  type: 'test'
+  ...
+# Subtest: [pt-BR] only: no voice, never speaks
+ok 612 - [pt-BR] only: no voice, never speaks
+  ---
+  duration_ms: 1.191043
+  type: 'test'
+  ...
+# Subtest: [pt] generic: no voice
+ok 613 - [pt] generic: no voice
+  ---
+  duration_ms: 0.159642
+  type: 'test'
+  ...
+# Subtest: [pt_PT]: accepted after normalising
+ok 614 - [pt_PT]: accepted after normalising
+  ---
+  duration_ms: 0.208653
+  type: 'test'
+  ...
+# Subtest: [pt-BR, pt-PT]: pt-PT wins, local preferred, and it speaks with it
+ok 615 - [pt-BR, pt-PT]: pt-PT wins, local preferred, and it speaks with it
+  ---
+  duration_ms: 2.679073
+  type: 'test'
+  ...
+# Subtest: empty list, then voiceschanged brings pt-PT
+ok 616 - empty list, then voiceschanged brings pt-PT
+  ---
+  duration_ms: 0.439601
+  type: 'test'
+  ...
+# Subtest: voiceschanged never fires: none after the timeout, late voice still enables
+ok 617 - voiceschanged never fires: none after the timeout, late voice still enables
+  ---
+  duration_ms: 1501.306253
+  type: 'test'
+  ...
+# Subtest: stopSpeaking resolves the pending utterance
+ok 618 - stopSpeaking resolves the pending utterance
+  ---
+  duration_ms: 0.644374
+  type: 'test'
+  ...
+# Subtest: no xAI runtime references (api.x.ai, XAI_API_KEY, xAI TTS) in the tracked tree
+ok 619 - no xAI runtime references (api.x.ai, XAI_API_KEY, xAI TTS) in the tracked tree
+  ---
+  duration_ms: 10.967766
+  type: 'test'
+  ...
+# Subtest: no Grok platform chrome references outside docs/adr/
+ok 620 - no Grok platform chrome references outside docs/adr/
+  ---
+  duration_ms: 8.964391
+  type: 'test'
+  ...
+# Subtest: offline: an online-only pt-PT voice counts as none; back online it is used
+ok 621 - offline: an online-only pt-PT voice counts as none; back online it is used
+  ---
+  duration_ms: 0.428799
+  type: 'test'
+  ...
+# Subtest: a speech error shows the notice (status none); cancel and not-allowed do not
+ok 622 - a speech error shows the notice (status none); cancel and not-allowed do not
+  ---
+  duration_ms: 4.395768
+  type: 'test'
+  ...
+# Subtest: slow replay: speakPt with SLOW_RATE sets the utterance rate and keeps pt-PT voice/lang
+ok 623 - slow replay: speakPt with SLOW_RATE sets the utterance rate and keeps pt-PT voice/lang
+  ---
+  duration_ms: 1.553749
+  type: 'test'
+  ...
+# Subtest: rate pins (\#122, ADR 0013): SLOW_RATE 0.5, /listen Slow 0.6, Windows SAPI steps
+ok 624 - rate pins (\#122, ADR 0013): SLOW_RATE 0.5, /listen Slow 0.6, Windows SAPI steps
+  ---
+  duration_ms: 0.166155
+  type: 'test'
+  ...
+# Subtest: offline slow replay: a local pt-PT voice still speaks at SLOW_RATE with onLine=false
+ok 625 - offline slow replay: a local pt-PT voice still speaks at SLOW_RATE with onLine=false
+  ---
+  duration_ms: 1.655125
+  type: 'test'
+  ...
+# Subtest: exactly one desk per level, all five levels present (GLOSSARY: one desk per level)
+ok 626 - exactly one desk per level, all five levels present (GLOSSARY: one desk per level)
+  ---
+  duration_ms: 0.600168
+  type: 'test'
+  ...
+# Subtest: \#176: the A2 desk keeps its id verb-a2-preterito (progress is keyed by it) and is widened in place
+ok 627 - \#176: the A2 desk keeps its id verb-a2-preterito (progress is keyed by it) and is widened in place
+  ---
+  duration_ms: 0.168368
+  type: 'test'
+  ...
+# Subtest: \#176: the five core verbs of the A2 desk each carry an Imperfeito tense
+ok 628 - \#176: the five core verbs of the A2 desk each carry an Imperfeito tense
+  ---
+  duration_ms: 0.236954
+  type: 'test'
+  ...
+# Subtest: \#176: conditional of courtesy rows — queria / podia / seria / estaria present
+ok 629 - \#176: conditional of courtesy rows — queria / podia / seria / estaria present
+  ---
+  duration_ms: 0.337376
+  type: 'test'
+  ...
+# Subtest: \#176: the A2 quiz is extended to 10 questions of only the four existing kinds, with speak/accept/explain
+ok 630 - \#176: the A2 quiz is extended to 10 questions of only the four existing kinds, with speak/accept/explain
+  ---
+  duration_ms: 0.869763
+  type: 'test'
+  ...
+# Subtest: a writing-review Scene exists at A2 and at B1 (\#228 AC1)
+ok 631 - a writing-review Scene exists at A2 and at B1 (\#228 AC1)
+  ---
+  duration_ms: 0.755029
+  type: 'test'
+  ...
+# Subtest: writing-review openers keep the você register (ADR 0021)
+ok 632 - writing-review openers keep the você register (ADR 0021)
+  ---
+  duration_ms: 0.301989
+  type: 'test'
+  ...
+# Subtest: every Uma página task scenarioId resolves to a real Scene (\#228 AC3)
+ok 633 - every Uma página task scenarioId resolves to a real Scene (\#228 AC3)
+  ---
+  duration_ms: 0.130371
+  type: 'test'
+  ...
+# Subtest: the A2 landlord task links to the A2 writing-review Scene
+ok 634 - the A2 landlord task links to the A2 writing-review Scene
+  ---
+  duration_ms: 0.096749
+  type: 'test'
+  ...
+# Subtest: the task block links to the Scene with no send on render (\#228 AC3)
+ok 635 - the task block links to the Scene with no send on render (\#228 AC3)
+  ---
+  duration_ms: 0.307563
+  type: 'test'
+  ...
+1..635
+# tests 642
+# suites 0
+# pass 608
+# fail 0
+# cancelled 0
+# skipped 34
+# todo 0
+# duration_ms 18329.539845

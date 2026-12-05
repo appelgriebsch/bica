@@ -1,0 +1,21 @@
+{
+  "pingGet": {
+    "status": 204,
+    "cc": "no-store",
+    "bytes": 0
+  },
+  "pingHead": {
+    "status": 204,
+    "cc": "no-store"
+  },
+  "healthPost": {
+    "status": 405,
+    "allow": "GET, HEAD",
+    "body": ""
+  },
+  "pingPost": {
+    "status": 405,
+    "allow": "GET, HEAD",
+    "body": ""
+  }
+}

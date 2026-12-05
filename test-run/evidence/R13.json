@@ -1,0 +1,26 @@
+{
+  "/": {
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nosniff": true,
+    "nonce": true,
+    "frame": true
+  },
+  "/me": {
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nosniff": true,
+    "nonce": true,
+    "frame": true
+  },
+  "/ciple": {
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nosniff": true,
+    "nonce": true,
+    "frame": true
+  }
+}

@@ -1,0 +1,546 @@
+[
+  {
+    "id": "R01",
+    "title": "Today home",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Today | Portuguese in sips.; no horizontal overflow; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow [{\"w\":390,\"scrollWidth\":390,\"clientWidth\":390,\"overflow\":false},{\"w\":375,\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}]",
+    "evidence": "screenshots/home-mobile-375.png"
+  },
+  {
+    "id": "R02a",
+    "title": "Existing ser/estar drill",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Ser e estar | Start the drill; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R02b",
+    "title": "Existing énclise drill",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Énclise | Chamo-me | Start the drill; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R03",
+    "title": "Existing A1 lesson",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Olá; without Lesson not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R04",
+    "title": "Existing aviso",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Aviso; without Page not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R05a",
+    "title": "Path",
+    "status": "PASS",
+    "expected": "HTTP 200, visible The path; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R05b",
+    "title": "You shell",
+    "status": "PASS",
+    "expected": "HTTP 200, visible You; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R06a",
+    "title": "Unknown drill",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Drill not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R06b",
+    "title": "Unknown lesson",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Lesson not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "R06c",
+    "title": "Unknown page",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Page not found; no page errors",
+    "actual": "status 404; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P01",
+    "title": "A2 object pronouns",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Pronomes complemento | Compro-o | Vou comprá-lo | Eu o compro | Start the drill | Portugal; no horizontal overflow; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow [{\"w\":390,\"scrollWidth\":390,\"clientWidth\":390,\"overflow\":false}]",
+    "evidence": "screenshots/gram-a2-pronomes.png"
+  },
+  {
+    "id": "P02",
+    "title": "A1 demonstrativos drill",
+    "status": "PASS",
+    "expected": "Demonstrativos and Este café é meu; Start the drill reveals Pointing at my own cup",
+    "actual": "A1 · Gramática |  | Demonstrativos — este, esse, aquele |  | 8 min |  | QUIZ · 1 / 8 |  | Pointing at my own cup: '_____ café é meu.' (near me) | Este | Esse | Aquele | Isto | (function(){var k=\"bica-module-reload\";function stuck(m){return /importing a module script failed|failed to fetch dynamically imported module|failed t",
+    "evidence": ""
+  },
+  {
+    "id": "P03",
+    "title": "A2 mais-que-perfeito",
+    "status": "PASS",
+    "expected": "HTTP 200, visible O mais-que-perfeito | já tinha saído; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P04",
+    "title": "A2 indefinidos",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Indefinidos | Não vi ninguém; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P05",
+    "title": "B1 discurso indireto",
+    "status": "PASS",
+    "expected": "HTTP 200, visible O discurso indireto | perguntou se; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P06",
+    "title": "B1 conjuntivo conjunções",
+    "status": "PASS",
+    "expected": "HTTP 200, visible conjunções | para que; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P07",
+    "title": "B1 diminutivos quiz",
+    "status": "PASS",
+    "expected": "Diminutivos, cafezinho, Uma bica, Um cafezinho; small and fond shows That's it.",
+    "actual": "B1 · Gramática |  | Diminutivos e superlativos — -inho/-zinho, -ito, -íssimo |  | 10 min |  | QUIZ · 1 / 8 |  | uma casinha is a house that is… | big | small and fond | old | far away |  | That's it. |  | -inho = small + affection. |  | Next | (function(){var k=\"bica-module-reload\";function stuck(m){return /importing a module script fai",
+    "evidence": "screenshots/gram-b1-diminutivos-quiz.png"
+  },
+  {
+    "id": "P08",
+    "title": "B2 se tivesse page",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Se eu tivesse | Quem me dera; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P09",
+    "title": "B2 mesóclise",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Mesóclise | dir-lhe-ei; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P10",
+    "title": "B2 gerúndio",
+    "status": "PASS",
+    "expected": "HTTP 200, visible O gerúndio | Chegando a casa | estou a chegar; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P11",
+    "title": "B2 condicional composto page",
+    "status": "PASS",
+    "expected": "HTTP 200, visible teria vindo; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P12",
+    "title": "C1 tempos compostos",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Perfeito composto do conjuntivo | terá saído; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P13a",
+    "title": "A1 rotina",
+    "status": "PASS",
+    "expected": "First step has A minha rotina and Levanto-me às sete e meia; Continue reaches Deito-me às onze and Eu me deito",
+    "actual": "A1 · A minha rotina |  | 12 min |  | Reflexive verbs carry -me — énclise |  | Levantar-se, vestir-se, deitar-se: in Portugal the pronoun hangs on the end of the verb — levanto-me, visto-me, deito-me. The drill gram-a1-enclise covers the full rule. Two habits: times of day take de or à (de manhã, à tarde, à noite), and frequency words sit near the verb — Às vezes levanto-me tarde, levanto-me tarde às vezes. On",
+    "evidence": "screenshots/lesson-a1-rotina-ptnote.png"
+  },
+  {
+    "id": "P13b",
+    "title": "A1 parabéns",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Parabéns!; without Lesson not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P14a",
+    "title": "A2 papéis",
+    "status": "PASS",
+    "expected": "Papéis; Continue reaches Cartão de Cidadão and CPF",
+    "actual": "A2 · Papéis |  | 12 min |  | Words that work |  | Tap a card. Play the sound. Say it back. |  | o NIF (número de identificação fiscal) |  | neef |  | the NIF — tax number |  | Qual é o seu NIF? | What's your NIF? |  | as Finanças |  | fee-NAN-sahsh |  | the tax office (Portugal) |  | Vou às Finanças tirar o NIF. | I'm going to the tax office to g",
+    "evidence": ""
+  },
+  {
+    "id": "P14b",
+    "title": "Service NIF scene",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Pedir o NIF | Queria pedir o meu NIF; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/scene-pedir-nif.png"
+  },
+  {
+    "id": "P14c",
+    "title": "Speak pedir NIF",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Pedir o NIF | você; without Page not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P15a",
+    "title": "A2 escola",
+    "status": "PASS",
+    "expected": "HTTP 200, visible A escola; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P15b",
+    "title": "A2 comboio",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Comboio e carro; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P16a",
+    "title": "B1 bula lesson",
+    "status": "PASS",
+    "expected": "HTTP 200, visible A bula; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P16b",
+    "title": "B1 prédio",
+    "status": "PASS",
+    "expected": "HTTP 200, visible O prédio; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P16c",
+    "title": "B1 ambiente",
+    "status": "PASS",
+    "expected": "HTTP 200, visible O ambiente; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P17a",
+    "title": "B2 negociar lesson",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Negociar; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P17b",
+    "title": "Speak negociar",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Planear um fim de semana; without Page not found; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P17c",
+    "title": "trabalho-chat uses shared-table.jpg",
+    "status": "PASS",
+    "expected": "The speak page requests /scenes/shared-table.jpg",
+    "actual": "/favicon.svg,/scenes/shared-table.jpg",
+    "evidence": ""
+  },
+  {
+    "id": "P18",
+    "title": "Reading leaflet",
+    "status": "PASS",
+    "expected": "A bula na caixa, paracetamol, both leaflet terms; Check what stuck opens Maximum in 24 hours?",
+    "actual": "B1 · The leaflet (a bula) inside a box of medicine |  | A bula na caixa |  | 8 min |  | QUIZ · 1 / 4 |  | Maximum in 24 hours? | 3 tablets | 6 tablets | 2 tablets | Unlimited | (function(){var k=\"bica-module-reload\";function stuck(m){return /importing a module script failed|failed to fetch dynamically imported module|failed ",
+    "evidence": "screenshots/read-bula.png"
+  },
+  {
+    "id": "P19b",
+    "title": "social-planos uses texting.jpg",
+    "status": "PASS",
+    "expected": "Scene text Marcar jantar and image texting.jpg",
+    "actual": "/favicon.svg,/scenes/texting.jpg",
+    "evidence": ""
+  },
+  {
+    "id": "P19d",
+    "title": "social-marcar-encontro uses phone-call.jpg",
+    "status": "PASS",
+    "expected": "Scene text and image phone-call.jpg",
+    "actual": "/favicon.svg,/scenes/phone-call.jpg",
+    "evidence": ""
+  },
+  {
+    "id": "P20a",
+    "title": "Grammar index",
+    "status": "PASS",
+    "expected": "HTTP 200, visible At least three on every level | Pronomes complemento | Demonstrativos | Diminutivos | Mesóclise | Perfeito composto do conjuntivo; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P20b",
+    "title": "Practice copy",
+    "status": "PASS",
+    "expected": "HTTP 200, visible At least three drills; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P33",
+    "title": "Practice listen and read counts",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Listen · 0/15 | Practice set | locked until A2 | Reading and writing, 75 minutes | Read · 0/15; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/practice-desktop.png"
+  },
+  {
+    "id": "P21",
+    "title": "Progress by Level empty",
+    "status": "PASS",
+    "expected": "HTTP 200, visible You | Progress by Level | Nothing yet. Finish a lesson, drill, bulletin or page and it counts here. | Lessons | Gramática | Rádio | Uma página | A1, Lessons: 0 of 15 finished | A2, Lessons: 0 of 17 finished | A2, Gramática: 0 of 8 finished | A2, Rádio: 0 of 5 finished | A2, Uma página: 0 of 6 finished | B1, Gramática: 0 of 8 finished | B1, Rádio: 0 of 5 finished | B2, Gramática: 0 of 7 finished | C1, Gramática: 0 of 4 finished | C1, Rádio: 0 of 1 finished | A1, Uma página: 0 of 3 finished; no horizontal overflow; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow [{\"w\":390,\"scrollWidth\":390,\"clientWidth\":390,\"overflow\":false},{\"w\":375,\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}]",
+    "evidence": "screenshots/me-progress-mobile-375.png"
+  },
+  {
+    "id": "P23",
+    "title": "Home level totals",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Portuguese in sips. | Today | 0/15 lessons | 0/5 grammar | 0/17 lessons | 0/9 lessons | 0/5 lessons | 0/3 lessons | 0/4 grammar; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P24",
+    "title": "About build sha",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Version 79da214; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/about.png"
+  },
+  {
+    "id": "P30",
+    "title": "Ditado hidden without a pt-PT voice",
+    "status": "PASS",
+    "expected": "No-voice page shows the note, transcript, and quiz; hides Ditado and Play twice; no overflow at 375",
+    "actual": "ok true; overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}; snippet No European Portuguese voice on this device. Text only. Install a Portuguese (Portugal) voice, e.g. espeak-ng pt-PT. |  | Hide |  | A2 · Antena 1 |  | O tempo da semana |  | 7 min |  | QUIZ · 1 / 4 |  | When does the weather improve? | On Monday | On Wednesday | Only on Sunday | It never improves | (function(){va",
+    "evidence": "screenshots/radio-tempo-a2-novoice-375.png"
+  },
+  {
+    "id": "P32",
+    "title": "Six new bulletins",
+    "status": "PASS",
+    "expected": "Six titles visible; unknown id shows Bulletin not found.",
+    "actual": "missing none; unknown has true",
+    "evidence": ""
+  },
+  {
+    "id": "P36",
+    "title": "CIPLE set locked",
+    "status": "PASS",
+    "expected": "HTTP 200, visible CIPLE A2 practice | Prática, não é o exame oficial | Locked until Level A2 is complete. | Go to the path | Listening practice set; no horizontal overflow; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow [{\"w\":375,\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}]",
+    "evidence": "screenshots/ciple-locked-375.png"
+  },
+  {
+    "id": "P39a",
+    "title": "Listening set locked",
+    "status": "FAIL",
+    "expected": "HTTP 200, visible CIPLE A2 listening practice | Prática, não é o exame oficial | Locked until Level A2 is complete.; no page errors",
+    "actual": "status 200; missing [CIPLE A2 listening practice]; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P34a",
+    "title": "Writing task links to the Scene",
+    "status": "PASS",
+    "expected": "Escrever uma mensagem and a link whose href contains escrita-mensagem",
+    "actual": "href /speak/escrita-mensagem",
+    "evidence": "screenshots/read-tarefa-mensagem.png"
+  },
+  {
+    "id": "P34b",
+    "title": "Review my message",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Revê a minha mensagem | Mostra-me a mensagem | As tuas correções | Falam de você; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/speak-escrita-mensagem.png"
+  },
+  {
+    "id": "P34c",
+    "title": "Review my email",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Revê o meu e-mail | Mostra-me o e-mail | Falam de você; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P35",
+    "title": "Postcard has no live review",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Escrever um postal | 40–60; without Review it live in Conversas; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/read-tarefa-postal.png"
+  },
+  {
+    "id": "P38a",
+    "title": "Speak index practice label",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Prática, não é o exame oficial; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/speak-index.png"
+  },
+  {
+    "id": "P38b",
+    "title": "Oral identificação",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Exame oral: identificação | como se chama | Falam de você | Prática, não é o exame oficial; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": "screenshots/speak-exame-identificacao.png"
+  },
+  {
+    "id": "P38c",
+    "title": "Oral simulação",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Exame oral: simulação | Em que posso ajudar | Falam de você; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P38d",
+    "title": "Oral atualidade",
+    "status": "PASS",
+    "expected": "HTTP 200, visible Exame oral: atualidade | turismo em Lisboa | Falam de você; no page errors",
+    "actual": "status 200; missing []; forbidden []; pageErrors none; overflow []",
+    "evidence": ""
+  },
+  {
+    "id": "P22",
+    "title": "Progress by Level seeded",
+    "status": "PASS",
+    "expected": "A1, Lessons: 1 of 15 finished; B1, Gramática: 1 of 8 finished; B1, Uma página: 1 of 3 finished; A2, Lessons: 0 of 17 finished; A2, Rádio: 1 of 5 finished; A2, Uma página: 1 of 6 finished; home 1/15 lessons and 1/8 grammar",
+    "actual": "missing none; home true; errors none",
+    "evidence": "screenshots/me-progress-seeded.png"
+  },
+  {
+    "id": "P37",
+    "title": "CIPLE set unlocked",
+    "status": "PASS",
+    "expected": "Unlocked set shows O talho, a live 75 min timer, and the first quiz accepts At the stall next door",
+    "actual": "ok true; overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}; errors none",
+    "evidence": "screenshots/ciple-unlocked-375.png"
+  },
+  {
+    "id": "P39",
+    "title": "CIPLE listening set",
+    "status": "FAIL",
+    "expected": "Unlocked /ciple/listening shows Station announcement, the no-voice reading fallback, and a 6/6 result",
+    "actual": "url https://bica-staging.appelgriebsch.workers.dev/ciple/listening; Station announcement count 0; body Bica | Today | Path | Practice | You |  | 1d |  | PRÁTICA, NÃO É O EXAME OFICIAL |  | CIPLE A2 practice | 75 min timer |  | READING · 1 / 4 · A NOTE ON THE BUTCHER'S COUNTER |  | O talho |  | Hoje há frango do campo e alheira. O peixe está na banca ao lado. |  | Querida? Diga o peso. Passo-lhe a conta no fim. Cartão ou dinheiro, tanto faz. |  | QUIZ · 1 / 3 |  | Where is the fish? | Here | At the stall next",
+    "evidence": "screenshots/ciple-listening-missing.png"
+  },
+  {
+    "id": "P40",
+    "title": "Quiz rewrite",
+    "status": "PASS",
+    "expected": "q9 shows Start with: Se eu tivesse; the accept string shows That's it.",
+    "actual": "overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}",
+    "evidence": "screenshots/rewrite-375.png"
+  },
+  {
+    "id": "P41a",
+    "title": "Palavras knew steps to 90 days",
+    "status": "PASS",
+    "expected": "I know this updates the stored card and the session copy",
+    "actual": "stored {\"interval\":90,\"ease\":6,\"due\":\"2027-03-05\",\"reps\":6,\"lapses\":0}; expected {\"interval\":90,\"ease\":6,\"reps\":6,\"lapses\":0,\"due\":\"2027-03-05\"}; textOk true; errors none",
+    "evidence": "screenshots/P41a-375.png"
+  },
+  {
+    "id": "P41b",
+    "title": "Palavras again requeues",
+    "status": "PASS",
+    "expected": "Again updates the stored card and the session copy",
+    "actual": "stored {\"interval\":0,\"ease\":0,\"due\":\"2026-12-05\",\"reps\":0,\"lapses\":1}; expected {\"interval\":0,\"ease\":0,\"reps\":0,\"lapses\":1,\"due\":\"2026-12-05\"}; textOk true; errors none",
+    "evidence": "screenshots/P41b-375.png"
+  },
+  {
+    "id": "P41c",
+    "title": "Palavras hard grows mildly",
+    "status": "PASS",
+    "expected": "Hard updates the stored card and the session copy",
+    "actual": "stored {\"interval\":1,\"ease\":0,\"due\":\"2026-12-06\",\"reps\":1,\"lapses\":0}; expected {\"interval\":1,\"ease\":0,\"reps\":1,\"lapses\":0,\"due\":\"2026-12-06\"}; textOk true; errors none",
+    "evidence": "screenshots/P41c-375.png"
+  },
+  {
+    "id": "P31",
+    "title": "Ditado with a mocked pt-PT voice",
+    "status": "PASS",
+    "expected": "Play twice toggles aria-pressed; Bom dia. is That's it.; nao is Not quite.; Ditado · 1 / 5 then 2 / 5",
+    "actual": "aria before null after true; overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}",
+    "evidence": "screenshots/ditado-375.png"
+  },
+  {
+    "id": "R11b",
+    "title": "Service worker registers",
+    "status": "PASS",
+    "expected": "A service worker registration exists on /",
+    "actual": "https://bica-staging.appelgriebsch.workers.dev/ active=true; pageErrors none",
+    "evidence": ""
+  },
+  {
+    "id": "R12",
+    "title": "Offline /grammar/gram-b1-diminutivos",
+    "status": "PASS",
+    "expected": "Reloading /grammar/gram-b1-diminutivos offline still shows Diminutivos",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide |  | B1 · Gramática |  | Diminutivos e superlativos — -inho/-zinho, -ito, -íssimo |  | 10 min |  | B1 · SMALL AND FOND WITH -INHO/-ZINHO/-ITO, VERY WITH -ÍSSIMO OR MUITO |  | Bocadinho, beijinhos, lin",
+    "evidence": "screenshots/offline-diminutivos.png"
+  },
+  {
+    "id": "R12b",
+    "title": "Offline /listen/radio-tempo-a2",
+    "status": "PASS",
+    "expected": "Reloading /listen/radio-tempo-a2 offline still shows O tempo da semana",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide |  | A2 · Antena 1 |  | O tempo da semana |  | 7 min |  | A FORECAST IS A RADIO STAPLE: DAYS, NUMBERS, AND WHAT TO WEAR (#253). |  | The week's weather |  | European Portuguese. Play it once — or twice — ",
+    "evidence": "screenshots/offline-radio-tempo-a2.png"
+  },
+  {
+    "id": "R15",
+    "title": "No uncaught page errors across the journey",
+    "status": "PASS",
+    "expected": "No pageerror events on the main context. A 404 console line for /no-such-page is not a product FAIL.",
+    "actual": "pageErrors none; console 1; 404-like 1; failed 0",
+    "evidence": "evidence/e2e-console.json"
+  }
+]

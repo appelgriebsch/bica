@@ -1,0 +1,20 @@
+{
+  "entrySrcs": [
+    "/assets/index-D-VWPonu.js"
+  ],
+  "chunks": 57,
+  "missing": [],
+  "found": {
+    "radio-tempo-a2": "/assets/curriculum-B6hBcX6Y.js",
+    "radio-cultura-b1": "/assets/curriculum-B6hBcX6Y.js",
+    "escrita-mensagem": "/assets/scenarios-BYij7j1b.js",
+    "read-tarefa-postal": "/assets/ciple-BHsVqdqc.js",
+    "Start with": "/assets/quiz-block-Dsu7YHw7.js",
+    "escrita-email": "/assets/scenarios-BYij7j1b.js",
+    "exame-identificacao": "/assets/scenarios-BYij7j1b.js",
+    "exame-simulacao": "/assets/scenarios-BYij7j1b.js",
+    "exame-atualidade": "/assets/scenarios-BYij7j1b.js",
+    "ciple-a2-listening": "/assets/listening-CRlvMstQ.js",
+    "Ditado": "/assets/_id-CuTqqcI4.js"
+  }
+}

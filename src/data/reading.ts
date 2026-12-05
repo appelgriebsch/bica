@@ -846,4 +846,74 @@ export const readingPieces: ReadingPiece[] = [
       },
     ],
   },
+  {
+    id: "read-tarefa-postal",
+    level: "A2",
+    minutes: 10,
+    kind: "task",
+    source: "Practice task — not an official CIPLE exam",
+    title: "Um postal para um amigo",
+    titlePt: "Escrever um postal",
+    paragraphs: [
+      {
+        pt: "Na CIPLE, a segunda escrita é normalmente informal: um postal ou uma mensagem curta a um amigo. Aqui pratica isso — 40 a 60 palavras, em registo informal (tu).",
+        en: "In CIPLE, the second writing text is usually informal: a postcard or a short message to a friend. Practise that here — 40 to 60 words, informal register (tu).",
+      },
+      {
+        pt: "Isto é prática, não um exame oficial. Escreva no seu próprio ritmo; o modelo aparece quando pedir. Nada sai deste telemóvel.",
+        en: "This is practice, not an official exam. Write at your own pace; the model answer appears when you ask for it. Nothing leaves this device.",
+      },
+    ],
+    notes: [
+      { pt: "Olá! / Olá, Marta!", en: "Hi! / Hi, Marta!" },
+      { pt: "Como estás? / Como vai isso?", en: "How are you? / How's it going?" },
+      { pt: "Espero que estejas bem.", en: "I hope you're well." },
+      { pt: "Um abraço,", en: "Hugs, / A hug," },
+    ],
+    image: "/scenes/phone.jpg",
+    task: {
+      prompt: {
+        pt: "Escreva um postal de 40–60 palavras a um amigo português (informal, tu): conte uma novedade, faça uma pergunta e despeça-se.",
+        en: "Write a 40–60-word postcard to a Portuguese friend (informal tu): share some news, ask a question, and say goodbye.",
+      },
+      model: {
+        pt: "Olá, Marta! Como estás? Espero que estejas bem. Cheguei ontem a Lisboa e já conheci o meu novo colega de casa, o João. É muito simpático e hoje vamos almoçar juntos. O tempo aqui está ótimo, muito sol! Quando vens cá? Diz-me! Um abraço, Ana",
+        en: "Hi, Marta! How are you? I hope you're well. I arrived in Lisbon yesterday and I've already met my new housemate, João. He's very nice and today we're having lunch together. The weather here is great, lots of sun! When are you coming over? Let me know! Hugs, Ana",
+      },
+      checklist: [
+        { pt: "Cumpri a tarefa: postal de 40–60 palavras", en: "Task done: a 40–60-word postcard" },
+        { pt: "Usei o registo informal (tu)", en: "Informal register (tu)" },
+        { pt: "Conteia uma novedade e fiz uma pergunta", en: "Shared news and asked a question" },
+        { pt: "Despedi-me com um abraço", en: "Said goodbye with um abraço" },
+      ],
+      minWords: 40,
+      maxWords: 60,
+      practiceLabel: "Practice — not an official CIPLE exam",
+    },
+    quiz: [
+      {
+        id: "q1",
+        kind: "choice",
+        prompt: "The second CIPLE writing text is usually…",
+        options: ["A formal complaint", "An informal postcard or message", "A CV", "A poem"],
+        answer: 1,
+        explain: "Um postal ou mensagem informal a um amigo.",
+      },
+      {
+        id: "q2",
+        kind: "truefalse",
+        prompt: "Informal register with a friend: 'you' is tu.",
+        options: ["True", "False"],
+        answer: 0,
+        explain: "Registo informal = tu (ties to a2-casa).",
+      },
+      {
+        id: "q3",
+        kind: "type",
+        prompt: "Type the informal 'how are you?'.",
+        accept: ["como estás", "como estas", "como vai isso"],
+        explain: "Como estás? / Como vai isso?",
+      },
+    ],
+  },
 ];

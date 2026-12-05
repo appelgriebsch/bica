@@ -23,6 +23,7 @@ import { Route as VerbsRouteImport } from './routes/verbs'
 import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
+import { Route as CipleIndexRouteImport } from './routes/ciple/index'
 import { Route as CipleListeningRouteImport } from './routes/ciple/listening'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarIdRouteImport } from './routes/grammar/$id'
@@ -106,6 +107,11 @@ const ApiPingRoute = ApiPingRouteImport.update({
   id: '/api/ping',
   path: '/api/ping',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CipleIndexRoute = CipleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CipleRoute,
 } as any)
 const CipleListeningRoute = CipleListeningRouteImport.update({
   id: '/listening',
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/scene/$id': typeof SceneIdRoute
   '/speak/$id': typeof SpeakIdRoute
   '/verbs/$id': typeof VerbsIdRoute
+  '/ciple/': typeof CipleIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/speak/': typeof SpeakIndexRoute
   '/verbs/': typeof VerbsIndexRoute
@@ -205,7 +212,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/ciple': typeof CipleRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/placement': typeof PlacementRoute
@@ -224,6 +230,7 @@ export interface FileRoutesByTo {
   '/scene/$id': typeof SceneIdRoute
   '/speak/$id': typeof SpeakIdRoute
   '/verbs/$id': typeof VerbsIdRoute
+  '/ciple': typeof CipleIndexRoute
   '/grammar': typeof GrammarIndexRoute
   '/speak': typeof SpeakIndexRoute
   '/verbs': typeof VerbsIndexRoute
@@ -254,6 +261,7 @@ export interface FileRoutesById {
   '/scene/$id': typeof SceneIdRoute
   '/speak/$id': typeof SpeakIdRoute
   '/verbs/$id': typeof VerbsIdRoute
+  '/ciple/': typeof CipleIndexRoute
   '/grammar/': typeof GrammarIndexRoute
   '/speak/': typeof SpeakIndexRoute
   '/verbs/': typeof VerbsIndexRoute
@@ -285,6 +293,7 @@ export interface FileRouteTypes {
     | '/scene/$id'
     | '/speak/$id'
     | '/verbs/$id'
+    | '/ciple/'
     | '/grammar/'
     | '/speak/'
     | '/verbs/'
@@ -292,7 +301,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/ciple'
     | '/me'
     | '/path'
     | '/placement'
@@ -311,6 +319,7 @@ export interface FileRouteTypes {
     | '/scene/$id'
     | '/speak/$id'
     | '/verbs/$id'
+    | '/ciple'
     | '/grammar'
     | '/speak'
     | '/verbs'
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/scene/$id'
     | '/speak/$id'
     | '/verbs/$id'
+    | '/ciple/'
     | '/grammar/'
     | '/speak/'
     | '/verbs/'
@@ -468,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ciple/': {
+      id: '/ciple/'
+      path: '/'
+      fullPath: '/ciple/'
+      preLoaderRoute: typeof CipleIndexRouteImport
+      parentRoute: typeof CipleRoute
+    }
     '/ciple/listening': {
       id: '/ciple/listening'
       path: '/listening'
@@ -564,10 +581,12 @@ declare module '@tanstack/react-router' {
 
 interface CipleRouteChildren {
   CipleListeningRoute: typeof CipleListeningRoute
+  CipleIndexRoute: typeof CipleIndexRoute
 }
 
 const CipleRouteChildren: CipleRouteChildren = {
   CipleListeningRoute: CipleListeningRoute,
+  CipleIndexRoute: CipleIndexRoute,
 }
 
 const CipleRouteWithChildren = CipleRoute._addFileChildren(CipleRouteChildren)

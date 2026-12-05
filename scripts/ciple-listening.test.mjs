@@ -66,6 +66,6 @@ test("the route plays each item twice, gates after A2, and falls back to reading
 });
 
 test("the /ciple page links to the listening set", () => {
-  const src = readFileSync(join(root, "src/routes/ciple.tsx"), "utf8");
+  const src = readFileSync(join(root, "src/routes/ciple/index.tsx"), "utf8");
   assert.match(src, /to="\/ciple\/listening"/);
 });

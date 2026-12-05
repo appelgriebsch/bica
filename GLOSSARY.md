@@ -72,7 +72,7 @@ Seen in: `src/routes/me.tsx`
 
 ## Rádio
 
-Listening bulletins. The Practice card title; Today calls the same thing Listen.
+Listening bulletins — play once or twice, transcript always available. The Practice card title; Today calls the same thing Listen. Six exam-style A2/B1 bulletins (weather, short news, notices) and the play-twice option are #253 (ADR 0036).
 
 Seen in: `src/routes/practice.tsx`, `src/data/radio.ts`, `src/routes/listen/$id.tsx`
 

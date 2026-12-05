@@ -690,8 +690,8 @@ test("gram-b2-se-tivesse is the 4th B2 drill: 10 min, at least 8 questions of al
   assert.ok(drill.quiz.length >= 8, "#245: the quiz needs at least 8 items");
   assert.deepEqual(
     [...new Set(drill.quiz.map((q) => q.kind))].sort(),
-    ["choice", "listen", "truefalse", "type"],
-    "all four existing quiz kinds",
+    ["choice", "listen", "rewrite", "truefalse", "type"],
+    "all five quiz kinds incl. rewrite (#255)",
   );
   for (const q of drill.quiz) {
     assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
@@ -828,8 +828,8 @@ test("gram-b2-condicional-composto is the 7th B2 drill: 10 min, at least 8 quest
   assert.ok(drill.quiz.length >= 8, "#248: the quiz needs at least 8 items");
   assert.deepEqual(
     [...new Set(drill.quiz.map((q) => q.kind))].sort(),
-    ["choice", "listen", "truefalse", "type"],
-    "all four existing quiz kinds",
+    ["choice", "listen", "rewrite", "truefalse", "type"],
+    "all five quiz kinds incl. rewrite (#255)",
   );
   for (const q of drill.quiz) {
     assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);

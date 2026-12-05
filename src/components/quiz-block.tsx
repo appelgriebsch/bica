@@ -39,11 +39,9 @@ export function QuizBlock({
   const seenFocus = useRef<string | null>(null);
 
   const question = questions[index];
-  const revealed = question
-    ? question.kind === "type"
-      ? typedChecked
-      : picked !== null
-    : false;
+  // #255: "rewrite" is a typed answer with a given opening (startWith).
+  const isTyped = question ? question.kind === "type" || question.kind === "rewrite" : false;
+  const revealed = question ? (isTyped ? typedChecked : picked !== null) : false;
 
   // #158: Next/See results unmounts the control that had focus, and Check
   // unmounts itself. Move focus to the next prompt, or to the result line.
@@ -56,19 +54,18 @@ export function QuizBlock({
     seenFocus.current = key;
     if (prev === key) return;
     if (prev === null && !autoFocusOnMount) return;
-    if (question.kind === "type" && typedChecked) feedbackRef.current?.focus();
+    if (isTyped && typedChecked) feedbackRef.current?.focus();
     else promptRef.current?.focus();
-  }, [index, typedChecked, question, autoFocusOnMount]);
+  }, [index, typedChecked, question, autoFocusOnMount, isTyped]);
 
   if (!question) return null;
 
-  const ok =
-    question.kind === "type"
-      ? answersMatch(typed, question.accept ?? [])
-      : picked === question.answer;
+  const ok = isTyped
+    ? answersMatch(typed, question.accept ?? [])
+    : picked === question.answer;
 
   function lockChoice(i: number) {
-    if (picked !== null || question.kind === "type") return;
+    if (picked !== null || isTyped) return;
     setPicked(i);
     if (i === question.answer) correctRef.current += 1;
   }
@@ -149,7 +146,7 @@ export function QuizBlock({
         </div>
       )}
 
-      {question.kind === "type" ? (
+      {isTyped ? (
         <form
           className="mt-5"
           onSubmit={(e) => {
@@ -157,6 +154,11 @@ export function QuizBlock({
             lockType();
           }}
         >
+          {question.kind === "rewrite" && question.startWith && (
+            <p className="mb-2 rounded-[var(--radius-md)] bg-soft px-3 py-2 text-sm text-fg">
+              Start with: <span className="font-display font-medium">{question.startWith}</span>
+            </p>
+          )}
           <label className="sr-only" htmlFor="typed-answer">
             Your answer
           </label>
@@ -218,7 +220,7 @@ export function QuizBlock({
             {ok ? "That's it." : "Not quite."}
           </p>
           <p className="mt-1 text-sm text-muted">{question.explain}</p>
-          {question.kind === "type" && !ok && (question.accept?.[0] ?? "") && (
+          {isTyped && !ok && (question.accept?.[0] ?? "") && (
             <p className="mt-1 text-sm text-fg">
               Expected: <span className="font-medium">{question.accept![0]}</span>
             </p>

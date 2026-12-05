@@ -17,6 +17,10 @@ export type CipleListeningSet = {
   id: string;
   level: CefrLevel;
   practiceLabel: string;
+  /** Page title, e.g. "CIPLE A2 listening practice". */
+  title: string;
+  /** Route of the written set this listening set belongs to. */
+  backRoute: string;
   items: CipleListeningItem[];
 };
 
@@ -24,6 +28,8 @@ export const cipleListeningSet: CipleListeningSet = {
   id: "ciple-a2-listening",
   level: "A2",
   practiceLabel: "Prática, não é o exame oficial",
+  title: "CIPLE A2 listening practice",
+  backRoute: "/ciple",
   items: [
     {
       id: "ouvir-estacao",
@@ -113,6 +119,109 @@ export const cipleListeningSet: CipleListeningSet = {
         options: ["Avenida da Liberdade", "A Segunda Circular", "The tram line", "The metro only"],
         answer: 1,
         explain: "A Segunda Circular.",
+      },
+    },
+  ],
+};
+
+/** #279 (ADR 0046): the DIPLE B1 listening practice set — six B1-level
+ * announcements and dialogues, each played twice on the device pt-PT voice,
+ * with the same reading fallback as the A2 set (#256, ADR 0039). */
+export const cipleListeningSetB1: CipleListeningSet = {
+  id: "diple-b1-listening",
+  level: "B1",
+  practiceLabel: "Prática, não é o exame oficial",
+  title: "DIPLE B1 listening practice",
+  backRoute: "/ciple/b1",
+  items: [
+    {
+      id: "ouvir-b1-estacao",
+      kind: "announcement",
+      title: "Platform change",
+      titlePt: "Mudança de cais",
+      text: "Atenção, passageiros: o comboio Alfa Pendular para Faro, com partida às dezassete horas e trinta, sai agora do cais nove em vez do cais quatro. O embarque termina cinco minutos antes da partida. Pedimos desculpa por qualquer inconveniente e agradecemos a vossa compreensão.",
+      translation:
+        "Attention, passengers: the Alfa Pendular train to Faro, departing at five thirty p.m., now leaves from platform nine instead of platform four. Boarding ends five minutes before departure. We apologise for any inconvenience and thank you for your understanding.",
+      question: {
+        prompt: "Which platform does the Faro train leave from now?",
+        options: ["Platform four", "Platform nine", "Platform seventeen", "The bus station"],
+        answer: 1,
+        explain: "Cais nove.",
+      },
+    },
+    {
+      id: "ouvir-b1-trabalho",
+      kind: "dialogue",
+      title: "The meeting moved",
+      titlePt: "A reunião adiada",
+      text: "— Desculpe interromper, a reunião de hoje passa para amanhã às dez? — Sim, o diretor adiou porque há presente de fora. — Perfeito, então até amanhã. — Até amanhã, e traga o relatório do mês passado.",
+      translation:
+        "— Sorry to interrupt, has today's meeting moved to ten tomorrow? — Yes, the director postponed it because there are visitors from abroad. — Perfect, see you tomorrow then. — See you tomorrow, and bring last month's report.",
+      question: {
+        prompt: "Why was the meeting postponed?",
+        options: ["No agenda", "Visitors from abroad", "The room was busy", "Nobody came"],
+        answer: 1,
+        explain: "Há presente de fora.",
+      },
+    },
+    {
+      id: "ouvir-b1-condominio",
+      kind: "announcement",
+      title: "Water cut",
+      titlePt: "Corte de água",
+      text: "Informam-se os moradores que amanhã, das nove às treze horas, não haverá água no prédio devido a obras na canalização. Pedimos que armazenem água suficiente para esse período. A normalidade volta a partir das quinze horas. Lamentamos o transtorno.",
+      translation:
+        "Residents are informed that tomorrow, from nine a.m. to one p.m., there will be no water in the building due to pipe works. We ask you to store enough water for that period. Normal service resumes from three p.m. We regret the disruption.",
+      question: {
+        prompt: "Until what time will water be back to normal?",
+        options: ["13:00", "14:00", "15:00", "Tomorrow"],
+        answer: 2,
+        explain: "A partir das quinze horas.",
+      },
+    },
+    {
+      id: "ouvir-b1-banco",
+      kind: "dialogue",
+      title: "Opening an account",
+      titlePt: "Abrir conta",
+      text: "— Bom dia, queria abrir uma conta à ordem, por favor. — Claro. Precisa do documento de identificação e de um comprovativo de morada. — Já tenho os dois. Quanto tempo demora? — Cerca de uma semana, depois recebe o cartão em casa.",
+      translation:
+        "— Good morning, I'd like to open a current account, please. — Of course. You need your ID document and proof of address. — I have both. How long does it take? — About a week, then you receive the card at home.",
+      question: {
+        prompt: "What does the customer need to open the account?",
+        options: ["Only a passport", "ID document and proof of address", "A work contract only", "Nothing"],
+        answer: 1,
+        explain: "Documento de identificação e comprovativo de morada.",
+      },
+    },
+    {
+      id: "ouvir-b1-meteorologia",
+      kind: "announcement",
+      title: "Weekend forecast",
+      titlePt: "Previsão para o fim de semana",
+      text: "Bom dia. O fim de semana começa com sol em todo o país, mas no domingo à tarde chega uma frente vinda do noroeste, com chuva e vento forte no litoral norte. As temperaturas máximas descem para os dezasseis graus no sábado. Bom fim de semana a todos.",
+      translation:
+        "Good morning. The weekend starts sunny all over the country, but on Sunday afternoon a front from the northwest arrives, with rain and strong wind on the northern coast. Highs drop to sixteen degrees on Saturday. Have a good weekend, everyone.",
+      question: {
+        prompt: "What arrives on Sunday afternoon?",
+        options: ["Heat wave", "A front with rain and strong wind", "Fog", "Snow"],
+        answer: 1,
+        explain: "Uma frente vinda do noroeste, com chuva e vento forte.",
+      },
+    },
+    {
+      id: "ouvir-b1-cultura",
+      kind: "announcement",
+      title: "Film festival",
+      titlePt: "Festival de cinema",
+      text: "O Festival de Cinema de Lisboa começa na próxima quinta-feira no cinema São Jorge. Até domingo há mais de quarenta filmes de dez países. Os bilhetes custam cinco euros e há desconto para estudantes e maiores de sessenta e cinco anos.",
+      translation:
+        "From next Thursday, the Lisbon Film Festival starts at the São Jorge cinema. Until Sunday there are more than forty films from ten countries. Tickets cost five euros, with discounts for students and over-65s.",
+      question: {
+        prompt: "Who gets a ticket discount?",
+        options: ["Everyone", "Students and over-65s", "Only children", "Only members"],
+        answer: 1,
+        explain: "Estudantes e maiores de sessenta e cinco anos.",
       },
     },
   ],

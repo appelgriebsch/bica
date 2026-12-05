@@ -33,6 +33,7 @@ function compile(file) {
 const load = (file) => import(pathToFileURL(compile(file)).href);
 
 const { cipleListeningSet } = await load("src/data/ciple-listening.ts");
+const { cipleSet } = await load("src/data/ciple.ts");
 
 test("at least 6 items, announcements and dialogues, each with a question (#256 AC1)", () => {
   assert.ok(cipleListeningSet.items.length >= 6, `only ${cipleListeningSet.items.length} items`);
@@ -55,9 +56,12 @@ test("the set is labelled as practice", () => {
 });
 
 test("the route plays each item twice, gates after A2, and falls back to reading without a voice (#256 AC2/AC4)", () => {
-  const src = readFileSync(join(root, "src/routes/ciple/listening.tsx"), "utf8");
+  // #279: the runner moved to the shared component; the A2 route is a thin wrapper.
+  const route = readFileSync(join(root, "src/routes/ciple/listening.tsx"), "utf8");
+  assert.match(route, /<CipleListeningPage set=\{cipleListeningSet\} \/>/);
+  const src = readFileSync(join(root, "src/components/ciple-listening-page.tsx"), "utf8");
   assert.match(src, /await speakPt\(item\.text, LISTEN_NATURAL_RATE\);\s*\n\s*if \(playingRef\.current\) await speakPt/);
-  assert.match(src, /isLevelComplete\(completed, cipleListeningSet\.level\)/);
+  assert.match(src, /isLevelComplete\(completed, set\.level\)/);
   assert.match(src, /noVoice/);
   assert.match(src, /Reading set instead/);
   assert.match(src, /usePtVoiceStatus/);
@@ -66,6 +70,12 @@ test("the route plays each item twice, gates after A2, and falls back to reading
 });
 
 test("the /ciple page links to the listening set", () => {
-  const src = readFileSync(join(root, "src/routes/ciple/index.tsx"), "utf8");
-  assert.match(src, /to="\/ciple\/listening"/);
+  const src = readFileSync(join(root, "src/components/ciple-set-page.tsx"), "utf8");
+  assert.match(src, /to=\{set\.listeningRoute\}/);
+  assert.equal(cipleListeningSet.listeningRoute ?? cipleListeningSet.backRoute, "/ciple");
+  assert.equal(cipleSetListeningLink(), "/ciple/listening");
 });
+
+function cipleSetListeningLink() {
+  return cipleSet.listeningRoute;
+}

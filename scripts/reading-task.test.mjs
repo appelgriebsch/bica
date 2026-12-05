@@ -95,12 +95,16 @@ test("the Pages list on /practice pills task items as escrita", () => {
   assert.ok(/escrita/.test(src), "the pill label");
 });
 
-test("existing reading pieces are untouched: kinds stay within the union and quiz kinds stay within the four", () => {
+test("reading pieces: kinds stay within the union and quiz kinds within the five (#255 rewrite added; #279 uses it in B1 pieces)", () => {
   const kinds = new Set(["notice", "message", "news", "page", "column", "task"]);
   for (const p of readingPieces) {
     assert.ok(kinds.has(p.kind), `unknown kind ${p.kind} on ${p.id}`);
     for (const q of p.quiz) {
-      assert.ok(["choice", "truefalse", "listen", "type"].includes(q.kind), `${p.id}/${q.id}: kind`);
+      assert.ok(
+        ["choice", "truefalse", "listen", "type", "rewrite"].includes(q.kind),
+        `${p.id}/${q.id}: kind`,
+      );
+      if (q.kind === "rewrite") assert.ok(q.startWith && q.accept?.length, `${p.id}/${q.id}: rewrite needs startWith + accept`);
       assert.ok(q.explain.trim(), `${p.id}/${q.id}: explain required`);
       if (q.kind === "listen") assert.ok(q.speak?.trim(), `${p.id}/${q.id}: listen needs speak`);
       if (q.kind === "type") assert.ok(q.accept?.length, `${p.id}/${q.id}: type needs accept`);

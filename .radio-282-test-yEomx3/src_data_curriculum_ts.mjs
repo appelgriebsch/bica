@@ -1,0 +1,327 @@
+import { a1Lessons } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_a1_ts.mjs";
+import { a2Lessons } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_a2_ts.mjs";
+import { b1Lessons } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_b1_ts.mjs";
+import { b2Lessons } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_b2_ts.mjs";
+import { c1Lessons } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_c1_ts.mjs";
+import { grammarDrills } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_grammar_ts.mjs";
+import { radioBulletins } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_radio_ts.mjs";
+import { readingPieces } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_reading_ts.mjs";
+import { speakScenarios } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_scenarios_ts.mjs";
+import { serviceScenes } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_service_scenes_ts.mjs";
+import { socialScenes } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_social_scenes_ts.mjs";
+import { travelScenes } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_travel_scenes_ts.mjs";
+import { phraseGroups, travelPhrases } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_phrasebook_ts.mjs";
+import { verbDesks } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_verbs_ts.mjs";
+import { SCENARIO_TOPICS, topicLabels } from "file:///workspace/github__appelgriebsch__bica/.radio-282-test-yEomx3/src_data_types_ts.mjs";
+import { isDue } from "@/lib/srs";
+import { normalizePt } from "@/lib/utils";
+export const cefrRank = {
+    A1: 0,
+    A2: 1,
+    B1: 2,
+    B2: 3,
+    C1: 4,
+};
+export const levels = [
+    {
+        id: "A1",
+        title: "Survive the counter",
+        blurb: "Greet, order, count, and ask where you are. The first week in Portugal.",
+    },
+    {
+        id: "A2",
+        title: "Hold a small talk",
+        blurb: "Weather, yesterday, plans, the chemist, the market — conversations that last two minutes.",
+    },
+    {
+        id: "B1",
+        title: "Follow the country",
+        blurb: "Stories with two pasts, a news paragraph, the radio, a page of a book, a first subjunctive.",
+    },
+    {
+        id: "B2",
+        title: "Stay in the room",
+        blurb: "Feeling, literature, disagreement, and the queue that turns into a chat.",
+    },
+    {
+        id: "C1",
+        title: "The country at speed",
+        blurb: "A bulletin without the glossary, a column, an argument you don't leave.",
+    },
+];
+export const units = [
+    {
+        id: "a1-first",
+        level: "A1",
+        title: "First words",
+        titlePt: "Primeiras palavras",
+        blurb: "Hello, names, numbers, first and second.",
+        image: "/scenes/cafe.jpg",
+    },
+    {
+        id: "a1-city",
+        level: "A1",
+        title: "In the city",
+        titlePt: "Na cidade",
+        blurb: "Coffee, streets, time, tickets, a table.",
+        image: "/scenes/tram.jpg",
+    },
+    {
+        id: "a2-talk",
+        level: "A2",
+        title: "Daily talk",
+        titlePt: "Conversas do dia",
+        blurb: "Weather, the past, opinions.",
+        image: "/scenes/cafe.jpg",
+    },
+    {
+        id: "a2-life",
+        level: "A2",
+        title: "Out in life",
+        titlePt: "Ir à vida",
+        blurb: "Plans, health, shopping.",
+        image: "/scenes/tram.jpg",
+    },
+    {
+        id: "b1-listen-read",
+        level: "B1",
+        title: "Listen & read",
+        titlePt: "Ouvir e ler",
+        blurb: "Stories, news, radio, books.",
+        image: "/scenes/radio.jpg",
+    },
+    {
+        id: "b1-nuance",
+        level: "B1",
+        title: "Nuance",
+        titlePt: "Matizes",
+        blurb: "Hope, doubt, the subjunctive.",
+        image: "/scenes/books.jpg",
+    },
+    {
+        id: "b1-work",
+        level: "B1",
+        title: "Work",
+        titlePt: "O trabalho",
+        blurb: "The interview, the CV, the contract, the formal email.",
+        image: "/scenes/office.jpg",
+    },
+    {
+        id: "b1-life",
+        level: "B1",
+        title: "Out in life",
+        titlePt: "Ir \u00e0 vida",
+        blurb: "The leaflet, the building, the environment \u2014 daily life past the A2 errands.",
+        image: "/scenes/stairwell.jpg",
+    },
+    {
+        id: "b2-fluent",
+        level: "B2",
+        title: "Fluency",
+        titlePt: "Fluência",
+        blurb: "Feeling, pages, argument, the street.",
+        image: "/scenes/books.jpg",
+    },
+    {
+        id: "c1-speed",
+        level: "C1",
+        title: "At speed",
+        titlePt: "Em velocidade",
+        blurb: "Radio, a column, the table that turns political.",
+        image: "/scenes/radio.jpg",
+    },
+];
+export const lessons = [
+    ...a1Lessons,
+    ...a2Lessons,
+    ...b1Lessons,
+    ...b2Lessons,
+    ...c1Lessons,
+];
+export { speakScenarios, travelScenes, socialScenes, serviceScenes, radioBulletins, readingPieces, grammarDrills, verbDesks, travelPhrases, phraseGroups, };
+/** #154 (ADR 0022): /speak grouping — one group per level in cefrRank order (titles from
+ * `levels`), inside it one sub-group per topic in SCENARIO_TOPICS order; authored array
+ * order is kept within a sub-group and empty groups are dropped. */
+export function speakScenarioGroups() {
+    return levels
+        .map((lv) => ({
+        level: lv.id,
+        title: lv.title,
+        topics: SCENARIO_TOPICS.map((topic) => ({
+            topic,
+            label: topicLabels[topic],
+            scenarios: speakScenarios.filter((s) => s.level === lv.id && s.topic === topic),
+        })).filter((g) => g.scenarios.length > 0),
+    }))
+        .filter((g) => g.topics.length > 0);
+}
+export function catalogVocab() {
+    const out = [];
+    const seen = new Set();
+    for (const lesson of lessons) {
+        for (const section of lesson.sections) {
+            if (section.type !== "vocab")
+                continue;
+            for (const item of section.items) {
+                const id = `${lesson.id}:${normalizePt(item.pt)}`;
+                if (seen.has(id))
+                    continue;
+                seen.add(id);
+                out.push({ ...item, id, lessonId: lesson.id, level: lesson.level });
+            }
+        }
+    }
+    return out;
+}
+export function vocabFromCompleted(completedIds) {
+    const done = new Set(completedIds);
+    return catalogVocab().filter((item) => done.has(item.lessonId));
+}
+/** Lesson vocab from completed lessons plus saved phrases/chat words (they join only once they have a card). */
+export function reviewPool(completedIds, cards, savedWords = {}) {
+    const chat = Object.entries(savedWords)
+        .filter(([id]) => Boolean(cards[id]))
+        .map(([id, w]) => ({ id, pt: w.pt, en: w.en, level: w.level }));
+    return [
+        ...vocabFromCompleted(completedIds),
+        ...travelPhrases.filter((p) => cards[p.id]),
+        ...chat,
+    ];
+}
+export function dueVocab(completedIds, cards, today, level, savedWords = {}) {
+    return reviewPool(completedIds, cards, savedWords).filter((item) => {
+        if (level && item.level !== level)
+            return false;
+        return isDue(cards[item.id], today);
+    });
+}
+export function getLesson(id) {
+    return lessons.find((l) => l.id === id);
+}
+export function getBulletin(id) {
+    return radioBulletins.find((b) => b.id === id);
+}
+export function getReading(id) {
+    return readingPieces.find((p) => p.id === id);
+}
+export function getGrammar(id) {
+    return grammarDrills.find((d) => d.id === id);
+}
+export function getVerbDesk(id) {
+    return verbDesks.find((d) => d.id === id);
+}
+export function getTravelScene(id) {
+    return travelScenes.find((s) => s.id === id);
+}
+export function getSocialScene(id) {
+    return socialScenes.find((s) => s.id === id);
+}
+export function getServiceScene(id) {
+    return serviceScenes.find((s) => s.id === id);
+}
+/** One scripted scene of any kind (#81, ADR 0021; #173, ADR 0032): travel, social or service. */
+export function getScriptedScene(id) {
+    const travel = getTravelScene(id);
+    if (travel)
+        return { scene: travel, kind: "travel" };
+    const social = getSocialScene(id);
+    if (social)
+        return { scene: social, kind: "social" };
+    const service = getServiceScene(id);
+    if (service)
+        return { scene: service, kind: "service" };
+    return undefined;
+}
+export function verbsForLevel(level) {
+    return verbDesks.filter((d) => d.level === level);
+}
+export function grammarForLevel(level) {
+    return grammarDrills.filter((d) => d.level === level);
+}
+export function lessonsForLevel(level) {
+    return lessons.filter((l) => l.level === level);
+}
+export function nextLesson(id) {
+    const i = lessons.findIndex((l) => l.id === id);
+    if (i < 0 || i === lessons.length - 1)
+        return undefined;
+    return lessons[i + 1];
+}
+export function firstLessonOf(level) {
+    return lessons.find((l) => l.level === level);
+}
+export function nextCefr(level) {
+    return levels[cefrRank[level] + 1]?.id;
+}
+export function isLevelComplete(completed, level) {
+    const has = completed instanceof Set
+        ? (id) => completed.has(id)
+        : (id) => Boolean(completed[id]);
+    const inLevel = lessonsForLevel(level);
+    return inLevel.length > 0 && inLevel.every((l) => has(l.id));
+}
+/** True when this lesson is the one that just closed its CEFR band. */
+export function newlyCompletedLevel(itemId, completedBefore) {
+    const lesson = getLesson(itemId);
+    if (!lesson)
+        return null;
+    if (isLevelComplete(completedBefore, lesson.level))
+        return null;
+    const after = { ...completedBefore, [itemId]: true };
+    return isLevelComplete(after, lesson.level) ? lesson.level : null;
+}
+export function firstIncomplete(completedIds, floor = "A1") {
+    const min = cefrRank[floor];
+    const pool = lessons.filter((l) => cefrRank[l.level] >= min);
+    return pool.find((l) => !completedIds.has(l.id)) ?? pool[pool.length - 1] ?? lessons[lessons.length - 1];
+}
+export function workingLevel(completedIds, floor = "A1") {
+    if (completedIds.size === 0)
+        return floor;
+    const est = estimatedLevel(completedIds);
+    return cefrRank[est] >= cefrRank[floor] ? est : floor;
+}
+/** #229 (ADR 0033): the areas whose finished items count on You, in table order.
+ * Conversas is not listed (it stores no completion record); a later Verbos column
+ * is one more entry here. */
+export const progressAreas = [
+    { key: "lessons", label: "Lessons", items: lessons },
+    { key: "grammar", label: "Gramática", items: grammarDrills },
+    { key: "radio", label: "Rádio", items: radioBulletins },
+    { key: "reading", label: "Uma página", items: readingPieces },
+];
+/** #229 (ADR 0033): finished/total per Level and area, derived at render time.
+ * Ids are matched against the curriculum arrays (never by prefix); unknown ids
+ * are ignored, so done <= total always holds. Totals come from the arrays. */
+export function progressByLevel(completed) {
+    const has = completed instanceof Set
+        ? (id) => completed.has(id)
+        : (id) => Boolean(completed[id]);
+    return levels.map((lv) => ({
+        level: lv.id,
+        areas: Object.fromEntries(progressAreas.map((area) => {
+            const inLevel = area.items.filter((item) => item.level === lv.id);
+            return [
+                area.key,
+                { done: inLevel.filter((item) => has(item.id)).length, total: inLevel.length },
+            ];
+        })),
+    }));
+}
+export function firstIncompleteOf(items, completedIds, prefer) {
+    if (prefer) {
+        const inLevel = items.find((i) => i.level === prefer && !completedIds.has(i.id));
+        if (inLevel)
+            return inLevel;
+    }
+    return items.find((i) => !completedIds.has(i.id)) ?? items[items.length - 1];
+}
+export function estimatedLevel(completedIds) {
+    const found = [...levels].reverse().find((lv) => {
+        const inLevel = lessons.filter((l) => l.level === lv.id);
+        const done = inLevel.filter((l) => completedIds.has(l.id)).length;
+        return done >= Math.ceil(inLevel.length * 0.5);
+    });
+    return found?.id ?? "A1";
+}
+export const totalMinutes = lessons.reduce((n, l) => n + l.minutes, 0);

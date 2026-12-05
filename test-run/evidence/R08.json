@@ -1,0 +1,16 @@
+{
+  "get": {
+    "status": 405,
+    "allow": "POST",
+    "body": ""
+  },
+  "post": {
+    "status": 204,
+    "cc": "no-store",
+    "body": ""
+  },
+  "big": {
+    "status": 413,
+    "bytes": 0
+  }
+}

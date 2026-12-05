@@ -1,0 +1,44 @@
+[
+  {
+    "tag": "375",
+    "ok": true,
+    "directStatus": 200,
+    "clientDocs": [],
+    "clientUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "reloadUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "backPath": "/ciple",
+    "fwdUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "ovDirect": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false
+    },
+    "ovFwd": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false
+    },
+    "errors": []
+  },
+  {
+    "tag": "desktop",
+    "ok": true,
+    "directStatus": 200,
+    "clientDocs": [],
+    "clientUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "reloadUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "backPath": "/ciple",
+    "fwdUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+    "ovDirect": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "overflow": false
+    },
+    "ovFwd": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "overflow": false
+    },
+    "errors": []
+  }
+]

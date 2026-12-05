@@ -1,0 +1,15 @@
+{
+  "sw": {
+    "status": 200,
+    "type": "text/javascript",
+    "precache": true,
+    "bytes": 9207,
+    "mentionsNewBulletin": false,
+    "mentionsCiple": true
+  },
+  "manifest": {
+    "status": 200,
+    "name": "Bica",
+    "icons": 5
+  }
+}

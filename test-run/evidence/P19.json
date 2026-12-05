@@ -1,0 +1,34 @@
+[
+  {
+    "name": "texting.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 227798,
+    "match": true,
+    "sha256": "8d2d25af101c3f3ea9331e877632424a3731bccad955494d5995d51059e783c4"
+  },
+  {
+    "name": "phone-call.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 246982,
+    "match": true,
+    "sha256": "a2c8272528f68268ba7c20fa509d68235e1d65032fdc12bddddda701a5362560"
+  },
+  {
+    "name": "centro-saude.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 219891,
+    "match": true,
+    "sha256": "1a3fa4ab6e0abdfd58e58ac8827323f7e1b23738e37591bc85ca5bce491be2bf"
+  },
+  {
+    "name": "shared-table.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 228277,
+    "match": true,
+    "sha256": "ffcf1717189d189cc4697a5b6223800c5bc3986d587bf85bb49872a04654baa9"
+  }
+]

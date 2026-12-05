@@ -1,0 +1,14 @@
+{
+  "pass": false,
+  "label": "Play the item twice",
+  "visible": "Play twice",
+  "pressed": "true",
+  "reading": false,
+  "ov": {
+    "scrollWidth": 375,
+    "clientWidth": 375
+  },
+  "vErr": [
+    "TypeError: Failed to set the 'voice' property on 'SpeechSynthesisUtterance': Failed to convert value to 'SpeechSynthesisVoice'."
+  ]
+}

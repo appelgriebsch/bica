@@ -1,0 +1,79 @@
+{
+  "errors": [],
+  "p44": [
+    {
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "status": 200,
+      "ms": null,
+      "hasListening": false,
+      "hasShellMarker": false,
+      "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"antialiased\"><head><meta charSet=\"utf-8\" nonce=\"U9T/SmJW33H+pe/Rf+sFRA==\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\""
+    },
+    {
+      "step": "direct-375",
+      "ms": 331,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "newErrors": []
+    },
+    {
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple",
+      "status": 200,
+      "ms": null,
+      "hasListening": false,
+      "hasShellMarker": false,
+      "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"antialiased\"><head><meta charSet=\"utf-8\" nonce=\"pBF1X8O9pZICrs1H1M+41A==\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\""
+    },
+    {
+      "step": "written",
+      "ms": 102,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple",
+      "newErrors": []
+    },
+    {
+      "step": "client",
+      "ms": 71,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "newErrors": []
+    },
+    {
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "status": 200,
+      "ms": null,
+      "hasListening": false,
+      "hasShellMarker": false,
+      "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"antialiased\"><head><meta charSet=\"utf-8\" nonce=\"BtwVVqxqN0O0JPvu0GhTDw==\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\""
+    },
+    {
+      "step": "reload",
+      "ms": 67,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "newErrors": []
+    },
+    {
+      "step": "back",
+      "ms": 34,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple",
+      "newErrors": []
+    },
+    {
+      "step": "forward",
+      "ms": 8,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "newErrors": []
+    },
+    {
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "status": 200,
+      "ms": null,
+      "hasListening": false,
+      "hasShellMarker": false,
+      "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"antialiased\"><head><meta charSet=\"utf-8\" nonce=\"QJEHx+jNEoyw6qdly6Qzeg==\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\""
+    },
+    {
+      "step": "direct-desktop",
+      "ms": 67,
+      "url": "https://bica-staging.appelgriebsch.workers.dev/ciple/listening",
+      "newErrors": []
+    }
+  ]
+}

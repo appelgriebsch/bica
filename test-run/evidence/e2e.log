@@ -1,0 +1,75 @@
+PASS R01 Today home
+PASS R02a Existing ser/estar drill
+PASS R02b Existing énclise drill
+PASS R03 Existing A1 lesson
+PASS R04 Existing aviso
+PASS R05a Path
+PASS R05b You shell
+PASS R06a Unknown drill
+PASS R06b Unknown lesson
+PASS R06c Unknown page
+PASS P01 A2 object pronouns
+PASS P02 A1 demonstrativos drill
+PASS P03 A2 mais-que-perfeito
+PASS P04 A2 indefinidos
+PASS P05 B1 discurso indireto
+PASS P06 B1 conjuntivo conjunções
+PASS P07 B1 diminutivos quiz
+PASS P08 B2 se tivesse page
+PASS P09 B2 mesóclise
+PASS P10 B2 gerúndio
+PASS P11 B2 condicional composto page
+PASS P12 C1 tempos compostos
+PASS P13a A1 rotina
+PASS P13b A1 parabéns
+PASS P14a A2 papéis
+PASS P14b Service NIF scene
+PASS P14c Speak pedir NIF
+PASS P15a A2 escola
+PASS P15b A2 comboio
+PASS P16a B1 bula lesson
+PASS P16b B1 prédio
+PASS P16c B1 ambiente
+PASS P17a B2 negociar lesson
+PASS P17b Speak negociar
+PASS P17c trabalho-chat uses shared-table.jpg
+PASS P18 Reading leaflet
+PASS P19b social-planos uses texting.jpg
+PASS P19d social-marcar-encontro uses phone-call.jpg
+PASS P20a Grammar index
+PASS P20b Practice copy
+PASS P33 Practice listen and read counts
+PASS P21 Progress by Level empty
+PASS P23 Home level totals
+PASS P24 About build sha
+PASS P30 Ditado hidden without a pt-PT voice
+PASS P32 Six new bulletins
+PASS P36 CIPLE set locked
+PASS P39a Listening set locked
+PASS P44 Locked listening navigation
+PASS P34a Writing task links to the Scene
+PASS P34b Review my message
+PASS P34c Review my email
+PASS P35 Postcard has no live review
+PASS P38a Speak index practice label
+PASS P38b Oral identificação
+PASS P38c Oral simulação
+PASS P38d Oral atualidade
+PASS P22 Progress by Level seeded
+PASS P37 CIPLE set unlocked
+PASS P39 CIPLE listening set
+PASS P45 Unlocked listening navigation
+PASS P46 Listening playback with a pt-PT voice
+PASS P40 Quiz rewrite
+PASS P41a Palavras knew steps to 90 days
+PASS P41b Palavras again requeues
+PASS P41c Palavras hard grows mildly
+PASS P31 Ditado with a mocked pt-PT voice
+PASS R11b Service worker registers
+PASS R12 Offline /grammar/gram-b1-diminutivos
+PASS R12b Offline /listen/radio-tempo-a2
+PASS R12c Offline /ciple
+PASS R12d Offline /ciple/listening
+PASS R15 No uncaught page errors across the journey
+e2e done pass=73 fail=0 blocked=0
+EXIT:0

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "R07",
+    "title": "Health method and ping",
+    "status": "PASS",
+    "expected": "GET/HEAD /api/ping 204 no-store; POST /api/health and POST /api/ping 405 allow GET, HEAD, empty body",
+    "actual": "ping GET 204 cc=no-store bytes=0; HEAD 204; POST health 405 allow=GET, HEAD bytes=0; POST ping 405 allow=GET, HEAD",
+    "evidence": "evidence/R07.json"
+  },
+  {
+    "id": "R08",
+    "title": "CSP report",
+    "status": "PASS",
+    "expected": "GET 405 allow POST; small POST 204 no-store; 8193-byte POST 413",
+    "actual": "GET 405 allow=POST; POST 204 cc=no-store; big 413",
+    "evidence": "evidence/R08.json"
+  },
+  {
+    "id": "R09",
+    "title": "Unknown API path",
+    "status": "PASS",
+    "expected": "Not a health JSON ok:true body; body contains Page not found",
+    "actual": "status 404 hasPage=true hasOk=false",
+    "evidence": "evidence/R09.txt"
+  },
+  {
+    "id": "R10",
+    "title": "Chat and review gates",
+    "status": "PASS",
+    "expected": "Both no-token POSTs are 403 and contain challenge_required",
+    "actual": "chat 403 {\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"error\"],\"v\":[{\"t\":2,\"s\":3},{\"t\":1,\"s\":\"challenge_required\"}]},\"o\":0}]},\"o\":0}; review 403 {\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"error\"],\"v\":[{\"t\":2,\"s\":3},{\"t\":1,\"s\":\"challenge_required\"}]},\"o\":0}]},\"o\":0}",
+    "evidence": "evidence/R10.json"
+  },
+  {
+    "id": "R11",
+    "title": "PWA shell assets",
+    "status": "PASS",
+    "expected": "sw.js 200 javascript containing precache; manifest 200 JSON with name and icons",
+    "actual": "sw 200 text/javascript precache=true bytes=9207; manifest 200 name=Bica",
+    "evidence": "evidence/R11.json"
+  },
+  {
+    "id": "R13",
+    "title": "Security headers",
+    "status": "PASS",
+    "expected": "GET /, /me, and /ciple include HSTS, DENY, nosniff, referrer, permissions, COOP, nonce CSP with Turnstile frame-src",
+    "actual": "{\"/\":{\"status\":200,\"missing\":[],\"xfo\":\"DENY\",\"nosniff\":true,\"nonce\":true,\"frame\":true},\"/me\":{\"status\":200,\"missing\":[],\"xfo\":\"DENY\",\"nosniff\":true,\"nonce\":true,\"frame\":true},\"/ciple\":{\"status\":200,\"missing\":[],\"xfo\":\"DENY\",\"nosniff\":true,\"nonce\":true,\"frame\":true}}",
+    "evidence": "evidence/R13.json"
+  },
+  {
+    "id": "R14",
+    "title": "Existing scene images",
+    "status": "PASS",
+    "expected": "Four existing scene jpgs are 200 image",
+    "actual": "[{\"path\":\"/scenes/phone.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":283280},{\"path\":\"/scenes/street.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":283360},{\"path\":\"/scenes/padaria.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":258116},{\"path\":\"/scenes/terrace.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":269098}]",
+    "evidence": "evidence/R14.json"
+  },
+  {
+    "id": "P19",
+    "title": "Split scene images match checkout",
+    "status": "PASS",
+    "expected": "texting, phone-call, centro-saude, shared-table are 200 image and SHA-256 equals public/scenes",
+    "actual": "[{\"name\":\"texting.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":227798,\"match\":true,\"sha256\":\"8d2d25af101c3f3ea9331e877632424a3731bccad955494d5995d51059e783c4\"},{\"name\":\"phone-call.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":246982,\"match\":true,\"sha256\":\"a2c8272528f68268ba7c20fa509d68235e1d65032fdc12bddddda701a5362560\"},{\"name\":\"centro-saude.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":219891,\"match\":true,\"sha256\":\"1a3fa4ab6e0abdfd58e58ac8827323f7e1b23738e37591bc85ca5bce491be2bf\"},{\"name\":\"shared-table.jpg\",\"status\":200,\"type\":\"image/jpeg\",\"bytes\":228277,\"match\":true,\"sha256\":\"ffcf1717189d189cc4697a5b6223800c5bc3986d587bf85bb49872a04654baa9\"}]",
+    "evidence": "evidence/P19.json"
+  },
+  {
+    "id": "P32a",
+    "title": "New routes respond",
+    "status": "PASS",
+    "expected": "New CIPLE, listen, speak, read, review, and grammar routes are HTTP 200. Unknown bulletin body contains Bulletin not found.",
+    "actual": "[{\"path\":\"/ciple\",\"status\":200,\"bytes\":13656,\"serverTiming\":null},{\"path\":\"/ciple/listening\",\"status\":200,\"bytes\":12703,\"serverTiming\":null},{\"path\":\"/listen/radio-tempo-a2\",\"status\":200,\"bytes\":15925,\"serverTiming\":null},{\"path\":\"/listen/radio-noticias-a2\",\"status\":200,\"bytes\":15911,\"serverTiming\":null},{\"path\":\"/listen/radio-aviso-a2\",\"status\":200,\"bytes\":15899,\"serverTiming\":null},{\"path\":\"/listen/radio-tempo-b1\",\"status\":200,\"bytes\":15907,\"serverTiming\":null},{\"path\":\"/listen/radio-noticias-b1\",\"status\":200,\"bytes\":15912,\"serverTiming\":null},{\"path\":\"/listen/radio-cultura-b1\",\"status\":200,\"bytes\":15901,\"serverTiming\":null},{\"path\":\"/speak/escrita-mensagem\",\"status\":200,\"bytes\":19079,\"serverTiming\":null},{\"path\":\"/speak/escrita-email\",\"status\":200,\"bytes\":19022,\"serverTiming\":null},{\"path\":\"/speak/exame-identificacao\",\"status\":200,\"bytes\":19146,\"serverTiming\":null},{\"path\":\"/speak/exame-simulacao\",\"status\":200,\"bytes\":18980,\"serverTiming\":null},{\"path\":\"/speak/exame-atualidade\",\"status\":200,\"bytes\":19091,\"serverTiming\":null},{\"path\":\"/read/read-tarefa-postal\",\"status\":200,\"bytes\":19200,\"serverTiming\":null},{\"path\":\"/read/read-tarefa-mensagem\",\"status\":200,\"bytes\":20176,\"serverTiming\":null},{\"path\":\"/review\",\"status\":200,\"bytes\":11331,\"serverTiming\":null},{\"path\":\"/grammar/gram-b2-se-tivesse\",\"status\":200,\"bytes\":18324,\"serverTiming\":null},{\"path\":\"/grammar/gram-b2-condicional-composto\",\"status\":200,\"bytes\":18384,\"serverTiming\":null},{\"path\":\"/listen/does-not-exist\",\"status\":200,\"bytes\":8129,\"serverTiming\":null,\"hasBulletin\":true}]",
+    "evidence": "evidence/P32a.json"
+  },
+  {
+    "id": "P25",
+    "title": "Deployed bundle still has the previous ids",
+    "status": "PASS",
+    "expected": "JS referenced by / contains gram-a2-pronomes, gram-b1-diminutivos, gram-b2-mesoclase, gram-c1-tempos-compostos, a1-rotina, read-bula, service-pedir-nif, b2-negociar, Progress by Level",
+    "actual": "chunks 58; missing none",
+    "evidence": "evidence/P25.json"
+  },
+  {
+    "id": "P42",
+    "title": "Deployed bundle ids for this delta",
+    "status": "PASS",
+    "expected": "JS referenced by / contains radio-tempo-a2, radio-cultura-b1, escrita-mensagem, escrita-email, exame-identificacao, exame-simulacao, exame-atualidade, read-tarefa-postal, ciple-a2-listening, Start with, Ditado",
+    "actual": "chunks 58; missing none",
+    "evidence": "evidence/P42.json"
+  },
+  {
+    "id": "P43a",
+    "title": "SSR written set",
+    "status": "PASS",
+    "expected": "GET /ciple 200 contains CIPLE A2 practice and the A2 lock, and does not contain CIPLE A2 listening practice",
+    "actual": "status 200 written=true lock=true listeningHeading=false bytes=13656",
+    "evidence": "evidence/P43.json"
+  },
+  {
+    "id": "P43b",
+    "title": "SSR listening set",
+    "status": "PASS",
+    "expected": "GET /ciple/listening 200 contains the listening heading, the practice label, and the A2 lock, and does not contain CIPLE A2 practice",
+    "actual": "status 200 listening=true label=true lock=true writtenHeading=false bytes=12703",
+    "evidence": "evidence/P43.json"
+  },
+  {
+    "id": "P43c",
+    "title": "Unknown child under /ciple",
+    "status": "PASS",
+    "expected": "GET /ciple/not-a-set contains Page not found and neither set (status may be 404)",
+    "actual": "status 404 notFound=true listening=false talho=false",
+    "evidence": "evidence/P43.json"
+  },
+  {
+    "id": "P43d",
+    "title": "Index trailing slash",
+    "status": "PASS",
+    "expected": "GET /ciple/ is 200 with the written heading, or a redirect to /ciple",
+    "actual": "status 307 location=/ciple written=false listening=false",
+    "evidence": "evidence/P43.json"
+  },
+  {
+    "id": "P43e",
+    "title": "Listening security headers",
+    "status": "PASS",
+    "expected": "GET /ciple/listening has HSTS, DENY, nosniff, referrer, permissions, COOP, and a nonce CSP with Turnstile frame-src",
+    "actual": "missing none xfo=DENY nonce=true frame=true",
+    "evidence": "evidence/P43.json"
+  },
+  {
+    "id": "P26",
+    "title": "Deleted SQL is not an asset",
+    "status": "PASS",
+    "expected": "GET /migrations/0001_auth.sql is not 200 with CREATE TABLE",
+    "actual": "status 404 create=false",
+    "evidence": "evidence/P26.txt"
+  },
+  {
+    "id": "D03",
+    "title": "Previous version unreachable",
+    "status": "PASS",
+    "expected": "Preview hosts do not serve 79da214; version override does not change the live sha. Fact, not a product defect.",
+    "actual": "override sha 755a9abb9c245c83b1d128fb368b2567aef32546; hosts 404,404,404,404",
+    "evidence": "evidence/D03.json"
+  }
+]

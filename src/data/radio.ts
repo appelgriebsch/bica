@@ -296,7 +296,7 @@ export const radioBulletins: RadioBulletin[] = [
       {
         id: "q3",
         kind: "type",
-        prompt: "Type the Portuguese word for pipe (canalização is the system).",
+        prompt: "Type the Portuguese word used for the pipe system.",
         accept: ["canalização", "a canalização"],
         explain: "Obras na canalização.",
       },
@@ -461,10 +461,10 @@ export const radioBulletins: RadioBulletin[] = [
       {
         id: "q2",
         kind: "truefalse",
-        prompt: "Entry is free only during the first month.",
+        prompt: "Entry is free during the first month.",
         options: ["True", "False"],
         answer: 0,
-        explain: "Gratuita durante o primeiro mês — the bulletin does not say what happens after.",
+        explain: "A entrada é gratuita durante o primeiro mês.",
       },
       {
         id: "q3",

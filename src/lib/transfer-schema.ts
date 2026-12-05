@@ -95,6 +95,8 @@ export function transferSchema(today: string) {
     due: day.refine((d) => d <= dueMax, "due too far ahead"),
     reps: count(MAX_COUNTER),
     lapses: count(MAX_COUNTER),
+    // #280 (ADR 0043): optional; old senders omit it, old receivers reject it (same rule as savedWords).
+    lastGraded: observedDay.optional(),
   });
   const savedWord = z.strictObject({
     pt: z.string().min(1).max(160),
@@ -112,6 +114,8 @@ export function transferSchema(today: string) {
     floor: z.enum(["A1", "A2", "B1", "B2", "C1"]),
     // Older snapshots have no floorUpdatedAt; null means "never on record" (#15).
     floorUpdatedAt: observedTime.nullable().optional(),
+    // #280 (ADR 0043): personal weekly goal, 0..7 sessions; absent on old senders.
+    weeklyGoal: count(7).nullable().optional(),
   });
   return z.strictObject({ v: z.literal(1), snapshot });
 }

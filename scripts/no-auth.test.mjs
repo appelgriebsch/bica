@@ -106,6 +106,7 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
     "lastStudyDate",
     "savedWords", // #80 (ADR 0019): words saved from Conversas persist locally too
     "streak",
+    "weeklyGoal", // #280 (ADR 0043): personal sessions-per-week goal, device-only
     "xp",
   ]);
   for (const gone of [

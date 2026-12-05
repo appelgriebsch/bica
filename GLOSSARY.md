@@ -106,6 +106,12 @@ Consecutive learning days. The header shows it as `{n}d` once it is at least one
 
 Seen in: `src/routes/index.tsx`, `src/routes/me.tsx`, `src/lib/progress-store.ts`, `src/components/app-shell.tsx`
 
+## Weekly recap
+
+The "This week" card on You (#280, ADR 0043): finished Lessons, Palavras reviews and Streak over the last 7 days, plus an optional personal sessions goal. Derived from stored progress; the goal is the only stored setting (`weeklyGoal`). No leaderboards, no other learners.
+
+Seen in: `src/routes/me.tsx`, `src/components/weekly-recap.tsx`, `src/lib/weekly-recap.ts`
+
 ## Start level
 
 Level the learner chooses. You says "Treat me as". A new learner on Today sees "I am starting at". The control’s own default label is "Start from". Stored as `floor`.

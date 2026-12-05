@@ -12,12 +12,14 @@ export type VocabItem = {
 
 export type QuizQuestion = {
   id: string;
-  kind: "choice" | "truefalse" | "listen" | "type";
+  kind: "choice" | "truefalse" | "listen" | "type" | "rewrite";
   prompt: string;
   speak?: string;
   options?: string[];
   answer?: number;
   accept?: string[];
+  /** #255 rewrite kind (DIPLE part III): the given opening the answer must start with, pt. */
+  startWith?: string;
   explain: string;
 };
 

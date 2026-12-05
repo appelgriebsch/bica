@@ -632,6 +632,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q6", kind: "choice", prompt: "'Se eu _____ (poder), comprava um carro.'", options: ["puder", "pudesse", "posso", "podia s\u00f3"], answer: 1, explain: "pudesse." },
       { id: "q7", kind: "type", prompt: "Type 'If I were you, I would go' (se eu fosse\u2026).", accept: ["se eu fosse tu, ia", "se eu fosse voc\u00ea, ia", "se eu fosse tu, ia contigo", "se eu fosse voc\u00ea, ia consigo"], explain: "Se eu fosse tu, ia." },
       { id: "q8", kind: "listen", prompt: "What do I wish?", speak: "Quem me dera ganhar a lotaria!", options: ["I won the lottery", "I wish I would win the lottery", "Nobody won", "It's raining"], answer: 1, explain: "Quem me dera ganhar a lotaria!" },
+      { id: "q9", kind: "rewrite", prompt: "Rewrite (DIPLE style): 'Não fui à festa porque não tinha tempo.'", startWith: "Se eu tivesse", accept: ["se eu tivesse tempo, tinha ido à festa", "se eu tivesse tempo, ia à festa", "se eu tivesse tempo, tinha ido", "se eu tivesse tempo, ia"], explain: "Se eu tivesse tempo, tinha ido à festa." },
     ],
   },
   {
@@ -709,6 +710,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q6", kind: "choice", prompt: "'Se ela _____ (perguntar), eu tinha dito a verdade.'", options: ["tivesse perguntado", "perguntou", "pergunta", "tenha perguntado"], answer: 0, explain: "tivesse perguntado." },
       { id: "q7", kind: "type", prompt: "Type 'If I had known, I would have come'.", accept: ["se eu tivesse sabido, teria vindo", "se eu tivesse sabido teria vindo"], explain: "Se tivesse sabido, teria vindo." },
       { id: "q8", kind: "listen", prompt: "What would have happened?", speak: "Se eu tivesse visto o filme, teria gostado.", options: ["He saw the film", "If he had seen the film, he would have liked it", "He never watches films", "The film was bad"], answer: 1, explain: "Se tivesse visto\u2026 teria gostado." },
+      { id: "q9", kind: "rewrite", prompt: "Rewrite in the full formal pair (DIPLE style): 'Eu não vi o filme, por isso não gostei.'", startWith: "Se eu tivesse visto", accept: ["se eu tivesse visto o filme, teria gostado", "se eu tivesse visto o filme teria gostado"], explain: "Se eu tivesse visto o filme, teria gostado." },
     ],
   },
   {

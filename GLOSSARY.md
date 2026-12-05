@@ -54,7 +54,7 @@ Seen in: `src/data/types.ts`, `src/data/curriculum.ts`, `src/components/lesson-p
 
 ## Quiz
 
-Questions that close a Lesson, or a Rádio, Uma página, Grammar or Verbs item.
+Questions that close a Lesson, or a Rádio, Uma página, Grammar or Verbs item. Kinds: choice, truefalse, listen, type, and rewrite — rewrite a sentence from a given opening, DIPLE part III style (#255, ADR 0040).
 
 Seen in: `src/data/types.ts` (`QuizQuestion`), `src/components/quiz-block.tsx`
 

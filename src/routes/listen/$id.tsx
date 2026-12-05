@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Pause, Play, RotateCcw, Snail, Square } from "lucide-react";
+import { ArrowLeft, Pause, Play, Repeat, RotateCcw, Snail, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
@@ -38,6 +38,8 @@ function ListenPage() {
 function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   const [phase, setPhase] = useState<"listen" | "ditado" | "quiz" | "done">("listen");
   const [playing, setPlaying] = useState(false);
+  const playingRef = useRef(false);
+  const [twice, setTwice] = useState(false);
   const [slow, setSlow] = useState(bulletin.level !== "C1");
   const [showScript, setShowScript] = useState(false);
   const [correct, setCorrect] = useState(0);
@@ -49,11 +51,17 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   async function play() {
     if (playing) {
       stopSpeaking();
+      playingRef.current = false;
       setPlaying(false);
       return;
     }
+    playingRef.current = true;
     setPlaying(true);
-    await speakPt(bulletin.script, slow ? LISTEN_SLOW_RATE : LISTEN_NATURAL_RATE);
+    const rate = slow ? LISTEN_SLOW_RATE : LISTEN_NATURAL_RATE;
+    await speakPt(bulletin.script, rate);
+    // #253 play-twice: a second pass only if the learner did not stop mid-way.
+    if (twice && playingRef.current) await speakPt(bulletin.script, rate);
+    playingRef.current = false;
     setPlaying(false);
   }
 
@@ -117,7 +125,8 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
               {bulletin.title}
             </h1>
             <p className="mt-2 text-sm text-muted">
-              European Portuguese. Play once without the script. Then the quiz.
+              European Portuguese. Play it once — or twice — without the script. Then the
+              quiz.
             </p>
 
             {noVoice ? (
@@ -138,7 +147,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
                     <Play className="size-8 translate-x-0.5" />
                   )}
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
@@ -159,6 +168,17 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
                     onClick={() => setSlow(false)}
                   >
                     Natural
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={twice || undefined}
+                    className={cn(twice && "bg-soft text-accent")}
+                    onClick={() => setTwice((v) => !v)}
+                  >
+                    <Repeat />
+                    Play twice
                   </Button>
                 </div>
               </div>

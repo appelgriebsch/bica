@@ -40,6 +40,8 @@ test("parseArgs: defaults come from env, flags override", () => {
   );
   assert.throws(() => parseArgs(["--days", "0"], ENV), /--days/);
   assert.throws(() => parseArgs(["--nope"], ENV), /unknown argument/);
+  assert.throws(() => parseArgs(["--out"], ENV), /missing value for --out/);
+  assert.throws(() => parseArgs(["--days"], ENV), /missing value for --days/);
   assert.equal(parseArgs([], { CLOUDFLARE_API_TOKEN: "deploy-tok" }).token, "deploy-tok");
   assert.equal(parseArgs([], ENV).limit, Math.min(200, MAX_ROWS));
   assert.equal(parseArgs(["--limit", "999999"], ENV).limit, MAX_ROWS);
@@ -100,8 +102,10 @@ test("renderMarkdown: group table, route table, verdict read lines", () => {
     until: "2026-12-05T00:00:00.000Z",
     days: 7,
     siteTag: "sitetag-abc",
+    limit: 200,
   };
   const md = renderMarkdown(summarize(ROWS), meta);
+  assert.match(md, /top 200 path\(s\)/);
   assert.match(md, /\| ciple \| 50 \| 38 \| 50\.0% \|/);
   assert.match(md, /\| `\/scene\/service-pedir-nif` \| scene:service \| 25 \| 20 \| 25\.0% \|/);
   assert.match(md, /Resident signal \(ciple \+ scene:service\): 75\.0% of page views/);
@@ -147,6 +151,7 @@ test("fetchRouteRows: posts the query with bearer token and maps rows", async ()
   );
   assert.equal(called.url, GRAPHQL_ENDPOINT);
   assert.equal(called.init.headers.authorization, "Bearer tok");
+  assert.ok(called.init.signal instanceof AbortSignal, "fetch carries a timeout signal");
   const payload = JSON.parse(called.init.body);
   assert.equal(payload.variables.siteTag, "tag");
   assert.equal(payload.variables.limit, 200);
@@ -209,6 +214,20 @@ test("fetchRouteRows: fails closed on missing config, HTTP error, GraphQL errors
         async () => ({ ok: true, json: async () => ({ errors: [{ message: "bad token" }] }) }),
       ),
     /GraphQL errors/,
+  );
+  await assert.rejects(
+    () =>
+      fetchRouteRows(
+        { token: "t", accountTag: "a", siteTag: "s", since: "s", until: "u", limit: 1 },
+        async () => ({
+          ok: true,
+          status: 200,
+          json: async () => {
+            throw new Error("not json");
+          },
+        }),
+      ),
+    /non-JSON response/,
   );
 });
 

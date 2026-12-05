@@ -30,5 +30,5 @@ Every RICE Reach in the round-3 roadmap is an estimate — ADR 0011 notes Bica h
 
 - ADR 0011 scope is unchanged: no cookies, no accounts, no identifying data, no new events. The script only reads data the production beacon already sends.
 - The token is read-only (`Analytics: Read`), held locally, and documented here rather than in `wrangler.toml` or the deploy workflows — deploy tokens stay scoped as documented in `docs/cloudflare-workers.md`.
-- `scripts/route-analytics.test.mjs` pins arg parsing, the GraphQL query shape (site-tag filter, datetime window, `path` dimension, `count_DESC`), route grouping, report rendering, and the fail-closed API error paths (missing config → usage exit 2; HTTP/GraphQL errors → exit 1).
+- `scripts/route-analytics.test.mjs` pins arg parsing, the GraphQL query shape (site-tag filter, datetime window, `path` dimension, `count_DESC`), route grouping, report rendering, and the fail-closed API error paths (missing config → usage exit 2; HTTP, malformed-response, or GraphQL errors → exit 1; the fetch carries a 30 s timeout).
 - Reach numbers in the roadmap become measured from the first run; until then they remain estimates, and the report's window is printed on every output so a stale report is visible.

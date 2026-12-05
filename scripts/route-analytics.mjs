@@ -42,7 +42,11 @@ export function parseArgs(argv, env = process.env) {
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    const next = () => argv[++i];
+    const next = () => {
+      const value = argv[++i];
+      if (value === undefined) throw new Error(`missing value for ${arg}`);
+      return value;
+    };
     if (arg === "--days") opts.days = Number(next());
     else if (arg === "--limit") opts.limit = Number(next());
     else if (arg === "--json") opts.json = true;
@@ -143,14 +147,14 @@ const fmt = (n) => Number(n).toLocaleString("en-US");
 
 /**
  * @param {ReturnType<typeof summarize>} summary
- * @param {{ since: string, until: string, days: number, siteTag: string }} meta
+ * @param {{ since: string, until: string, days: number, siteTag: string, limit: number }} meta
  * @returns {string}
  */
 export function renderMarkdown(summary, meta) {
   const lines = [
     "# Bica per-route page views (production, cookieless RUM)",
     "",
-    `Window: ${meta.since} → ${meta.until} (${meta.days} day(s)) · dataset \`${RUM_DATASET}\` · site tag \`…${meta.siteTag.slice(-6)}\``,
+    `Window: ${meta.since} → ${meta.until} (${meta.days} day(s)) · dataset \`${RUM_DATASET}\` · top ${meta.limit} path(s) · site tag \`…${meta.siteTag.slice(-6)}\``,
     "",
     "## Groups",
     "",
@@ -191,7 +195,7 @@ export function renderMarkdown(summary, meta) {
 
 /**
  * @param {ReturnType<typeof summarize>} summary
- * @param {{ since: string, until: string, days: number, siteTag: string }} meta
+ * @param {{ since: string, until: string, days: number, siteTag: string, limit: number }} meta
  * @returns {string}
  */
 export function renderJson(summary, meta) {
@@ -227,8 +231,14 @@ export async function fetchRouteRows(opts, fetchFn = fetch) {
         limit: opts.limit,
       },
     }),
+    signal: AbortSignal.timeout(30_000),
   });
-  const body = await res.json().catch(() => ({}));
+  let body;
+  try {
+    body = await res.json();
+  } catch {
+    throw new Error(`GraphQL HTTP ${res.status}: non-JSON response`);
+  }
   if (!res.ok) throw new Error(`GraphQL HTTP ${res.status}: ${JSON.stringify(body).slice(0, 300)}`);
   if (body.errors?.length)
     throw new Error(`GraphQL errors: ${JSON.stringify(body.errors).slice(0, 300)}`);
@@ -277,6 +287,7 @@ export async function run(argv, deps = {}) {
     until: until.toISOString(),
     days: opts.days,
     siteTag: opts.siteTag ?? "",
+    limit: opts.limit,
   };
   try {
     const rows = await fetchRouteRows(

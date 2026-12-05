@@ -239,6 +239,7 @@ function SpeakScene() {
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             {scenario.level}
             {scenario.register ? ` · ${scenario.register}` : ""} · {scenario.partner}
+            {scenario.examPractice ? " · Prática, não é o exame oficial" : ""}
           </p>
           <h1 className="truncate font-display text-xl font-medium">{scenario.titlePt}</h1>
         </div>

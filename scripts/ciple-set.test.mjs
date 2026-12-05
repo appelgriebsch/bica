@@ -73,7 +73,7 @@ test("writing part: exactly two task items, each with model + self-check", () =>
 });
 
 test("the set route gates on Level A2 and names the weaker part (#226 AC1/AC3)", () => {
-  const src = readFileSync(join(root, "src/routes/ciple.tsx"), "utf8");
+  const src = readFileSync(join(root, "src/routes/ciple/index.tsx"), "utf8");
   assert.match(src, /isLevelComplete\(completed, cipleSet\.level\)/);
   assert.match(src, /Locked until Level A2/);
   assert.match(src, /The weaker part is/);

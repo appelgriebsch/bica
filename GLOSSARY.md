@@ -60,7 +60,7 @@ Seen in: `src/data/types.ts` (`QuizQuestion`), `src/components/quiz-block.tsx`
 
 ## Palavras
 
-Spaced review of words from finished Lessons, saved Travel Phrasebook phrases, and words saved from Conversas (#80, ADR 0019).
+Spaced review of words from finished Lessons, saved Travel Phrasebook phrases, and words saved from Conversas (#80, ADR 0019). Graded again / hard / knew; intervals run past 30 days up to a year (#254, ADR 0041).
 
 Seen in: `src/routes/practice.tsx`, `src/routes/index.tsx`, `src/routes/review.tsx`, `src/lib/online-features.ts`
 

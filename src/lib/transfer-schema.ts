@@ -15,12 +15,13 @@ export const MAX_XP = 10_000_000;
 export const MAX_STREAK = 100_000;
 export const MAX_COUNTER = 100_000;
 /** srs.ts: ease steps 1..5, intervals up to 30 days. */
-export const MAX_EASE = 5;
-export const MAX_INTERVAL = 30;
+export const MAX_EASE = 8;
+export const MAX_INTERVAL = 365;
+
 /** Observed dates (completedAt, lastStudyDate, floorUpdatedAt): today + 1. */
 export const OBSERVED_DAYS_AHEAD = 1;
 /** Scheduled cards.due: srs.ts schedules up to 30 days ahead, plus one day of slack. */
-export const DUE_DAYS_AHEAD = 31;
+export const DUE_DAYS_AHEAD = 370;
 
 const LESSON_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 // `<lessonId>:<normalised Portuguese>`; no control characters.

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
-import { gradeCard, type SrsCard } from "@/lib/srs";
+import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
 
 export type LessonResult = {
@@ -47,7 +47,7 @@ export type ProgressState = {
   markHydrated: () => void;
   setFloor: (level: CefrLevel) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
-  gradeVocab: (cardId: string, knew: boolean) => void;
+  gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
   saveToPalabras: (cardId: string) => void;
   /** Save a Conversas word/phrase (#80, ADR 0019): `chat:` card due today, no XP/streak. */
@@ -174,13 +174,13 @@ export const useProgress = create<ProgressState>()(
           lastStudyDate,
         });
       },
-      gradeVocab: (cardId, knew) => {
+      gradeVocab: (cardId, grade) => {
         const today = todayKey();
         const prev = get();
         set({
           cards: {
             ...prev.cards,
-            [cardId]: gradeCard(prev.cards[cardId], knew, today),
+            [cardId]: gradeCard(prev.cards[cardId], grade, today),
           },
         });
       },

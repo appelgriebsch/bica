@@ -51,6 +51,17 @@ test("a writing-review Scene exists at A2 and at B1 (#228 AC1)", () => {
   }
 });
 
+test("writing-review openers keep the você register (ADR 0021)", () => {
+  for (const id of ["escrita-mensagem", "escrita-email"]) {
+    const s = speakScenarios.find((sc) => sc.id === id);
+    assert.ok(s, `${id} missing`);
+    assert.ok(
+      !/\b(escreveste|queres|achaste|disseste|tens)\b/i.test(s.openerPt),
+      `${id}: opener uses a tu form in a você scene: "${s.openerPt}"`,
+    );
+  }
+});
+
 test("every Uma página task scenarioId resolves to a real Scene (#228 AC3)", () => {
   const tasks = readingPieces.filter((p) => p.task);
   assert.ok(tasks.length > 0, "no task items");

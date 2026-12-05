@@ -325,7 +325,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "An online chat with your Portuguese teacher. You have written one short message — for example the task in Uma página — and you want it reviewed before you really send it. Paste it or write it here. Falam de você. (#228)",
     partner: "Professora Marta, your Portuguese teacher",
-    openerPt: "Boa tarde! Mostra-me a mensagem que escreveste, que eu corrijo.",
+    openerPt: "Boa tarde! Mostra-me a mensagem que escreveu, que eu corrijo.",
     openerEn: "Good afternoon! Show me the message you wrote and I'll correct it.",
     goals: [
       "Write or paste one short message in Portuguese (formal você)",
@@ -386,7 +386,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "An online chat with your Portuguese teacher. You need to write a short work email — for example asking to move a meeting or explaining a delay — and you want it checked first. Paste it or write it here. Falam de você. (#228)",
     partner: "Professora Marta, your Portuguese teacher",
-    openerPt: "Boa tarde. Mostra-me o e-mail que queres mandar.",
+    openerPt: "Boa tarde. Mostra-me o e-mail que quer mandar.",
     openerEn: "Good afternoon. Show me the email you want to send.",
     goals: [
       "Write or paste one short email in Portuguese (formal você)",

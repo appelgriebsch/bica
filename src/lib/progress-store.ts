@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
+import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
 
 export type LessonResult = {
@@ -29,6 +30,8 @@ export type ProgressSnapshot = {
   floor: CefrLevel;
   /** When the floor was last set (Date.toISOString), or null if never on record. */
   floorUpdatedAt?: string | null;
+  /** #280 (ADR 0043): personal sessions-per-week goal, device-only; null = no goal. */
+  weeklyGoal?: number | null;
 };
 
 export type ProgressState = {
@@ -40,12 +43,15 @@ export type ProgressState = {
   floorUpdatedAt: string | null;
   cards: Record<string, SrsCard>;
   savedWords: Record<string, SavedWord>;
+  weeklyGoal: number | null;
   /** True once persist has restored this device's progress (false if that failed). */
   hydrated: boolean;
   /** Set when restoring this device's progress from localStorage failed. */
   hydrationFailed: boolean;
   markHydrated: () => void;
   setFloor: (level: CefrLevel) => void;
+  /** #280: set the personal weekly goal (1..7 sessions); null or 0 clears it. */
+  setWeeklyGoal: (goal: number | null) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -126,6 +132,8 @@ export function mergeProgress(
     lastStudyDate,
     floor: remoteWins ? remoteFloor : local.floor,
     floorUpdatedAt: remoteWins ? (remote.floorUpdatedAt ?? null) : (local.floorUpdatedAt ?? null),
+    // #280: a goal set on this device wins; otherwise adopt the other device's.
+    weeklyGoal: local.weeklyGoal ?? remote.weeklyGoal ?? null,
   };
 }
 
@@ -140,6 +148,7 @@ export const useProgress = create<ProgressState>()(
       lastStudyDate: null,
       floor: "A1",
       floorUpdatedAt: null,
+      weeklyGoal: null,
       cards: {},
       savedWords: {},
       hydrated: false,
@@ -149,6 +158,10 @@ export const useProgress = create<ProgressState>()(
         set({
           floor: level,
           floorUpdatedAt: new Date().toISOString(),
+        }),
+      setWeeklyGoal: (goal) =>
+        set({
+          weeklyGoal: goal == null || goal <= 0 ? null : Math.min(WEEK_DAYS, Math.floor(goal)),
         }),
       completeLesson: (lessonId, result) => {
         const today = todayKey();
@@ -162,11 +175,7 @@ export const useProgress = create<ProgressState>()(
               }
             : existing;
         const deltaXp = existing ? Math.max(0, better.xp - existing.xp) : result.xp;
-        const { streak, lastStudyDate } = applyStreak(
-          prev.lastStudyDate,
-          prev.streak,
-          today,
-        );
+        const { streak, lastStudyDate } = applyStreak(prev.lastStudyDate, prev.streak, today);
         set({
           completed: { ...prev.completed, [lessonId]: better },
           xp: prev.xp + deltaXp,
@@ -215,11 +224,7 @@ export const useProgress = create<ProgressState>()(
       touchStudy: (xp = 0) => {
         const today = todayKey();
         const prev = get();
-        const { streak, lastStudyDate } = applyStreak(
-          prev.lastStudyDate,
-          prev.streak,
-          today,
-        );
+        const { streak, lastStudyDate } = applyStreak(prev.lastStudyDate, prev.streak, today);
         set({
           xp: prev.xp + xp,
           streak,
@@ -238,6 +243,7 @@ export const useProgress = create<ProgressState>()(
           savedWords: s.savedWords,
           floor: s.floor,
           floorUpdatedAt: s.floorUpdatedAt,
+          weeklyGoal: s.weeklyGoal,
         };
       },
     }),
@@ -252,6 +258,7 @@ export const useProgress = create<ProgressState>()(
         floorUpdatedAt: s.floorUpdatedAt,
         cards: s.cards,
         savedWords: s.savedWords,
+        weeklyGoal: s.weeklyGoal,
       }),
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),

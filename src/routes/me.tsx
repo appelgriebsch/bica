@@ -9,6 +9,7 @@ import { StartLevelPicker } from "@/components/start-level";
 import { DailyReminder } from "@/components/daily-reminder";
 import { InstallHint } from "@/components/pwa";
 import { ProgressByLevel } from "@/components/progress-by-level";
+import { WeeklyRecap } from "@/components/weekly-recap";
 import { HYDRATION_FAILED, useStoreReady } from "@/lib/transfer-merge";
 import { announce } from "@/lib/online";
 import {
@@ -55,9 +56,7 @@ function MePage() {
   return (
     <AppShell>
       <h1 className="font-display text-3xl font-medium tracking-tight">You</h1>
-      <p className="mt-2 text-muted">
-        A quiet record. No leagues. Show up, sip, leave.
-      </p>
+      <p className="mt-2 text-muted">A quiet record. No leagues. Show up, sip, leave.</p>
 
       <p className="mt-6 text-sm text-subtle">
         {hydrationFailed
@@ -82,6 +81,10 @@ function MePage() {
 
       <div className="mt-8">
         <ProgressByLevel status={ready} rows={byLevel} />
+      </div>
+
+      <div className="mt-8">
+        <WeeklyRecap status={ready} />
       </div>
 
       <section className="paper-card mt-8 rounded-[var(--radius-lg)] p-4">
@@ -127,8 +130,8 @@ function MePage() {
           <div>
             <h2 className="font-display text-xl font-medium">Phrasebook</h2>
             <p className="mt-1 text-sm text-muted">
-              Trip phrases for the road, plus words from your conversas and finished
-              lessons. Tap the speaker.
+              Trip phrases for the road, plus words from your conversas and finished lessons. Tap
+              the speaker.
             </p>
           </div>
           {(vocab.length > 0 || savedCount > 0 || chatWords.length > 0) && (

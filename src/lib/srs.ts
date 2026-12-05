@@ -6,6 +6,8 @@ export type SrsCard = {
   due: string;
   reps: number;
   lapses: number;
+  /** #280 (ADR 0043): day key of the last grade, feeds the weekly recap. Absent on cards graded before #280. */
+  lastGraded?: string;
 };
 
 /** #254: three grades — again, hard, knew. */
@@ -28,11 +30,7 @@ export function isDue(card: SrsCard | undefined, today: string): boolean {
   return !card || card.due <= today;
 }
 
-export function gradeCard(
-  card: SrsCard | undefined,
-  grade: Grade,
-  today: string,
-): SrsCard {
+export function gradeCard(card: SrsCard | undefined, grade: Grade, today: string): SrsCard {
   const cur = card ?? {
     interval: 0,
     ease: 0,
@@ -47,6 +45,7 @@ export function gradeCard(
       due: today,
       reps: cur.reps,
       lapses: cur.lapses + 1,
+      lastGraded: today,
     };
   }
   if (grade === "hard") {
@@ -58,6 +57,7 @@ export function gradeCard(
       due: addDays(today, interval),
       reps: cur.reps + 1,
       lapses: cur.lapses,
+      lastGraded: today,
     };
   }
   const ease = Math.min(cur.ease + 1, STEPS.length);
@@ -68,5 +68,6 @@ export function gradeCard(
     due: addDays(today, interval),
     reps: cur.reps + 1,
     lapses: cur.lapses,
+    lastGraded: today,
   };
 }

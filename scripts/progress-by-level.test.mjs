@@ -244,6 +244,7 @@ test("transfer invariants: snapshot keys and persisted keys unchanged; all area 
     "lastStudyDate",
     "savedWords",
     "streak",
+    "weeklyGoal", // #280 (ADR 0043)
     "xp",
   ]);
   const persisted = JSON.parse(disk.get(PROGRESS_KEY)).state;

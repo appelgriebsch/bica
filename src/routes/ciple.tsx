@@ -42,6 +42,9 @@ function CipleSetPage() {
           <Button asChild className="mt-4 w-full">
             <Link to="/path">Go to the path</Link>
           </Button>
+          <Button asChild variant="outline" className="mt-2 w-full">
+            <Link to="/ciple/listening">Listening practice set</Link>
+          </Button>
         </div>
       </AppShell>
     );
@@ -54,7 +57,8 @@ function SetRunner() {
   const [readingIndex, setReadingIndex] = useState(0);
   const [writingIndex, setWritingIndex] = useState(0);
   const readingScore = useRef({ correct: 0, total: 0 });
-  const writingScore = useRef({ done: 0, total: 0 });
+  // Per-task self-check counts, summed for the result (each TaskBlock reports its own).
+  const writingScore = useRef<Record<string, { done: number; total: number }>>({});
   const [timing, setTiming] = useState(false);
   const [left, setLeft] = useState(cipleSet.minutes * 60);
 
@@ -79,8 +83,12 @@ function SetRunner() {
 
   const readingPct =
     readingScore.current.total > 0 ? readingScore.current.correct / readingScore.current.total : 0;
+  const writingTotals = Object.values(writingScore.current).reduce(
+    (acc, t) => ({ done: acc.done + t.done, total: acc.total + t.total }),
+    { done: 0, total: 0 },
+  );
   const writingPct =
-    writingScore.current.total > 0 ? writingScore.current.done / writingScore.current.total : 0;
+    writingTotals.total > 0 ? writingTotals.done / writingTotals.total : 0;
   const weaker = readingPct <= writingPct ? "reading" : "writing";
 
   return (
@@ -138,7 +146,7 @@ function SetRunner() {
           <TaskBlock
             task={taskPiece.task}
             onCheckedChange={(done, total) => {
-              writingScore.current = { done, total };
+              writingScore.current[taskPiece.id] = { done, total };
             }}
           />
           <Button
@@ -165,7 +173,7 @@ function SetRunner() {
           <h2 className="mt-2 font-display text-2xl font-medium">Your result</h2>
           <p className="mt-2 text-sm text-muted">
             Reading: {readingScore.current.correct}/{readingScore.current.total} · Writing
-            self-check: {writingScore.current.done}/{writingScore.current.total}
+            self-check: {writingTotals.done}/{writingTotals.total}
           </p>
           <p className="mt-3 font-medium">
             The weaker part is {weaker} — revisit it on Uma página.
@@ -178,6 +186,9 @@ function SetRunner() {
               <Link to="/read/$id" params={{ id: cipleSet.readingIds[0] }}>
                 Re-read the first text
               </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/ciple/listening">Listening practice set</Link>
             </Button>
           </div>
         </div>

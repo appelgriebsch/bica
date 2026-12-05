@@ -123,6 +123,8 @@ export type SpeakScenario = {
   topic: ScenarioTopic;
   /** Register the partner keeps to; server-side data only, never client input (#81, ADR 0021). */
   register?: Register;
+  /** #224: CIPLE oral practice scene — labelled "Prática, não é o exame oficial" on the card and page. */
+  examPractice?: boolean;
 };
 
 export type DialogueLine = { speaker: string; pt: string; en: string };

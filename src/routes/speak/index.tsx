@@ -41,6 +41,11 @@ function ScenarioCard({ s }: { s: SpeakScenario }) {
                 </p>
                 <TopicChip topic={s.topic} />
                 {s.register ? <RegisterPill register={s.register} /> : null}
+                {s.examPractice && (
+                  <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted">
+                    Prática, não é o exame oficial
+                  </span>
+                )}
               </div>
               <h4 className="mt-1 font-display text-xl font-medium">{s.titlePt}</h4>
               <p className="text-sm text-muted">{s.title}</p>

@@ -96,7 +96,7 @@ Seen in: `src/routes/practice.tsx`, `src/routes/speak/index.tsx`, `src/lib/onlin
 
 ## Scene
 
-A Conversas situation: level, topic, setting, partner and goals (`SpeakScenario`); `/speak` groups scenes by level, then topic (#154, ADR 0022). Today’s Speak card says "A short scene". A Lesson dialogue uses that same heading for a script, not for Conversas. Two Scenes (`escrita-mensagem` A2, `escrita-email` B1) are writing-review scenes: the learner pastes one written message and the feedback lands in Corrections (#228, ADR 0035). A Travel Scene (below) is a separate Practice item, not a Conversas Scene.
+A Conversas situation: level, topic, setting, partner and goals (`SpeakScenario`); `/speak` groups scenes by level, then topic (#154, ADR 0022). Today’s Speak card says "A short scene". A Lesson dialogue uses that same heading for a script, not for Conversas. Two Scenes (`escrita-mensagem` A2, `escrita-email` B1) are writing-review scenes: the learner pastes one written message and the feedback lands in Corrections (#228, ADR 0035). Three A2 Scenes (`exame-identificacao`, `exame-simulacao`, `exame-atualidade`) rehearse the CIPLE oral, labelled "Prática, não é o exame oficial" (#224, ADR 0038). A Travel Scene (below) is a separate Practice item, not a Conversas Scene.
 
 Seen in: `src/data/types.ts`, `src/data/scenarios.ts`, `src/routes/index.tsx`, `src/routes/speak/index.tsx`, `src/components/lesson-player.tsx`
 

@@ -49,3 +49,11 @@ export function answersMatch(input: string, accepted: string[]): boolean {
   if (!got) return false;
   return accepted.some((a) => normalizePt(a) === got);
 }
+
+/** Split a pt-PT text into sentences on . ! ? followed by whitespace (#237 Ditado). */
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}

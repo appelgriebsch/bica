@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Pause, Play, Snail } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { ArrowLeft, Pause, Play, RotateCcw, Snail, Square } from "lucide-react";
+import { useMemo, useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { QuizBlock } from "@/components/quiz-block";
@@ -16,7 +15,7 @@ import {
   stopSpeaking,
   usePtVoiceStatus,
 } from "@/lib/tts";
-import { cn } from "@/lib/utils";
+import { answersMatch, cn, splitSentences } from "@/lib/utils";
 
 export const Route = createFileRoute("/listen/$id")({ component: ListenPage });
 
@@ -37,12 +36,13 @@ function ListenPage() {
 }
 
 function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
-  const [phase, setPhase] = useState<"listen" | "quiz" | "done">("listen");
+  const [phase, setPhase] = useState<"listen" | "ditado" | "quiz" | "done">("listen");
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(bulletin.level !== "C1");
   const [showScript, setShowScript] = useState(false);
   const [correct, setCorrect] = useState(0);
   const next = radioBulletins[radioBulletins.findIndex((b) => b.id === bulletin.id) + 1];
+  const sentences = useMemo(() => splitSentences(bulletin.script), [bulletin.script]);
 
   const noVoice = usePtVoiceStatus() === "none";
 
@@ -96,6 +96,8 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
               <Link to="/practice">Practice</Link>
             </Button>
           </DoneCard>
+        ) : phase === "ditado" ? (
+          <DitadoBlock sentences={sentences} onDone={() => setPhase("quiz")} />
         ) : phase === "quiz" ? (
           <QuizBlock
             questions={bulletin.quiz}
@@ -118,51 +120,49 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
               European Portuguese. Play once without the script. Then the quiz.
             </p>
 
-            <div className="mt-6 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  if (noVoice) {
-                    toast(NO_VOICE_NOTE, { id: "no-pt-voice" });
-                    return;
-                  }
-                  void play();
-                }}
-                aria-disabled={noVoice || undefined}
-                title={noVoice ? NO_VOICE_NOTE : undefined}
-                className="grid size-20 place-items-center rounded-full bg-accent text-accent-fg shadow-[var(--shadow-border)] aria-disabled:opacity-60"
-                aria-label={playing ? "Stop" : "Play bulletin"}
-              >
-                {playing ? (
-                  <Pause className="size-8" />
-                ) : (
-                  <Play className="size-8 translate-x-0.5" />
-                )}
-              </button>
-              <div className="flex items-center gap-2">
-                <Button
+            {noVoice ? (
+              <p className="mt-6 rounded-[var(--radius-md)] bg-soft px-3 py-2.5 text-sm text-fg">
+                {NO_VOICE_NOTE} The transcript below is still yours.
+              </p>
+            ) : (
+              <div className="mt-6 flex flex-col items-center gap-3">
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-pressed={slow || undefined}
-                  className={cn(slow && "bg-soft text-accent")}
-                  onClick={() => setSlow(true)}
+                  onClick={() => void play()}
+                  className="grid size-20 place-items-center rounded-full bg-accent text-accent-fg shadow-[var(--shadow-border)]"
+                  aria-label={playing ? "Stop" : "Play bulletin"}
                 >
-                  <Snail />
-                  Slower
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-pressed={!slow || undefined}
-                  className={cn(!slow && "bg-soft text-accent")}
-                  onClick={() => setSlow(false)}
-                >
-                  Natural
-                </Button>
+                  {playing ? (
+                    <Pause className="size-8" />
+                  ) : (
+                    <Play className="size-8 translate-x-0.5" />
+                  )}
+                </button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={slow || undefined}
+                    className={cn(slow && "bg-soft text-accent")}
+                    onClick={() => setSlow(true)}
+                  >
+                    <Snail />
+                    Slower
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={!slow || undefined}
+                    className={cn(!slow && "bg-soft text-accent")}
+                    onClick={() => setSlow(false)}
+                  >
+                    Natural
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="mt-8">
               <Button
@@ -180,12 +180,147 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
               )}
             </div>
 
-            <Button className="mt-8 w-full" onClick={() => setPhase("quiz")}>
-              Start the quiz
-            </Button>
+            <div className="mt-8 flex flex-col gap-2">
+              {!noVoice && (
+                <Button className="w-full" onClick={() => setPhase("ditado")}>
+                  Ditado: type what you hear
+                </Button>
+              )}
+              <Button
+                className="w-full"
+                variant={noVoice ? undefined : "outline"}
+                onClick={() => setPhase("quiz")}
+              >
+                Start the quiz
+              </Button>
+            </div>
           </article>
         )}
       </div>
     </div>
+  );
+}
+
+/** #237 Ditado: one bulletin sentence at a time at the slow rate, replayable;
+ * the learner types it and `answersMatch` marks it. Only rendered with a pt-PT
+ * voice on the device. */
+function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [checked, setChecked] = useState(false);
+  const sentence = sentences[index];
+  const ok = answersMatch(typed, [sentence]);
+
+  async function play() {
+    if (playing) {
+      stopSpeaking();
+      setPlaying(false);
+      return;
+    }
+    setPlaying(true);
+    await speakPt(sentence, LISTEN_SLOW_RATE);
+    setPlaying(false);
+  }
+
+  async function replay() {
+    setPlaying(true);
+    await speakPt(sentence, LISTEN_SLOW_RATE);
+    setPlaying(false);
+  }
+
+  function check() {
+    if (checked || !typed.trim()) return;
+    setChecked(true);
+  }
+
+  function goNext() {
+    if (!checked) return;
+    if (index >= sentences.length - 1) {
+      onDone();
+      return;
+    }
+    setIndex((n) => n + 1);
+    setTyped("");
+    setChecked(false);
+  }
+
+  return (
+    <article>
+      <p className="text-xs font-medium uppercase tracking-wider text-accent">
+        Ditado · {index + 1} / {sentences.length}
+      </p>
+      <h2 className="mt-2 font-display text-2xl font-medium tracking-tight">
+        Type the sentence you hear.
+      </h2>
+      <p className="mt-2 text-sm text-muted">
+        One sentence, slow. Replay it as often as you like before you check.
+      </p>
+
+      <div className="mt-5 flex items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={playing ? "Stop" : "Play the sentence"}
+          aria-pressed={playing || undefined}
+          className={cn("[&_svg]:size-5", playing && "bg-soft text-accent")}
+          onClick={() => void play()}
+        >
+          {playing ? <Square className="fill-current" /> : <Play />}
+          {playing ? "Stop" : "Play the sentence"}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="[&_svg]:size-5"
+          onClick={() => void replay()}
+        >
+          <RotateCcw />
+          Replay
+        </Button>
+      </div>
+
+      <form
+        className="mt-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          check();
+        }}
+      >
+        <label className="sr-only" htmlFor="ditado-answer">
+          Your answer
+        </label>
+        <input
+          id="ditado-answer"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          disabled={checked}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="Type in Portuguese…"
+          className="h-12 min-h-12 w-full rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
+        />
+        {!checked && (
+          <Button type="submit" className="mt-3 w-full" disabled={!typed.trim()}>
+            Check
+          </Button>
+        )}
+      </form>
+
+      {checked && (
+        <div className="mt-4">
+          <p className={cn("text-sm font-medium", ok ? "text-success" : "text-danger")}>
+            {ok ? "That's it." : "Not quite."}
+          </p>
+          <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
+            <p className="font-display text-lg leading-relaxed">{sentence}</p>
+          </div>
+          <Button className="mt-4 w-full" onClick={goNext}>
+            {index === sentences.length - 1 ? "Start the quiz" : "Next sentence"}
+          </Button>
+        </div>
+      )}
+    </article>
   );
 }

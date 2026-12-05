@@ -122,3 +122,79 @@ test("getScriptedScene resolves the service kind (#173, ADR 0032)", () => {
   const service = serviceScenes[0];
   assert.deepEqual(getScriptedScene(service.id), { scene: service, kind: "service" });
 });
+/** #281 (ADR 0044): wave 2 — empadronamento, IMT, IRS, Segurança Social, each paired
+ * with its own A2 lesson (vocab feeds Palavras) and a 1:1 você-register Conversas partner. */
+const WAVE2 = [
+  {
+    scene: "service-empadronamento",
+    lesson: "a2-empadronamento",
+    scenario: "empadronamento",
+    topic: "home",
+    image: "/scenes/doorway.jpg",
+    coverage: [/empadronamento/i, /junta de freguesia/i, /comprovativo de morada/i, /morada/i],
+  },
+  {
+    scene: "service-imt",
+    lesson: "a2-imt",
+    scenario: "imt-carta",
+    topic: "travel",
+    image: "/scenes/street.jpg",
+    coverage: [/carta de conduç/i, /IMT/i, /trocar/i, /prazo/i, /seguro/i],
+  },
+  {
+    scene: "service-irs",
+    lesson: "a2-irs",
+    scenario: "irs-declaracao",
+    topic: "work",
+    image: "/scenes/ticket.jpg",
+    coverage: [/IRS/i, /declaração/i, /entregar/i, /prazo/i, /reembolso/i],
+  },
+  {
+    scene: "service-seguranca-social",
+    lesson: "a2-seguranca-social",
+    scenario: "seguranca-social",
+    topic: "home",
+    image: "/scenes/office.jpg",
+    coverage: [/segurança social/i, /atendimento/i, /subsídio/i, /beneficiário/i],
+  },
+];
+
+test("wave 2 (#281, ADR 0044): four service scenes, each with lesson, partner, image, coverage", () => {
+  for (const w of WAVE2) {
+    const scene = getServiceScene(w.scene);
+    assert.ok(scene, `${w.scene} missing`);
+    assert.equal(scene.level, "A2", w.scene);
+    assert.equal(scene.lessonId, w.lesson, w.scene);
+    assert.equal(scene.scenarioId, w.scenario, w.scene);
+    assert.equal(scene.image, w.image, w.scene);
+    assert.ok(existsSync(join(root, "public", scene.image)), `${w.scene}: image missing`);
+    assert.ok(scene.lines.length >= 6 && scene.lines.length <= 10, `${w.scene}: lines`);
+    assert.ok(
+      scene.lines.some((l) => l.speaker === "You") && scene.lines.some((l) => l.speaker !== "You"),
+      `${w.scene}: needs You and a partner speaker`,
+    );
+    assert.ok(scene.setting.endsWith("Falam de você."), `${w.scene}: register sentence`);
+    const lesson = getLesson(w.lesson);
+    assert.ok(lesson, `${w.lesson} does not resolve`);
+    assert.equal(lesson.level, "A2");
+    assert.ok(
+      lesson.sections.some((sec) => sec.type === "vocab" && sec.items.length >= 5),
+      `${w.lesson}: vocab section feeds Palavras`,
+    );
+    assert.ok(lesson.quiz.length >= 5, `${w.lesson}: quiz`);
+    const scenario = speakScenarios.find((sc) => sc.id === w.scenario);
+    assert.ok(scenario, `${w.scenario} does not resolve`);
+    assert.equal(scenario.level, "A2", `${w.scenario} level`);
+    assert.equal(scenario.topic, w.topic, `${w.scenario} topic`);
+    assert.equal(scenario.register, "você", `${w.scenario} register`);
+    assert.ok(scenario.goals.length >= 3 && scenario.openerPt && scenario.openerEn, w.scenario);
+    const all = [
+      scene.title,
+      scene.titlePt,
+      scene.setting,
+      scene.partner,
+      ...scene.lines.flatMap((l) => [l.speaker, l.pt, l.en]),
+    ].join(" ");
+    for (const re of w.coverage) assert.ok(re.test(all), `${w.scene}: coverage ${re} missing`);
+  }
+});

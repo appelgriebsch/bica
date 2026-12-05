@@ -186,9 +186,9 @@ Seen in: `src/data/scenarios.ts`, `src/data/social-scenes.ts`, `src/data/types.t
 
 ## Service Scenes
 
-Scripted public-service scenes on Practice, under "Cenas de serviço" (`ServiceScene`, ADR 0032): the Travel Scenes pattern (ADR 0016) — `lines`, an image under `/scenes/`, a required `lessonId` whose words feed Palavras when the lesson is finished — plus a 1:1 Conversas `scenarioId` partner that carries the register (ADR 0021). Each opens `/scene/$id` from Practice without finishing the Path, works offline (text and on-device audio); only the Conversas partner needs internet. First scene: marcar consulta at the centro de saúde by phone (#173).
+Scripted public-service scenes on Practice, under "Cenas de serviço" (`ServiceScene`, ADR 0032): the Travel Scenes pattern (ADR 0016) — `lines`, an image under `/scenes/`, a required `lessonId` whose words feed Palavras when the lesson is finished — plus a 1:1 Conversas `scenarioId` partner that carries the register (ADR 0021). Each opens `/scene/$id` from Practice without finishing the Path, works offline (text and on-device audio); only the Conversas partner needs internet. Wave 1 (#173, #227): marcar consulta at the centro de saúde by phone, pedir o NIF nas Finanças. Wave 2 (#281, ADR 0044): empadronamento at the junta de freguesia, trocar a carta de condução at the IMT, a declaração de IRS, um atendimento na Segurança Social — each paired with its own A2 Lesson.
 
-Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum.ts`, `src/routes/practice.tsx`, `src/routes/scene/$id.tsx`, `src/data/scenarios.ts`, `scripts/service-scenes.test.mjs`, `docs/adr/0032-service-scenes.md`
+Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum.ts`, `src/routes/practice.tsx`, `src/routes/scene/$id.tsx`, `src/data/scenarios.ts`, `scripts/service-scenes.test.mjs`, `docs/adr/0032-service-scenes.md`, `docs/adr/0044-service-scenes-wave-2.md`
 
 ## Ditado
 

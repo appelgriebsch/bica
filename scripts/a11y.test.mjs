@@ -528,6 +528,23 @@ test("#229: the You section is a labelled region with caption, scoped headers an
 });
 
 test(
+  "#277: /ciple/listening renders the listening set and /ciple still renders the written set",
+  { timeout: 180_000 },
+  async () => {
+    const listening = await get("/ciple/listening");
+    assert.equal(listening.status, 200);
+    assert.ok(
+      listening.body.includes("CIPLE A2 listening practice"),
+      "listening route must render the listening set, not the written parent",
+    );
+    const written = await get("/ciple");
+    assert.equal(written.status, 200);
+    // "CIPLE A2 practice" is not a substring of the listening heading.
+    assert.ok(written.body.includes("CIPLE A2 practice"), "written set heading missing");
+  },
+);
+
+test(
   "#229: /me SSR shows the heading and the loading placeholder, not zeros or the empty state",
   { timeout: 180_000 },
   async () => {

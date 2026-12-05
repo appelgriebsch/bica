@@ -8,8 +8,12 @@ export type SrsCard = {
   lapses: number;
 };
 
-/** First know → tomorrow; then 3, 7, 14, 30 days. */
-const STEPS = [1, 3, 7, 14, 30] as const;
+/** #254: three grades — again, hard, knew. */
+export type Grade = "again" | "hard" | "knew";
+
+/** First know → tomorrow; then 3, 7, 14, 30 days — and past a month: 90, 180, 365. */
+const STEPS = [1, 3, 7, 14, 30, 90, 180, 365] as const;
+const MAX_INTERVAL = STEPS[STEPS.length - 1]!;
 
 export const REVIEW_SESSION_CAP = 12;
 
@@ -26,7 +30,7 @@ export function isDue(card: SrsCard | undefined, today: string): boolean {
 
 export function gradeCard(
   card: SrsCard | undefined,
-  knew: boolean,
+  grade: Grade,
   today: string,
 ): SrsCard {
   const cur = card ?? {
@@ -36,13 +40,24 @@ export function gradeCard(
     reps: 0,
     lapses: 0,
   };
-  if (!knew) {
+  if (grade === "again") {
     return {
       interval: 0,
       ease: 0,
       due: today,
       reps: cur.reps,
       lapses: cur.lapses + 1,
+    };
+  }
+  if (grade === "hard") {
+    // #254: hard keeps the ease but grows the interval only mildly (×1.2).
+    const interval = Math.min(MAX_INTERVAL, Math.max(1, Math.round((cur.interval || 1) * 1.2)));
+    return {
+      interval,
+      ease: cur.ease,
+      due: addDays(today, interval),
+      reps: cur.reps + 1,
+      lapses: cur.lapses,
     };
   }
   const ease = Math.min(cur.ease + 1, STEPS.length);

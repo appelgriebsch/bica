@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { dueVocab, levels, reviewPool, type ReviewItem } from "@/data/curriculum";
 import type { CefrLevel } from "@/data/types";
 import { useProgress } from "@/lib/progress-store";
-import { REVIEW_SESSION_CAP } from "@/lib/srs";
+import { REVIEW_SESSION_CAP, type Grade } from "@/lib/srs";
 import { SPEAK_RATE, speakPt } from "@/lib/tts";
 import { answersMatch, cn, todayKey } from "@/lib/utils";
 
@@ -101,13 +101,14 @@ function ReviewPage() {
     setPhase("done");
   }
 
-  function advance(knew: boolean, current: QueueCard) {
-    gradeVocab(current.id, knew);
-    const nextKnown = knew ? known + 1 : known;
-    if (knew) setKnown(nextKnown);
+  function advance(grade: Grade, current: QueueCard) {
+    gradeVocab(current.id, grade);
+    const nextKnown = grade === "knew" ? known + 1 : known;
+    if (grade === "knew") setKnown(nextKnown);
 
     let nextQueue = queue;
-    if (!knew && current.seen < 1) {
+    // #254: only "again" re-queues the card for one more try today.
+    if (grade === "again" && current.seen < 1) {
       nextQueue = [...queue, { ...current, seen: current.seen + 1 }];
       setQueue(nextQueue);
     }
@@ -149,8 +150,8 @@ function ReviewPage() {
         <div className="mt-8">
           <h2 className="font-display text-2xl font-medium">Boa.</h2>
           <p className="mt-2 text-muted">
-            {known} felt ready. Again waits until later today or tomorrow — then
-            three days, a week, a month.
+            {known} felt ready. Again waits until later today — then three days, a
+            week, a month, and further out.
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button asChild>
@@ -172,7 +173,7 @@ function ReviewPage() {
           onFlip={() => setFlipped((v) => !v)}
           onTyped={setTyped}
           onCheck={() => setTypedChecked(true)}
-          onGrade={(knew) => advance(knew, card)}
+          onGrade={(grade) => advance(grade, card)}
         />
       ) : (
         <div className="mt-8">
@@ -283,7 +284,7 @@ function SessionCard({
   onFlip: () => void;
   onTyped: (value: string) => void;
   onCheck: () => void;
-  onGrade: (knew: boolean) => void;
+  onGrade: (grade: Grade) => void;
 }) {
   const typedOk = typedChecked && answersMatch(typed, acceptFor(card.pt));
   const revealed = card.kind === "flip" ? flipped : typedChecked;
@@ -368,15 +369,22 @@ function SessionCard({
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <SpeakButton text={card.examplePt || card.pt} />
-        <div className="grid grid-cols-2 gap-2 sm:flex">
+        <div className="grid grid-cols-3 gap-2 sm:flex">
           <Button
             variant="outline"
             disabled={!revealed}
-            onClick={() => onGrade(false)}
+            onClick={() => onGrade("again")}
           >
             Again
           </Button>
-          <Button disabled={!revealed} onClick={() => onGrade(true)}>
+          <Button
+            variant="outline"
+            disabled={!revealed}
+            onClick={() => onGrade("hard")}
+          >
+            Hard
+          </Button>
+          <Button disabled={!revealed} onClick={() => onGrade("knew")}>
             I know this
           </Button>
         </div>

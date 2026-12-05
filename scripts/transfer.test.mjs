@@ -400,7 +400,9 @@ test("schema: bounds, dates, ids, enums", () => {
   // cards.due: +30, +31 accepted; +32 rejected.
   assert.ok(ok(card({ due: at(30) })));
   assert.ok(ok(card({ due: at(31) })));
-  assert.ok(!ok(card({ due: at(32) })));
+  assert.ok(ok(card({ due: at(32) })), "#254: due up to a year ahead is accepted");
+  assert.ok(ok(card({ due: at(S.DUE_DAYS_AHEAD), interval: 365, ease: 8 })));
+  assert.ok(!ok(card({ due: at(S.DUE_DAYS_AHEAD + 1) })));
   // Calendar dates.
   assert.ok(!ok(card({ due: "2026-02-30" })));
   assert.ok(!ok({ ...base, lastStudyDate: "2026-13-01" }));

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as CipleRouteImport } from './routes/ciple'
 import { Route as GrammarRouteImport } from './routes/grammar'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as PathRouteImport } from './routes/path'
@@ -43,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CipleRoute = CipleRouteImport.update({
+  id: '/ciple',
+  path: '/ciple',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GrammarRoute = GrammarRouteImport.update({
@@ -164,6 +170,7 @@ const VerbsIdRoute = VerbsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ciple': typeof CipleRoute
   '/grammar': typeof GrammarRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ciple': typeof CipleRoute
   '/me': typeof MeRoute
   '/path': typeof PathRoute
   '/placement': typeof PlacementRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ciple': typeof CipleRoute
   '/grammar': typeof GrammarRouteWithChildren
   '/me': typeof MeRoute
   '/path': typeof PathRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/ciple'
     | '/grammar'
     | '/me'
     | '/path'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/ciple'
     | '/me'
     | '/path'
     | '/placement'
@@ -296,6 +307,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/ciple'
     | '/grammar'
     | '/me'
     | '/path'
@@ -324,6 +336,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  CipleRoute: typeof CipleRoute
   GrammarRoute: typeof GrammarRouteWithChildren
   MeRoute: typeof MeRoute
   PathRoute: typeof PathRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ciple': {
+      id: '/ciple'
+      path: '/ciple'
+      fullPath: '/ciple'
+      preLoaderRoute: typeof CipleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grammar': {
@@ -563,6 +583,7 @@ const VerbsRouteWithChildren = VerbsRoute._addFileChildren(VerbsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  CipleRoute: CipleRoute,
   GrammarRoute: GrammarRouteWithChildren,
   MeRoute: MeRoute,
   PathRoute: PathRoute,

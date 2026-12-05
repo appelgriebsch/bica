@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Check, Compass, Headphones, Landmark, MessageCircle, PenLine, RotateCcw, Users, WholeWord } from "lucide-react";
+import { BookOpen, Check, Compass, GraduationCap, Headphones, Landmark, MessageCircle, PenLine, RotateCcw, Users, WholeWord } from "lucide-react";
 import { OnlineOnly } from "@/components/online-only";
 import { AppShell } from "@/components/app-shell";
 import {
@@ -7,6 +7,7 @@ import {
   firstIncompleteOf,
   getLesson,
   grammarDrills,
+  isLevelComplete,
   levels,
   radioBulletins,
   readingPieces,
@@ -38,6 +39,7 @@ function PracticePage() {
   const gramDone = grammarDrills.filter((d) => doneIds.has(d.id)).length;
   const verbDone = verbDesks.filter((d) => doneIds.has(d.id)).length;
   const dueCount = dueVocab(Object.keys(completed), cards, todayKey(), undefined, savedWords).length;
+  const cipleUnlocked = isLevelComplete(completed, "A2");
 
 
   return (
@@ -75,6 +77,25 @@ function PracticePage() {
                 </div>
               </div>
             </div>
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/ciple"
+            className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-surface p-4 no-underline shadow-[var(--shadow-border)]"
+          >
+            <GraduationCap className="mt-0.5 size-5 shrink-0 text-accent" />
+            <span>
+              <span className="block text-xs font-medium uppercase tracking-wider text-accent">
+                CIPLE A2 practice · {cipleUnlocked ? "unlocked" : "locked until A2"}
+              </span>
+              <span className="mt-1 block font-display text-xl font-medium text-fg">
+                Practice set
+              </span>
+              <span className="mt-1 block text-sm text-muted">
+                Reading and writing, 75 minutes, practice — not the official exam.
+              </span>
+            </span>
           </Link>
         </li>
         <li>

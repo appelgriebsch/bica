@@ -144,7 +144,14 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
 /** #178 (gap P1, plan #210): written-task block — prompt, local-only draft textarea,
  * model-answer reveal with Speak, self-check checklist. No network, no storage, no AI:
  * the draft lives in component state and never leaves the device. */
-function TaskBlock({ task }: { task: ReadingTask }) {
+export function TaskBlock({
+  task,
+  onCheckedChange,
+}: {
+  task: ReadingTask;
+  /** #226: the CIPLE set reads self-check progress to name the weaker part. */
+  onCheckedChange?: (done: number, total: number) => void;
+}) {
   const [draft, setDraft] = useState("");
   const [showModel, setShowModel] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
@@ -183,7 +190,16 @@ function TaskBlock({ task }: { task: ReadingTask }) {
                 type="checkbox"
                 className="size-4 accent-[var(--color-accent)]"
                 checked={Boolean(checked[i])}
-                onChange={() => setChecked((s) => ({ ...s, [i]: !s[i] }))}
+                onChange={() =>
+                  setChecked((s) => {
+                    const next = { ...s, [i]: !s[i] };
+                    onCheckedChange?.(
+                      Object.values(next).filter(Boolean).length,
+                      task.checklist.length,
+                    );
+                    return next;
+                  })
+                }
               />
               <span>
                 <span className="block font-medium">{c.pt}</span>

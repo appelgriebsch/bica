@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pause, Play, RotateCcw, Snail, Square } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { QuizBlock } from "@/components/quiz-block";
@@ -211,6 +211,20 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
   const [checked, setChecked] = useState(false);
   const sentence = sentences[index];
   const ok = answersMatch(typed, [sentence]);
+  const promptRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
+  const seenFocus = useRef<string | null>(null);
+
+  // Same focus move as QuizBlock (#158): the Check button unmounts on reveal,
+  // so focus the result line; on the next sentence, focus the new prompt.
+  useEffect(() => {
+    const key = `${index}:${checked ? 1 : 0}`;
+    const prev = seenFocus.current;
+    seenFocus.current = key;
+    if (prev === key) return;
+    if (checked) feedbackRef.current?.focus();
+    else promptRef.current?.focus();
+  }, [index, checked]);
 
   async function play() {
     if (playing) {
@@ -250,7 +264,11 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
       <p className="text-xs font-medium uppercase tracking-wider text-accent">
         Ditado · {index + 1} / {sentences.length}
       </p>
-      <h2 className="mt-2 font-display text-2xl font-medium tracking-tight">
+      <h2
+        ref={promptRef}
+        tabIndex={-1}
+        className="mt-2 font-display text-2xl font-medium tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
         Type the sentence you hear.
       </h2>
       <p className="mt-2 text-sm text-muted">
@@ -310,7 +328,14 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
 
       {checked && (
         <div className="mt-4">
-          <p className={cn("text-sm font-medium", ok ? "text-success" : "text-danger")}>
+          <p
+            ref={feedbackRef}
+            tabIndex={-1}
+            className={cn(
+              "text-sm font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              ok ? "text-success" : "text-danger",
+            )}
+          >
             {ok ? "That's it." : "Not quite."}
           </p>
           <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">

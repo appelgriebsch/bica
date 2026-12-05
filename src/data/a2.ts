@@ -1569,7 +1569,7 @@ export const a2Lessons: Lesson[] = [
         ptNote: {
           pt: "A carta de condução, o IMT, o código da estrada.",
           br: "A CNH, o Detran, o Código de Trânsito Brasileiro.",
-          en: "Portugal: carta de_condução, exchanged at the IMT; theory test is the código da estrada. Brazil: CNH at the Detran.",
+          en: "Portugal: carta de condução, exchanged at the IMT; theory test is the código da estrada. Brazil: CNH at the Detran.",
         },
       },
       {
@@ -1636,7 +1636,7 @@ export const a2Lessons: Lesson[] = [
         prompt: "In Portugal the driving licence is…",
         options: ["a CNH", "o código da estrada", "a carta de condução", "o seguro"],
         answer: 2,
-        explain: "A carta de_condução (Brazil: a CNH).",
+        explain: "A carta de condução (Brazil: a CNH).",
       },
       {
         id: "q2",
@@ -1757,11 +1757,11 @@ export const a2Lessons: Lesson[] = [
             exampleEn: "My income is from work.",
           },
           {
-            pt: "a fatura",
-            hint: "fa-TOO-rah",
-            en: "the receipt/invoice (keep them for IRS)",
-            examplePt: "Guarde as faturas todas.",
-            exampleEn: "Keep all the receipts.",
+            pt: "o Portal das Finanças",
+            hint: "por-TAL dash fi-NAN-sash",
+            en: "the Tax Portal (where you entrega the IRS online)",
+            examplePt: "Entrego a declaração no Portal das Finanças.",
+            exampleEn: "I submit the return on the Tax Portal.",
           },
         ],
         ptNote: {

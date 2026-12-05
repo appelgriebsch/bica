@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
+import { OnlineOnly } from "@/components/online-only";
 import { PortugalNote } from "@/components/portugal-note";
 import { QuizBlock } from "@/components/quiz-block";
 import { SpeakButton } from "@/components/speak-button";
@@ -192,6 +193,17 @@ function TaskBlock({ task }: { task: ReadingTask }) {
           </li>
         ))}
       </ul>
+      {task.scenarioId && (
+        <OnlineOnly feature="conversas" dim={false}>
+          <Link
+            to="/speak/$id"
+            params={{ id: task.scenarioId }}
+            className="mt-4 flex min-h-11 w-full items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface px-4 py-2 text-sm font-medium text-fg no-underline shadow-[var(--shadow-border)]"
+          >
+            Review it live in Conversas
+          </Link>
+        </OnlineOnly>
+      )}
     </section>
   );
 }

@@ -19,6 +19,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 8080",
     "typecheck": "tsc --noEmit",
     "node:check": "node scripts/node-check.mjs",
+    "analytics:routes": "node scripts/route-analytics.mjs",
     "pretest": "node scripts/node-check.mjs",
     "test": "node --test scripts/*.test.mjs",
     "lint": "eslint .",

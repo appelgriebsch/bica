@@ -192,9 +192,9 @@ Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum
 
 ## Ditado
 
-A Portuguese proverb (ditado popular): one saying per day, with the literal meaning and when to use it. The roadmap name for the daily-proverb feature.
+Dictation in Rádio (#237): the learner hears one sentence of a bulletin at the slow rate, replays it, and types it; the answer matcher marks it. Needs the device pt-PT voice — the whole Ditado step is hidden without one, never pt-BR. (A ditado popular, a proverb, is a separate roadmap feature, not this term.)
 
-Seen in: not in the tree yet.
+Seen in: `src/routes/listen/$id.tsx`
 
 ## Personas
 

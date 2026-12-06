@@ -1,0 +1,98 @@
+[
+  {
+    "id": "P43a",
+    "status": "PASS",
+    "actual": "visible lock true; raw had HTML comments between Level and A2",
+    "evidence": "evidence/P43-rerun.json"
+  },
+  {
+    "id": "P43b",
+    "status": "PASS",
+    "actual": "visible lock true",
+    "evidence": "evidence/P43-rerun.json"
+  },
+  {
+    "id": "N27",
+    "status": "PASS",
+    "actual": "chunks 33; missing none",
+    "evidence": "evidence/N27-rerun.json"
+  },
+  {
+    "id": "V0",
+    "status": "PASS",
+    "actual": "voices 0; pt-PT 0",
+    "evidence": "evidence/voices.json"
+  },
+  {
+    "id": "N13",
+    "status": "PASS",
+    "actual": "note true ditado false play false overflow false. First unstubbed run showed controls because a pt-PT voice had appeared.",
+    "evidence": "screenshots/radio-economia-forced-novoice-375.png"
+  },
+  {
+    "id": "N23",
+    "status": "PASS",
+    "actual": "case-insensitive diple true lock true",
+    "evidence": "screenshots/practice-diple-locked-desktop.png"
+  },
+  {
+    "id": "N18",
+    "status": "PASS",
+    "actual": "{\"n375\":{\"width\":375,\"clientDocs\":0,\"clientUrl\":\"https://bica-staging.appelgriebsch.workers.dev/ciple/b1-listening\",\"backUrl\":\"/ciple/b1\",\"backOk\":true,\"fwd\":true},\"n1280\":{\"width\":1280,\"clientDocs\":0,\"clientUrl\":\"https://bica-staging.appelgriebsch.workers.dev/ciple/b1-listening\",\"backUrl\":\"/ciple/b1\",\"backOk\":true,\"fwd\":true}}",
+    "evidence": "evidence/N18-rerun.json"
+  },
+  {
+    "id": "N19",
+    "status": "FAIL",
+    "actual": "pressed true timer 99:59 overflow false errors 0",
+    "evidence": "screenshots/diple-unlocked-375.png"
+  },
+  {
+    "id": "N24",
+    "status": "FAIL",
+    "actual": "unlocked false",
+    "evidence": ""
+  },
+  {
+    "id": "N20",
+    "status": "FAIL",
+    "actual": "start false score true",
+    "evidence": "screenshots/diple-listening-result-375.png"
+  },
+  {
+    "id": "N22",
+    "status": "PASS",
+    "actual": "/speak/exame-b1-identificacao true; /speak/exame-b1-simulacao true; /speak/exame-b1-atualidade true",
+    "evidence": "screenshots/speak-exame-b1.png"
+  },
+  {
+    "id": "N14",
+    "status": "PASS",
+    "actual": "aria-pressed true",
+    "evidence": "screenshots/ditado-economia-375.png"
+  },
+  {
+    "id": "N21",
+    "status": "PASS",
+    "actual": "pressed true fallback false",
+    "evidence": "screenshots/diple-listening-play-375.png"
+  },
+  {
+    "id": "N26a",
+    "status": "FAIL",
+    "actual": "",
+    "evidence": "screenshots/offline-diple-b1.png"
+  },
+  {
+    "id": "N26b",
+    "status": "FAIL",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide",
+    "evidence": "screenshots/offline-radio-economia.png"
+  },
+  {
+    "id": "N26c",
+    "status": "FAIL",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide",
+    "evidence": "screenshots/offline-empadronamento.png"
+  }
+]

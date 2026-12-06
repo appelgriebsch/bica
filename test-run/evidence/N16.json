@@ -1,0 +1,30 @@
+{
+  "/ciple/b1": {
+    "status": 200,
+    "bytes": 13802,
+    "diple": true,
+    "ciple": false,
+    "notFound": false
+  },
+  "/ciple/b1-listening": {
+    "status": 200,
+    "bytes": 12822,
+    "diple": true,
+    "ciple": false,
+    "notFound": false
+  },
+  "/ciple": {
+    "status": 200,
+    "bytes": 13799,
+    "diple": false,
+    "ciple": true,
+    "notFound": false
+  },
+  "/ciple/not-a-b1-set": {
+    "status": 404,
+    "bytes": 10778,
+    "diple": false,
+    "ciple": false,
+    "notFound": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "n375": {
+    "width": 375,
+    "clientDocs": 0,
+    "clientUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/b1-listening",
+    "backUrl": "/ciple/b1",
+    "backOk": true,
+    "fwd": true
+  },
+  "n1280": {
+    "width": 1280,
+    "clientDocs": 0,
+    "clientUrl": "https://bica-staging.appelgriebsch.workers.dev/ciple/b1-listening",
+    "backUrl": "/ciple/b1",
+    "backOk": true,
+    "fwd": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "missScenes": [
+    "DIPLE B1 practice",
+    "locked until B1",
+    "Listen · 0/21"
+  ],
+  "sceneRows": [
+    {
+      "path": "/scene/service-empadronamento",
+      "title": true,
+      "line": true,
+      "img": true,
+      "srcs": [
+        "/favicon.svg",
+        "/scenes/doorway.jpg"
+      ]
+    },
+    {
+      "path": "/scene/service-imt",
+      "title": true,
+      "line": true,
+      "img": true,
+      "srcs": [
+        "/favicon.svg",
+        "/scenes/street.jpg"
+      ]
+    },
+    {
+      "path": "/scene/service-irs",
+      "title": true,
+      "line": true,
+      "img": true,
+      "srcs": [
+        "/favicon.svg",
+        "/scenes/ticket.jpg"
+      ]
+    },
+    {
+      "path": "/scene/service-seguranca-social",
+      "title": true,
+      "line": true,
+      "img": true,
+      "srcs": [
+        "/favicon.svg",
+        "/scenes/office.jpg"
+      ]
+    }
+  ],
+  "ovScene": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflow": false
+  },
+  "errors": []
+}

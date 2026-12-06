@@ -1,0 +1,19 @@
+{
+  "written": {
+    "status": 200,
+    "bytes": 13809
+  },
+  "listening": {
+    "status": 200,
+    "bytes": 12860,
+    "missingHeaders": []
+  },
+  "unknownChild": {
+    "status": 404,
+    "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"antialiased\"><head><meta charSet=\"utf-8\" nonce=\"Mc77yx2YkyolUC+VEQ/8mQ==\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" nonce=\"Mc77yx2YkyolUC+VEQ/8mQ==\"/><link rel=\"preload\" as=\"image\" href=\"/favicon.svg\"/><link rel=\"stylesheet\" href=\"/assets/styles-BFJ-bZTf.css\" nonce=\"Mc77yx2YkyolUC+VEQ/8mQ==\" data-precedence=\"default\"/><meta property="
+  },
+  "slash": {
+    "status": 307,
+    "location": "/ciple"
+  }
+}

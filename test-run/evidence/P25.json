@@ -1,0 +1,18 @@
+{
+  "entrySrcs": [
+    "/assets/index-CKNkMG5s.js"
+  ],
+  "chunks": 62,
+  "missing": [],
+  "found": {
+    "gram-a2-pronomes": "/assets/curriculum-Uh_yjN53.js",
+    "gram-b1-diminutivos": "/assets/curriculum-Uh_yjN53.js",
+    "gram-b2-mesoclase": "/assets/curriculum-Uh_yjN53.js",
+    "gram-c1-tempos-compostos": "/assets/curriculum-Uh_yjN53.js",
+    "a1-rotina": "/assets/curriculum-Uh_yjN53.js",
+    "read-bula": "/assets/ciple-DG2LFyNB.js",
+    "service-pedir-nif": "/assets/curriculum-Uh_yjN53.js",
+    "b2-negociar": "/assets/scenarios-CcHIKmHw.js",
+    "Progress by Level": "/assets/me-h_BpYUCJ.js"
+  }
+}

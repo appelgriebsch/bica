@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "error": "screenshot path must be under /workspace, got /agent/repos/bica/test-run/screenshots/u02.png"
+}
+EXIT:1

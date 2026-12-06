@@ -1,0 +1,27 @@
+{
+  "versionId": "e68147ae-a532-48ed-a255-f6a1a3e96b53",
+  "hosts": [
+    {
+      "url": "https://e68147ae-a532-48ed-a255-f6a1a3e96b53-bica-staging.appelgriebsch.workers.dev/api/health",
+      "status": 404,
+      "body": "\n<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]"
+    },
+    {
+      "url": "https://e68147ae-bica-staging.appelgriebsch.workers.dev/api/health",
+      "status": 404,
+      "body": "\n<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]"
+    },
+    {
+      "url": "https://bica-staging-e68147ae.appelgriebsch.workers.dev/api/health",
+      "status": 404,
+      "body": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/\",\"title\":\"Error 1042: Cloudflare Error\",\"status\":404,\"detail\":\"No Worke"
+    },
+    {
+      "url": "https://755a9ab-bica-staging.appelgriebsch.workers.dev/api/health",
+      "status": 404,
+      "body": "\n<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]"
+    }
+  ],
+  "overrideSha": "f3f52938b4151290d8331d81dc66eaba59d71b00",
+  "overrideStatus": 200
+}

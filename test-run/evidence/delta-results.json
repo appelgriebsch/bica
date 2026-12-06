@@ -1,0 +1,191 @@
+[
+  {
+    "id": "N01",
+    "title": "No RUM ingest API",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "GET and POST of /api/rum, /api/analytics, /api/pageview, /api/routes are not 2xx, do not echo the email, and are not ok:true",
+    "actual": "GET /api/rum 404 echo=false; POST /api/rum 404 echo=false; GET /api/analytics 404 echo=false; POST /api/analytics 404 echo=false; GET /api/pageview 404 echo=false; POST /api/pageview 404 echo=false; GET /api/routes 404 echo=false; POST /api/routes 404 echo=false",
+    "evidence": "evidence/N01.json"
+  },
+  {
+    "id": "N03",
+    "title": "CSP still the ADR 0011 shape",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Security headers plus nonce CSP, beacon origins, report-uri /api/csp-report, no wildcard, no set-cookie",
+    "actual": "/ missing=0 nonce=true beacon=true rum=true cookie=false; /me missing=0 nonce=true beacon=true rum=true cookie=false; /ciple missing=0 nonce=true beacon=true rum=true cookie=false; /ciple/b1 missing=0 nonce=true beacon=true rum=true cookie=false; /ciple/b1-listening missing=0 nonce=true beacon=true rum=true cookie=false",
+    "evidence": "evidence/N03.json"
+  },
+  {
+    "id": "N04",
+    "title": "CSP report does not echo a payload",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "POST /api/csp-report with an email is 204 no-store and an empty body",
+    "actual": "status 204 cc no-store bytes 0",
+    "evidence": "evidence/N04.json"
+  },
+  {
+    "id": "N16",
+    "title": "DIPLE SSR",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "B1 written and listening SSR locks; /ciple stays A2; unknown child is Page not found",
+    "actual": "b1 200 lis 200 a2 200 unk 404",
+    "evidence": "evidence/N16.json"
+  },
+  {
+    "id": "N27",
+    "title": "Deployed bundle ids for this delta",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "A JS chunk referenced by / contains service-empadronamento, radio-economia-b2, diple-b1, This week, Personal goal",
+    "actual": "chunks 46; missing diple-b1, Personal goal",
+    "evidence": "evidence/N27.json"
+  },
+  {
+    "id": "N02",
+    "title": "Staging does not beacon",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "No cloudflareinsights request and no data-cf-beacon script on / and /me",
+    "actual": "requests 0; scripts 0",
+    "evidence": "evidence/N02.json"
+  },
+  {
+    "id": "N05",
+    "title": "Weekly recap empty",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "This week, personal goal No goal, no leaderboard, no overflow at 375",
+    "actual": "missing none; overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}; errors 0",
+    "evidence": "screenshots/weekly-empty-375.png"
+  },
+  {
+    "id": "N06",
+    "title": "Personal goal stepper",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Stepper reaches 7 (disabled), returns to No goal, reload keeps 3, no origin POST",
+    "actual": "at7 true; back0 true; stored 3; posts 0",
+    "evidence": "screenshots/weekly-goal-375.png"
+  },
+  {
+    "id": "N07",
+    "title": "Recap counts this device",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Lessons finished 1, Palabras reviews 1, Streak 4d, 1 of 1 session, no leaderboard",
+    "actual": "{\"Streak\":\"4d\",\"Lessons finished\":\"1\",\"Palabras reviews\":\"1\"}; session true",
+    "evidence": "screenshots/weekly-counted-375.png"
+  },
+  {
+    "id": "N08",
+    "title": "Review without lastGraded",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "A card with no lastGraded does not count as a Palabras review this week",
+    "actual": "Palabras reviews 0",
+    "evidence": ""
+  },
+  {
+    "id": "N23",
+    "title": "Practice DIPLE card locked",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "/practice shows DIPLE B1 practice, locked until B1, and 100 minutes",
+    "actual": "diple false lock false minutes true",
+    "evidence": "screenshots/practice-diple-locked-desktop.png"
+  },
+  {
+    "id": "N09",
+    "title": "Service Scenes wave 2",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Practice lists six service scenes; each new scene shows its title, a line, and its image; no overflow at 375",
+    "actual": "missing DIPLE B1 practice | locked until B1 | Listen · 0/21; rows /scene/service-empadronamento:true/true/true; /scene/service-imt:true/true/true; /scene/service-irs:true/true/true; /scene/service-seguranca-social:true/true/true; overflow false",
+    "evidence": "screenshots/scene-empadronamento-375.png"
+  },
+  {
+    "id": "N10",
+    "title": "Service speak partners",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Each partner shows titlePt, Falam de você, and você",
+    "actual": "/speak/empadronamento true; /speak/imt-carta true; /speak/irs-declaracao true; /speak/seguranca-social true",
+    "evidence": "screenshots/speak-empadronamento.png"
+  },
+  {
+    "id": "N11",
+    "title": "Paired A2 lessons",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Four new A2 lessons show their titlePt and are not Lesson not found",
+    "actual": "/lesson/a2-empadronamento true; /lesson/a2-imt true; /lesson/a2-irs true; /lesson/a2-seguranca-social true",
+    "evidence": "screenshots/lesson-empadronamento.png"
+  },
+  {
+    "id": "N12",
+    "title": "Six new bulletins",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Six titles visible; unknown id shows Bulletin not found.",
+    "actual": "Obras no prédio true; Greve nos transportes true; Campanha da gripe true; A inflação desce um pouco true; Prevenção de incêndios true; Atrasos nos tribunais true; unknown true",
+    "evidence": ""
+  },
+  {
+    "id": "N13",
+    "title": "New bulletin, no pt-PT voice",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "No-voice note, transcript and quiz, no Ditado and no Play twice, no overflow",
+    "actual": "overflow375 false desktop false",
+    "evidence": "screenshots/radio-economia-novoice-375.png"
+  },
+  {
+    "id": "N15",
+    "title": "Condominium script is a real word",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "Transcript does not contain the glued non-word tivermobília",
+    "actual": "transcript contains tivermobília",
+    "evidence": "screenshots/radio-condominio-transcript.png"
+  },
+  {
+    "id": "N17",
+    "title": "DIPLE locked UI",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Locked B1 card, no reading text, no overflow",
+    "actual": "overflow false/false",
+    "evidence": "screenshots/diple-locked-375.png"
+  },
+  {
+    "id": "N18",
+    "title": "DIPLE locked navigation",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "Client navigation, reload, back and forward keep the B1 written and listening URLs apart at 375 and desktop",
+    "actual": "{\"t375\":false,\"desk\":false}",
+    "evidence": "screenshots/diple-nav-375.png"
+  },
+  {
+    "id": "N25",
+    "title": "A2 stays locked without the new lessons",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "The previous 17 A2 lessons no longer unlock /ciple; the lock stays and O talho stays hidden",
+    "actual": "lock true talho false",
+    "evidence": "screenshots/ciple-old17-still-locked.png"
+  },
+  {
+    "id": "N99",
+    "title": "Delta suite aborted",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "The PR-focused run finishes every case",
+    "actual": "locator.getAttribute: Error: strict mode violation: getByRole('button', { name: /\\d\\d:\\d\\d/ }) resolved to 5 elements:\n    1) <button type=\"button\" aria-pressed=\"true\" class=\"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-medium transition-[color,background-color,box-shadow,transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98] shadow-[var(--shadow-border)] hover:shadow…>…</button> aka getByRole('button', { name: '100:' })\n    2) <button type=\"button\" class=\"flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)] transition-colors duration-[var(--motion-quick)] bg-surface hover:bg-surface-2\">January 12 at 20:30</button> aka getByRole('button', { name: 'January 12 at 20:' })\n    3) <button type=\"button\" class=\"flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)] transition-colors duration-[var(--motion-quick)] bg-surface hover:bg-surface-2\">January 15 at 20:30</button> aka getByRole('button', { name: 'January 15 at 20:' })\n    4) <button type=\"button\" class=\"flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)] transition-colors duration-[var(--motion-quick)] bg-surface hover:bg-surface-2\">January 15 at 12:00</button> aka getByRole('button', { name: 'January 15 at 12:' })\n    5) <button type=\"button\" class=\"flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)] transition-colors duration-[var(--motion-quick)] bg-surface hover:bg-surface-2\">January 20 at 19:00</button> aka getByRole('button', { name: 'January 20 at 19:' })\n\nCall log:\n  - waiting for getByRole('button', { name: /\\d\\d:\\d\\d/ })\n\n    at uiCases (/agent/repos/bica/test-run/tests/delta.mjs:655:73)\n    at async file:///agent/repos/bica/test-run/tests/delta.mjs:832:3",
+    "evidence": ""
+  }
+]

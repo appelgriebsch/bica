@@ -1,0 +1,72 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nonce": true,
+    "frame": true,
+    "beaconScript": true,
+    "rumConnect": true,
+    "report": true,
+    "starScript": false,
+    "starConnect": false,
+    "setCookie": null
+  },
+  {
+    "path": "/me",
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nonce": true,
+    "frame": true,
+    "beaconScript": true,
+    "rumConnect": true,
+    "report": true,
+    "starScript": false,
+    "starConnect": false,
+    "setCookie": null
+  },
+  {
+    "path": "/ciple",
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nonce": true,
+    "frame": true,
+    "beaconScript": true,
+    "rumConnect": true,
+    "report": true,
+    "starScript": false,
+    "starConnect": false,
+    "setCookie": null
+  },
+  {
+    "path": "/ciple/b1",
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nonce": true,
+    "frame": true,
+    "beaconScript": true,
+    "rumConnect": true,
+    "report": true,
+    "starScript": false,
+    "starConnect": false,
+    "setCookie": null
+  },
+  {
+    "path": "/ciple/b1-listening",
+    "status": 200,
+    "missing": [],
+    "xfo": "DENY",
+    "nonce": true,
+    "frame": true,
+    "beaconScript": true,
+    "rumConnect": true,
+    "report": true,
+    "starScript": false,
+    "starConnect": false,
+    "setCookie": null
+  }
+]

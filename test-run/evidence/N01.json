@@ -1,0 +1,66 @@
+[
+  {
+    "path": "/api/rum",
+    "method": "GET",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/rum",
+    "method": "POST",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/analytics",
+    "method": "GET",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/analytics",
+    "method": "POST",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/pageview",
+    "method": "GET",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/pageview",
+    "method": "POST",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/routes",
+    "method": "GET",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  },
+  {
+    "path": "/api/routes",
+    "method": "POST",
+    "status": 404,
+    "reflected": false,
+    "healthish": false,
+    "bytes": 10548
+  }
+]

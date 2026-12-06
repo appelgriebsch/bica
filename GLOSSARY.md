@@ -72,7 +72,7 @@ Seen in: `src/routes/me.tsx`
 
 ## Rádio
 
-Listening bulletins — play once or twice, transcript always available. The Practice card title; Today calls the same thing Listen. Six exam-style A2/B1 bulletins (weather, short news, notices) and the play-twice option are #253 (ADR 0036).
+Listening bulletins — play once or twice, transcript always available. The Practice card title; Today calls the same thing Listen. Exam-style bulletins: the A2/B1 wave is #253 (ADR 0036), the B1–B2 wave (condomínio, greve, gripe, economia, incêndios, tribunais) is #282 (ADR 0045). Each bulletin's script also feeds the Ditado step (#237, ADR 0034) where the device has a pt-PT voice.
 
 Seen in: `src/routes/practice.tsx`, `src/data/radio.ts`, `src/routes/listen/$id.tsx`
 
@@ -105,6 +105,12 @@ Seen in: `src/data/types.ts`, `src/data/scenarios.ts`, `src/routes/index.tsx`, `
 Consecutive learning days. The header shows it as `{n}d` once it is at least one.
 
 Seen in: `src/routes/index.tsx`, `src/routes/me.tsx`, `src/lib/progress-store.ts`, `src/components/app-shell.tsx`
+
+## Weekly recap
+
+The "This week" card on You (#280, ADR 0043): finished Lessons, Palavras reviews and Streak over the last 7 days, plus an optional personal sessions goal. Derived from stored progress; the goal is the only stored setting (`weeklyGoal`). No leaderboards, no other learners.
+
+Seen in: `src/routes/me.tsx`, `src/components/weekly-recap.tsx`, `src/lib/weekly-recap.ts`
 
 ## Start level
 
@@ -186,9 +192,9 @@ Seen in: `src/data/scenarios.ts`, `src/data/social-scenes.ts`, `src/data/types.t
 
 ## Service Scenes
 
-Scripted public-service scenes on Practice, under "Cenas de serviço" (`ServiceScene`, ADR 0032): the Travel Scenes pattern (ADR 0016) — `lines`, an image under `/scenes/`, a required `lessonId` whose words feed Palavras when the lesson is finished — plus a 1:1 Conversas `scenarioId` partner that carries the register (ADR 0021). Each opens `/scene/$id` from Practice without finishing the Path, works offline (text and on-device audio); only the Conversas partner needs internet. First scene: marcar consulta at the centro de saúde by phone (#173).
+Scripted public-service scenes on Practice, under "Cenas de serviço" (`ServiceScene`, ADR 0032): the Travel Scenes pattern (ADR 0016) — `lines`, an image under `/scenes/`, a required `lessonId` whose words feed Palavras when the lesson is finished — plus a 1:1 Conversas `scenarioId` partner that carries the register (ADR 0021). Each opens `/scene/$id` from Practice without finishing the Path, works offline (text and on-device audio); only the Conversas partner needs internet. Wave 1 (#173, #227): marcar consulta at the centro de saúde by phone, pedir o NIF nas Finanças. Wave 2 (#281, ADR 0044): empadronamento at the junta de freguesia, trocar a carta de condução at the IMT, a declaração de IRS, um atendimento na Segurança Social — each paired with its own A2 Lesson.
 
-Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum.ts`, `src/routes/practice.tsx`, `src/routes/scene/$id.tsx`, `src/data/scenarios.ts`, `scripts/service-scenes.test.mjs`, `docs/adr/0032-service-scenes.md`
+Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum.ts`, `src/routes/practice.tsx`, `src/routes/scene/$id.tsx`, `src/data/scenarios.ts`, `scripts/service-scenes.test.mjs`, `docs/adr/0032-service-scenes.md`, `docs/adr/0044-service-scenes-wave-2.md`
 
 ## Ditado
 

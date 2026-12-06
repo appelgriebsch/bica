@@ -105,6 +105,11 @@ const NOTED_LESSONS = [
   "a2-papeis",
   "a2-escola",
   "a2-comboio-carro",
+  // #281 (ADR 0044): service-scenes wave 2 lessons join with their pt×br notes
+  "a2-empadronamento",
+  "a2-imt",
+  "a2-irs",
+  "a2-seguranca-social",
 ];
 
 test("the A1/A2 lessons carrying a note are exactly the planned set", () => {

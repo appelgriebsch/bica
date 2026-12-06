@@ -97,3 +97,54 @@ test("Ditado comes free with each new bulletin: >=2 sentences, punctuated, self-
     }
   }
 });
+
+/** #289 (N15): content guard over ALL bulletins' PT fields — no punctuation-glued
+ * letter, no camel-like token, and no token gluing a finite verb form onto a
+ * 5+ letter remainder (`tivermobília` slipped through #287). No `para`/`sobre`
+ * in the prefix list (`parlamento`, `sobretudo` would false-positive). */
+const VERB_PREFIXES = [
+  "tiver", "tiveres", "tivermos", "tiverem",
+  "tinha", "tinham", "tiveram",
+  "puder", "puderem",
+  "quiser", "quiserem",
+  "deve", "devem", "devia",
+  "podem", "posso",
+  "esteve", "estava", "ficou",
+];
+const GLUE_ALLOWLIST = new Set();
+const NOT_A_LETTER = /[^A-Za-zÀ-ÿ]+/;
+
+const ptFields = (b) => [
+  ["script", b.script],
+  ["titlePt", b.titlePt],
+  ...b.quiz.flatMap((q) => [
+    [`quiz.${q.id}.explain`, q.explain],
+    ...(q.speak ? [[`quiz.${q.id}.speak`, q.speak]] : []),
+    ...(q.accept ?? []).map((a, i) => [`quiz.${q.id}.accept[${i}]`, a]),
+  ]),
+];
+
+test("all bulletins: PT fields have no glued words (#289 N15 guard)", () => {
+  for (const b of radioBulletins) {
+    for (const [label, text] of ptFields(b)) {
+      assert.ok(!/[.!?,;:][A-Za-zÀ-ÿ]/.test(text), `${b.id} ${label}: punctuation-glued letter in "${text}"`);
+      assert.ok(!/[a-zà-ÿ][A-ZÀ-Ý]/.test(text), `${b.id} ${label}: camel-like token in "${text}"`);
+      for (const tok of text.split(NOT_A_LETTER).filter(Boolean)) {
+        const low = tok.toLowerCase();
+        if (GLUE_ALLOWLIST.has(low)) continue;
+        for (const p of VERB_PREFIXES) {
+          if (low.startsWith(p) && low.length >= p.length + 5) {
+            assert.fail(`${b.id} ${label}: glued token "${tok}" (verb prefix "${p}")`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("radio-condominio-b1 script says 'tiver mobília', not 'tivermobília' (#289)", () => {
+  const b = radioBulletins.find((x) => x.id === "radio-condominio-b1");
+  assert.ok(b, "missing radio-condominio-b1");
+  assert.ok(b.script.includes("tiver mobília"), "script must contain 'tiver mobília'");
+  assert.ok(!b.script.includes("tivermobília"), "script must not contain 'tivermobília'");
+});

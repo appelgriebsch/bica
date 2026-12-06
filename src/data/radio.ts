@@ -669,7 +669,7 @@ export const radioBulletins: RadioBulletin[] = [
     titlePt: "Obras no prédio",
     kicker: "Short news about a condominium — listen for the dates and the lift (#282).",
     script:
-      "Bom dia. Começam na próxima segunda-feira as obras no elevador do prédio da Rua do Ouro, em Lisboa. Durante duas semanas, o elevador fica fora de serviço e os moradores devem usar a escada. A administração do condomínio pede desculpa pelo incómodo. Quem tivermobília para subir, pode pedir ajuda na receção até sexta-feira. As obras devem acabar antes do fim do mês.",
+      "Bom dia. Começam na próxima segunda-feira as obras no elevador do prédio da Rua do Ouro, em Lisboa. Durante duas semanas, o elevador fica fora de serviço e os moradores devem usar a escada. A administração do condomínio pede desculpa pelo incómodo. Quem tiver mobília para subir, pode pedir ajuda na receção até sexta-feira. As obras devem acabar antes do fim do mês.",
     translation:
       "Good morning. Work on the lift in the building on Rua do Ouro in Lisbon starts next Monday. For two weeks the lift will be out of service and residents must use the stairs. The condominium administration apologises for the inconvenience. Anyone with furniture to carry upstairs can ask for help at reception until Friday. The work should be finished before the end of the month.",
     image: "/scenes/stairwell.jpg",
@@ -861,7 +861,7 @@ export const radioBulletins: RadioBulletin[] = [
     titlePt: "Prevenção de incêndios",
     kicker: "Environment news at B2 — listen for the measures and the penalties (#282).",
     script:
-      "Bom dia. O Governo anunciou novas medidas de prevenção de incêndios florestais para o próximo verão. Entre elas, está a limpeza obrigatória das matas à volta das casas, que os proprietários devem fazer até ao fim de maio. Quem não limpar o terreno pode pagar uma multa que vai até dez mil euros. Também será proibido fazer fogo e churrascos em zonas de risco durante o período crítico. A Guarda Nacional Republicana vai reforzar a patrulha nas estradas florestais.",
+      "Bom dia. O Governo anunciou novas medidas de prevenção de incêndios florestais para o próximo verão. Entre elas, está a limpeza obrigatória das matas à volta das casas, que os proprietários devem fazer até ao fim de maio. Quem não limpar o terreno pode pagar uma multa que vai até dez mil euros. Também será proibido fazer fogo e churrascos em zonas de risco durante o período crítico. A Guarda Nacional Republicana vai reforçar a patrulha nas estradas florestais.",
     translation:
       "Good morning. The Government has announced new measures to prevent forest fires next summer. Among them is the mandatory clearing of vegetation around houses, which owners must do by the end of May. Those who do not clear their land can be fined up to ten thousand euros. Making fires and barbecues in risk areas will also be banned during the critical period. The National Republican Guard will step up patrols on forest roads.",
     image: "/scenes/miradouro.jpg",

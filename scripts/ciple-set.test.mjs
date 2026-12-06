@@ -73,11 +73,14 @@ test("writing part: exactly two task items, each with model + self-check", () =>
 });
 
 test("the set route gates on Level A2 and names the weaker part (#226 AC1/AC3)", () => {
-  const src = readFileSync(join(root, "src/routes/ciple/index.tsx"), "utf8");
-  assert.match(src, /isLevelComplete\(completed, cipleSet\.level\)/);
-  assert.match(src, /Locked until Level A2/);
+  // #279: the runner moved to the shared component; the A2 route is a thin wrapper.
+  const route = readFileSync(join(root, "src/routes/ciple/index.tsx"), "utf8");
+  assert.match(route, /<CipleSetPage set=\{cipleSet\} \/>/);
+  const src = readFileSync(join(root, "src/components/ciple-set-page.tsx"), "utf8");
+  assert.match(src, /isLevelComplete\(completed, set\.level\)/);
+  assert.match(src, /Locked until Level \{set\.level\} is complete/);
   assert.match(src, /The weaker part is/);
-  assert.match(src, /cipleSet\.minutes \* 60/);
+  assert.match(src, /set\.minutes \* 60/);
   // gate really works: no A2 lessons completed -> locked
   assert.equal(isLevelComplete({}, "A2"), false);
   assert.equal(isLevelComplete(Object.fromEntries(lessons.filter((l) => l.level === "A2").map((l) => [l.id, 1])), "A2"), true);

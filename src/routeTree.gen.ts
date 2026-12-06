@@ -24,6 +24,8 @@ import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
 import { Route as CipleIndexRouteImport } from './routes/ciple/index'
+import { Route as CipleB1RouteImport } from './routes/ciple/b1'
+import { Route as CipleB1ListeningRouteImport } from './routes/ciple/b1-listening'
 import { Route as CipleListeningRouteImport } from './routes/ciple/listening'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarIdRouteImport } from './routes/grammar/$id'
@@ -113,6 +115,16 @@ const CipleIndexRoute = CipleIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CipleRoute,
 } as any)
+const CipleB1Route = CipleB1RouteImport.update({
+  id: '/b1',
+  path: '/b1',
+  getParentRoute: () => CipleRoute,
+} as any)
+const CipleB1ListeningRoute = CipleB1ListeningRouteImport.update({
+  id: '/b1-listening',
+  path: '/b1-listening',
+  getParentRoute: () => CipleRoute,
+} as any)
 const CipleListeningRoute = CipleListeningRouteImport.update({
   id: '/listening',
   path: '/listening',
@@ -194,6 +206,8 @@ export interface FileRoutesByFullPath {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/ciple/b1': typeof CipleB1Route
+  '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -220,6 +234,8 @@ export interface FileRoutesByTo {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/ciple/b1': typeof CipleB1Route
+  '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -251,6 +267,8 @@ export interface FileRoutesById {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/ciple/b1': typeof CipleB1Route
+  '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -283,6 +301,8 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/ciple/b1'
+    | '/ciple/b1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -309,6 +329,8 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/ciple/b1'
+    | '/ciple/b1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -339,6 +361,8 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/ciple/b1'
+    | '/ciple/b1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -485,6 +509,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CipleIndexRouteImport
       parentRoute: typeof CipleRoute
     }
+    '/ciple/b1': {
+      id: '/ciple/b1'
+      path: '/b1'
+      fullPath: '/ciple/b1'
+      preLoaderRoute: typeof CipleB1RouteImport
+      parentRoute: typeof CipleRoute
+    }
+    '/ciple/b1-listening': {
+      id: '/ciple/b1-listening'
+      path: '/b1-listening'
+      fullPath: '/ciple/b1-listening'
+      preLoaderRoute: typeof CipleB1ListeningRouteImport
+      parentRoute: typeof CipleRoute
+    }
     '/ciple/listening': {
       id: '/ciple/listening'
       path: '/listening'
@@ -580,11 +618,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface CipleRouteChildren {
+  CipleB1Route: typeof CipleB1Route
+  CipleB1ListeningRoute: typeof CipleB1ListeningRoute
   CipleListeningRoute: typeof CipleListeningRoute
   CipleIndexRoute: typeof CipleIndexRoute
 }
 
 const CipleRouteChildren: CipleRouteChildren = {
+  CipleB1Route: CipleB1Route,
+  CipleB1ListeningRoute: CipleB1ListeningRoute,
   CipleListeningRoute: CipleListeningRoute,
   CipleIndexRoute: CipleIndexRoute,
 }

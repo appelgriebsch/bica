@@ -704,8 +704,8 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Escrever uma mensagem",
     paragraphs: [
       {
-        pt: "No CIPLE, a escrita junta-se à leitura: dois textos curtos. Aqui pratica uma mensagem curta ao senhorio — 60 a 80 palavras, em registo formal.",
-        en: "In CIPLE, writing goes with reading: two short texts. Here you practise a short message to your landlord — 60 to 80 words, formal register.",
+        pt: "No CIPLE, a escrita junta-se à leitura: dois textos curtos. Aqui pratica uma mensagem curta ao senhorio, em registo formal.",
+        en: "In CIPLE, writing goes with reading: two short texts. Here you practise a short message to your landlord, formal register.",
       },
       {
         pt: "Isto é prática, não um exame oficial. Escreva no seu próprio ritmo; o modelo aparece quando pedir. Nada sai deste telemóvel.",
@@ -722,21 +722,19 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/phone.jpg",
     task: {
       prompt: {
-        pt: "Escreva uma mensagem de 60–80 palavras ao seu senhorio (formal, você): o ar condicionado do quarto não funciona. Diga o problema, o que precisa e feche com cumprimentos.",
-        en: "Write a 60–80-word message to your landlord (formal você): the air conditioning in the room doesn't work. State the problem, what you need, and close politely.",
+        pt: "Escreva uma mensagem curta ao seu senhorio (formal, você): o ar condicionado do quarto não funciona. Diga o problema, o que precisa e feche com cumprimentos.",
+        en: "Write a short message to your landlord (formal você): the air conditioning in the room doesn't work. State the problem, what you need, and close politely.",
       },
       model: {
         pt: "Boa tarde, senhor Silva. Escrevo-lhe sobre o ar condicionado do meu quarto, que continua sem funcionar desde a semana passada. Já falei consigo na visita, mas até agora ainda não há novedade. O quarto fica muito quente à tarde, por isso não consigo descansar. Podia mandar alguém esta semana, se faz favor? Fico à espera da sua resposta e agradeço desde já a atenção. Cumprimentos, Ana",
         en: "Good afternoon, Mr Silva. I'm writing about the air conditioning in my room, which has still not worked since last week. I already spoke to you at the viewing, but so far there is no news. The room gets very hot in the afternoon, so I can't rest. Could you send someone this week, please? I look forward to your reply and thank you in advance for your attention. Best regards, Ana",
       },
       checklist: [
-        { pt: "Cumpri a tarefa: mensagem de 60–80 palavras", en: "Task done: a 60–80-word message" },
+        { pt: "Cumpri a tarefa: mensagem ao senhorio", en: "Task done: a message to the landlord" },
         { pt: "Usei o registo formal (você / o senhor)", en: "Formal register (você / o senhor)" },
         { pt: "Usei vocabulário-chave: quarto, não funciona, podia…", en: "Key vocabulary: quarto, não funciona, podia…" },
         { pt: "Fechei com cumprimentos", en: "Closed with cumprimentos" },
       ],
-      minWords: 60,
-      maxWords: 80,
       practiceLabel: "Practice — not an official CIPLE exam",
       scenarioId: "escrita-mensagem",
     },
@@ -747,7 +745,7 @@ export const readingPieces: ReadingPiece[] = [
         prompt: "CIPLE marks reading + writing together — how many short texts?",
         options: ["One", "Two", "Five", "Ten"],
         answer: 1,
-        explain: "Two short texts, 60–80 words each.",
+        explain: "Two short texts.",
       },
       {
         id: "q2",

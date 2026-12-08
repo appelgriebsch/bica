@@ -231,11 +231,12 @@ export type RadioBulletin = {
 /** #178 (gap P1, plan #210): a written task on a reading piece — offline self-check, no AI call. */
 export type ReadingTask = {
   prompt: { pt: string; en: string };
-  /** Model answer, 60–80 words; played with the on-device Speak button. */
+  /** Model answer; played with the on-device Speak button. */
   model: { pt: string; en: string };
   checklist: { pt: string; en: string }[];
-  minWords: number;
-  maxWords: number;
+  /** Optional word-count range for the counter; absent means no word-count claim (#295, B1: #292). */
+  minWords?: number;
+  maxWords?: number;
   /** Visible label: practice, not an official exam (#86 AC). */
   practiceLabel: string;
   /** #228: optional writing-review Conversas Scene this task links to. A link only — nothing is sent until the learner opens the Scene. */

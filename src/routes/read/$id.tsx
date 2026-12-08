@@ -170,7 +170,9 @@ export function TaskBlock({
         className="mt-3 w-full rounded-[var(--radius-md)] border border-border bg-bg p-3 text-base text-fg"
       />
       <p className="mt-1 text-xs tabular-nums text-subtle">
-        {words} / {task.minWords}–{task.maxWords} palavras
+        {task.minWords !== undefined && task.maxWords !== undefined
+          ? `${words} / ${task.minWords}–${task.maxWords} palavras`
+          : `${words} palavras`}
       </p>
       <Button variant="outline" className="mt-3" onClick={() => setShowModel((s) => !s)}>
         {showModel ? "Hide model answer" : "Show model answer"}

@@ -38,6 +38,11 @@
  * #247: the `gram-b2-gerundio` drill appended as the 6th B2 drill (10 min, 8 questions of all four kinds), its coverage (the adverbial gerúndio, ir + gerúndio, the estar a contrast) and its ptNote (PT plain gerúndio vs BR estar + gerúndio); GLOSSARY B2 count updated in the same PR.
  * #248: the `gram-b2-condicional-composto` drill appended as the 7th B2 drill (10 min, at least 8 questions of all four kinds — #248 asks for at least 8), its coverage (se + mais-que-perfeito do conjuntivo paired with teria + particípio); GLOSSARY B2 count updated in the same PR.
  * #249: the `gram-c1-tempos-compostos` drill appended as the 4th C1 drill (10 min, at least 8 questions of all four kinds — #249 asks for at least 8), its coverage (perfeito composto do conjuntivo que tenha feito, futuro composto terá saído, conjecture); GLOSSARY C1 count updated in the same PR.
+ * #294: the `gram-a1-presente-regular` drill inserted as the 2nd A1 drill, right after
+ * gram-a1-ser-estar (8 min, 7 questions of all four kinds), its coverage (the full
+ * -ar/-er/-ir paradigms, five persons each; the sample sentences in the quiz; no
+ * irregular present form in options or examples; no "falámos"); GLOSSARY A1 count
+ * updated in the same PR; énclise/demonstrativos position pins move one down.
  * Run with `bun run test` (node --test scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -72,14 +77,90 @@ const load = (file) => import(pathToFileURL(compile(file)).href);
 const { grammarDrills } = await load("src/data/curriculum.ts");
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 
-test("gram-a1-enclise is the 4th A1 drill: 8 min, 7 questions of all four kinds", () => {
+test("gram-a1-presente-regular is the 2nd A1 drill: 8 min, 7 questions of all four kinds (#294)", () => {
+  const a1 = grammarDrills.filter((d) => d.level === "A1");
+  const drill = a1.find((d) => d.id === "gram-a1-presente-regular");
+  assert.ok(drill, "gram-a1-presente-regular missing");
+  assert.equal(
+    a1.indexOf(drill),
+    1,
+    "gram-a1-presente-regular must be the 2nd A1 drill, right after gram-a1-ser-estar (the Next-drill chain follows array order)",
+  );
+  assert.equal(drill.level, "A1");
+  assert.equal(drill.minutes, 8);
+  assert.equal(drill.titlePt, "Presente regular");
+  assert.equal(drill.quiz.length, 7);
+  assert.deepEqual(
+    [...new Set(drill.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "all four existing quiz kinds",
+  );
+  for (const q of drill.quiz) {
+    assert.ok(q.explain.trim(), `${drill.id}/${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  assert.ok(drill.quiz.some((q) => q.kind === "listen" && q.speak), "at least one listen with speak");
+  assert.ok(drill.quiz.some((q) => q.kind === "type" && q.accept?.length), "at least one type item");
+  assert.equal(drill.examples.length, 3, "three examples: the three full paradigms");
+  assert.equal(
+    grammarDrills.filter((d) => d.id === "gram-a1-presente-regular").length,
+    1,
+    "the drill id is unique",
+  );
+});
+
+test("gram-a1-presente-regular covers all three conjugations, five persons each, no irregulars (#294)", () => {
+  const drill = grammarDrills.find((d) => d.id === "gram-a1-presente-regular");
+  assert.ok(drill, "gram-a1-presente-regular missing");
+  const all = [
+    drill.body,
+    ...drill.examples.map((e) => `${e.pt} ${e.en}`),
+    ...drill.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), q.speak ?? "", q.explain, ...(q.accept ?? [])]),
+  ].join("\n");
+  for (const paradigm of [
+    ["falo", "falas", "fala", "falamos", "falam"],
+    ["como", "comes", "come", "comemos", "comem"],
+    ["abro", "abres", "abre", "abrimos", "abrem"],
+  ]) {
+    for (const form of paradigm) {
+      assert.ok(new RegExp(`(^|[^a-zà-ÿ])${form}([^a-zà-ÿ]|$)`, "i").test(all), `missing ${form}`);
+    }
+  }
+  const optionsAndExamples = [
+    ...drill.examples.map((e) => `${e.pt} ${e.en}`),
+    ...drill.quiz.flatMap((q) => q.options ?? []),
+  ].join("\n");
+  const normalized = optionsAndExamples
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+  const irregularForms = [
+    "sou", "es", "e", "somos", "sao", "estou", "estas", "esta", "estamos", "estao",
+    "tenho", "tens", "tem", "temos", "vou", "vais", "vai", "vamos", "vao",
+    "quero", "queres", "quer", "queremos", "querem", "faco", "fazes", "faz", "fazemos", "fazem",
+    "posso", "podes", "pode", "podemos", "podem", "digo", "dizes", "diz", "dizemos", "dizem",
+    "vejo", "ves", "ve", "vemos", "veem", "sei", "sabes", "sabe", "sabemos", "sabem",
+    "dou", "das", "da", "damos", "dao", "venho", "vens", "vem", "vimos",
+    "ponho", "poes", "poe", "pomos", "poem", "leio", "les", "le", "lemos", "leem",
+  ];
+  for (const form of irregularForms) {
+    assert.ok(
+      !new RegExp(`(^|[^a-z])${form}([^a-z]|$)`).test(normalized),
+      `irregular present form '${form}' in an option or example`,
+    );
+  }
+  assert.ok(!/falámos/i.test(optionsAndExamples), '"falámos" is the pretérito, not the present (falamos is fine)');
+});
+
+test("gram-a1-enclise is the 5th A1 drill: 8 min, 7 questions of all four kinds", () => {
   const a1 = grammarDrills.filter((d) => d.level === "A1");
   const drill = a1.find((d) => d.id === "gram-a1-enclise");
   assert.ok(drill, "gram-a1-enclise missing");
   assert.equal(
     a1.indexOf(drill),
-    3,
-    "gram-a1-enclise must be the 4th A1 drill (the Next-drill chain follows array order)",
+    4,
+    "gram-a1-enclise must be the 5th A1 drill, after gram-a1-presente-regular (the Next-drill chain follows array order)",
   );
   assert.equal(drill.minutes, 8);
   assert.equal(drill.quiz.length, 7);
@@ -573,14 +654,14 @@ test("gram-b1-conjuntivo-conjuncoes covers para que, embora, antes que, caso and
   assert.ok(/fale|saiba|passe|esteja|chova|haja/i.test(all), "conjuntivo verb forms must be drilled");
 });
 
-test("gram-a1-demonstrativos is the 5th A1 drill: 8 min, at least 8 questions of all four kinds (#234)", () => {
+test("gram-a1-demonstrativos is the 6th A1 drill: 8 min, at least 8 questions of all four kinds (#234)", () => {
   const a1 = grammarDrills.filter((d) => d.level === "A1");
   const drill = a1.find((d) => d.id === "gram-a1-demonstrativos");
   assert.ok(drill, "gram-a1-demonstrativos missing");
   assert.equal(
     a1.indexOf(drill),
-    4,
-    "gram-a1-demonstrativos must be the 5th A1 drill, appended after gram-a1-enclise (the Next-drill chain follows array order)",
+    5,
+    "gram-a1-demonstrativos must be the 6th A1 drill, appended after gram-a1-enclise (the Next-drill chain follows array order)",
   );
   assert.equal(drill.minutes, 8);
   assert.ok(drill.quiz.length >= 8, "#234: the quiz needs at least 8 items");

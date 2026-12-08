@@ -153,6 +153,7 @@ function SetRunner({ set }: { set: CipleSet }) {
         setHeld(true);
         setEndsAt(null);
         setLeft(part.writing * 60);
+        announced.current.clear();
       }
       setPhase("bridge");
     } else setReadingIndex((i) => i + 1);
@@ -161,6 +162,7 @@ function SetRunner({ set }: { set: CipleSet }) {
   function startWriting() {
     if (part) {
       setHeld(false);
+      announced.current.clear();
       setLeft(part.writing * 60);
       if (started && !paused) setEndsAt(Date.now() + part.writing * 60 * 1000);
       setStatus(`Writing · ${part.writing} min`);

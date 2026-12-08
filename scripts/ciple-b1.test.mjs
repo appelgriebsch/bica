@@ -217,6 +217,16 @@ test("#292: the timer UI in ciple-set-page.tsx — strip labels, role=timer, but
   assert.match(page, /Next: writing, \$\{part\.writing\} min\. Time left over from reading does not carry over\./, "B1 interstitial (60 min via partMinutes, test 1)");
   assert.match(page, /Next: writing\. Your \$\{set\.minutes\}-minute timer keeps running\./, "A2 interstitial (75 min, test 1)");
   assert.match(page, /Start writing/, "interstitial button");
+  assert.match(
+    page,
+    /function startWriting\(\)[\s\S]*?announced\.current\.clear\(\)/,
+    "#292 review: each part re-announces its own timer milestones (announced set reset on part change)",
+  );
+  assert.match(
+    page,
+    /function finishReading[\s\S]*?announced\.current\.clear\(\)/,
+    "#292 review: the reading-done hold also resets the announced set",
+  );
   assert.ok(!/truncate font-display text-xl/.test(page), "the h1 wraps instead of truncating");
 });
 

@@ -15,9 +15,9 @@
  * stick on Mensagem. B1 [read-aviso-reuniao-b1 (4), read-mensagem-senhorio-b1 (3), …]
  * stick on Mensagem do senhorio.
  *
- * These tests are expected to fail on the current code. Each is marked
- * `{ todo: true }` so the suite stays green.
- * Remove `{ todo: true }` when the fix for #292 lands.
+ * #304 fixes this with `key={readingPiece.id}` on the reading `<QuizBlock>`
+ * and `key={taskPiece.id}` on the writing-branch `<TaskBlock>` in
+ * src/components/ciple-set-page.tsx; the tests below pin both keys.
  *
  * Run with `bun run test` (node --test scripts/*.test.mjs).
  */
@@ -125,8 +125,38 @@ function piecesEnteredOutOfRange(set) {
   return stuck;
 }
 
+/** The `<TaskBlock …>` element in the writing branch of the set page. */
+function writingTaskElement(src) {
+  const marker = 'phase === "writing" && taskPiece';
+  const start = src.indexOf(marker);
+  if (start < 0) return null;
+  const branch = src.slice(start);
+  const open = branch.search(/<TaskBlock\b/);
+  if (open < 0) return null;
+  const selfClose = branch.indexOf("/>", open);
+  if (selfClose < 0) return null;
+  return branch.slice(open, selfClose + 2);
+}
+
+/** True when the TaskBlock opening tag has a key tied to the current task. */
+function taskKeyedToPiece(element) {
+  if (!element) return false;
+  const open = element.match(/^<TaskBlock\b([^>]*)>/s);
+  if (!open) return false;
+  const key = open[1].match(/\bkey=\{([^}]*)\}/);
+  if (!key) return false;
+  const expr = key[1];
+  return (
+    expr.includes("taskPiece.id") ||
+    expr.includes("writingIndex") ||
+    expr.includes("set.taskIds[writingIndex]")
+  );
+}
+
 const readingQuiz = readingQuizElement(pageSrc);
 const keyedToPiece = quizKeyedToPiece(readingQuiz);
+const writingTask = writingTaskElement(pageSrc);
+const taskKeyed = taskKeyedToPiece(writingTask);
 
 function describeStuck(rows) {
   if (rows.length === 0) return "none";
@@ -138,8 +168,7 @@ function describeStuck(rows) {
     .join("; ");
 }
 
-// Remove `{ todo: true }` when the fix for #292 lands.
-test("the reading QuizBlock is keyed to the current piece", { todo: true }, () => {
+test("the reading QuizBlock is keyed to the current piece", () => {
   assert.ok(readingQuiz, "reading branch has no <QuizBlock>");
   assert.ok(
     keyedToPiece,
@@ -147,10 +176,8 @@ test("the reading QuizBlock is keyed to the current piece", { todo: true }, () =
   );
 });
 
-// Remove `{ todo: true }` when the fix for #292 lands.
 test(
   "the reading quiz is keyed per piece, or no piece is entered out of range",
-  { todo: true },
   () => {
     const stuck = [cipleSet, cipleSetB1].flatMap(piecesEnteredOutOfRange);
     assert.ok(
@@ -159,6 +186,14 @@ test(
     );
   },
 );
+
+test("the writing-branch TaskBlock is keyed to the current task (#304)", () => {
+  assert.ok(writingTask, "writing branch has no <TaskBlock>");
+  assert.ok(
+    taskKeyed,
+    `writing <TaskBlock> needs a key tied to the task (taskPiece.id, writingIndex, or set.taskIds[writingIndex]) so draft/model/checklist do not carry over. Element: ${writingTask}`,
+  );
+});
 
 const freePort = () =>
   new Promise((resolve) => {
@@ -237,10 +272,9 @@ after(async () => {
   }
 });
 
-// Remove `{ todo: true }` when the fix for #292 lands.
 test(
   "each CIPLE and DEPLE reading piece opens at question 1 and reaches Start writing",
-  { timeout: 240_000, todo: true },
+  { timeout: 240_000 },
   async (t) => {
     let chromium;
     try {
@@ -353,6 +387,37 @@ test(
           .catch(() => false);
         if (!startWriting) {
           problems.push(`${set.id}: "Start writing" is not visible after the reading pieces`);
+          break;
+        }
+        const bridgeText = set.partMinutes
+          ? `Next: writing, ${set.partMinutes.writing} min. Time left over from reading does not carry over.`
+          : `Next: writing. Your ${set.minutes}-minute timer keeps running.`;
+        const bridgeShown = await page
+          .getByText(bridgeText, { exact: true })
+          .waitFor({ state: "visible", timeout: 10_000 })
+          .then(() => true, () => false);
+        if (!bridgeShown) {
+          problems.push(`${set.id}: bridge copy ${JSON.stringify(bridgeText)} not shown`);
+        }
+        await page.getByRole("button", { name: "Start writing", exact: true }).click();
+        for (let i = 0; i < set.taskIds.length; i++) {
+          const taskLine = page.locator("p").filter({ hasText: /^Writing · \d+ \/ \d+$/ });
+          const taskText =
+            (await taskLine.count()) === 0
+              ? null
+              : (await taskLine.first().textContent())?.replace(/\s+/g, " ").trim();
+          const expectedTask = `Writing · ${i + 1} / ${set.taskIds.length}`;
+          if (taskText !== expectedTask) {
+            problems.push(`${set.id} task ${i + 1}: expected ${JSON.stringify(expectedTask)}, saw ${JSON.stringify(taskText)}`);
+          }
+          const label = i === set.taskIds.length - 1 ? "Finish the set" : "Next task";
+          await page.getByRole("button", { name: label, exact: true }).click();
+        }
+        await page.getByRole("heading", { level: 2, name: "Your result", exact: true }).waitFor({ timeout: 10_000 });
+        const bodyText = await page.locator("body").innerText();
+        const expectedScore = set.level === "A2" ? "Reading: 13/13" : "Reading: 15/15";
+        if (!bodyText.includes(expectedScore)) {
+          problems.push(`${set.id}: result does not show ${JSON.stringify(expectedScore)}`);
         }
       } finally {
         await context.close();

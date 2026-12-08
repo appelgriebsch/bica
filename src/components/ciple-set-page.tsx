@@ -244,7 +244,7 @@ function SetRunner({ set }: { set: CipleSet }) {
             ))}
           </div>
           <div className="mt-6">
-            <QuizBlock questions={readingPiece.quiz} onFinished={finishReading} />
+            <QuizBlock key={readingPiece.id} questions={readingPiece.quiz} onFinished={finishReading} />
           </div>
         </article>
       ) : phase === "writing" && taskPiece?.task ? (
@@ -253,6 +253,7 @@ function SetRunner({ set }: { set: CipleSet }) {
             Writing · {writingIndex + 1} / {set.taskIds.length}
           </p>
           <TaskBlock
+            key={taskPiece.id}
             task={taskPiece.task}
             onCheckedChange={(done, total) => {
               writingScore.current[taskPiece.id] = { done, total };

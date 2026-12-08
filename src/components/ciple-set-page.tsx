@@ -8,7 +8,6 @@ import type { CipleSet } from "@/data/ciple";
 import { getReading, isLevelComplete } from "@/data/curriculum";
 import { TaskBlock } from "@/routes/read/$id";
 import { useProgress } from "@/lib/progress-store";
-import { cn } from "@/lib/utils";
 
 /** #226: the CIPLE A2 practice set — unlocks after Level A2, optional timer,
  * reading then writing; the result names the weaker part. #279 (ADR 0046) reuses
@@ -51,20 +50,60 @@ export function CipleSetPage({ set }: { set: CipleSet }) {
 }
 
 function SetRunner({ set }: { set: CipleSet }) {
-  const [phase, setPhase] = useState<"reading" | "writing" | "result">("reading");
+  const [phase, setPhase] = useState<"reading" | "interstitial" | "writing" | "result">(
+    "reading",
+  );
   const [readingIndex, setReadingIndex] = useState(0);
   const [writingIndex, setWritingIndex] = useState(0);
   const readingScore = useRef({ correct: 0, total: 0 });
   // Per-task self-check counts, summed for the result (each TaskBlock reports its own).
   const writingScore = useRef<Record<string, { done: number; total: number }>>({});
-  const [timing, setTiming] = useState(false);
-  const [left, setLeft] = useState(set.minutes * 60);
+  // #292: the timer is computed from an endsAt timestamp (recomputed on
+  // visibilitychange, so locking the phone does not lose time). "idle" shows the
+  // part's full length, "paused" holds holdLeft.
+  const [timerState, setTimerState] = useState<"idle" | "running" | "paused">("idle");
+  const [endsAt, setEndsAt] = useState<number | null>(null);
+  const [holdLeft, setHoldLeft] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [status, setStatus] = useState("Optional. It never cuts you off.");
+  const interstitialRef = useRef<HTMLElement>(null);
+  const resumeOnWriting = useRef(false);
+
+  const partMinutes = set.partMinutes;
+  const phaseMinutes = partMinutes
+    ? phase === "reading"
+      ? partMinutes.reading
+      : partMinutes.writing
+    : set.minutes;
+  const defaultLeft = phaseMinutes * 60;
+  const left =
+    timerState === "running" && endsAt !== null
+      ? Math.max(0, Math.ceil((endsAt - now) / 1000))
+      : timerState === "paused" && holdLeft !== null
+        ? holdLeft
+        : defaultLeft;
 
   useEffect(() => {
-    if (!timing) return;
-    const t = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
-    return () => clearInterval(t);
-  }, [timing]);
+    if (timerState !== "running") return;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    const onVis = () => setNow(Date.now());
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [timerState]);
+
+  useEffect(() => {
+    if (timerState !== "running") return;
+    if (left === 300) setStatus("5 minutes left");
+    else if (left === 60) setStatus("1 minute left");
+    else if (left === 0) setStatus("Time is up. Keep going or finish.");
+  }, [left, timerState]);
+
+  useEffect(() => {
+    if (phase === "interstitial") interstitialRef.current?.focus();
+  }, [phase]);
 
   const readingPiece = getReading(set.readingIds[readingIndex]);
   const taskPiece = getReading(set.taskIds[writingIndex]);
@@ -72,11 +111,71 @@ function SetRunner({ set }: { set: CipleSet }) {
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
 
+  const timerLabel = partMinutes
+    ? phase === "reading"
+      ? `Reading · ${partMinutes.reading} min`
+      : `Writing · ${partMinutes.writing} min`
+    : `Timer · ${set.minutes} min`;
+  const timerButton =
+    timerState === "running"
+      ? left === 0
+        ? "Restart timer"
+        : "Pause timer"
+      : timerState === "paused"
+        ? "Resume timer"
+        : "Start timer";
+
+  function toggleTimer() {
+    if (timerState === "idle") {
+      setEndsAt(Date.now() + left * 1000);
+      setTimerState("running");
+      setStatus("Timer started.");
+    } else if (timerState === "running") {
+      if (left === 0) {
+        setEndsAt(Date.now() + defaultLeft * 1000);
+        setStatus("Timer restarted.");
+      } else {
+        setHoldLeft(left);
+        setEndsAt(null);
+        setTimerState("paused");
+        setStatus("Timer paused.");
+      }
+    } else {
+      setEndsAt(Date.now() + (holdLeft ?? defaultLeft) * 1000);
+      setHoldLeft(null);
+      setTimerState("running");
+      setStatus("Timer resumed.");
+    }
+  }
+
   function finishReading(n: number) {
     readingScore.current.correct += n;
     readingScore.current.total += readingPiece?.quiz.length ?? 0;
-    if (readingIndex >= set.readingIds.length - 1) setPhase("writing");
-    else setReadingIndex((i) => i + 1);
+    if (readingIndex >= set.readingIds.length - 1) {
+      // #292: reading → writing goes through the "Reading done" interstitial.
+      // On a per-part set the timer is held at the writing length until "Start writing".
+      resumeOnWriting.current = timerState === "running";
+      if (partMinutes && timerState === "running") {
+        setHoldLeft(partMinutes.writing * 60);
+        setEndsAt(null);
+        setTimerState("paused");
+      }
+      setPhase("interstitial");
+    } else setReadingIndex((i) => i + 1);
+  }
+
+  function startWriting() {
+    if (partMinutes) {
+      if (resumeOnWriting.current) {
+        setEndsAt(Date.now() + partMinutes.writing * 60 * 1000);
+        setHoldLeft(null);
+        setTimerState("running");
+      } else if (timerState === "paused") {
+        setHoldLeft(partMinutes.writing * 60);
+      }
+    }
+    setStatus("Writing part started.");
+    setPhase("writing");
   }
 
   const readingPct =
@@ -100,25 +199,43 @@ function SetRunner({ set }: { set: CipleSet }) {
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             {set.practiceLabel}
           </p>
-          <h1 className="truncate font-display text-xl font-medium">{set.title}</h1>
+          <h1 className="font-display text-xl font-medium">{set.title}</h1>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-pressed={timing || undefined}
-          className={cn(timing && "bg-soft text-accent")}
-          onClick={() => setTiming((v) => !v)}
-        >
+      </div>
+      <div className="mb-3 flex h-[94px] items-center gap-3 rounded-[var(--radius-lg)] bg-surface px-4 shadow-[var(--shadow-border)]">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">{timerLabel}</p>
+          <p role="timer" className="mt-0.5 font-display text-2xl font-medium tabular-nums">
+            {mm}:{ss}
+          </p>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={toggleTimer}>
           <Clock />
-          {timing ? `${mm}:${ss}` : `${set.minutes} min timer`}
+          {timerButton}
         </Button>
       </div>
-      {timing && left === 0 && (
-        <p className="mb-3 text-sm text-danger">Time is up — finish when you're ready.</p>
-      )}
+      <p aria-live="polite" className="mb-3 text-sm text-muted">
+        {status}
+      </p>
 
-      {phase === "reading" && readingPiece ? (
+      {phase === "interstitial" ? (
+        <section
+          ref={interstitialRef}
+          tabIndex={-1}
+          aria-label="Reading done"
+          className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)] outline-none"
+        >
+          <h2 className="font-display text-2xl font-medium">Reading done</h2>
+          <p className="mt-2 text-sm text-muted">
+            {partMinutes
+              ? `Next: writing, ${partMinutes.writing} min. Time left over from reading does not carry over.`
+              : `Next: writing. Your ${set.minutes}-minute timer keeps running.`}
+          </p>
+          <Button className="mt-4 w-full" onClick={startWriting}>
+            Start writing
+          </Button>
+        </section>
+      ) : phase === "reading" && readingPiece ? (
         <article>
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             Reading · {readingIndex + 1} / {set.readingIds.length} · {readingPiece.source}

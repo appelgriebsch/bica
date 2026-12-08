@@ -1044,8 +1044,8 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Carta a um amigo",
     paragraphs: [
       {
-        pt: "No DEPLE B1, a escrita inclui uma carta informal a um amigo — 60 a 80 palavras. Aqui pratica: convide um amigo para passar um fim de semana em sua casa.",
-        en: "In DEPLE B1, writing includes an informal letter to a friend — 60 to 80 words. Here you practise: invite a friend to spend a weekend at your place.",
+        pt: "No DEPLE B1, a escrita tem duas partes. A Parte I é um texto — por exemplo, sobre acontecimentos, situações ou opiniões — ou uma carta, pessoal ou para uma instituição. A Parte II é uma mensagem ou um postal. Aqui pratica a Parte I: convide um amigo para passar um fim de semana na sua casa.",
+        en: "In the DEPLE B1, writing has two parts. Part I is a text — for example about events, situations or opinions — or a letter, personal or to an institution. Part II is a message or a postcard. Here you practise Part I: invite a friend to spend a weekend at your place.",
       },
       {
         pt: "Isto é prática, não um exame oficial. Escreva no seu próprio ritmo; o modelo aparece quando pedir. Nada sai deste telemóvel.",
@@ -1061,30 +1061,28 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/friends.jpg",
     task: {
       prompt: {
-        pt: "Escreva uma carta informal de 60–80 palavras a um amigo (tu): convide-o para passar o fim de semana em sua casa. Diga quando, o que vão fazer e como ele chega.",
-        en: "Write an informal 60–80-word letter to a friend (tu): invite them to spend the weekend at your place. Say when, what you'll do, and how they get there.",
+        pt: "Escreva uma carta informal a um amigo (tu): convide-o para passar o fim de semana em sua casa. Diga quando, o que vão fazer e como ele chega.",
+        en: "Write an informal letter to a friend (tu): invite them to spend the weekend at your place. Say when, what you'll do, and how they get there.",
       },
       model: {
         pt: "Olá, Miguel! Tudo bem contigo? Estou a escrever para te convidar para cá no fim de semana. Chegas na sexta à noite de comboio e eu vou buscar-te à estação. No sábado vamos à praia de manhã e à tarde fazemos um churrasco em casa. No domingo almoçamos juntos e levo-te à estação às seis. Diz-me se podes vir! Um abraço, Ana",
         en: "Hi Miguel! How are you? I'm writing to invite you over for the weekend. You arrive by train on Friday evening and I'll pick you up at the station. On Saturday we go to the beach in the morning and have a barbecue at home in the afternoon. On Sunday we have lunch together and I'll take you to the station at six. Let me know if you can come! Hugs, Ana",
       },
       checklist: [
-        { pt: "Cumpri a tarefa: carta de 60–80 palavras", en: "Task done: a 60–80-word letter" },
+        { pt: "Cumpri a tarefa: carta", en: "Task done: a letter" },
         { pt: "Usei o registo informal (tu): olá, abraço", en: "Informal register (tu): olá, abraço" },
         { pt: "Digo quando, o quê e como chega", en: "Said when, what, and how they arrive" },
       ],
-      minWords: 60,
-      maxWords: 80,
       practiceLabel: "Practice — not an official DEPLE exam",
     },
     quiz: [
       {
         id: "q1",
         kind: "choice",
-        prompt: "DEPLE B1 writing includes…",
-        options: ["Only formal letters", "An informal letter to a friend and a formal text", "Only emails", "Nothing"],
+        prompt: "DEPLE B1 writing has…",
+        options: ["Only formal letters", "Part I: a text or a letter; Part II: a message or a postcard", "Only emails", "Only a postcard"],
         answer: 1,
-        explain: "Uma carta informal + um texto formal.",
+        explain: "Parte I: um texto ou uma carta. Parte II: uma mensagem ou um postal.",
       },
       {
         id: "q2",
@@ -1139,12 +1137,10 @@ export const readingPieces: ReadingPiece[] = [
         en: "Dear Mr President of the Parish Council, I hereby request a certificate of residence. My address is Rua das Flores 12, 2nd floor, in Lisbon. Please send me the list of documents needed for the request. Thank you in advance for your attention. Best regards, Ana Marques",
       },
       checklist: [
-        { pt: "Cumpri a tarefa: e-mail de 60–80 palavras", en: "Task done: a 60–80-word email" },
+        { pt: "Cumpri a tarefa: e-mail", en: "Task done: an email" },
         { pt: "Registo formal (você) e abertura/fecho formais", en: "Formal register (você) and formal open/close" },
         { pt: "Peço a lista de documentos para o atestado de residência", en: "Asked for the list of documents for the certificate of residence" },
       ],
-      minWords: 60,
-      maxWords: 80,
       practiceLabel: "Practice — not an official DEPLE exam",
       scenarioId: "escrita-email",
     },

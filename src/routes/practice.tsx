@@ -113,7 +113,7 @@ function PracticePage() {
                 Practice set
               </span>
               <span className="mt-1 block text-sm text-muted">
-                Reading, writing and listening, 100 minutes, practice — not the official exam.
+                Reading 30 min, writing 60 min, practice — not the official exam.
               </span>
             </span>
           </Link>

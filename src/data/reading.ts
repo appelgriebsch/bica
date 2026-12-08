@@ -1170,4 +1170,82 @@ export const readingPieces: ReadingPiece[] = [
         explain: "Agradeço desde já a sua atenção.",
       },
     ],
+  },
+  {
+    id: "read-tarefa-b1-postal",
+    level: "B1",
+    minutes: 15,
+    kind: "task",
+    source: "Practice task — not an official DEPLE exam",
+    title: "A postcard to a friend",
+    titlePt: "Um postal para um amigo",
+    paragraphs: [
+      {
+        pt: "No DEPLE B1, a escrita tem duas partes. A Parte I é um texto ou uma carta; a Parte II é uma mensagem ou um postal. Aqui pratica a Parte II: escreva um postal a um amigo sobre uma viagem ao Porto.",
+        en: "In the DEPLE B1, writing has two parts. Part I is a text or a letter; Part II is a message or a postcard. Here you practise Part II: write a postcard to a friend about a trip to Porto.",
+      },
+      {
+        pt: "Isto é prática, não um exame oficial. Escreva no seu próprio ritmo; o modelo aparece quando pedir. Nada sai deste telemóvel.",
+        en: "This is practice, not an official exam. Write at your own pace; the model appears when you ask. Nothing leaves this device.",
+      },
+    ],
+    notes: [
+      { pt: "Olá, Sofia!", en: "Hi, Sofia!" },
+      { pt: "Estou a passar uns dias no Porto.", en: "I'm spending a few days in Porto." },
+      { pt: "Já visitei…", en: "I've already visited…" },
+      { pt: "Um grande abraço,", en: "A big hug," },
+    ],
+    image: "/scenes/friends.jpg",
+    task: {
+      prompt: {
+        pt: "Escreva um postal a um amigo ou a uma amiga (informal, tu). Está a passar uns dias no Porto: conte o que já fez e de que gostou mais, diga como está o tempo e convide o seu amigo ou a sua amiga a ir ter consigo ao Porto. Comece e termine o postal como é habitual.",
+        en: "Write a postcard to a friend (informal, tu). You are spending a few days in Porto: say what you have already done and what you liked most, say what the weather is like and invite your friend to come and join you in Porto. Open and close the postcard in the usual way.",
+      },
+      model: {
+        pt: "Olá, Sofia! Estou a passar uns dias no Porto e estou a adorar. Ontem andei pela Ribeira e atravessei a ponte Luís I; a vista sobre o rio é linda. Hoje fui a Gaia e visitei uma cave de vinho do Porto. Do que mais gostei foi a prova: o vinho era muito bom! O tempo está ótimo, faz sol todos os dias. Porque não vens cá no próximo fim de semana? Podemos passear juntos. Um grande abraço, Tiago",
+        en: "Hi, Sofia! I'm spending a few days in Porto and I'm loving it. Yesterday I walked along the Ribeira and crossed the Luís I bridge; the view over the river is beautiful. Today I went to Gaia and visited a port wine cellar. What I liked most was the tasting: the wine was very good! The weather is great, it's sunny every day. Why don't you come here next weekend? We can go for a walk together. A big hug, Tiago",
+      },
+      checklist: [
+        { pt: "Cumpri a tarefa: postal a um amigo ou a uma amiga", en: "Task done: a postcard to a friend" },
+        { pt: "Usei o registo informal (tu): olá…, vens…?, um grande abraço", en: "Informal register (tu): olá…, vens…?, um grande abraço" },
+        { pt: "Contei o que já fiz e de que gostei", en: "Said what I have already done and what I liked" },
+        { pt: "Disse como está o tempo", en: "Said what the weather is like" },
+        { pt: "Fiz um convite", en: "Made an invitation" },
+      ],
+      practiceLabel: "Practice — not an official DEPLE exam",
+    },
+    quiz: [
+      {
+        id: "q1",
+        kind: "choice",
+        prompt: "No DEPLE B1, a Parte II da escrita é…",
+        options: ["Uma carta formal a uma instituição", "Uma mensagem ou um postal", "Um relatório de trabalho", "Um resumo de uma aula"],
+        answer: 1,
+        explain: "A Parte II é uma mensagem ou um postal.",
+      },
+      {
+        id: "q2",
+        kind: "truefalse",
+        prompt: "Num postal a um amigo, o registo é informal: usa-se tu.",
+        options: ["True", "False"],
+        answer: 0,
+        explain: "Registo informal = tu.",
+      },
+      {
+        id: "q3",
+        kind: "choice",
+        prompt: "Uma despedida informal num postal é…",
+        options: ["Com os melhores cumprimentos,", "Um grande abraço,", "Atenciosamente,", "Agradeço desde já a sua atenção."],
+        answer: 1,
+        explain: "Um grande abraço — informal, tu.",
+      },
+      {
+        id: "q4",
+        kind: "rewrite",
+        prompt: "Rewrite starting with 'Porque não…' — invite a friend to come to Porto next weekend.",
+        startWith: "Porque não",
+        accept: ["Porque não vens cá no próximo fim de semana", "Porque não vens ao Porto no próximo fim de semana", "Porque não vens cá no fim de semana que vem", "Porque não vens ao Porto no fim de semana que vem", "Porque é que não vens cá no próximo fim de semana"],
+        explain: "Porque não vens cá no próximo fim de semana?",
+      },
+    ],
   },];

@@ -76,8 +76,9 @@ test("reading part: four B1 pieces, quiz >= 3, none a task; new pieces carry a r
   }
 });
 
-test("writing part: two B1 task items with model, checklist and practice label (#279 AC1)", () => {
-  assert.equal(cipleSetB1.taskIds.length, 2);
+test("writing part: three B1 task items with model, checklist and practice label (#279 AC1, #296 adds the Parte II postcard)", () => {
+  assert.equal(cipleSetB1.taskIds.length, 3);
+  assert.equal(cipleSetB1.taskIds[2], "read-tarefa-b1-postal", "#296: the Parte II task is the third writing task");
   for (const id of cipleSetB1.taskIds) {
     const p = readingPieces.find((x) => x.id === id);
     assert.ok(p?.task, `${id} is not a task item`);
@@ -193,6 +194,54 @@ test("#292: the DEPLE B1 writing format wording matches the CAPLE page (Parte I 
   assert.match(q.options[1], /Part I: a text or a letter; Part II: a message or a postcard/);
   assert.match(q.options[3], /Only a postcard/);
   assert.match(q.explain, /Parte I: um texto ou uma carta\. Parte II: uma mensagem ou um postal\./);
+});
+
+test("#296: the B1 writing set has at least one Parte I task and one Parte II task", () => {
+  const parteI = ["read-tarefa-b1-carta-amigo", "read-tarefa-b1-email-formal"];
+  assert.ok(
+    cipleSetB1.taskIds.some((id) => parteI.includes(id)),
+    "a Parte I task (text/letter) is in the set",
+  );
+  assert.ok(cipleSetB1.taskIds.includes("read-tarefa-b1-postal"), "the Parte II task (mensagem/postal) is in the set");
+  const piece = readingPieces.find((x) => x.id === "read-tarefa-b1-postal");
+  assert.ok(piece, "the postcard piece exists");
+  assert.equal(piece.level, "B1");
+  assert.equal(piece.kind, "task");
+  assert.equal(piece.minutes, 15);
+  assert.match(piece.titlePt, /postal/i);
+  assert.match(piece.paragraphs.map((p) => p.pt).join(" "), /Parte II/, "the piece names Parte II");
+  const after = readingPieces.findIndex((x) => x.id === "read-tarefa-b1-email-formal");
+  assert.equal(readingPieces.findIndex((x) => x.id === "read-tarefa-b1-postal"), after + 1, "appended after the last B1 piece; order unchanged");
+});
+
+test("#296: the postcard piece carries no word count (no minWords/maxWords, no 'palavras' target in its texts)", () => {
+  const piece = readingPieces.find((x) => x.id === "read-tarefa-b1-postal");
+  assert.ok(piece?.task, "task block present");
+  assert.equal(piece.task.minWords, undefined);
+  assert.equal(piece.task.maxWords, undefined);
+  const text = [
+    ...piece.paragraphs.map((x) => `${x.pt} ${x.en}`),
+    piece.task.prompt.pt,
+    piece.task.prompt.en,
+    ...piece.task.checklist.map((c) => `${c.pt} ${c.en}`),
+    ...piece.quiz.map((q) => `${q.prompt} ${q.explain} ${(q.options ?? []).join(" ")}`),
+  ].join("\n");
+  assert.ok(!/60\u201380|60-80|60 a 80|60 to 80|\d+\s*(palavras|words)/i.test(text), "no word-count claim");
+  assert.match(text, /No DEPLE B1/, "DEPLE spelling");
+  assert.ok(!/DIPLE|Na DEPLE/i.test(text), "no DIPLE / 'Na DEPLE'");
+  assert.equal(piece.task.checklist.length, 5, "five-line checklist");
+});
+
+test("#296: quiz 4 of the postcard accepts the five variants and rejects the Brazilian 'Por que não'", async () => {
+  const { answersMatch } = await load("src/lib/utils.ts");
+  const piece = readingPieces.find((x) => x.id === "read-tarefa-b1-postal");
+  const q = piece.quiz.find((x) => x.kind === "rewrite" && x.startWith === "Porque não");
+  assert.ok(q, "the rewrite item exists with startWith 'Porque não'");
+  assert.equal(q.accept.length, 5, "five accept variants");
+  for (const variant of q.accept) {
+    assert.ok(answersMatch(variant, q.accept), `accepts: ${variant}`);
+  }
+  assert.ok(!answersMatch("Por que não vens cá no próximo fim de semana", q.accept), "rejects BR 'Por que não'");
 });
 
 test("#292: the timer UI in ciple-set-page.tsx — strip labels, role=timer, buttons, status, endsAt, interstitial", () => {

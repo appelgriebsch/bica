@@ -48,7 +48,7 @@ export const cipleSetB1: CipleSet = {
   title: "DEPLE B1 practice",
   listeningRoute: "/ciple/b1-listening",
   readingIds: ["read-aviso-reuniao-b1", "read-mensagem-senhorio-b1", "read-noticia", "read-bula"],
-  taskIds: ["read-tarefa-b1-carta-amigo", "read-tarefa-b1-email-formal"],
+  taskIds: ["read-tarefa-b1-carta-amigo", "read-tarefa-b1-email-formal", "read-tarefa-b1-postal"],
 };
 
 export const cipleSets: CipleSet[] = [cipleSet, cipleSetB1];

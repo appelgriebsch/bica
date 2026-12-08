@@ -1,9 +1,11 @@
 /** #178 (gap P1, plan #210 — no ADR, owner decision): written-task contract. `kind`
  * gains "task" on ReadingPiece with an optional `task` block; the A2 piece
- * `read-tarefa-mensagem` carries prompt + 60-80-word model + checklist + practice
+ * `read-tarefa-mensagem` carries prompt + model + checklist + practice
  * label; the task block renders on /read/$id in the read phase before the quiz CTA;
  * and the page stays offline/server-free — no sendChat, no fetch, no chat imports
- * (AGENTS.md: the only AI call is Conversas). Run with `bun run test`. */
+ * (AGENTS.md: the only AI call is Conversas). #295: the unsourced 60-80-word claim
+ * is gone from `read-tarefa-mensagem` and `minWords`/`maxWords` are optional (the
+ * postcard task keeps its 40-60; the B1 pieces are #292's). Run with `bun run test`. */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -54,13 +56,15 @@ test('"task" is a ReadingPiece kind and the A2 task piece exists with the right 
   assert.ok(task, "task block required on kind task");
   assert.ok(task.prompt.pt.trim() && task.prompt.en.trim(), "prompt pt/en");
   assert.ok(task.model.pt.trim() && task.model.en.trim(), "model pt/en");
-  const words = wordCount(task.model.pt);
-  assert.ok(
-    words >= task.minWords && words <= task.maxWords,
-    `model answer must be ${task.minWords}-${task.maxWords} words, got ${words}`,
-  );
-  assert.equal(task.minWords, 60);
-  assert.equal(task.maxWords, 80);
+  if (task.minWords !== undefined && task.maxWords !== undefined) {
+    const words = wordCount(task.model.pt);
+    assert.ok(
+      words >= task.minWords && words <= task.maxWords,
+      `model answer must be ${task.minWords}-${task.maxWords} words, got ${words}`,
+    );
+  }
+  assert.equal(task.minWords, undefined, "#295: read-tarefa-mensagem carries no word-count range");
+  assert.equal(task.maxWords, undefined, "#295: read-tarefa-mensagem carries no word-count range");
   assert.ok(task.checklist.length >= 3, "self-check checklist needs >=3 items");
   for (const c of task.checklist) assert.ok(c.pt.trim() && c.en.trim(), "checklist item pt/en");
   assert.ok(
@@ -68,6 +72,28 @@ test('"task" is a ReadingPiece kind and the A2 task piece exists with the right 
     "practiceLabel must say practice, not an official exam",
   );
   assert.ok(/senhorio/i.test(task.prompt.pt), "the prompt is the message to the senhorio (ties to a2-casa/#199)");
+});
+
+test("#295: no A2 task piece claims an unsourced 60-80-word count (the postcard keeps its 40-60)", () => {
+  for (const p of readingPieces.filter((x) => x.level === "A2" && x.kind === "task")) {
+    if (p.id === "read-tarefa-postal") continue;
+    const text = [
+      ...p.paragraphs.map((x) => `${x.pt} ${x.en}`),
+      ...(p.task ? [p.task.prompt.pt, p.task.prompt.en, ...p.task.checklist.map((c) => `${c.pt} ${c.en}`)] : []),
+      ...p.quiz.map((q) => `${q.prompt} ${q.explain}`),
+    ].join("\n");
+    assert.ok(!/60\u201380|60-80|60 a 80|60 to 80/i.test(text), `${p.id}: 60-80 word claim still present`);
+    if (p.task) {
+      assert.equal(p.task.minWords, undefined, `${p.id}: minWords must be gone (#295)`);
+      assert.equal(p.task.maxWords, undefined, `${p.id}: maxWords must be gone (#295)`);
+    }
+  }
+});
+
+test("#295: the word counter on read/$id.tsx shows the range only when minWords/maxWords are set", () => {
+  const src = readFileSync(new URL("../src/routes/read/$id.tsx", import.meta.url), "utf8");
+  assert.ok(/task\.minWords !== undefined && task\.maxWords !== undefined/.test(src), "counter must branch on the range being set");
+  assert.ok(/`\$\{words\} palavras`/.test(src), "counter falls back to the bare word count");
 });
 
 test("read/$id.tsx renders the task block in the read phase, before the quiz CTA", () => {

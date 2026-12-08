@@ -704,7 +704,7 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Escrever uma mensagem",
     paragraphs: [
       {
-        pt: "Na CIPLE, a escrita junta-se à leitura: dois textos curtos. Aqui pratica uma mensagem curta ao senhorio — 60 a 80 palavras, em registo formal.",
+        pt: "No CIPLE, a escrita junta-se à leitura: dois textos curtos. Aqui pratica uma mensagem curta ao senhorio — 60 a 80 palavras, em registo formal.",
         en: "In CIPLE, writing goes with reading: two short texts. Here you practise a short message to your landlord — 60 to 80 words, formal register.",
       },
       {
@@ -856,7 +856,7 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Escrever um postal",
     paragraphs: [
       {
-        pt: "Na CIPLE, a segunda escrita é normalmente informal: um postal ou uma mensagem curta a um amigo. Aqui pratica isso — 40 a 60 palavras, em registo informal (tu).",
+        pt: "No CIPLE, a segunda escrita é normalmente informal: um postal ou uma mensagem curta a um amigo. Aqui pratica isso — 40 a 60 palavras, em registo informal (tu).",
         en: "In CIPLE, the second writing text is usually informal: a postcard or a short message to a friend. Practise that here — 40 to 60 words, informal register (tu).",
       },
       {
@@ -1041,13 +1041,13 @@ export const readingPieces: ReadingPiece[] = [
     level: "B1",
     minutes: 15,
     kind: "task",
-    source: "Practice task — not an official DIPLE exam",
+    source: "Practice task — not an official DEPLE exam",
     title: "A letter to a friend",
     titlePt: "Carta a um amigo",
     paragraphs: [
       {
-        pt: "Na DIPLE B1, a escrita inclui uma carta informal a um amigo — 60 a 80 palavras. Aqui pratica: convide um amigo para passar um fim de semana em sua casa.",
-        en: "In DIPLE B1, writing includes an informal letter to a friend — 60 to 80 words. Here you practise: invite a friend to spend a weekend at your place.",
+        pt: "No DEPLE B1, a escrita inclui uma carta informal a um amigo — 60 a 80 palavras. Aqui pratica: convide um amigo para passar um fim de semana em sua casa.",
+        en: "In DEPLE B1, writing includes an informal letter to a friend — 60 to 80 words. Here you practise: invite a friend to spend a weekend at your place.",
       },
       {
         pt: "Isto é prática, não um exame oficial. Escreva no seu próprio ritmo; o modelo aparece quando pedir. Nada sai deste telemóvel.",
@@ -1077,13 +1077,13 @@ export const readingPieces: ReadingPiece[] = [
       ],
       minWords: 60,
       maxWords: 80,
-      practiceLabel: "Practice — not an official DIPLE exam",
+      practiceLabel: "Practice — not an official DEPLE exam",
     },
     quiz: [
       {
         id: "q1",
         kind: "choice",
-        prompt: "DIPLE B1 writing includes…",
+        prompt: "DEPLE B1 writing includes…",
         options: ["Only formal letters", "An informal letter to a friend and a formal text", "Only emails", "Nothing"],
         answer: 1,
         explain: "Uma carta informal + um texto formal.",
@@ -1111,13 +1111,13 @@ export const readingPieces: ReadingPiece[] = [
     level: "B1",
     minutes: 15,
     kind: "task",
-    source: "Practice task — not an official DIPLE exam",
+    source: "Practice task — not an official DEPLE exam",
     title: "A formal email",
     titlePt: "Um e-mail formal",
     paragraphs: [
       {
-        pt: "O segundo texto da DIPLE B1 é formal: um e-mail de 60–80 palavras a uma repartição. Aqui pratica: peça à junta de freguesia os documentos para o empadronamento.",
-        en: "The second DIPLE B1 text is formal: a 60–80-word email to a public office. Here you practise: ask the parish council for the documents for the address registration.",
+        pt: "No DEPLE B1, a Parte I pode ser uma carta dirigida a uma instituição. Aqui pratica: peça à junta de freguesia a lista de documentos para pedir o atestado de residência.",
+        en: "In the DEPLE B1, Part I can be a letter to an institution. Here you practise: ask the parish council for the list of documents needed to ask for the certificate of residence.",
       },
       {
         pt: "Isto é prática, não um exame oficial. Nada sai deste telemóvel; pode rever a escrita na Scene de Conversas se quiser.",
@@ -1133,21 +1133,21 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/office.jpg",
     task: {
       prompt: {
-        pt: "Escreva um e-mail formal de 60–80 palavras à junta de freguesia (você): quer fazer o empadronamento e pede a lista de documentos necessários.",
-        en: "Write a formal 60–80-word email to the parish council (você): you want to register your address and ask for the list of required documents.",
+        pt: "Escreva um e-mail formal à junta de freguesia (você): quer pedir um atestado de residência e pede a lista de documentos necessários.",
+        en: "Write a formal email to the parish council (você): you want to ask for a certificate of residence and ask for the list of required documents.",
       },
       model: {
-        pt: "Exmo. Senhor Presidente da Junta de Freguesia, venho por este meio solicitar o empadronamento na vossa freguesia. A minha morada é a Rua das Flores, 12, 2.º andar, em Lisboa. Peço que me enviem a lista dos documentos necessários para fazer o registo. Agradeço desde já a sua atenção. Com os melhores cumprimentos, Ana Marques",
-        en: "Dear Mr President of the Parish Council, I hereby request the address registration in your parish. My address is Rua das Flores 12, 2nd floor, in Lisbon. Please send me the list of documents required to register. Thank you in advance for your attention. Best regards, Ana Marques",
+        pt: "Exmo. Senhor Presidente da Junta de Freguesia, venho por este meio solicitar um atestado de residência. A minha morada é a Rua das Flores, 12, 2.º andar, em Lisboa. Peço que me enviem a lista dos documentos necessários para o pedido. Agradeço desde já a sua atenção. Com os melhores cumprimentos, Ana Marques",
+        en: "Dear Mr President of the Parish Council, I hereby request a certificate of residence. My address is Rua das Flores 12, 2nd floor, in Lisbon. Please send me the list of documents needed for the request. Thank you in advance for your attention. Best regards, Ana Marques",
       },
       checklist: [
         { pt: "Cumpri a tarefa: e-mail de 60–80 palavras", en: "Task done: a 60–80-word email" },
         { pt: "Registo formal (você) e abertura/fecho formais", en: "Formal register (você) and formal open/close" },
-        { pt: "Peço a lista de documentos para o empadronamento", en: "Asked for the documents for the empadronamento" },
+        { pt: "Peço a lista de documentos para o atestado de residência", en: "Asked for the list of documents for the certificate of residence" },
       ],
       minWords: 60,
       maxWords: 80,
-      practiceLabel: "Practice — not an official DIPLE exam",
+      practiceLabel: "Practice — not an official DEPLE exam",
       scenarioId: "escrita-email",
     },
     quiz: [

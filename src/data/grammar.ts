@@ -285,7 +285,7 @@ export const grammarDrills: GrammarDrill[] = [
     id: "gram-a2-mais-que-perfeito",
     level: "A2",
     minutes: 8,
-    title: "J\u00e1 tinha sa\u00eddo \u2014 the plus-que-parfait",
+    title: "J\u00e1 tinha sa\u00eddo \u2014 the pluperfect",
     titlePt: "O mais-que-perfeito",
     focus: "What had already happened \u2014 ter (imperfeito) + partic\u00edpio",
     body: "The mais-que-perfeito composto is ter in the imperfeito + past participle: tinha sa\u00eddo, t\u00ednhamos comido, ela tinha visto. It says what had already happened before another past event: Quando cheguei, o comboio j\u00e1 tinha sa\u00eddo. Set it against the pret\u00e9rito perfeito, which marks the event itself: sa\u00ed (I left) versus tinha sa\u00eddo (I had already left). J\u00e1 often rides along: j\u00e1 tinha sa\u00eddo. Participles end in -ado/-ido, with irregulars feito (fazer), dito (dizer), visto (ver), posto (p\u00f4r), aberto (abrir), escrito (escrever).",

@@ -40,7 +40,7 @@ function PracticePage() {
   const verbDone = verbDesks.filter((d) => doneIds.has(d.id)).length;
   const dueCount = dueVocab(Object.keys(completed), cards, todayKey(), undefined, savedWords).length;
   const cipleUnlocked = isLevelComplete(completed, "A2");
-  const dipleB1Unlocked = isLevelComplete(completed, "B1");
+  const depleB1Unlocked = isLevelComplete(completed, "B1");
 
 
   return (
@@ -107,7 +107,7 @@ function PracticePage() {
             <GraduationCap className="mt-0.5 size-5 shrink-0 text-accent" />
             <span>
               <span className="block text-xs font-medium uppercase tracking-wider text-accent">
-                DIPLE B1 practice · {dipleB1Unlocked ? "unlocked" : "locked until B1"}
+                DEPLE B1 practice · {depleB1Unlocked ? "unlocked" : "locked until B1"}
               </span>
               <span className="mt-1 block font-display text-xl font-medium text-fg">
                 Practice set

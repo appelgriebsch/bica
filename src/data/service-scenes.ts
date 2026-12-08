@@ -75,16 +75,16 @@ export const serviceScenes: ServiceScene[] = [
     id: "service-empadronamento",
     level: "A2",
     minutes: 8,
-    title: "Registering your address",
-    titlePt: "O empadronamento",
+    title: "A certificate of residence",
+    titlePt: "O atestado de residência",
     setting:
-      "You are at the counter of the junta de freguesia of your parish, weekday morning. Register your new morada (empadronamento) with a comprovativo. Falam de você.",
+      "You are at the counter of the junta de freguesia of your parish, weekday morning. Ask for o atestado de residência with a comprovativo de morada. Falam de você.",
     partner: "The clerk at the junta de freguesia",
     lines: [
       {
         speaker: "You",
-        pt: "Bom dia. Queria fazer o meu empadronamento, por favor.",
-        en: "Good morning. I'd like to register my address, please.",
+        pt: "Bom dia. Queria pedir um atestado de residência, por favor.",
+        en: "Good morning. I'd like to ask for a certificate of residence, please.",
       },
       {
         speaker: "Clerk",
@@ -108,8 +108,8 @@ export const serviceScenes: ServiceScene[] = [
       },
       {
         speaker: "Clerk",
-        pt: "Está registada. Ainda não tratou do NIF?",
-        en: "It's registered. Haven't you sorted your NIF yet?",
+        pt: "Muito bem. Vou preparar o atestado. Ainda não tratou do NIF?",
+        en: "Very well. I'll prepare the certificate. Haven't you sorted your NIF yet?",
       },
       {
         speaker: "You",
@@ -118,8 +118,8 @@ export const serviceScenes: ServiceScene[] = [
       },
       {
         speaker: "Clerk",
-        pt: "Nas Finanças. Leve o passaporte e este comprovativo.",
-        en: "At the tax office. Take your passport and this proof.",
+        pt: "Nas Finanças. Leve o passaporte e o atestado.",
+        en: "At the tax office. Take your passport and the certificate.",
       },
     ],
     image: "/scenes/doorway.jpg",

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 /** #226: the CIPLE A2 practice set — unlocks after Level A2, optional timer,
  * reading then writing; the result names the weaker part. #279 (ADR 0046) reuses
- * this page for the DIPLE B1 set. Offline, labelled as practice, not an official
+ * this page for the DEPLE B1 set. Offline, labelled as practice, not an official
  * exam. */
 export function CipleSetPage({ set }: { set: CipleSet }) {
   const completed = useProgress((s) => s.completed);

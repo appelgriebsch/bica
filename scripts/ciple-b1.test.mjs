@@ -1,4 +1,4 @@
-/** #279 (ADR 0046): the DIPLE B1 practice set mirrors the CIPLE A2 pattern —
+/** #279 (ADR 0046): the DEPLE B1 practice set mirrors the CIPLE A2 pattern —
  * written set at B1/100 min unlocked after Nível B1 concluído (timed, offline,
  * weaker-part result), a listening set played twice with reading fallback, three
  * B1 oral examPractice Scenes, and the Practice card. All labelled practice.
@@ -39,10 +39,10 @@ const { readingPieces, speakScenarios, isLevelComplete, lessons } = await load(
   "src/data/curriculum.ts",
 );
 
-test("the B1 set is B1, 100 minutes, titled DIPLE B1, labelled as practice (#279 AC1)", () => {
+test("the B1 set is B1, 100 minutes, titled DEPLE B1, labelled as practice (#279 AC1)", () => {
   assert.equal(cipleSetB1.level, "B1");
   assert.equal(cipleSetB1.minutes, 100);
-  assert.equal(cipleSetB1.title, "DIPLE B1 practice");
+  assert.equal(cipleSetB1.title, "DEPLE B1 practice");
   assert.match(cipleSetB1.practiceLabel, /prática/i);
   assert.match(cipleSetB1.practiceLabel, /não é o exame oficial/i);
   assert.equal(cipleSetB1.listeningRoute, "/ciple/b1-listening");
@@ -109,7 +109,7 @@ test("the B1 routes gate on Level B1 and keep the practice label (#279 AC1/AC3)"
 
 test("listening set: six B1 items, each with text, translation and a question (#279 AC2)", () => {
   assert.equal(cipleListeningSetB1.level, "B1");
-  assert.equal(cipleListeningSetB1.title, "DIPLE B1 listening practice");
+  assert.equal(cipleListeningSetB1.title, "DEPLE B1 listening practice");
   assert.equal(cipleListeningSetB1.backRoute, "/ciple/b1");
   assert.match(cipleListeningSetB1.practiceLabel, /não é o exame oficial/i);
   assert.ok(cipleListeningSetB1.items.length >= 6, "at least 6 items");
@@ -130,7 +130,7 @@ test("three B1 oral examPractice Scenes with the examiner, você register (#279 
     assert.equal(s.level, "B1", id);
     assert.equal(s.register, "você", id);
     assert.equal(s.examPractice, true, id);
-    assert.match(s.setting, /DIPLE B1 oral exam/i, id);
+    assert.match(s.setting, /DEPLE B1 oral exam/i, id);
     assert.match(s.setting, /Prática, não é o exame oficial/i, id);
     assert.ok(s.goals.length >= 3 && s.openerPt && s.openerEn, id);
   }

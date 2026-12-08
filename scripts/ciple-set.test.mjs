@@ -80,7 +80,7 @@ test("the set route gates on Level A2 and names the weaker part (#226 AC1/AC3)",
   assert.match(src, /isLevelComplete\(completed, set\.level\)/);
   assert.match(src, /Locked until Level \{set\.level\} is complete/);
   assert.match(src, /The weaker part is/);
-  assert.match(src, /set\.minutes \* 60/);
+  assert.match(src, /\(part \? part\.reading : set\.minutes\) \* 60/, "#292: per-part minutes fall back to the whole-set minutes");
   // gate really works: no A2 lessons completed -> locked
   assert.equal(isLevelComplete({}, "A2"), false);
   assert.equal(isLevelComplete(Object.fromEntries(lessons.filter((l) => l.level === "A2").map((l) => [l.id, 1])), "A2"), true);

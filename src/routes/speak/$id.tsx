@@ -253,7 +253,7 @@ function SpeakScene() {
         />
       </div>
 
-      <p className="rounded-[var(--radius-md)] bg-soft px-3 py-2 text-sm text-fg">
+      <p className="whitespace-pre-line rounded-[var(--radius-md)] bg-soft px-3 py-2 text-sm text-fg">
         {scenario.setting}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2">

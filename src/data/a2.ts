@@ -1282,13 +1282,13 @@ export const a2Lessons: Lesson[] = [
     unit: "Out in life",
     order: 15,
     minutes: 10,
-    title: "Empadronamento — registering your address",
-    titlePt: "O empadronamento",
+    title: "Atestado de residência — asking for proof of residence",
+    titlePt: "O atestado de residência",
     skill: "mix",
     summary:
-      "The junta de freguesia, o empadronamento, o comprovativo de morada: how a new resident registers an address in Portugal.",
+      "The junta de freguesia, o atestado de residência, o comprovativo de morada: how to ask for proof of residence in Portugal.",
     goals: [
-      "Say you want to register your address (queria fazer o meu empadronamento)",
+      "Say you want to ask for a certificate of residence (queria pedir um atestado de residência)",
       "Name the proof of address: contrato de arrendamento or uma fatura",
       "Give your full morada at a counter in the você register",
     ],
@@ -1297,22 +1297,22 @@ export const a2Lessons: Lesson[] = [
       {
         type: "intro",
         kicker: "A2 · 10 min",
-        title: "Registering your address",
-        body: "When you move in Portugal, the junta de freguesia of your parish wants to know where you live — that is o empadronamento. You bring a comprovativo de morada: the contrato de arrendamento or a fatura da luz ou da água. At the counter you use você: queria fazer…, tem… consigo?",
+        title: "Asking for proof of residence",
+        body: "When you move in Portugal, the junta de freguesia of your parish is where you ask for o atestado de residência — a paper that says you live in the parish. You bring a comprovativo de morada: the contrato de arrendamento or a fatura da luz ou da água (some juntas also accept two witnesses). At the counter you use você: queria pedir…, tem… consigo?",
         phrase: {
-          pt: "Bom dia. Queria fazer o meu empadronamento, por favor.",
-          en: "Good morning. I'd like to register my address, please.",
+          pt: "Bom dia. Queria pedir um atestado de residência, por favor.",
+          en: "Good morning. I'd like to ask for a certificate of residence, please.",
         },
       },
       {
         type: "vocab",
         items: [
           {
-            pt: "o empadronamento",
-            hint: "em-pa-dro-na-MEN-too",
-            en: "the address registration at the parish council",
-            examplePt: "Vou fazer o empadronamento amanhã.",
-            exampleEn: "I'm registering my address tomorrow.",
+            pt: "o atestado de residência",
+            hint: "a-tesh-TA-doo je re-zee-DEN-see-uh",
+            en: "the certificate of residence (from the junta de freguesia)",
+            examplePt: "Vou pedir o atestado de residência amanhã.",
+            exampleEn: "I'm going to ask for the certificate of residence tomorrow.",
           },
           {
             pt: "a junta de freguesia",
@@ -1350,28 +1350,28 @@ export const a2Lessons: Lesson[] = [
             exampleEn: "Does the electricity bill count as proof?",
           },
           {
-            pt: "registar(-se)",
-            hint: "re-zhish-TAR",
-            en: "to register",
-            examplePt: "Quero registar a minha morada.",
-            exampleEn: "I want to register my address.",
+            pt: "pedir",
+            hint: "pe-DEER",
+            en: "to ask for, to request",
+            examplePt: "Queria pedir um atestado.",
+            exampleEn: "I'd like to ask for a certificate.",
           },
         ],
         ptNote: {
-          pt: "O empadronamento, o comprovativo de morada, a junta de freguesia.",
-          br: "O cadastro de endereço, o comprovante de residência, a subprefeitura.",
-          en: "Portugal: register your address (empadronamento) at the junta de freguesia with a comprovativo de morada. Brazil: cadastro/comprovante de residência at the subprefeitura.",
+          pt: "O atestado de residência, o comprovativo de morada, a junta de freguesia.",
+          br: "O comprovante de residência (conta de luz ou de água), a declaração de residência, o endereço.",
+          en: "Portugal: ask for o atestado de residência at the junta de freguesia and bring a comprovativo de morada (or two witnesses). Brazil: you usually show a comprovante de residência — a conta de luz or de água — or sign a declaração de residência yourself; there is no junta paper.",
         },
       },
       {
         type: "grammar",
         title: "Preciso de… and ainda não",
-        body: "Obligation at official counters: preciso de + noun or infinitive — preciso do contrato, preciso de registar a morada. For 'not yet' Portuguese uses ainda não before the verb: ainda não fiz o empadronamento.",
+        body: "Obligation at official counters: preciso de + noun or infinitive — preciso do contrato, preciso de pedir o atestado. For 'not yet' Portuguese uses ainda não before the verb: ainda não pedi o atestado de residência.",
         examples: [
           { pt: "Preciso do contrato de arrendamento.", en: "I need the rental contract." },
           {
-            pt: "Ainda não fiz o empadronamento.",
-            en: "I haven't done the address registration yet.",
+            pt: "Ainda não pedi o atestado de residência.",
+            en: "I haven't asked for the certificate of residence yet.",
           },
           {
             pt: "Ainda não tenho comprovativo de morada.",
@@ -1385,8 +1385,8 @@ export const a2Lessons: Lesson[] = [
         lines: [
           {
             speaker: "You",
-            pt: "Bom dia. Queria fazer o meu empadronamento, por favor.",
-            en: "Good morning. I'd like to register my address, please.",
+            pt: "Bom dia. Queria pedir um atestado de residência, por favor.",
+            en: "Good morning. I'd like to ask for a certificate of residence, please.",
           },
           {
             speaker: "Clerk",
@@ -1410,8 +1410,8 @@ export const a2Lessons: Lesson[] = [
           },
           {
             speaker: "Clerk",
-            pt: "Está registada. Ainda não tratou do NIF?",
-            en: "It's registered. Haven't you sorted your NIF yet?",
+            pt: "Muito bem. Vou preparar o atestado. Ainda não tratou do NIF?",
+            en: "Very well. I'll prepare the certificate. Haven't you sorted your NIF yet?",
           },
           {
             speaker: "You",
@@ -1420,30 +1420,30 @@ export const a2Lessons: Lesson[] = [
           },
           {
             speaker: "Clerk",
-            pt: "Nas Finanças. Leve o passaporte e este comprovativo.",
-            en: "At the tax office. Take your passport and this proof.",
+            pt: "Nas Finanças. Leve o passaporte e o atestado.",
+            en: "At the tax office. Take your passport and the certificate.",
           },
         ],
       },
       {
         type: "culture",
-        title: "Why the empadronamento matters",
-        body: "The empadronamento puts your address on the parish's books — schools, the centro de saúde and local voting all read it. Bring the contrato de arrendamento or a recent fatura (luz, água); landlords sometimes also ask for the NIF. In Brazil the same idea is the comprovante de residência used at the subprefeitura — see the note above.",
+        title: "Why the atestado de residência matters",
+        body: "The atestado de residência is a paper from your junta de freguesia that says you live in the parish. Banks, schools and other offices often ask for it as proof of address. Bring a comprovativo de morada — the contrato de arrendamento or a recent fatura (luz, água) — or two witnesses who are registered voters in the parish; each junta sets its own documents and fee, and some take the request online. In Brazil the usual proof is the comprovante de residência (a conta de luz or de água) or a declaração de residência you sign yourself — see the note above.",
       },
     ],
     quiz: [
       {
         id: "q1",
         kind: "choice",
-        prompt: "“O empadronamento” is…",
+        prompt: "“O atestado de residência” is…",
         options: [
           "the rental contract",
-          "the address registration at the junta de freguesia",
+          "a certificate of residence from the junta de freguesia",
           "the tax number",
           "the electricity bill",
         ],
         answer: 1,
-        explain: "O empadronamento = registering your morada.",
+        explain: "O atestado de residência = a certificate of residence from the junta de freguesia.",
       },
       {
         id: "q2",
@@ -1473,14 +1473,14 @@ export const a2Lessons: Lesson[] = [
       {
         id: "q5",
         kind: "type",
-        prompt: "Type 'I haven't registered my address yet.'",
+        prompt: "Type 'I haven't asked for the certificate of residence yet.'",
         accept: [
-          "ainda não fiz o empadronamento",
-          "ainda nao fiz o empadronamento",
-          "ainda não registei a minha morada",
-          "ainda nao registei a minha morada",
+          "ainda não pedi o atestado de residência",
+          "ainda nao pedi o atestado de residencia",
+          "ainda não pedi o atestado",
+          "ainda nao pedi o atestado",
         ],
-        explain: "Ainda não fiz o empadronamento — ainda não + verb.",
+        explain: "Ainda não pedi o atestado de residência — ainda não + verb.",
       },
     ],
   },

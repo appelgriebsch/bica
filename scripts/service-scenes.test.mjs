@@ -122,7 +122,7 @@ test("getScriptedScene resolves the service kind (#173, ADR 0032)", () => {
   const service = serviceScenes[0];
   assert.deepEqual(getScriptedScene(service.id), { scene: service, kind: "service" });
 });
-/** #281 (ADR 0044): wave 2 — empadronamento, IMT, IRS, Segurança Social, each paired
+/** #281 (ADR 0044): wave 2 — atestado de residência (the empadronamento scene), IMT, IRS, Segurança Social, each paired
  * with its own A2 lesson (vocab feeds Palavras) and a 1:1 você-register Conversas partner. */
 const WAVE2 = [
   {
@@ -131,7 +131,7 @@ const WAVE2 = [
     scenario: "empadronamento",
     topic: "home",
     image: "/scenes/doorway.jpg",
-    coverage: [/empadronamento/i, /junta de freguesia/i, /comprovativo de morada/i, /morada/i],
+    coverage: [/atestado de resid[eê]ncia/i, /junta de freguesia/i, /comprovativo de morada/i, /morada/i],
   },
   {
     scene: "service-imt",

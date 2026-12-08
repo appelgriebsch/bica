@@ -393,7 +393,7 @@ export const b1Lessons: Lesson[] = [
       },
       {
         type: "dialogue",
-        setting: "The interview room, 10:00. Dra. Sofia Mendes has your currículo on the desk — this pairs with the entrevista Scene on Conversas (#172).",
+        setting: "The interview room, 10:00. Dra. Sofia Mendes has your currículo on the desk — this pairs with the entrevista Scene on Conversas.",
         lines: [
           { speaker: "Interviewer", pt: "Boa tarde. Sente-se, por favor. Comecemos: por que se candidatou a esta vaga?", en: "Good afternoon. Please, sit down. Let's start: why did you apply for this position?" },
           { speaker: "You", pt: "Trabalho nesta área há cinco anos e queria crescer numa empresa maior.", en: "I've worked in this field for five years and wanted to grow in a bigger company." },

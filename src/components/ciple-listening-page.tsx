@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 /** #256: the CIPLE A2 listening practice set — at least 6 announcements and
  * short dialogues, each played twice on the device pt-PT voice; without a
  * voice it becomes a reading set and says so (D2). #279 (ADR 0046) reuses this
- * page for the DIPLE B1 set. Labelled as practice. */
+ * page for the DEPLE B1 set. Labelled as practice. */
 export function CipleListeningPage({ set }: { set: CipleListeningSet }) {
   const completed = useProgress((s) => s.completed);
   if (!isLevelComplete(completed, set.level)) {

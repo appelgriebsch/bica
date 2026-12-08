@@ -124,14 +124,14 @@ export const cipleListeningSet: CipleListeningSet = {
   ],
 };
 
-/** #279 (ADR 0046): the DIPLE B1 listening practice set — six B1-level
+/** #279 (ADR 0046): the DEPLE B1 listening practice set — six B1-level
  * announcements and dialogues, each played twice on the device pt-PT voice,
  * with the same reading fallback as the A2 set (#256, ADR 0039). */
 export const cipleListeningSetB1: CipleListeningSet = {
   id: "diple-b1-listening",
   level: "B1",
   practiceLabel: "Prática, não é o exame oficial",
-  title: "DIPLE B1 listening practice",
+  title: "DEPLE B1 listening practice",
   backRoute: "/ciple/b1",
   items: [
     {

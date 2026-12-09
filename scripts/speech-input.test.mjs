@@ -257,6 +257,9 @@ test("mic-button.tsx follows the no-on-device-recognition pattern (#222): mic hi
   assert.match(btn, /announce\("Listening…"\)/);
   // a superseded (aborted) session's onEnd must not end the live one (#149 review)
   assert.match(btn, /if \(session\.current !== s\) return;/);
+  // #309 review: a gen-bumped (superseded) start releases the pending lock, so
+  // the mic can never be left permanently inert
+  assert.match(btn, /if \(myGen !== gen\.current\) \{\s*pending\.current = false;/);
 });
 
 test("#222: the composer shows the one-line reason and the You page states the on-device rule", () => {

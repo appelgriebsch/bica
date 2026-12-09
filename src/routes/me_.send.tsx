@@ -7,6 +7,7 @@ import { Actions, BackTitle, BackToYou, TransferCode, TransferScreen } from "@/c
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
 import { HYDRATION_FAILED, summary, useStoreReady } from "@/lib/transfer-merge";
+import { HOLD_DISTANCE } from "@/lib/qr-scan";
 import { codecSupported, encodeTransfer, newCode, SESSION_MS, TransferError } from "@/lib/transfer";
 
 export const Route = createFileRoute("/me_/send")({ component: SendPage });
@@ -97,8 +98,8 @@ function SendPage() {
         stateKey={view}
       >
         <p className="text-muted">
-          It needs more than 16 QR parts, so it can't be sent this way. Nothing was cut off and your
-          progress is unchanged.
+          This is more progress than QR codes can carry. Nothing was cut off and your progress is
+          unchanged.
         </p>
         <BackToYou primary />
       </TransferScreen>
@@ -189,7 +190,7 @@ function SendPage() {
             <span>
               Turn screen brightness up.
               <br />
-              Hold steady, 15–30 cm apart.
+              Hold steady, {HOLD_DISTANCE} apart. If it stalls, move closer.
             </span>
           </p>
           <p className="text-center text-xs text-subtle">

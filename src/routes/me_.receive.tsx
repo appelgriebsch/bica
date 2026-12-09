@@ -17,6 +17,7 @@ import { useProgress, type ProgressSnapshot } from "@/lib/progress-store";
 import {
   cameraAvailable,
   cameraProblem,
+  HOLD_DISTANCE,
   openCamera,
   startDecoding,
   stopTracks,
@@ -176,8 +177,8 @@ function ReceivePage() {
           {view === "scanning" && !paused && <Camera onText={onText} onProblem={setView} />}
           {view === "stalled" && (
             <p className="text-muted">
-              Turn the other phone's screen brightness up and hold steady, 15–30 cm apart. Parts
-              already received are kept.
+              Turn the other phone's screen brightness up and hold steady, {HOLD_DISTANCE} apart.
+              Parts already received are kept.
             </p>
           )}
           {restarted && <p role="status">Starting a new scan. Previous parts cleared.</p>}
@@ -188,7 +189,8 @@ function ReceivePage() {
             </p>
           )}
           <p className="text-sm text-muted">
-            Each part only needs to be scanned once. Nothing is saved yet.
+            Each part only needs to be scanned once. The parts repeat in a loop. Nothing is saved
+            yet.
           </p>
           <Actions>
             {view === "stalled" ? (
@@ -498,7 +500,7 @@ function Collected({ c }: { c: Collection | null }) {
           </li>
         ))}
       </ol>
-      {missing.length > 0 && (
+      {missing.length > 0 && missing.length <= 8 && (
         <p className="mt-2 text-sm text-muted">Still need parts {missing.join(", ")}</p>
       )}
     </div>
@@ -531,7 +533,7 @@ function Unlock({
     const code = normalizeCode(value);
     if (!code) {
       setError(
-        "Enter the 8-character code shown under the QR on the other phone. Codes never contain O, I, L, 0 or 1.",
+        "Enter the 8-character code shown on the other phone. Codes never contain O, I, L, 0 or 1.",
       );
       return input.current?.focus();
     }

@@ -1,7 +1,7 @@
 /**
  * Camera QR scanning for Receive progress (#36). BarcodeDetector when it can
  * really decode QR, otherwise jsQR in a module worker. Frames are downscaled to
- * 640 px and centre-cropped; one decode in flight. Nothing leaves the device.
+ * 960 px and centre-cropped; one decode in flight. Nothing leaves the device.
  */
 type Detector = { detect(source: CanvasImageSource): Promise<{ rawValue: string }[]> };
 type DetectorClass = {
@@ -9,7 +9,10 @@ type DetectorClass = {
   getSupportedFormats(): Promise<string[]>;
 };
 
-const SIDE = 640;
+const SIDE = 960; // #293: denser QR frames (520 payload chars) need ~2.5+ px per module at close range
+
+/** Holding distance shown on both transfer pages; final after a two-phone test (#293). */
+export const HOLD_DISTANCE = "about 10\u201320 cm";
 
 async function nativeDetector(): Promise<Detector | null> {
   const BD = (globalThis as { BarcodeDetector?: DetectorClass }).BarcodeDetector;
@@ -47,11 +50,16 @@ export function cameraAvailable(): boolean {
   );
 }
 
-/** Rear camera when there is one; `ideal` falls back to any camera. */
+/** Rear camera when there is one; `ideal` falls back to any camera. Resolution
+ * asked at 1280x720 up to 1920x1080 so denser QR frames (#293) stay decodable. */
 export function openCamera(): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: "environment" } },
+    video: {
+      facingMode: { ideal: "environment" },
+      width: { ideal: 1280, max: 1920 },
+      height: { ideal: 720, max: 1080 },
+    },
   });
 }
 

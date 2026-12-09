@@ -62,6 +62,8 @@ const enc = (s) => new TextEncoder().encode(s);
 const dec = (b) => new TextDecoder().decode(b);
 const today = todayKey();
 const CODE = "K7QM2X9A";
+/** Product limit (#293): the heaviest profile must fit in at most 28 QR frames. */
+const HEAVY_FRAME_LIMIT = 28;
 
 function light() {
   return {
@@ -203,17 +205,21 @@ function collectAll(frames) {
 }
 
 test("round trip: light and heavy snapshots, frame sizes and counts", async (t) => {
+  let heavyFrames = 0;
   for (const [name, snap] of [
     ["light", light()],
     ["heavy", heavy()],
   ]) {
     const frames = await framesOf({ v: 1, snapshot: snap });
+    if (name === "heavy") heavyFrames = frames.length;
+    const b45 = frames.reduce((a, f) => a + T.parseFrame(f).payload.length, 0);
     t.diagnostic(
-      `${name}: ${frames.length} frames, longest ${Math.max(...frames.map((f) => f.length))} chars, JSON ${JSON.stringify(snap).length} B`,
+      `${name}: ${frames.length} frames, longest ${Math.max(...frames.map((f) => f.length))} chars, base45 ${b45} chars, JSON ${JSON.stringify(snap).length} B`,
     );
     assert.ok(frames.length <= T.MAX_PARTS);
     for (const [i, f] of frames.entries()) {
-      assert.ok(f.length <= 500, `frame ${f.length}`);
+      // Complete frame = 15-char header + 520 payload chars = 535 max (#293).
+      assert.ok(f.length <= 535, `frame ${f.length}`);
       assert.match(
         f,
         new RegExp(`^BQ1:[A-Z0-9]{4}:${i + 1}/${frames.length}:[0-9A-Z $%*+\\-./:]+$`),
@@ -224,6 +230,38 @@ test("round trip: light and heavy snapshots, frame sizes and counts", async (t) 
     assert.deepEqual(await s.unlock(CODE), { v: 1, snapshot: snap });
     assert.equal(S.transferSchema(today).safeParse({ v: 1, snapshot: snap }).success, true, name);
   }
+  // #293: the heaviest profile must stay within the 28-frame product limit.
+  assert.ok(heavyFrames <= HEAVY_FRAME_LIMIT, `heavy profile: ${heavyFrames} frames`);
+});
+
+test("density (#293): no frame of light or heavy exceeds QR version 12 (65 modules, ECC L)", async () => {
+  const { encode } = await import("uqr");
+  for (const [name, snap] of [
+    ["light", light()],
+    ["heavy", heavy()],
+  ]) {
+    const frames = await framesOf({ v: 1, snapshot: snap });
+    for (const [i, f] of frames.entries()) {
+      // Sender's uqr options (me_.send.tsx): ECC L, boostEcc false, quiet zone excluded.
+      // 536+ chars would jump to version 13 (69 modules) and fail here.
+      const { size } = encode(f, { border: 0, boostEcc: false });
+      assert.ok(size <= 65, `${name} frame ${i + 1} of ${frames.length}: ${size} modules`);
+    }
+  }
+});
+
+test("copy (#293): transfer pages say what the product decided", () => {
+  const send = readFileSync(join(root, "src/routes/me_.send.tsx"), "utf8");
+  const receive = readFileSync(join(root, "src/routes/me_.receive.tsx"), "utf8");
+  assert.ok(!/\d+ QR parts/.test(send), "too-large copy has no 'N QR parts'");
+  assert.ok(
+    send.includes("This is more progress than QR codes can carry."),
+    "too-large copy",
+  );
+  assert.ok(receive.includes("shown on the other phone"), "code hint points at the other phone");
+  assert.ok(!receive.includes("shown under the QR"), "no 'shown under the QR'");
+  assert.ok(receive.includes("The parts repeat in a loop."), "scan hint mentions the loop");
+  assert.ok(receive.includes("missing.length <= 8"), "part numbers only when 8 or fewer missing");
 });
 
 test("AAD n is computed before encryption and matches the frames", async () => {

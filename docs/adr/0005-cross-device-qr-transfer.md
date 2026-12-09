@@ -57,3 +57,13 @@ Issue #229 widened the max-profile fixture in `scripts/transfer.test.mjs` to eve
 The cap is raised to **32** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives 5 frames of headroom (roughly 2,400 base45 chars, about 1.6 KB deflated — on the order of twenty more completed rows or a few dozen more vocab cards) before content growth reaches it again; the round-trip test asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
 
 Unchanged: per-frame density (450–500 payload chars, frames completed at 600), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".
+
+## Addendum 2026-12-08 (#293): frame density raised 480 → 520 payload chars; heaviest profile capped at 28 frames
+
+The decision above still says "Cap n at 16"; the addenda of 2026-11-22 (24) and 2026-12-01 already superseded it. **The cap is 32** (`MAX_PARTS` in `src/lib/transfer.ts`), unchanged here.
+
+Measured on 2026-12-06 (CI run 47664057555, `scripts/transfer.test.mjs`): the absolute max profile — all 103 completable rows plus every catalogue vocab card — is 49,972 JSON bytes, deflates to ~9.4 KB, base45-encodes to **14,165 chars** and needs **30 frames at 480 payload chars** (`PAYLOAD_CHARS`), two frames from the cap of 32.
+
+Per-frame density is raised to **520 payload characters** (`PAYLOAD_CHARS`, #293). A complete frame is then at most 520 + 15 header = **535 characters**, which still encodes to **QR version 12 / ECC L (65 modules)** with the sender's uqr options (`boostEcc: false`); 536 characters would jump to version 13 (69 modules, smaller modules). The density test in `scripts/transfer.test.mjs` asserts no frame of the light or heavy fixture exceeds 65 modules, so a denser frame fails the build. The heaviest profile now needs **28 frames** (14,165 / 520, ceiling) — the product limit of **28 frames** for the heaviest profile is asserted in the same test. `MAX_FRAME_CHARS` stays 600; the receiver sets no per-payload limit, so older app versions still read the denser frames.
+
+Also in #293: the camera asks for ideal 1280x720 up to 1920x1080 and decoding downscales to a 960 px side (`src/lib/qr-scan.ts`); the holding-distance copy ("about 10–20 cm") lives in one constant and becomes final only after a two-phone test. Unchanged: ECC L, `FRAME_MS` 333, the BQ1 framing, the crypto, the schema bounds, the 5-minute session and the 5-attempt limit, and "oversized payloads fail visibly, never truncate".

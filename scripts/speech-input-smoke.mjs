@@ -23,7 +23,8 @@ import { checkedOutputPath, checkedUrl } from "./browser-guard.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const BASE = checkedUrl(process.argv[2] || "http://127.0.0.1:8080").replace(/\/$/, "");
 const SHOTS = join(root, "screenshots");
-const NOTE = "No on-device European Portuguese speech recognition on this device. Typing still works.";
+const NOTE =
+  "Spoken answers need on-device European Portuguese recognition, which this device doesn't have. Typing still works.";
 
 function mockRecognition() {
   window.__sessions = [];
@@ -53,6 +54,9 @@ function mockRecognition() {
       queueMicrotask(() => this.onend?.());
     }
   };
+  // No static available()/install() on this fake: the synchronous prototype
+  // rule decides, so processLocally must live on the prototype.
+  window.SpeechRecognition.prototype.processLocally = false;
   window.__res = (transcript, isFinal) => ({
     isFinal,
     length: 1,

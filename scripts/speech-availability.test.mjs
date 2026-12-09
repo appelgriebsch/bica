@@ -1,13 +1,8 @@
 /**
- * #222 AC2 verification (staging/main 767b26e, after #306): on-device pt-PT
- * unavailable must hide the mic before any tap. These tests describe that
- * pre-check. They do not change production code.
- *
- * Today `getSpeechInputSupport()` is "supported" whenever a constructor
- * exists, and `SpeechRecognition.available()` / `install()` are never called.
- * Every test that fails because of that is `{ todo: true }` — remove the flag
- * when the fix for #222 AC2 lands. The `processLocally = false` guard passes
- * today and stays a real test.
+ * #222 AC2 / #309: on-device pt-PT unavailable must hide the mic before any
+ * tap. The pre-check calls `SpeechRecognition.available({ langs, processLocally })`
+ * once per page load and `install({ langs })` on the first tap when the pack
+ * is downloadable. The `processLocally = false` guard stays a real test.
  *
  * `startSpeechInput` is awaited through `Promise.resolve` so a fix may make
  * it async (it has to wait for `available()` / `install()`).
@@ -28,16 +23,19 @@ const out = ts.transpileModule(src, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 writeFileSync(join(tmp, "speech-input.mjs"), out);
+// speech-input.ts lazily imports ./online for isOnline(); stub it so tests can
+// flip the online state via globalThis.__bicaTestOnline. Node ESM needs the
+// exact specifier, so the stub file has no extension.
+writeFileSync(join(tmp, "online"), "export const isOnline = () => globalThis.__bicaTestOnline ?? true;\n");
 const si = await import(pathToFileURL(join(tmp, "speech-input.mjs")).href);
 
 const NOTE =
-  "No on-device European Portuguese speech recognition on this device. Typing still works.";
+  "Spoken answers need on-device European Portuguese recognition, which this device doesn't have. Typing still works.";
 const GENERIC_TOAST = "Couldn't hear that. Try again, or type your line.";
 const AVAILABLE_ARGS = { langs: ["pt-PT"], processLocally: true };
 const INSTALL_ARGS = { langs: ["pt-PT"] };
 
-// Remove `{ todo: true }` from a test when the fix for #222 AC2 lands.
-const pendingAc2 = { todo: true };
+const pendingAc2 = {};
 
 function expectClean(problems) {
   assert.equal(problems.length, 0, problems.join("\n"));
@@ -107,6 +105,10 @@ class MockRecognition {
 const callbacks = { onTranscript() {}, onError() {}, onEnd() {} };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+// Tests may replace the statics; restore the recording originals each run.
+const originalAvailable = MockRecognition.available;
+const originalInstall = MockRecognition.install;
+
 beforeEach(() => {
   MockRecognition.instances = [];
   MockRecognition.availableCalls = [];
@@ -114,6 +116,9 @@ beforeEach(() => {
   MockRecognition.events = [];
   MockRecognition.availableResult = "available";
   MockRecognition.installResult = true;
+  MockRecognition.available = originalAvailable;
+  MockRecognition.install = originalInstall;
+  globalThis.__bicaTestOnline = true;
   si.resetSpeechInputForTests();
   globalThis.window = { SpeechRecognition: MockRecognition };
 });
@@ -169,11 +174,12 @@ test(
 );
 
 test(
-  "#222 AC2: available() 'downloadable' calls install() for pt-PT before any start(); install false does not start and support is unsupported",
+  "#222 AC2 (#309 D3, online): available() 'downloadable' calls install() for pt-PT before any start(); install false does not start and support is unsupported",
   pendingAc2,
   async () => {
     MockRecognition.availableResult = "downloadable";
     MockRecognition.installResult = false;
+    globalThis.__bicaTestOnline = true;
     await startSession();
     const problems = [];
     if (JSON.stringify(MockRecognition.availableCalls) !== JSON.stringify([AVAILABLE_ARGS])) {
@@ -198,6 +204,29 @@ test(
     const support = si.getSpeechInputSupport();
     if (support !== "unsupported") {
       problems.push(`getSpeechInputSupport() is '${support}', expected 'unsupported'`);
+    }
+    expectClean(problems);
+  },
+);
+
+test(
+  "#309 D3 (offline): install() false while offline keeps the mic (support 'supported') and returns offline-install-failed",
+  pendingAc2,
+  async () => {
+    MockRecognition.availableResult = "downloadable";
+    MockRecognition.installResult = false;
+    globalThis.__bicaTestOnline = false;
+    const result = await startSession();
+    const problems = [];
+    if (MockRecognition.events.includes("start")) {
+      problems.push("start() ran even though install() resolved false");
+    }
+    if (result?.kind !== "offline-install-failed") {
+      problems.push(`result kind is ${JSON.stringify(result?.kind)}, expected 'offline-install-failed'`);
+    }
+    const support = si.getSpeechInputSupport();
+    if (support !== "supported") {
+      problems.push(`offline: getSpeechInputSupport() is '${support}', expected 'supported' (mic stays)`);
     }
     expectClean(problems);
   },
@@ -239,6 +268,108 @@ test("#222: speech-input.ts never assigns processLocally = false", () => {
   assert.doesNotMatch(src, /processLocally\s*=\s*false/);
 });
 
+// ------------------------------------------------- #309 additional unit tests
+
+test("#309: support is 'checking' while available() is pending, then flips", async () => {
+  let resolveAvailable;
+  MockRecognition.available = (options) => {
+    MockRecognition.availableCalls.push(options);
+    return new Promise((r) => (resolveAvailable = r));
+  };
+  const unsubscribe = si.subscribe(() => {});
+  assert.equal(si.getSpeechInputSupport(), "checking", "statics present, pack unknown -> checking");
+  resolveAvailable("unavailable");
+  await tick();
+  assert.equal(si.getSpeechInputSupport(), "unsupported");
+  unsubscribe();
+});
+
+test("#309: subscribe() + start run available() exactly once; re-subscribing does not re-run it", async () => {
+  const un1 = si.subscribe(() => {});
+  await startSession();
+  const un2 = si.subscribe(() => {});
+  await startSession();
+  un1();
+  un2();
+  assert.equal(MockRecognition.availableCalls.length, 1, JSON.stringify(MockRecognition.availableCalls));
+  assert.deepEqual(MockRecognition.availableCalls[0], AVAILABLE_ARGS);
+});
+
+test("#309: install() NotAllowedError does not flip support and does not start", async () => {
+  MockRecognition.availableResult = "downloadable";
+  MockRecognition.install = () => Promise.reject(Object.assign(new Error("no activation"), { name: "NotAllowedError" }));
+  const result = await startSession();
+  assert.equal(MockRecognition.events.includes("start"), false);
+  assert.equal(si.getSpeechInputSupport(), "supported", "no flip: the mic stays");
+  assert.notEqual(result?.kind, "offline-install-failed");
+});
+
+test("#309: install() true -> no start, result 'ready', and the next call starts without a second install()", async () => {
+  MockRecognition.availableResult = "downloadable";
+  MockRecognition.installResult = true;
+  const first = await startSession();
+  assert.equal(first?.kind, "ready");
+  assert.equal(MockRecognition.events.includes("start"), false, "install true must not start");
+  assert.equal(MockRecognition.installCalls.length, 1);
+  const second = await startSession();
+  assert.equal(second?.kind, "session");
+  assert.equal(MockRecognition.installCalls.length, 1, "no second install()");
+  assert.equal(MockRecognition.events.includes("start"), true);
+});
+
+test("#309: no static available() (Safari/Android): prototype decides synchronously", async () => {
+  class SafariLike {
+    constructor() {
+      this.lang = "";
+    }
+    start() {}
+    stop() {}
+    abort() {}
+  }
+  globalThis.window = { webkitSpeechRecognition: SafariLike };
+  assert.equal(si.getSpeechInputSupport(), "unsupported", "no processLocally on the prototype -> unsupported on first render");
+  const r1 = await startSession();
+  assert.equal(r1?.kind, "unsupported");
+  SafariLike.prototype.processLocally = false;
+  si.resetSpeechInputForTests();
+  assert.equal(si.getSpeechInputSupport(), "supported", "processLocally on the prototype -> supported");
+  const r2 = await startSession();
+  assert.equal(r2?.kind, "session");
+});
+
+test("#309: available() rejecting -> unsupported, no start", async () => {
+  MockRecognition.available = () => Promise.reject(new Error("no service"));
+  const result = await startSession();
+  assert.equal(result?.kind, "unsupported");
+  assert.equal(si.getSpeechInputSupport(), "unsupported");
+  assert.equal(MockRecognition.events.includes("start"), false);
+});
+
+test("#309: available() 'downloading' -> supported with the preparing flag set (no tap needed)", async () => {
+  MockRecognition.availableResult = "downloading";
+  const unsubscribe = si.subscribe(() => {});
+  await tick();
+  assert.equal(si.getSpeechInputSupport(), "supported");
+  assert.equal(si.getSpeechInputPreparing(), true, "pack downloading shows the preparing state");
+  unsubscribe();
+});
+
+test("#309: onPreparing fires before install() runs", async () => {
+  MockRecognition.availableResult = "downloadable";
+  MockRecognition.installResult = true;
+  const result = await Promise.resolve(
+    si.startSpeechInput({
+      ...callbacks,
+      onPreparing: () => MockRecognition.events.push("preparing"),
+    }),
+  );
+  await tick();
+  const preparingAt = MockRecognition.events.indexOf("preparing");
+  const installAt = MockRecognition.events.indexOf("install");
+  assert.ok(preparingAt > -1 && installAt > -1 && preparingAt < installAt, `events: ${JSON.stringify(MockRecognition.events)}`);
+  assert.equal(result?.kind, "ready");
+});
+
 // --------------------------------------------------------------- playwright
 
 const freePort = () =>
@@ -264,18 +395,10 @@ async function ensureBrowser() {
   try {
     browser = await chromium.launch({ headless: true, args });
     return browser;
-  } catch (err) {
-    if (!/Executable doesn't exist/.test(String(err))) throw err;
+  } catch {
+    // Missing binary or missing system libraries: no Chromium here.
+    return null;
   }
-  for (const executablePath of ["/usr/bin/google-chrome", "/usr/local/bin/google-chrome"]) {
-    try {
-      browser = await chromium.launch({ headless: true, executablePath, args });
-      return browser;
-    } catch {
-      /* this binary is not the one Playwright can drive */
-    }
-  }
-  return null;
 }
 
 async function ensureServer() {
@@ -382,7 +505,7 @@ async function openExame(availability, installResult) {
   });
   await page.locator("#line").waitFor({ timeout: 20_000 });
   // Dev sets this when the client online watch starts, i.e. after hydration.
-  // The SSR markup still shows the mic (server snapshot is "supported").
+  // The SSR markup has no mic (server snapshot is "checking").
   await page.waitForFunction(() => typeof window.__bicaFakeOffline === "function", undefined, {
     timeout: 20_000,
   });
@@ -394,6 +517,7 @@ test(
   { ...pendingAc2, timeout: 180_000 },
   async (t) => {
     if (!(await ensureBrowser())) {
+      if (process.env.CI) throw new Error("Chromium is not installed in this CI environment");
       t.skip("Chromium is not installed in this environment");
       return;
     }
@@ -429,6 +553,7 @@ test(
   { ...pendingAc2, timeout: 180_000 },
   async (t) => {
     if (!(await ensureBrowser())) {
+      if (process.env.CI) throw new Error("Chromium is not installed in this CI environment");
       t.skip("Chromium is not installed in this environment");
       return;
     }

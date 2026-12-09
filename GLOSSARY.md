@@ -156,7 +156,7 @@ Seen in: `src/components/speak-button.tsx`, `src/lib/tts.ts`, `src/routes/me.tsx
 
 ## Spoken answer
 
-Answering a Conversas Scene by speaking instead of typing (#83, ADR 0020). The microphone button in the `/speak/$id` composer starts pt-PT speech recognition (Web Speech API); what was understood streams into the composer — visible and editable before sending — and typing stays available the whole time. Devices without pt-PT speech recognition say so (toast + disabled mic) and keep the typed composer.
+Answering a Conversas Scene by speaking instead of typing (#83, ADR 0020). The microphone button in the `/speak/$id` composer starts on-device pt-PT speech recognition (Web Speech API, `processLocally = true`); what was understood streams into the composer — visible and editable before sending — and typing stays available the whole time. Devices without on-device pt-PT recognition get a hidden mic plus a one-line note and keep the typed composer.
 
 Seen in: `src/lib/speech-input.ts`, `src/components/mic-button.tsx`, `src/routes/speak/$id.tsx`, `docs/adr/0020-spoken-conversas.md`
 

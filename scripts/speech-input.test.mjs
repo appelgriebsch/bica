@@ -70,6 +70,10 @@ const res = (transcript, isFinal) => ({
   0: { transcript },
 });
 
+// No static available()/install() on this mock: the synchronous prototype
+// rule decides support, so the mock must carry processLocally on its prototype.
+MockRecognition.prototype.processLocally = false;
+
 beforeEach(() => {
   MockRecognition.instances = [];
   si.resetSpeechInputForTests();
@@ -80,24 +84,26 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // ------------------------------------------------------------------ support
 
-test("no SpeechRecognition on the device: unsupported, startSpeechInput returns null", () => {
+test("no SpeechRecognition on the device: unsupported, startSpeechInput refuses", async () => {
   delete globalThis.window;
   assert.equal(si.getSpeechInputSupport(), "unsupported");
-  assert.equal(si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} }), null);
+  const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  assert.equal(r.kind, "unsupported");
 });
 
-test("webkitSpeechRecognition (Safari) is accepted as the constructor", () => {
+test("webkitSpeechRecognition (Safari) is accepted as the constructor", async () => {
   globalThis.window = { webkitSpeechRecognition: MockRecognition };
   assert.equal(si.getSpeechInputSupport(), "supported");
-  const s = si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
-  assert.ok(s);
-  s.stop();
+  const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  assert.equal(r.kind, "session");
+  r.session.stop();
 });
 
 // ------------------------------------------------------------------ session
 
-test("a session pins pt-PT, on-device only, interim results, single-utterance, one alternative, and starts", () => {
-  const s = si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+test("a session pins pt-PT, on-device only, interim results, single-utterance, one alternative, and starts", async () => {
+  const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  assert.equal(r.kind, "session");
   const rec = MockRecognition.instances[0];
   assert.equal(rec.lang, "pt-PT");
   assert.equal(rec.lang, si.RECOGNITION_LANG);
@@ -106,10 +112,10 @@ test("a session pins pt-PT, on-device only, interim results, single-utterance, o
   assert.equal(rec.continuous, false);
   assert.equal(rec.maxAlternatives, 1);
   assert.equal(rec.started, true);
-  s.stop();
+  r.session.stop();
 });
 
-test("#222: a constructor without the processLocally attribute can never run on-device: null + unsupported", () => {
+test("#222: a constructor without the processLocally attribute can never run on-device: unsupported synchronously, start refuses", async () => {
   globalThis.window = {
     SpeechRecognition: class {
       constructor() {
@@ -123,10 +129,9 @@ test("#222: a constructor without the processLocally attribute can never run on-
       abort() {}
     },
   };
-  assert.equal(si.getSpeechInputSupport(), "supported", "a constructor exists, so not yet known unsupported");
-  const s = si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
-  assert.equal(s, null, "no on-device recognition: no session, no audio anywhere");
-  assert.equal(si.getSpeechInputSupport(), "unsupported", "sticky: the mic hides from now on");
+  assert.equal(si.getSpeechInputSupport(), "unsupported", "no processLocally on the prototype: unsupported on first render, no tap");
+  const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  assert.equal(r.kind, "unsupported", "no on-device recognition: no session, no audio anywhere");
 });
 
 test("#222: every start sets processLocally = true in the source, and the rule is commented", () => {
@@ -135,9 +140,9 @@ test("#222: every start sets processLocally = true in the source, and the rule i
   assert.match(src, /on-device/i, "code comment states the on-device rule");
 });
 
-test("interim streams live; finals accumulate and replace the interim", () => {
+test("interim streams live; finals accumulate and replace the interim", async () => {
   const seen = [];
-  const s = si.startSpeechInput({
+  const r = await si.startSpeechInput({
     onTranscript: (f, i) => seen.push([f, i]),
     onError() {},
     onEnd() {},
@@ -155,34 +160,34 @@ test("interim streams live; finals accumulate and replace the interim", () => {
     ["olá ", "tudo"],
     ["olá tudo bem?", ""],
   ]);
-  s.stop();
+  r.session.stop();
 });
 
 test("stop() stops recognition and ends the session exactly once", async () => {
   let ends = 0;
-  const s = si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd: () => ends++ });
+  const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd: () => ends++ });
   const rec = MockRecognition.instances[0];
-  s.stop();
-  s.stop(); // idempotent: a second stop must not end anything twice
+  r.session.stop();
+  r.session.stop(); // idempotent: a second stop must not end anything twice
   assert.equal(rec.stopped, true);
   await tick();
   assert.equal(ends, 1);
 });
 
 test("starting a second session aborts the first", async () => {
-  const s1 = si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
-  si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  const r1 = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
   assert.equal(MockRecognition.instances[0].aborted, true);
   assert.equal(MockRecognition.instances[1].started, true);
-  s1.stop();
+  r1.session.stop();
   await tick();
 });
 
 // ------------------------------------------------------------------- errors
 
-test("language-not-supported: error surfaces and support flips to unsupported (sticky)", () => {
+test("language-not-supported: error surfaces and support flips to unsupported (sticky)", async () => {
   const errors = [];
-  si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
+  await si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
   const rec = MockRecognition.instances[0];
   assert.equal(si.getSpeechInputSupport(), "supported");
   rec.fireError("language-not-supported");
@@ -192,9 +197,9 @@ test("language-not-supported: error surfaces and support flips to unsupported (s
   assert.equal(si.getSpeechInputSupport(), "supported");
 });
 
-test("service-not-allowed is also fatal; not-allowed is not", () => {
+test("service-not-allowed is also fatal; not-allowed is not", async () => {
   const errors = [];
-  si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
+  await si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
   MockRecognition.instances[0].fireError("not-allowed");
   assert.deepEqual(errors, ["not-allowed"]);
   assert.equal(si.getSpeechInputSupport(), "supported");
@@ -202,10 +207,10 @@ test("service-not-allowed is also fatal; not-allowed is not", () => {
   assert.equal(si.getSpeechInputSupport(), "unsupported");
 });
 
-test("no-speech and aborted end the session quietly (no error callback)", () => {
+test("no-speech and aborted end the session quietly (no error callback)", async () => {
   const errors = [];
   let ends = 0;
-  si.startSpeechInput({
+  await si.startSpeechInput({
     onTranscript() {},
     onError: (c) => errors.push(c),
     onEnd: () => ends++,
@@ -218,9 +223,9 @@ test("no-speech and aborted end the session quietly (no error callback)", () => 
   assert.equal(ends, 1);
 });
 
-test("network / audio-capture errors surface without flipping support", () => {
+test("network / audio-capture errors surface without flipping support", async () => {
   const errors = [];
-  si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
+  await si.startSpeechInput({ onTranscript() {}, onError: (c) => errors.push(c), onEnd() {} });
   const rec = MockRecognition.instances[0];
   rec.fireError("network");
   rec.fireError("audio-capture");
@@ -234,10 +239,10 @@ const read = (f) => readFileSync(join(root, f), "utf8");
 
 test("the /speak/$id composer keeps the typed input and adds the mic button beside it", () => {
   const page = read("src/routes/speak/$id.tsx");
-  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE \} from "@\/components\/mic-button";/);
+  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/);
   assert.match(page, /<input[\s\S]{0,200}?id="line"/, "typed input must stay");
   assert.match(page, /<MicButton[\s\S]{0,200}?onChange=\{setDraft\}/, "mic streams into the draft");
-  assert.match(page, /placeholder=\{listening \? "A ouvir…" : "Write in Portuguese…"\}/);
+  assert.match(page, /placeholder=\{phase === "preparing" \? "Preparing speech…" : phase === "ready" \? "Tap the mic to speak" : listening \? "A ouvir…" : "Write in Portuguese…"\}/);
   // the mic is not inside the online-only send button: recognition is a local capability
   const form = page.slice(page.indexOf("<form"));
   assert.ok(form.indexOf("<MicButton") < form.indexOf("<OnlineOnly"), "mic before the OnlineOnly gate");
@@ -256,7 +261,7 @@ test("mic-button.tsx follows the no-on-device-recognition pattern (#222): mic hi
 
 test("#222: the composer shows the one-line reason and the You page states the on-device rule", () => {
   const page = read("src/routes/speak/$id.tsx");
-  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE \} from "@\/components\/mic-button";/);
+  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/);
   assert.match(page, /useSpeechInputSupport/);
   assert.match(page, /NO_SPEECH_NOTE/, "one-line reason next to the composer when the mic is hidden");
   const me = read("src/routes/me.tsx");

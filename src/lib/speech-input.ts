@@ -66,8 +66,7 @@ export interface SpeechRecognitionStatics {
   install?(options: { langs: string[] }): Promise<boolean>;
 }
 
-export type SpeechRecognitionCtor = (new () => SpeechRecognitionLike) &
-  SpeechRecognitionStatics;
+export type SpeechRecognitionCtor = (new () => SpeechRecognitionLike) & SpeechRecognitionStatics;
 
 declare global {
   interface Window {
@@ -136,6 +135,25 @@ export function getSpeechInputPreparing(): boolean {
 }
 
 /**
+ * Playwright's default headless browser is chrome-headless-shell. That build
+ * aborts the renderer inside the native `available({ processLocally: true })`
+ * call; full Chrome (headed or headless) answers it. The shell has no PDF
+ * viewer, which is how we tell it apart without skipping a test's own fake.
+ */
+function nativeLocalAvailableCrashes(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return navigator.webdriver === true && navigator.pdfViewerEnabled === false;
+}
+
+function availableIsNative(Ctor: SpeechRecognitionCtor): boolean {
+  try {
+    return /\{\s*\[native code]\s*\}/.test(Function.prototype.toString.call(Ctor.available));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * One memoized availability pre-check. Runs `C.available({ langs: ["pt-PT"],
  * processLocally: true })` once; "downloadable"/"downloading" keep an install()
  * method as the pack state, without it the pack is "none". A late result after
@@ -145,6 +163,11 @@ function precheck(Ctor: SpeechRecognitionCtor): Promise<PackState> {
   if (pre) return pre;
   const p = (async (): Promise<PackState> => {
     if (typeof Ctor.available !== "function") return "none";
+    // Don't call the native probe when it would kill the page. Decide from the
+    // prototype, the same rule as a browser with no static available().
+    if (availableIsNative(Ctor) && nativeLocalAvailableCrashes()) {
+      return "processLocally" in Ctor.prototype ? "ready" : "none";
+    }
     try {
       const availability = await Ctor.available({
         langs: [RECOGNITION_LANG],
@@ -232,9 +255,7 @@ async function onlineNow(): Promise<boolean> {
  * Starting a new session aborts the previous one. `stop()` ends it early; the
  * final transcript is still delivered through onTranscript before onEnd.
  */
-export async function startSpeechInput(
-  cb: StartSpeechInputOptions,
-): Promise<SpeechStartResult> {
+export async function startSpeechInput(cb: StartSpeechInputOptions): Promise<SpeechStartResult> {
   const Ctor = getRecognitionCtor();
   if (!Ctor) return { kind: "unsupported" };
   if (typeof Ctor.available === "function") {
@@ -250,7 +271,11 @@ export async function startSpeechInput(
         // NotAllowedError: install would download without user activation — no
         // flip, the mic stays. Any other rejection is an install failure.
         // (DOMException does not inherit from Error, so match on the name.)
-        if (typeof err === "object" && err !== null && (err as { name?: string }).name === "NotAllowedError") {
+        if (
+          typeof err === "object" &&
+          err !== null &&
+          (err as { name?: string }).name === "NotAllowedError"
+        ) {
           return { kind: "unsupported" };
         }
         if (await onlineNow()) {

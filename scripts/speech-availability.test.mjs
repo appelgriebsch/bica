@@ -26,7 +26,10 @@ writeFileSync(join(tmp, "speech-input.mjs"), out);
 // speech-input.ts lazily imports ./online for isOnline(); stub it so tests can
 // flip the online state via globalThis.__bicaTestOnline. Node ESM needs the
 // exact specifier, so the stub file has no extension.
-writeFileSync(join(tmp, "online"), "export const isOnline = () => globalThis.__bicaTestOnline ?? true;\n");
+writeFileSync(
+  join(tmp, "online"),
+  "export const isOnline = () => globalThis.__bicaTestOnline ?? true;\n",
+);
 const si = await import(pathToFileURL(join(tmp, "speech-input.mjs")).href);
 
 const NOTE =
@@ -222,11 +225,15 @@ test(
       problems.push("start() ran even though install() resolved false");
     }
     if (result?.kind !== "offline-install-failed") {
-      problems.push(`result kind is ${JSON.stringify(result?.kind)}, expected 'offline-install-failed'`);
+      problems.push(
+        `result kind is ${JSON.stringify(result?.kind)}, expected 'offline-install-failed'`,
+      );
     }
     const support = si.getSpeechInputSupport();
     if (support !== "supported") {
-      problems.push(`offline: getSpeechInputSupport() is '${support}', expected 'supported' (mic stays)`);
+      problems.push(
+        `offline: getSpeechInputSupport() is '${support}', expected 'supported' (mic stays)`,
+      );
     }
     expectClean(problems);
   },
@@ -291,13 +298,18 @@ test("#309: subscribe() + start run available() exactly once; re-subscribing doe
   await startSession();
   un1();
   un2();
-  assert.equal(MockRecognition.availableCalls.length, 1, JSON.stringify(MockRecognition.availableCalls));
+  assert.equal(
+    MockRecognition.availableCalls.length,
+    1,
+    JSON.stringify(MockRecognition.availableCalls),
+  );
   assert.deepEqual(MockRecognition.availableCalls[0], AVAILABLE_ARGS);
 });
 
 test("#309: install() NotAllowedError does not flip support and does not start", async () => {
   MockRecognition.availableResult = "downloadable";
-  MockRecognition.install = () => Promise.reject(Object.assign(new Error("no activation"), { name: "NotAllowedError" }));
+  MockRecognition.install = () =>
+    Promise.reject(Object.assign(new Error("no activation"), { name: "NotAllowedError" }));
   const result = await startSession();
   assert.equal(MockRecognition.events.includes("start"), false);
   assert.equal(si.getSpeechInputSupport(), "supported", "no flip: the mic stays");
@@ -327,12 +339,20 @@ test("#309: no static available() (Safari/Android): prototype decides synchronou
     abort() {}
   }
   globalThis.window = { webkitSpeechRecognition: SafariLike };
-  assert.equal(si.getSpeechInputSupport(), "unsupported", "no processLocally on the prototype -> unsupported on first render");
+  assert.equal(
+    si.getSpeechInputSupport(),
+    "unsupported",
+    "no processLocally on the prototype -> unsupported on first render",
+  );
   const r1 = await startSession();
   assert.equal(r1?.kind, "unsupported");
   SafariLike.prototype.processLocally = false;
   si.resetSpeechInputForTests();
-  assert.equal(si.getSpeechInputSupport(), "supported", "processLocally on the prototype -> supported");
+  assert.equal(
+    si.getSpeechInputSupport(),
+    "supported",
+    "processLocally on the prototype -> supported",
+  );
   const r2 = await startSession();
   assert.equal(r2?.kind, "session");
 });
@@ -366,7 +386,10 @@ test("#309: onPreparing fires before install() runs", async () => {
   await tick();
   const preparingAt = MockRecognition.events.indexOf("preparing");
   const installAt = MockRecognition.events.indexOf("install");
-  assert.ok(preparingAt > -1 && installAt > -1 && preparingAt < installAt, `events: ${JSON.stringify(MockRecognition.events)}`);
+  assert.ok(
+    preparingAt > -1 && installAt > -1 && preparingAt < installAt,
+    `events: ${JSON.stringify(MockRecognition.events)}`,
+  );
   assert.equal(result?.kind, "ready");
 });
 
@@ -565,7 +588,9 @@ test(
       await mic.click();
       await page.getByRole("button", { name: "Stop listening" }).waitFor({ timeout: 5_000 });
       await page.evaluate(() => window.__err("service-not-allowed"));
-      await page.getByText(NOTE).waitFor({ timeout: 5_000 });
+      // The same sentence is also announced in the app live region, so a
+      // page-wide getByText() is not unique. The composer note is the one in main.
+      await page.getByRole("main").getByText(NOTE).waitFor({ timeout: 5_000 });
       const toastCount = await page.getByText(GENERIC_TOAST).count();
       const micCount = await page.getByRole("button", { name: micName }).count();
       const problems = [];

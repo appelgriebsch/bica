@@ -121,9 +121,14 @@ export function MicButton({
         announce("Preparing speech recognition. This can take a moment.");
       },
     });
-    // Drop a result that arrives after unmount, after `disabled` turned true,
-    // or after a newer tap superseded this one.
-    if (myGen !== gen.current) return;
+    // Drop a result that arrives after unmount or after `disabled` turned true.
+    // A newer tap cannot be in flight: start() returns while this lock is held.
+    // Release it here too, so a gen bump that does not clear the lock cannot
+    // leave the mic inert.
+    if (myGen !== gen.current) {
+      pending.current = false;
+      return;
+    }
     pending.current = false;
     if (result.kind === "session") {
       s = result.session;

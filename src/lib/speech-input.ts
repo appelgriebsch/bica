@@ -241,7 +241,9 @@ async function onlineNow(): Promise<boolean> {
     const mod = await import("./online");
     return mod.isOnline();
   } catch {
-    return true; // no online module (unit tests): assume online
+    // Production always resolves ./online. The transpiled unit tests omit that
+    // module, so a missing import means "treat the device as online".
+    return true;
   }
 }
 

@@ -8,9 +8,10 @@
  *   - interim + final transcripts stream into the composer input, so what was
  *     understood is visible (and editable) before Send; stopping keeps the text.
  *   - typed input still works while the mic exists.
- *   - no SpeechRecognition on the device: the mic is aria-disabled (still
- *     focusable), says so on tap (toast), and the typed composer keeps working.
- *   - a language-not-supported error flips the button to aria-disabled.
+ *   - every session sets processLocally = true (#222/D3): on-device recognition only.
+ *   - no SpeechRecognition on the device: the mic is hidden and a one-line reason
+ *     shows under the composer; the typed input keeps working.
+ *   - a language-not-supported error hides the mic and shows the reason.
  *   - 390 px: no horizontal overflow on /speak/$id.
  * Usage: node scripts/speech-input-smoke.mjs [baseUrl]   (default http://127.0.0.1:8080)
  */
@@ -22,7 +23,7 @@ import { checkedOutputPath, checkedUrl } from "./browser-guard.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const BASE = checkedUrl(process.argv[2] || "http://127.0.0.1:8080").replace(/\/$/, "");
 const SHOTS = join(root, "screenshots");
-const NOTE = "No European Portuguese speech recognition on this device. Typing still works.";
+const NOTE = "No on-device European Portuguese speech recognition on this device. Typing still works.";
 
 function mockRecognition() {
   window.__sessions = [];
@@ -32,6 +33,7 @@ function mockRecognition() {
       this.continuous = true;
       this.interimResults = false;
       this.maxAlternatives = 0;
+      this.processLocally = false;
       this.onresult = null;
       this.onerror = null;
       this.onend = null;
@@ -108,11 +110,11 @@ try {
   check(true, "live region announces Listening…");
   const cfg = await page.evaluate(() => {
     const s = window.__sessions[0];
-    return { lang: s.lang, interim: s.interimResults, cont: s.continuous, max: s.maxAlternatives, started: s.started };
+    return { lang: s.lang, local: s.processLocally, interim: s.interimResults, cont: s.continuous, max: s.maxAlternatives, started: s.started };
   });
   check(
-    cfg.lang === "pt-PT" && cfg.interim === true && cfg.cont === false && cfg.max === 1 && cfg.started,
-    `session pins pt-PT + interim + single utterance (${JSON.stringify(cfg)})`,
+    cfg.lang === "pt-PT" && cfg.local === true && cfg.interim === true && cfg.cont === false && cfg.max === 1 && cfg.started,
+    `session pins pt-PT + on-device + interim + single utterance (${JSON.stringify(cfg)})`,
   );
 
   await page.evaluate(() => window.__fire(0, [window.__res("ol", false)]));
@@ -145,20 +147,16 @@ try {
   check(consoleErrors.length === 0, `clean console (${consoleErrors.join(" | ")})`);
   await page.close();
 
-  // -------------------------------------- unsupported device: note + typed input
+  // -------------------------------------- unsupported device: mic hidden + one-line reason
   const nv = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await nv.addInitScript(noRecognition);
   await openScene(nv);
-  const nvMic = nv.getByRole("button", { name: new RegExp(`Speak your line\\. ${NOTE}`) });
-  await nvMic.waitFor({ timeout: 10_000 });
-  check((await nvMic.getAttribute("aria-disabled")) === "true", "no recognition: mic is aria-disabled");
-  check((await nvMic.getAttribute("disabled")) === null, "no recognition: mic stays focusable");
-  await nvMic.dispatchEvent("click");
-  await nv
-    .locator('section[aria-label*="Notifications"]')
-    .getByText(NOTE)
-    .waitFor({ timeout: 5_000 });
-  check(true, "no recognition: tapping says so as a toast");
+  await nv.getByText(NOTE).waitFor({ timeout: 10_000 });
+  check(
+    (await nv.getByRole("button", { name: /Speak your line|Stop listening/ }).count()) === 0,
+    "no on-device recognition: the microphone is hidden",
+  );
+  check(true, "no on-device recognition: one-line reason shown under the composer");
   const nvInput = nv.locator("#line");
   await nvInput.type("ainda escrevo");
   check((await nvInput.inputValue()) === "ainda escrevo", "no recognition: typed Scene keeps working");
@@ -172,7 +170,7 @@ try {
   });
   await nv.close();
 
-  // -------------------------------------- language-not-supported flips to disabled
+  // -------------------------------------- language-not-supported hides the mic
   const lang = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await lang.addInitScript(mockRecognition);
   await openScene(lang);
@@ -180,11 +178,11 @@ try {
   await langMic.click();
   await lang.getByRole("button", { name: "Stop listening" }).waitFor({ timeout: 5_000 });
   await lang.evaluate(() => window.__err(0, "language-not-supported"));
-  await lang.waitForFunction(
-    () => document.querySelector('button[aria-disabled="true"]') !== null,
-    { timeout: 5_000 },
+  await lang.getByText(NOTE).waitFor({ timeout: 5_000 });
+  check(
+    (await lang.getByRole("button", { name: /Speak your line|Stop listening/ }).count()) === 0,
+    "language-not-supported: mic hides, one-line reason shows",
   );
-  check(true, "language-not-supported: mic flips to aria-disabled (says so)");
   await lang.close();
 
   console.log(`checked /speak scene ${href}`);

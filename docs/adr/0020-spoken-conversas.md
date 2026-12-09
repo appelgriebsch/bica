@@ -34,3 +34,7 @@ Issue #83: Conversas is typed; the hardest skill, speaking aloud, is never pract
 - Privacy/cost posture unchanged: no audio or transcript is sent anywhere except the chat turn the learner explicitly sends; the browser's own recognition service is out of Bica's control either way, which the ADR records rather than hides.
 - Offline: typed Scene fully works; the mic still works where the browser recognizes on-device, and Chrome-offline fails with the "needs a connection" toast instead of breaking the composer.
 - Revisit when: Firefox gains SpeechRecognition (or a bundled on-device model becomes viable), learners ask for continuous dictation, or the `language-not-supported` rate on Chrome shows pt-PT is effectively unsupported there (would push toward an explicit per-browser hint like `voiceInstallHint`).
+
+## Addendum 2026-12-08 (#222, decision D3): on-device recognition only (`processLocally`)
+
+The "service-backed on Chrome" note above is superseded. Every `SpeechRecognition` start in `src/lib/speech-input.ts` now sets `processLocally = true`, so recognition must run on the device; if the browser has no `processLocally` attribute, or pt-PT fails fatally on-device (`language-not-supported`, `service-not-allowed`), the microphone is hidden with a one-line reason and typing stays available — no audio is ever sent to a vendor service. The code comment in `speech-input.ts` and the You page state the rule. The `network` error mapping stays as a belt-and-braces toast, but with `processLocally` set, recognition no longer needs a connection.

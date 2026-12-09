@@ -3,8 +3,10 @@ import { useSyncExternalStore } from "react";
 /**
  * Speech input for Conversas (#83): the Web Speech API's SpeechRecognition,
  * strictly European Portuguese — the recognition counterpart of the
- * pt-PT-only voice rule in tts.ts. Recognition runs in the browser; Bica's
- * servers never see the audio, and the recognized text only reaches the chat
+ * pt-PT-only voice rule in tts.ts. Recognition runs on the device only: every
+ * start sets `processLocally = true` (#222, decision D3). If the browser
+ * cannot do on-device pt-PT, the microphone is hidden and typing stays — no
+ * audio is ever sent to a vendor service. The recognized text only reaches the chat
  * when the learner sends it themselves.
  *
  * The DOM lib has no SpeechRecognition types, so the minimal surface we use
@@ -42,6 +44,7 @@ export interface SpeechRecognitionLike {
   continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
+  processLocally: boolean;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
@@ -121,10 +124,18 @@ export interface SpeechInputSession {
 export function startSpeechInput(cb: SpeechInputCallbacks): SpeechInputSession | null {
   const Ctor = getRecognitionCtor();
   if (!Ctor) return null;
+  const probe = new Ctor();
+  // #222 (D3): without the processLocally attribute the browser cannot promise
+  // on-device recognition — refuse the session instead of risking vendor audio.
+  if (!("processLocally" in probe)) {
+    setForcedUnsupported();
+    return null;
+  }
   active?.abort();
-  const rec = new Ctor();
+  const rec = probe;
   active = rec;
   rec.lang = RECOGNITION_LANG;
+  rec.processLocally = true;
   rec.interimResults = true;
   rec.continuous = false;
   rec.maxAlternatives = 1;

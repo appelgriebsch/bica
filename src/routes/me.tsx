@@ -61,7 +61,7 @@ function MePage() {
       <p className="mt-6 text-sm text-subtle">
         {hydrationFailed
           ? HYDRATION_FAILED
-          : "Your progress is saved on this device. It is shared only when you choose Send progress."}
+          : "Your progress is saved on this device. It is shared only when you choose Send progress. Spoken answers are recognised on this device only — no audio is ever uploaded."}
       </p>
 
       <section className="mt-4 grid grid-cols-3 gap-2">

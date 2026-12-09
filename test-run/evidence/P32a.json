@@ -1,0 +1,117 @@
+[
+  {
+    "path": "/ciple",
+    "status": 200,
+    "bytes": 13809,
+    "serverTiming": null
+  },
+  {
+    "path": "/ciple/listening",
+    "status": 200,
+    "bytes": 12860,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-tempo-a2",
+    "status": 200,
+    "bytes": 15925,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-noticias-a2",
+    "status": 200,
+    "bytes": 15911,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-aviso-a2",
+    "status": 200,
+    "bytes": 15899,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-tempo-b1",
+    "status": 200,
+    "bytes": 15907,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-noticias-b1",
+    "status": 200,
+    "bytes": 15912,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/radio-cultura-b1",
+    "status": 200,
+    "bytes": 15901,
+    "serverTiming": null
+  },
+  {
+    "path": "/speak/escrita-mensagem",
+    "status": 200,
+    "bytes": 19092,
+    "serverTiming": null
+  },
+  {
+    "path": "/speak/escrita-email",
+    "status": 200,
+    "bytes": 19035,
+    "serverTiming": null
+  },
+  {
+    "path": "/speak/exame-identificacao",
+    "status": 200,
+    "bytes": 19159,
+    "serverTiming": null
+  },
+  {
+    "path": "/speak/exame-simulacao",
+    "status": 200,
+    "bytes": 18993,
+    "serverTiming": null
+  },
+  {
+    "path": "/speak/exame-atualidade",
+    "status": 200,
+    "bytes": 19104,
+    "serverTiming": null
+  },
+  {
+    "path": "/read/read-tarefa-postal",
+    "status": 200,
+    "bytes": 19160,
+    "serverTiming": null
+  },
+  {
+    "path": "/read/read-tarefa-mensagem",
+    "status": 200,
+    "bytes": 20079,
+    "serverTiming": null
+  },
+  {
+    "path": "/review",
+    "status": 200,
+    "bytes": 11331,
+    "serverTiming": null
+  },
+  {
+    "path": "/grammar/gram-b2-se-tivesse",
+    "status": 200,
+    "bytes": 18324,
+    "serverTiming": null
+  },
+  {
+    "path": "/grammar/gram-b2-condicional-composto",
+    "status": 200,
+    "bytes": 18384,
+    "serverTiming": null
+  },
+  {
+    "path": "/listen/does-not-exist",
+    "status": 200,
+    "bytes": 8129,
+    "serverTiming": null,
+    "hasBulletin": true
+  }
+]

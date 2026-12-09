@@ -1,0 +1,9 @@
+{
+  "adds": [
+    "new",
+    "duplicate"
+  ],
+  "conflict": "conflict",
+  "unchanged": true,
+  "dupByte": true
+}

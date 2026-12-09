@@ -1,0 +1,26 @@
+[
+  {
+    "name": "small",
+    "side": 960,
+    "match": true,
+    "decodedLength": 304,
+    "expectedLength": 304,
+    "png": "screenshots/q06-small.png"
+  },
+  {
+    "name": "typical",
+    "side": 960,
+    "match": true,
+    "decodedLength": 419,
+    "expectedLength": 419,
+    "png": "screenshots/q06-typical.png"
+  },
+  {
+    "name": "heavy",
+    "side": 960,
+    "match": true,
+    "decodedLength": 535,
+    "expectedLength": 535,
+    "png": "screenshots/q06-heavy.png"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "label": true,
+    "value": true,
+    "button": true,
+    "idle": true,
+    "noSplit": true,
+    "still": true,
+    "ov375": true,
+    "ov1280": true,
+    "errors": true
+  },
+  "before": {
+    "label": "Timer · 75 min",
+    "value": "75:00",
+    "live": "Optional. It never cuts you off.",
+    "button": "Start timer",
+    "pressed": null,
+    "h1": "CIPLE A2 practice",
+    "h1Style": "clip"
+  },
+  "after": {
+    "label": "Timer · 75 min",
+    "value": "75:00",
+    "live": "Optional. It never cuts you off.",
+    "button": "Start timer",
+    "pressed": null,
+    "h1": "CIPLE A2 practice",
+    "h1Style": "clip"
+  },
+  "errors": []
+}

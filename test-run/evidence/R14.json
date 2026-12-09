@@ -1,0 +1,26 @@
+[
+  {
+    "path": "/scenes/phone.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 283280
+  },
+  {
+    "path": "/scenes/street.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 283360
+  },
+  {
+    "path": "/scenes/padaria.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 258116
+  },
+  {
+    "path": "/scenes/terrace.jpg",
+    "status": 200,
+    "type": "image/jpeg",
+    "bytes": 269098
+  }
+]

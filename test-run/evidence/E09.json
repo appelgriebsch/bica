@@ -1,0 +1,57 @@
+{
+  "a2": {
+    "bridge": true,
+    "draft1": "Rascunho isolado um dois",
+    "modelVisible": true,
+    "ticked": true,
+    "n": 4,
+    "draft2": "",
+    "show": 1,
+    "hide": 0,
+    "ticks2": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "counter": "0 / 40–60 palavras",
+    "carriedModel": false,
+    "prev": 0,
+    "backHref": "/practice",
+    "afterBack": "https://bica-staging.appelgriebsch.workers.dev/practice",
+    "stillDraft": false,
+    "ov": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false
+    },
+    "errors": []
+  },
+  "b1": {
+    "bridge": true,
+    "draft1": "Rascunho isolado um dois",
+    "modelVisible": true,
+    "ticked": true,
+    "n": 3,
+    "draft2": "",
+    "show": 1,
+    "hide": 0,
+    "ticks2": [
+      false,
+      false,
+      false
+    ],
+    "counter": "0 palavras",
+    "carriedModel": false,
+    "prev": 0,
+    "backHref": "/practice",
+    "afterBack": "https://bica-staging.appelgriebsch.workers.dev/practice",
+    "stillDraft": false,
+    "ov": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "overflow": false
+    },
+    "errors": []
+  }
+}

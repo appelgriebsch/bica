@@ -1,0 +1,8 @@
+PASS M01 All radio transcripts, glued words
+PASS M03 DEPLE, atestado, pluperfect pages
+PASS M04 DEPLE and drill navigation
+PASS M05 A1 regular present drill
+PASS M06 A1 grammar count and next drill
+PASS M07 A2 60-80 claim is gone
+PASS M08 Word counter and kept ranges
+pr pass=7 fail=0

@@ -1,0 +1,94 @@
+KPI GET /api/health n=20 p95=32.3 rps=43.9 err=0 bytes=127 colo=IAD
+KPI GET /api/ping n=20 p95=66.61 rps=39.26 err=0 bytes=0 colo=IAD
+KPI POST /api/health n=20 p95=37.02 rps=52.16 err=0 bytes=0 colo=IAD
+KPI GET /api/csp-report n=20 p95=32.1 rps=59.16 err=0 bytes=0 colo=IAD
+KPI POST /api/csp-report n=20 p95=15.3 rps=78.98 err=0 bytes=0 colo=IAD
+KPI POST /_serverFn/a6c1db121df31c780863651ffdf226f842441dec27cf2216ec61f708eb327331 n=20 p95=22.89 rps=66.18 err=0 bytes=146 colo=IAD
+KPI POST /_serverFn/47bfa4d47f930add1773dbb7b4fd0f204baf8c45697d0c1c02954f772426ea64 n=20 p95=19.36 rps=63.79 err=0 bytes=146 colo=IAD
+KPI GET / n=20 p95=32.1 rps=39.39 err=0 bytes=27200 colo=IAD
+KPI GET /grammar/gram-a1-enclise n=20 p95=33.2 rps=46.31 err=0 bytes=21467 colo=IAD
+KPI GET /read/read-aviso-horario n=20 p95=28.44 rps=50.29 err=0 bytes=19218 colo=IAD
+KPI GET /sw.js n=20 p95=22.58 rps=57.45 err=0 bytes=9333 colo=IAD
+KPI GET /manifest.webmanifest n=20 p95=24.02 rps=60.08 err=0 bytes=684 colo=IAD
+KPI GET /og.jpg n=20 p95=24.35 rps=53.71 err=0 bytes=92853 colo=IAD
+KPI GET /scenes/phone.jpg n=20 p95=24.7 rps=51.28 err=0 bytes=283280 colo=IAD
+KPI GET /scenes/street.jpg n=20 p95=25.87 rps=50.16 err=0 bytes=283360 colo=IAD
+KPI GET /scenes/padaria.jpg n=20 p95=32.62 rps=49.31 err=0 bytes=258116 colo=IAD
+KPI GET /scenes/terrace.jpg n=20 p95=28.72 rps=45.78 err=0 bytes=269098 colo=IAD
+KPI GET /lesson/a2-ctt-banco n=20 p95=25.63 rps=45.18 err=0 bytes=13593 colo=IAD
+KPI GET /lesson/a2-telefone n=20 p95=31.43 rps=44.34 err=0 bytes=17031 colo=IAD
+KPI GET /lesson/a2-saude n=20 p95=25.1 rps=51.15 err=0 bytes=13549 colo=IAD
+KPI GET /lesson/a2-casa n=20 p95=34.7 rps=45.46 err=0 bytes=13622 colo=IAD
+KPI GET /lesson/a2-tempos-livres n=20 p95=26.8 rps=50.32 err=0 bytes=13516 colo=IAD
+KPI GET /lesson/a1-roupa n=20 p95=30.74 rps=47.17 err=0 bytes=13425 colo=IAD
+KPI GET /lesson/b1-trabalho-serio n=20 p95=33.29 rps=40.78 err=0 bytes=13582 colo=IAD
+KPI GET /grammar/gram-a2-comparativos n=20 p95=27.07 rps=48.85 err=0 bytes=21994 colo=IAD
+KPI GET /grammar/gram-b1-perfeito-composto n=20 p95=29.05 rps=48.57 err=0 bytes=22038 colo=IAD
+KPI GET /grammar/gram-b1-passiva n=20 p95=41.6 rps=45.43 err=0 bytes=22226 colo=IAD
+KPI GET /verbs/verb-a2-preterito n=20 p95=32.82 rps=45.86 err=0 bytes=28115 colo=IAD
+KPI GET /scene/scene-mercado n=20 p95=44.26 rps=43.81 err=0 bytes=35417 colo=IAD
+KPI GET /scene/service-marcar-consulta n=20 p95=38.7 rps=45.95 err=0 bytes=35811 colo=IAD
+KPI GET /speak/mercado n=20 p95=29.83 rps=50.31 err=0 bytes=18960 colo=IAD
+KPI GET /speak/entrevista n=20 p95=25.84 rps=51.39 err=0 bytes=19173 colo=IAD
+KPI GET /speak/reclamacao n=20 p95=30.02 rps=48.1 err=0 bytes=19136 colo=IAD
+KPI GET /speak/reuniao n=20 p95=29.45 rps=46.73 err=0 bytes=19068 colo=IAD
+KPI GET /speak/marcar-consulta n=20 p95=35.93 rps=50.33 err=0 bytes=19102 colo=IAD
+KPI GET /read/read-tarefa-mensagem n=20 p95=26.98 rps=49.81 err=0 bytes=20079 colo=IAD
+KPI GET /scenes/market.jpg n=20 p95=40.08 rps=38.37 err=0 bytes=275266 colo=IAD
+KPI GET /scenes/office.jpg n=20 p95=51.32 rps=43.54 err=0 bytes=215905 colo=IAD
+KPI GET /scenes/farmacia.jpg n=20 p95=34.12 rps=45.76 err=0 bytes=254763 colo=IAD
+KPI GET /ciple n=20 p95=32.77 rps=43.95 err=0 bytes=13809 colo=IAD
+KPI GET /ciple/listening n=20 p95=35.56 rps=44.34 err=0 bytes=12860 colo=IAD
+KPI GET /listen/radio-tempo-a2 n=20 p95=19.54 rps=59.27 err=0 bytes=15925 colo=IAD
+KPI GET /listen/radio-noticias-a2 n=20 p95=26.44 rps=47.51 err=0 bytes=15911 colo=IAD
+KPI GET /listen/radio-aviso-a2 n=20 p95=27.29 rps=50.88 err=0 bytes=15899 colo=IAD
+KPI GET /listen/radio-tempo-b1 n=20 p95=22.6 rps=56.15 err=0 bytes=15907 colo=IAD
+KPI GET /listen/radio-noticias-b1 n=20 p95=35.9 rps=48.84 err=0 bytes=15912 colo=IAD
+KPI GET /listen/radio-cultura-b1 n=20 p95=27.92 rps=53.53 err=0 bytes=15901 colo=IAD
+KPI GET /speak/escrita-mensagem n=20 p95=35.76 rps=28.34 err=0 bytes=19092 colo=IAD
+KPI GET /speak/escrita-email n=20 p95=25.86 rps=52.05 err=0 bytes=19035 colo=IAD
+KPI GET /speak/exame-identificacao n=20 p95=47.62 rps=41.73 err=0 bytes=19159 colo=IAD
+KPI GET /speak/exame-simulacao n=20 p95=34.01 rps=45.34 err=0 bytes=18993 colo=IAD
+KPI GET /speak/exame-atualidade n=20 p95=28.76 rps=46.74 err=0 bytes=19104 colo=IAD
+KPI GET /read/read-tarefa-postal n=20 p95=25.86 rps=46.39 err=0 bytes=19160 colo=IAD
+KPI GET /review n=20 p95=30.59 rps=40.19 err=0 bytes=11331 colo=IAD
+KPI GET /grammar/gram-b2-se-tivesse n=20 p95=25.9 rps=48.76 err=0 bytes=18324 colo=IAD
+KPI GET /grammar/gram-b2-condicional-composto n=20 p95=23.63 rps=55.71 err=0 bytes=18384 colo=IAD
+KPI GET /ciple/b1 n=20 p95=198.63 rps=17.96 err=0 bytes=13812 colo=IAD
+KPI GET /ciple/b1-listening n=20 p95=101.5 rps=20.76 err=0 bytes=12830 colo=IAD
+KPI GET /listen/radio-condominio-b1 n=20 p95=133.96 rps=25.03 err=0 bytes=15942 colo=IAD
+KPI GET /listen/radio-greve-b1 n=20 p95=31.11 rps=27.29 err=0 bytes=15921 colo=IAD
+KPI GET /listen/radio-saude-b1 n=20 p95=37.86 rps=46.12 err=0 bytes=15947 colo=IAD
+KPI GET /listen/radio-economia-b2 n=20 p95=24.82 rps=48.12 err=0 bytes=15951 colo=IAD
+KPI GET /listen/radio-incendios-b2 n=20 p95=22.87 rps=50.94 err=0 bytes=15943 colo=IAD
+KPI GET /listen/radio-justica-b2 n=20 p95=31.21 rps=46.69 err=0 bytes=15940 colo=IAD
+KPI GET /scene/service-empadronamento n=20 p95=45.31 rps=35.63 err=0 bytes=36011 colo=IAD
+KPI GET /scene/service-imt n=20 p95=53.26 rps=30.9 err=0 bytes=35700 colo=IAD
+KPI GET /scene/service-irs n=20 p95=31.48 rps=44.24 err=0 bytes=35516 colo=IAD
+KPI GET /scene/service-seguranca-social n=20 p95=32.61 rps=41.19 err=0 bytes=35527 colo=IAD
+KPI GET /speak/empadronamento n=20 p95=32.05 rps=44.12 err=0 bytes=19075 colo=IAD
+KPI GET /speak/imt-carta n=20 p95=25.74 rps=47.76 err=0 bytes=19090 colo=IAD
+KPI GET /speak/irs-declaracao n=20 p95=23.94 rps=52.55 err=0 bytes=18971 colo=IAD
+KPI GET /speak/seguranca-social n=20 p95=25.36 rps=51.44 err=0 bytes=19011 colo=IAD
+KPI GET /speak/exame-b1-identificacao n=20 p95=37.26 rps=45.32 err=0 bytes=19115 colo=IAD
+KPI GET /speak/exame-b1-simulacao n=20 p95=24.33 rps=50.53 err=0 bytes=19420 colo=IAD
+KPI GET /speak/exame-b1-atualidade n=20 p95=51.78 rps=36.84 err=0 bytes=19545 colo=IAD
+KPI GET /lesson/a2-empadronamento n=20 p95=30.51 rps=46.75 err=0 bytes=13758 colo=IAD
+KPI GET /lesson/a2-imt n=20 p95=49.18 rps=46.82 err=0 bytes=13678 colo=IAD
+KPI GET /lesson/a2-irs n=20 p95=21.7 rps=57.95 err=0 bytes=13596 colo=IAD
+KPI GET /lesson/a2-seguranca-social n=20 p95=23.54 rps=51.29 err=0 bytes=13642 colo=IAD
+KPI GET /read/read-aviso-reuniao-b1 n=20 p95=23.35 rps=56.01 err=0 bytes=16137 colo=IAD
+KPI GET /read/read-tarefa-b1-carta-amigo n=20 p95=23.2 rps=48.86 err=0 bytes=18994 colo=IAD
+KPI GET /me n=20 p95=58.51 rps=22.78 err=0 bytes=166797 colo=IAD
+KPI GET /practice n=20 p95=66.3 rps=25.37 err=0 bytes=126850 colo=IAD
+KPI GET /grammar/gram-a1-presente-regular n=20 p95=41.2 rps=45.82 err=0 bytes=18594 colo=IAD
+KPI GET /read/read-tarefa-b1-email-formal n=20 p95=24.03 rps=48.49 err=0 bytes=19664 colo=IAD
+KPI GET /read/read-tarefa-b1-postal n=20 p95=23.4 rps=53.48 err=0 bytes=19880 colo=IAD
+RESAMPLE GET /speak/exame-identificacao +20 n=40 p95=47.62 rps=45.92
+RESAMPLE GET /ciple/b1 +20 n=40 p95=79.37 rps=27.21
+RESAMPLE GET /ciple/b1-listening +20 n=40 p95=59.21 rps=29.1
+RESAMPLE GET /listen/radio-condominio-b1 +20 n=40 p95=71.3 rps=33.2
+RESAMPLE GET /listen/radio-greve-b1 +20 n=40 p95=33.54 rps=33.49
+RESAMPLE GET /speak/exame-b1-atualidade +20 n=40 p95=42.45 rps=41.13
+KPI rows 86; confirmed 0; cross-runner 4; health shas {"767b26e2df309b34dc82a22a2c67153b6d2ad73a":20}
+EXIT:0

@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "title": true,
+    "opener": true,
+    "sheet": true,
+    "lineHome": true,
+    "lineAlone": true,
+    "breaks": true,
+    "preLine": true,
+    "goalInfo": true,
+    "goalBack": true,
+    "practice": true,
+    "noRemoto": true,
+    "noRemoteWork": true,
+    "ov375": true,
+    "ov1280": true,
+    "errors": true
+  },
+  "lines": [
+    "A DEPLE B1 oral exam, part 3 (atualidade): read this information before you speak. Informação — Teletrabalho.",
+    "Em Portugal, muitos trabalhadores trabalham a partir de casa alguns dias por semana. Uns dizem que se trabalha melhor e que se poupa tempo.",
+    "Outros dizem que as pessoas se sentem mais sozinhas e que é difícil separar o trabalho da vida pessoal.",
+    "Dê a sua opinião e explique porquê. Prática, não é o exame oficial. Falam de você."
+  ],
+  "whiteSpace": "pre-line",
+  "ov375": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflow": false
+  },
+  "ov1280": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflow": false
+  },
+  "errors": []
+}

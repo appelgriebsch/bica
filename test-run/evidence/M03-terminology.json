@@ -1,0 +1,150 @@
+{
+  "found": {
+    "/ciple/b1": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/ciple/b1-listening": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/grammar/gram-a2-mais-que-perfeito": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/lesson/a2-empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/scene/service-empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/speak/empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/read/read-tarefa-b1-email-formal": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/read/read-tarefa-b1-carta-amigo": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    }
+  },
+  "banned": {
+    "/ciple/b1": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/ciple/b1-listening": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/grammar/gram-a2-mais-que-perfeito": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/lesson/a2-empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/scene/service-empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/speak/empadronamento": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/speak/exame-b1-identificacao": {
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/speak/exame-b1-simulacao": {
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/speak/exame-b1-atualidade": {
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/practice": {
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    },
+    "/read/read-tarefa-b1-email-formal": {
+      "status": 200,
+      "missing": [],
+      "dipleB1": false,
+      "plusQue": false,
+      "empadronamento": false,
+      "issueRef": false
+    }
+  }
+}

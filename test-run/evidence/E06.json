@@ -1,0 +1,384 @@
+{
+  "checks": {
+    "a2Opens": true,
+    "b1Opens": true,
+    "a2Scores": true,
+    "b1Scores": true,
+    "a2Bridge": true,
+    "b1Bridge": true,
+    "a2Copy": true,
+    "a2Button": true,
+    "a2NoLiteral": true,
+    "a2Strip": true,
+    "a2Write": true,
+    "a2Result": true,
+    "b1Copy": true,
+    "b1Button": true,
+    "b1NoLiteral": true,
+    "b1Held": true,
+    "midNotFull": true,
+    "beforeBridge": true,
+    "task1": true,
+    "task3": true,
+    "b1Result": true,
+    "ov": true,
+    "errors": true
+  },
+  "a2OpenProblems": [],
+  "b1OpenProblems": [],
+  "a2Walk": {
+    "opens": [
+      {
+        "piece": "O talho",
+        "quiz": "Quiz · 1 / 3",
+        "prompt": "Where is the fish?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 0
+      },
+      {
+        "piece": "Novo horário",
+        "quiz": "Quiz · 1 / 4",
+        "prompt": "On Saturday the bakery closes at…",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 1
+      },
+      {
+        "piece": "Mensagem",
+        "quiz": "Quiz · 1 / 3",
+        "prompt": "What time does she propose?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 2
+      },
+      {
+        "piece": "Postal",
+        "quiz": "Quiz · 1 / 3",
+        "prompt": "Where is Ana?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 3
+      }
+    ],
+    "scored": [
+      {
+        "piece": "O talho",
+        "prompt": "Where is the fish?",
+        "answer": "At the stall next door",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "O talho",
+        "prompt": "They only take cash.",
+        "answer": "False",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "O talho",
+        "prompt": "“Tanto faz” means…",
+        "answer": "Either is fine",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Novo horário",
+        "prompt": "On Saturday the bakery closes at…",
+        "answer": "13:00",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Novo horário",
+        "prompt": "The bakery is open on Sundays.",
+        "answer": "False",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Novo horário",
+        "prompt": "“Encerrado” on the door means…",
+        "answer": "Closed (PT form)",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Novo horário",
+        "prompt": "Type the word for 'public holiday' (singular).",
+        "answer": "feriado",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem",
+        "prompt": "What time does she propose?",
+        "answer": "20:00",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem",
+        "prompt": "“Combinado” is how you…",
+        "answer": "Close a plan",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem",
+        "prompt": "Type the two-word phrase that means 'how about'.",
+        "answer": "que tal",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Postal",
+        "prompt": "Where is Ana?",
+        "answer": "Porto",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Postal",
+        "prompt": "“Giro” here means…",
+        "answer": "Lovely",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Postal",
+        "prompt": "She is eating francesinha today.",
+        "answer": "True",
+        "feedback": "That's it."
+      }
+    ],
+    "beforeSee": [
+      {
+        "label": "Timer · 75 min",
+        "value": "75:00",
+        "live": "Optional. It never cuts you off.",
+        "button": "Start timer"
+      },
+      {
+        "label": "Timer · 75 min",
+        "value": "75:00",
+        "live": "Optional. It never cuts you off.",
+        "button": "Start timer"
+      },
+      {
+        "label": "Timer · 75 min",
+        "value": "75:00",
+        "live": "Optional. It never cuts you off.",
+        "button": "Start timer"
+      },
+      {
+        "label": "Timer · 75 min",
+        "value": "75:00",
+        "live": "Optional. It never cuts you off.",
+        "button": "Start timer"
+      }
+    ],
+    "bridge": true,
+    "stuck": null
+  },
+  "b1Walk": {
+    "opens": [
+      {
+        "piece": "Reunião de moradores",
+        "quiz": "Quiz · 1 / 4",
+        "prompt": "When is the meeting?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 0
+      },
+      {
+        "piece": "Mensagem do senhorio",
+        "quiz": "Quiz · 1 / 3",
+        "prompt": "What is the new rent from March?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 1
+      },
+      {
+        "piece": "A ponte",
+        "quiz": "Quiz · 1 / 4",
+        "prompt": "Lorry traffic on the bridge was…",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 2
+      },
+      {
+        "piece": "A bula na caixa",
+        "quiz": "Quiz · 1 / 4",
+        "prompt": "Maximum in 24 hours?",
+        "feedback": "",
+        "typed": null,
+        "highlighted": [],
+        "pressed": [],
+        "bridge": false,
+        "pieceIndex": 3
+      }
+    ],
+    "scored": [
+      {
+        "piece": "Reunião de moradores",
+        "prompt": "When is the meeting?",
+        "answer": "January 15 at 20:30",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Reunião de moradores",
+        "prompt": "Residents who cannot attend can vote in writing by January 12.",
+        "answer": "True",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Reunião de moradores",
+        "prompt": "What is on the agenda?",
+        "answer": "The roof works and the cleaning contract",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Reunião de moradores",
+        "prompt": "Rewrite starting with 'Quem não puder…' — say you can't come to the meeting.",
+        "answer": "Quem não puder aparecer pode enviar o voto por escrito",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem do senhorio",
+        "prompt": "What is the new rent from March?",
+        "answer": "850 euros",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem do senhorio",
+        "prompt": "The landlord asks Ana to reply by the end of the month.",
+        "answer": "True",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "Mensagem do senhorio",
+        "prompt": "Rewrite starting with 'Se tiver alguma dúvida…' — invite him to talk by phone.",
+        "answer": "Se tiver alguma dúvida, podemos falar por telefone",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A ponte",
+        "prompt": "Lorry traffic on the bridge was…",
+        "answer": "Stopped during the morning",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A ponte",
+        "prompt": "In this article, “Câmara” means…",
+        "answer": "City hall",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A ponte",
+        "prompt": "Cascais-line trains ran on time.",
+        "answer": "False",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A ponte",
+        "prompt": "Type the two-word phrase meaning 'on a whim'.",
+        "answer": "à toa",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A bula na caixa",
+        "prompt": "Maximum in 24 hours?",
+        "answer": "6 tablets",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A bula na caixa",
+        "prompt": "When must you NOT take it?",
+        "answer": "If you are allergic to paracetamol",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A bula na caixa",
+        "prompt": "The leaflet says to throw leftover medicine down the drain.",
+        "answer": "False",
+        "feedback": "That's it."
+      },
+      {
+        "piece": "A bula na caixa",
+        "prompt": "Type the dosage heading (a posologia).",
+        "answer": "posologia",
+        "feedback": "That's it."
+      }
+    ],
+    "beforeSee": [
+      {
+        "label": "Reading · 30 min",
+        "value": "28:00",
+        "live": "Timer started.",
+        "button": "Pause timer"
+      },
+      {
+        "label": "Reading · 30 min",
+        "value": "27:59",
+        "live": "Timer started.",
+        "button": "Pause timer"
+      },
+      {
+        "label": "Reading · 30 min",
+        "value": "27:59",
+        "live": "Timer started.",
+        "button": "Pause timer"
+      },
+      {
+        "label": "Reading · 30 min",
+        "value": "27:58",
+        "live": "Timer started.",
+        "button": "Pause timer"
+      }
+    ],
+    "bridge": true,
+    "stuck": null
+  },
+  "mid": {
+    "label": "Reading · 30 min",
+    "value": "28:00",
+    "live": "Timer started.",
+    "button": "Pause timer"
+  },
+  "lastBefore": {
+    "label": "Reading · 30 min",
+    "value": "27:58",
+    "live": "Timer started.",
+    "button": "Pause timer"
+  },
+  "a2Timer": {
+    "label": "Timer · 75 min",
+    "value": "75:00",
+    "live": "Optional. It never cuts you off.",
+    "button": "Start timer"
+  },
+  "b1Timer": {
+    "label": "Writing · 60 min",
+    "value": "60:00",
+    "live": "Timer started.",
+    "button": "Pause timer"
+  },
+  "counter1": "0 palavras",
+  "a2ScoreLine": "Reading: 13/13 · Writing self-check: 0/0",
+  "b1ScoreLine": "Reading: 15/15 · Writing self-check: 0/0",
+  "errors": {
+    "a2": [],
+    "b1": []
+  }
+}

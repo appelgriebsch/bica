@@ -1,0 +1,65 @@
+[
+  {
+    "id": "E01",
+    "title": "B1 oral part 2 is a workplace scene",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Unlocked or not, /speak/exame-b1-simulacao shows Exame oral B1 — simulação, partner Your supervisor (o chefe), opener Bom dia. Queria falar comigo? Diga lá., setting text about a professional situation and days off, goals queria pedir uns dias de férias and quem me pode substituir, image /scenes/office.jpg, register você, and Prática, não é o exame oficial. It does not show Em que posso ajudar or junta de freguesia. Part 1 /speak/exame-b1-identificacao still shows Diga-me quem é. No horizontal overflow at 375 or 1280. No page errors.",
+    "actual": "{\"title\":true,\"partner\":true,\"opener\":true,\"professional\":true,\"daysOff\":true,\"goalCover\":true,\"polite\":true,\"voce\":true,\"practice\":true,\"office\":true,\"officeReq\":true,\"noClerk\":true,\"noJunta\":true,\"preLine\":true,\"part1\":true,\"ov375\":true,\"ov1280\":true,\"errors\":true}",
+    "evidence": "screenshots/e01-oral-part2-375.png screenshots/e01-oral-part2-1280.png"
+  },
+  {
+    "id": "E02",
+    "title": "B1 oral part 3 covers teletrabalho",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": " /speak/exame-b1-atualidade shows Exame oral B1 — atualidade, opener Já leu a informação? Diga-me, o que acha do teletrabalho?, and a setting whose text contains Informação — Teletrabalho plus the two opinion lines about working from home, with a line break (white-space pre-line). Goals include segundo a informação and e o senhor / a senhora, o que acha?. The page does not contain trabalho remoto or remote work. No horizontal overflow at 375 or 1280. No page errors.",
+    "actual": "{\"title\":true,\"opener\":true,\"sheet\":true,\"lineHome\":true,\"lineAlone\":true,\"breaks\":true,\"preLine\":true,\"goalInfo\":true,\"goalBack\":true,\"practice\":true,\"noRemoto\":true,\"noRemoteWork\":true,\"ov375\":true,\"ov1280\":true,\"errors\":true}",
+    "evidence": "screenshots/e02-teletrabalho-375.png screenshots/e02-teletrabalho-1280.png"
+  },
+  {
+    "id": "E03",
+    "title": "B1 timer is optional and split 30 + 60",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "With B1 lessons complete, /ciple/b1 shows a separate strip labelled Reading · 30 min, role=timer 30:00, button Start timer, and status Optional. It never cuts you off. The button has no aria-pressed. Without starting the timer, choosing January 15 at 20:30 shows That's it. and the strip stays 30:00 with Start timer. No horizontal overflow at 375 or 1280. The h1 text-overflow is not ellipsis. No page errors.",
+    "actual": "{\"label\":true,\"value\":true,\"button\":true,\"idle\":true,\"noPressed\":true,\"still\":true,\"answered\":true,\"h1\":true,\"ov375\":true,\"ov1280\":true,\"errors\":true}",
+    "evidence": "screenshots/e03-b1-timer-off-375.png screenshots/e03-b1-timer-off-1280.png"
+  },
+  {
+    "id": "E04",
+    "title": "B1 timer shows Restart timer at 0:00",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "On the B1 set, Start timer then a Playwright clock fast-forward of 25:01 shows status 5 minutes left; a further 4:00 shows 1 minute left; a further 1:05 shows role=timer 00:00, button Restart timer, and status Time is up. Keep going or finish. The reading text is still on screen. Clicking Restart timer returns 30:00, Pause timer, and Timer started. Pause then shows Resume timer and Paused., and a further fast-forward leaves the timer at 30:00. Resume shows Pause timer and Timer resumed.",
+    "actual": "{\"five\":true,\"one\":true,\"zero\":true,\"stillReading\":true,\"restart\":true,\"pause\":true,\"held\":true,\"resume\":true,\"ov375\":true,\"ov1280\":true,\"errors\":true}",
+    "evidence": "screenshots/e04-restart-timer-375.png screenshots/e04-restart-timer-1280.png"
+  },
+  {
+    "id": "E05",
+    "title": "A2 exam timer stays at 75 minutes",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "With A2 lessons complete, /ciple shows strip Timer · 75 min, role=timer 75:00, button Start timer, status Optional. It never cuts you off. It does not show Reading · 30 min or Writing · 60 min. Answering At the stall next door without starting the timer shows That's it. and leaves 75:00 and Start timer. No overflow at 375 or 1280. No page errors.",
+    "actual": "{\"label\":true,\"value\":true,\"button\":true,\"idle\":true,\"noSplit\":true,\"still\":true,\"ov375\":true,\"ov1280\":true,\"errors\":true}",
+    "evidence": "screenshots/e05-a2-timer-375.png screenshots/e05-a2-timer-1280.png"
+  },
+  {
+    "id": "E07",
+    "title": "Copy says No DEPLE B1 and the old wording is gone",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Visible text on /read/read-tarefa-b1-carta-amigo, /read/read-tarefa-b1-email-formal, and /read/read-tarefa-b1-postal contains the exact phrase No DEPLE B1. The letter says a escrita tem duas partes. The email says a Parte I pode ser uma carta. The postcard says Parte II. None of those pages, /practice, or the B1 oral pages show 60 a 80, 60 to 80, 60–80, DIPLE B1, Reading, writing and listening, 100 minutes, or 100 min timer. The letter quiz option Part I: a text or a letter; Part II: a message or a postcard shows That's it. Counters are 0 palavras. No overflow at 375.",
+    "actual": "{\"checks\":{\"carta\":true,\"email\":true,\"postal\":true,\"practice\":true,\"statuses\":true,\"banned\":true,\"counter\":true,\"explain\":true,\"postalTitle\":true,\"postalCounter\":true,\"ov\":true,\"errors\":true},\"bannedHits\":[]}",
+    "evidence": "screenshots/e07-carta-375.png screenshots/e07-carta-1280.png screenshots/e07-postal-1280.png screenshots/e07-postal-375.png"
+  },
+  {
+    "id": "E08",
+    "title": "Practice card, page count, and bundle strings",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "GET /practice is 200 and contains Reading 30 min, writing 60 min, practice — not the official exam. and Read · 0/20. It does not contain 100 minutes or Reading, writing and listening, 100 minutes. The A2 card still says Reading and writing, 75 minutes. A JS chunk referenced by /ciple/b1 contains Restart timer, teletrabalho, No DEPLE B1, and Reading 30 min, writing 60 min, and does not contain the removed sentence a escrita inclui uma carta informal a um amigo — 60 a 80 palavras. No overflow at 375.",
+    "actual": "{\"status\":true,\"split\":true,\"readHtml\":true,\"no100\":true,\"a2\":true,\"restart\":true,\"tele\":true,\"phrase\":true,\"card\":true,\"oldGone\":true,\"visibleSplit\":true,\"visibleRead\":true,\"ov\":true,\"errors\":true}",
+    "evidence": "screenshots/e08-practice-375.png screenshots/e08-practice-1280.png"
+  }
+]

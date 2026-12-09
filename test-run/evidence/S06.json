@@ -1,0 +1,165 @@
+{
+  "hits": [],
+  "sample": [
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/speak/exame-identificacao"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/favicon.svg"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/scenes/office.jpg"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/styles-gfIaglvb.css"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/index-DZUSto0V.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/useSelector-DEP7s-ah.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/react-dom-CFHpivfZ.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/online-CXOCyRDG.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/preload-helper-DpcNg3aw.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/useNavigate-BRG_ixWl.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/use-speak-playback-BSxyrmn-.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/pt-voice-notice-BleOB20A.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/tts-94zMWB4R.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/dist-kqlQ4bb9.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/dist-d2EQIIXW.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/speak-Bonj6hLk.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/_id-Cf6DDcpN.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/arrow-left-DOk_fDpF.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/bookmark-plus-CMNlJUcg.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/check-C5fGJOsG.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/flag-CrSyvIC9.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/rotate-ccw-B9GwUWBr.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/scenarios-3EzhSUzA.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/scene-image-CK3PIRN5.js"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/fraunces-latin-opsz-normal-DihXLNYH.woff2"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/figtree-latin-wght-normal-D_ZTVpCC.woff2"
+    },
+    {
+      "shot": "S01",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/favicon.svg"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/speak/exame-identificacao"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/favicon.svg"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/scenes/office.jpg"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/styles-gfIaglvb.css"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/index-DZUSto0V.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/useSelector-DEP7s-ah.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/react-dom-CFHpivfZ.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/online-CXOCyRDG.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/preload-helper-DpcNg3aw.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/useNavigate-BRG_ixWl.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/use-speak-playback-BSxyrmn-.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/pt-voice-notice-BleOB20A.js"
+    },
+    {
+      "shot": "S02",
+      "url": "https://bica-staging.appelgriebsch.workers.dev/assets/tts-94zMWB4R.js"
+    }
+  ]
+}

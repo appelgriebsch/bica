@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "label": true,
+    "value": true,
+    "button": true,
+    "idle": true,
+    "noPressed": true,
+    "still": true,
+    "answered": true,
+    "h1": true,
+    "ov375": true,
+    "ov1280": true,
+    "errors": true
+  },
+  "before": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Optional. It never cuts you off.",
+    "button": "Start timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "after": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Optional. It never cuts you off.",
+    "button": "Start timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "ov375": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflow": false
+  },
+  "ov1280": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflow": false
+  },
+  "errors": []
+}

@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "title": true,
+    "partner": true,
+    "opener": true,
+    "professional": true,
+    "daysOff": true,
+    "goalCover": true,
+    "polite": true,
+    "voce": true,
+    "practice": true,
+    "office": true,
+    "officeReq": true,
+    "noClerk": true,
+    "noJunta": true,
+    "preLine": true,
+    "part1": true,
+    "ov375": true,
+    "ov1280": true,
+    "errors": true
+  },
+  "ov375": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "overflow": false
+  },
+  "ov1280": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflow": false
+  },
+  "errors": [],
+  "whiteSpace": "pre-line"
+}

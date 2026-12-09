@@ -1,0 +1,30 @@
+PASS N01 No RUM ingest API
+PASS N03 CSP still the ADR 0011 shape
+PASS N04 CSP report does not echo a payload
+PASS N16 DIPLE SSR
+PASS N27 Deployed bundle ids for this delta
+PASS N02 Staging does not beacon
+PASS N05 Weekly recap empty
+PASS N06 Personal goal stepper
+PASS N07 Recap counts this device
+PASS N08 Review without lastGraded
+PASS N23 Practice DEPLE card locked
+PASS N09 Service Scenes wave 2
+PASS N10 Service speak partners
+PASS N11 Paired A2 lessons
+PASS N12 Six new bulletins
+PASS N13 New bulletin, no pt-PT voice
+PASS N15 Condominium script is a real word
+PASS N17 DIPLE locked UI
+PASS N18 DIPLE locked navigation
+PASS N25 A2 stays locked without the new lessons
+PASS N19 DIPLE unlocked written set
+PASS N24 Practice DEPLE card unlocked
+PASS N20 DIPLE listening 6/6
+PASS N22 DIPLE oral scenes
+PASS N14 New bulletin Ditado
+PASS N21 DIPLE playback
+PASS N26a Offline /ciple/b1
+PASS N26b Offline /listen/radio-economia-b2
+PASS N26c Offline /scene/service-empadronamento
+delta pass=29 fail=0 blocked=0

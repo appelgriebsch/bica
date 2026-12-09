@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "five": true,
+    "one": true,
+    "zero": true,
+    "stillReading": true,
+    "restart": true,
+    "pause": true,
+    "held": true,
+    "resume": true,
+    "ov375": true,
+    "ov1280": true,
+    "errors": true
+  },
+  "at5": {
+    "label": "Reading · 30 min",
+    "value": "04:59",
+    "live": "5 minutes left",
+    "button": "Pause timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "at1": {
+    "label": "Reading · 30 min",
+    "value": "00:59",
+    "live": "1 minute left",
+    "button": "Pause timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "at0": {
+    "label": "Reading · 30 min",
+    "value": "00:00",
+    "live": "Time is up. Keep going or finish.",
+    "button": "Restart timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "restarted": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Timer started.",
+    "button": "Pause timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "paused": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Paused.",
+    "button": "Resume timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "held": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Paused.",
+    "button": "Resume timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "resumed": {
+    "label": "Reading · 30 min",
+    "value": "30:00",
+    "live": "Timer resumed.",
+    "button": "Pause timer",
+    "pressed": null,
+    "h1": "DEPLE B1 practice",
+    "h1Style": "clip"
+  },
+  "errors": []
+}

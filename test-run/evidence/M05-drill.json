@@ -1,0 +1,29 @@
+{
+  "introOk": true,
+  "introChecks": {
+    "status": true,
+    "titlePt": true,
+    "minutes": true,
+    "falar": true,
+    "comer": true,
+    "abrir": true,
+    "eu": true,
+    "start": true,
+    "noFalamos": true,
+    "progressive": true,
+    "verbos": true,
+    "examplesClean": true
+  },
+  "wrong1": true,
+  "wrongType": true,
+  "scoreOk": true,
+  "row": {
+    "quizScore": 5,
+    "quizTotal": 7,
+    "xp": 18,
+    "completedAt": "2026-12-09T11:43:19.927Z"
+  },
+  "boa": true,
+  "progressOk": true,
+  "errors": []
+}

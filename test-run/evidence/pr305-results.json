@@ -1,0 +1,128 @@
+[
+  {
+    "id": "Q01",
+    "title": "Each frame payload is at most 520 characters",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "PAYLOAD_CHARS is 520. Every payload is <= 520 and every frame is <= 535. Non-final frames are exactly 520.",
+    "actual": "{\"payloadChars\":520,\"small\":[304],\"typical\":[520,406],\"heavyPayloads\":[520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,122],\"heavyTotals\":[534,534,534,534,534,534,534,534,534,535,535,535,535,535,535,535,535,535,535,535,535,535,535,535,535,535,535,137],\"notes\":[]}",
+    "evidence": "evidence/Q01.json"
+  },
+  {
+    "id": "Q02",
+    "title": "Heaviest profile is exactly 28 frames",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "encodeTransfer returns exactly 28 frames, indexes 1..28, one session id.",
+    "actual": "frames 28; sid HVY1; n 28",
+    "evidence": "evidence/Q02.json"
+  },
+  {
+    "id": "Q03",
+    "title": "Small profile round trip",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Reassembled payload matches, and unlock JSON bytes match the original.",
+    "actual": "frames 1; joined true; bytes 216=216 equal true",
+    "evidence": "evidence/Q03.json"
+  },
+  {
+    "id": "Q04",
+    "title": "Typical profile round trip",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Out-of-order typical profile unlocks to the same JSON bytes.",
+    "actual": "frames 2; joined true; equal true; adds new,new",
+    "evidence": "evidence/Q04.json"
+  },
+  {
+    "id": "Q05",
+    "title": "Heaviest profile round trip",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Out-of-order heaviest profile, 28 frames, byte-exact unlock.",
+    "actual": "frames 28; joined true; equal true; adds new",
+    "evidence": "evidence/Q05.json"
+  },
+  {
+    "id": "Q10",
+    "title": "Out-of-order frames reassemble",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Shuffled heaviest frames are all new, none repeated, joined payload matches, unlock bytes match.",
+    "actual": "adds new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new,new; unique 28/28; joined true; bytes true",
+    "evidence": "evidence/Q10.json"
+  },
+  {
+    "id": "Q11",
+    "title": "Duplicate frames do not corrupt the payload",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Second copy is duplicate. A different payload is conflict and is not stored. Unlock bytes match.",
+    "actual": "adds new,duplicate; conflict conflict; unchanged true; bytes true",
+    "evidence": "evidence/Q11.json"
+  },
+  {
+    "id": "Q12",
+    "title": "Scanning distance needs a two-phone test",
+    "type": "PR-focused",
+    "status": "FLAGGED",
+    "expected": "FLAGGED / manual. Do not judge whether about 10–20 cm is the right distance.",
+    "actual": "HOLD_DISTANCE=\"about 10–20 cm\". No second phone was used. The distance is not judged.",
+    "evidence": "evidence/Q12.json"
+  },
+  {
+    "id": "Q06",
+    "title": "Rendered QR decodes after a 960px-side downscale",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Small, typical, and longest heavy frames decode to the exact string after a 960px-side downscale.",
+    "actual": "[{\"name\":\"small\",\"side\":960,\"match\":true,\"decodedLength\":304,\"expectedLength\":304,\"png\":\"screenshots/q06-small.png\"},{\"name\":\"typical\",\"side\":960,\"match\":true,\"decodedLength\":419,\"expectedLength\":419,\"png\":\"screenshots/q06-typical.png\"},{\"name\":\"heavy\",\"side\":960,\"match\":true,\"decodedLength\":535,\"expectedLength\":535,\"png\":\"screenshots/q06-heavy.png\"}]",
+    "evidence": "screenshots/q06-small.png screenshots/q06-typical.png screenshots/q06-heavy.png"
+  },
+  {
+    "id": "Q07",
+    "title": "Camera constraints requested by Receive progress",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "getUserMedia audio false, facingMode ideal environment, width ideal 1280 max 1920, height ideal 720 max 1080. Scanning opens.",
+    "actual": "{\"call\":{\"audio\":false,\"video\":{\"facingMode\":{\"ideal\":\"environment\"},\"width\":{\"ideal\":1280,\"max\":1920},\"height\":{\"ideal\":720,\"max\":1080}}},\"stream\":{\"w\":1920,\"h\":1080,\"tracks\":1},\"errors\":[],\"hasLoop\":true}",
+    "evidence": "screenshots/q07.png"
+  },
+  {
+    "id": "Q08",
+    "title": "Camera falls back when only 1280×720 is available",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "getUserMedia resolves at the lower resolution and the scanning screen opens.",
+    "actual": "{\"stream\":{\"w\":1280,\"h\":720,\"tracks\":1},\"err\":null,\"blocked\":false,\"errors\":[],\"heading\":true}",
+    "evidence": "screenshots/q08.png"
+  },
+  {
+    "id": "Q09",
+    "title": "Camera falls back when only 640×480 is available",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "getUserMedia resolves at the lower resolution and the scanning screen opens.",
+    "actual": "{\"stream\":{\"w\":640,\"h\":480,\"tracks\":1},\"err\":null,\"blocked\":false,\"errors\":[],\"heading\":true}",
+    "evidence": "screenshots/q09.png"
+  },
+  {
+    "id": "Q13",
+    "title": "Distance sentence is on the send screen",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Visible text contains about 10–20 cm and not an N QR parts sentence.",
+    "actual": "{\"hasDistance\":true,\"errors\":[],\"snippet\":\"Bica\\nSend progress\\n\\nOn the other phone\\n\\nOpen You → Receive progress.\\n\\nTransfer code\\nHYPV-48MR\\nGroup one: H, Y, P, V. Group two: 4, 8, M, R.\\n\\n0 lessons · 0 cards · streak 0\\n\\nTurn screen brightness up.\\nHold steady, about 10–20 cm apart. If it stalls, move closer.\\n\\nWorks offline · code closes in 5:00\\n\\nDone\"}",
+    "evidence": "screenshots/q13-send.png"
+  },
+  {
+    "id": "Q14",
+    "title": "Receive copy for the loop and the other phone",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Scanning shows the loop sentence, not Still need parts, and the bundle says shown on the other phone, never shown under the QR.",
+    "actual": "{\"loop\":true,\"still\":false,\"underOnScreen\":false,\"bundle\":{\"urls\":18,\"hasOther\":true,\"hasUnder\":false}}",
+    "evidence": "screenshots/q07.png"
+  }
+]

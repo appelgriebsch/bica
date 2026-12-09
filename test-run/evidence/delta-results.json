@@ -1,0 +1,263 @@
+[
+  {
+    "id": "N01",
+    "title": "No RUM ingest API",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "GET and POST of /api/rum, /api/analytics, /api/pageview, /api/routes are not 2xx, do not echo the email, and are not ok:true",
+    "actual": "GET /api/rum 404 echo=false; POST /api/rum 404 echo=false; GET /api/analytics 404 echo=false; POST /api/analytics 404 echo=false; GET /api/pageview 404 echo=false; POST /api/pageview 404 echo=false; GET /api/routes 404 echo=false; POST /api/routes 404 echo=false",
+    "evidence": "evidence/N01.json"
+  },
+  {
+    "id": "N03",
+    "title": "CSP still the ADR 0011 shape",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Security headers plus nonce CSP, beacon origins, report-uri /api/csp-report, no wildcard, no set-cookie",
+    "actual": "/ missing=0 nonce=true beacon=true rum=true cookie=false; /me missing=0 nonce=true beacon=true rum=true cookie=false; /ciple missing=0 nonce=true beacon=true rum=true cookie=false; /ciple/b1 missing=0 nonce=true beacon=true rum=true cookie=false; /ciple/b1-listening missing=0 nonce=true beacon=true rum=true cookie=false",
+    "evidence": "evidence/N03.json"
+  },
+  {
+    "id": "N04",
+    "title": "CSP report does not echo a payload",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "POST /api/csp-report with an email is 204 no-store and an empty body",
+    "actual": "status 204 cc no-store bytes 0",
+    "evidence": "evidence/N04.json"
+  },
+  {
+    "id": "N16",
+    "title": "DIPLE SSR",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "B1 written and listening SSR locks; /ciple stays A2; unknown child is Page not found",
+    "actual": "b1 200 lis 200 a2 200 unk 404",
+    "evidence": "evidence/N16.json"
+  },
+  {
+    "id": "N27",
+    "title": "Deployed bundle ids for this delta",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "The strings ship in a JS chunk referenced by /, by /ciple/b1 (diple-b1), or by /me (Personal goal)",
+    "actual": "home chunks 46; missing none",
+    "evidence": "evidence/N27.json"
+  },
+  {
+    "id": "N02",
+    "title": "Staging does not beacon",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "No cloudflareinsights request and no data-cf-beacon script on / and /me",
+    "actual": "requests 0; scripts 0",
+    "evidence": "evidence/N02.json"
+  },
+  {
+    "id": "N05",
+    "title": "Weekly recap empty",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "This week, personal goal No goal, no leaderboard, no overflow at 375",
+    "actual": "missing none; overflow {\"scrollWidth\":375,\"clientWidth\":375,\"overflow\":false}; errors 0",
+    "evidence": "screenshots/weekly-empty-375.png"
+  },
+  {
+    "id": "N06",
+    "title": "Personal goal stepper",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Stepper reaches 7 (disabled), returns to No goal, reload keeps 3, no origin POST",
+    "actual": "at7 true; back0 true; stored 3; posts 0",
+    "evidence": "screenshots/weekly-goal-375.png"
+  },
+  {
+    "id": "N07",
+    "title": "Recap counts this device",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Lessons finished 1, Palabras reviews 1, Streak 4d, 1 of 1 session, no leaderboard",
+    "actual": "{\"Streak\":\"4d\",\"Lessons finished\":\"1\",\"Palabras reviews\":\"1\"}; session true",
+    "evidence": "screenshots/weekly-counted-375.png"
+  },
+  {
+    "id": "N08",
+    "title": "Review without lastGraded",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "A card with no lastGraded does not count as a Palabras review this week",
+    "actual": "Palabras reviews 0",
+    "evidence": ""
+  },
+  {
+    "id": "N23",
+    "title": "Practice DEPLE card locked",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "/practice shows DEPLE B1 practice, locked until B1, and Reading 30 min, writing 60 min. It does not show 100 minutes. The eyebrow is CSS-uppercase.",
+    "actual": "deple true lock true split true old100 false",
+    "evidence": "screenshots/practice-diple-locked-desktop.png"
+  },
+  {
+    "id": "N09",
+    "title": "Service Scenes wave 2",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Practice lists six service scenes; each new scene shows its title, a line, and its image; no overflow at 375",
+    "actual": "missing DEPLE B1 practice | locked until B1 | Listen · 0/21; rows /scene/service-empadronamento:true/true/true; /scene/service-imt:true/true/true; /scene/service-irs:true/true/true; /scene/service-seguranca-social:true/true/true; overflow false",
+    "evidence": "screenshots/scene-empadronamento-375.png"
+  },
+  {
+    "id": "N10",
+    "title": "Service speak partners",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Each partner shows titlePt, Falam de você, and você",
+    "actual": "/speak/empadronamento true; /speak/imt-carta true; /speak/irs-declaracao true; /speak/seguranca-social true",
+    "evidence": "screenshots/speak-empadronamento.png"
+  },
+  {
+    "id": "N11",
+    "title": "Paired A2 lessons",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Four new A2 lessons show their titlePt and are not Lesson not found",
+    "actual": "/lesson/a2-empadronamento true; /lesson/a2-imt true; /lesson/a2-irs true; /lesson/a2-seguranca-social true",
+    "evidence": "screenshots/lesson-empadronamento.png"
+  },
+  {
+    "id": "N12",
+    "title": "Six new bulletins",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Six titles visible; unknown id shows Bulletin not found.",
+    "actual": "Obras no prédio true; Greve nos transportes true; Campanha da gripe true; A inflação desce um pouco true; Prevenção de incêndios true; Atrasos nos tribunais true; unknown true",
+    "evidence": ""
+  },
+  {
+    "id": "N13",
+    "title": "New bulletin, no pt-PT voice",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "With no pt-PT voice: the no-voice note, transcript and quiz, and no Ditado or Play twice. With a pt-PT voice on this browser: Play twice, Ditado, transcript and quiz, and no no-voice note. No overflow either way.",
+    "actual": "voiced false (none) overflow375 false desktop false",
+    "evidence": "screenshots/radio-economia-novoice-375.png"
+  },
+  {
+    "id": "N15",
+    "title": "Condominium script is a real word",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Transcript contains Quem tiver mobília and does not contain tivermobília",
+    "actual": "glued=false spaced=true",
+    "evidence": "screenshots/radio-condominio-transcript.png"
+  },
+  {
+    "id": "N17",
+    "title": "DIPLE locked UI",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Locked B1 card, no reading text, no overflow",
+    "actual": "overflow false/false",
+    "evidence": "screenshots/diple-locked-375.png"
+  },
+  {
+    "id": "N18",
+    "title": "DIPLE locked navigation",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Client navigation, reload, back and forward keep the B1 written and listening URLs apart at 375 and desktop",
+    "actual": "{\"t375\":0,\"desk\":true}",
+    "evidence": "screenshots/diple-nav-375.png"
+  },
+  {
+    "id": "N25",
+    "title": "A2 stays locked without the new lessons",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "The previous 17 A2 lessons no longer unlock /ciple; the lock stays and O talho stays hidden",
+    "actual": "lock true talho false",
+    "evidence": "screenshots/ciple-old17-still-locked.png"
+  },
+  {
+    "id": "N19",
+    "title": "DIPLE unlocked written set",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Reunião de moradores, strip Reading · 30 min at 30:00, Start timer becomes Pause timer with no aria-pressed, idle status Optional. It never cuts you off. January 15 at 20:30 is That's it.",
+    "actual": "label Reading · 30 min initial 30:00 idle Optional. It never cuts you off. pressed null timer 30:00 overflow false",
+    "evidence": "screenshots/diple-unlocked-375.png"
+  },
+  {
+    "id": "N24",
+    "title": "Practice DEPLE card unlocked",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "/practice shows DEPLE B1 practice · unlocked (eyebrow is CSS-uppercase)",
+    "actual": "match true; snippet deple b1 practice · unlockedpractice setreading 30 min, writing 60 min, practice; wait ok",
+    "evidence": "screenshots/practice-b1-unlocked-375.png"
+  },
+  {
+    "id": "N20",
+    "title": "DIPLE listening 6/6",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Six answers and Your result 6 / 6, no overflow. No-voice browsers also show Reading set instead and no Play twice. A browser with a pt-PT voice shows the player instead of that note.",
+    "actual": "voiced false (none) score true overflow false",
+    "evidence": "screenshots/diple-listening-result-375.png"
+  },
+  {
+    "id": "N22",
+    "title": "DIPLE oral scenes",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Three B1 oral scenes show their titles, você register, and the practice label",
+    "actual": "/speak/exame-b1-identificacao true; /speak/exame-b1-simulacao true; /speak/exame-b1-atualidade true",
+    "evidence": "screenshots/speak-exame-b1.png"
+  },
+  {
+    "id": "N14",
+    "title": "New bulletin Ditado",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Play twice toggles; Bom dia. is That's it.; nao is Not quite.",
+    "actual": "aria before null after true; overflow false",
+    "evidence": "screenshots/ditado-economia-375.png"
+  },
+  {
+    "id": "N21",
+    "title": "DIPLE playback",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Play the item twice becomes Stop with aria-pressed true, and the reading fallback stays hidden",
+    "actual": "pressed true; readingFallback false",
+    "evidence": "screenshots/diple-listening-play-375.png"
+  },
+  {
+    "id": "N26a",
+    "title": "Offline /ciple/b1",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Offline reload shows DEPLE B1 practice",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide | Bica | Today | Path | Practice | You | DEPLE B1 practice |  | PRÁTICA, NÃO É O EXAME OFICIAL |  | Locked until Level B1 is complete. |  | Fini",
+    "evidence": "screenshots/offline-diple-b1.png"
+  },
+  {
+    "id": "N26b",
+    "title": "Offline /listen/radio-economia-b2",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Offline reload shows A inflação desce um pouco",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide |  | B2 · Antena 1 |  | A inflação desce um pouco |  | 9 min |  | ECONOMY NEWS AT B2 — LISTEN FOR THE RATE, THE CAUSES AND THE FORECAST ",
+    "evidence": "screenshots/offline-radio-economia.png"
+  },
+  {
+    "id": "N26c",
+    "title": "Offline /scene/service-empadronamento",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Offline reload shows O atestado de residência",
+    "actual": "You're offline. Lessons, review and audio still work. |  | Hide | Bica | Today | Path | Practice | You |  | CENAS DE SERVIÇO · A2 · VOCÊ · 8 MIN |  | O atestado de residência |  | A certificate of residence",
+    "evidence": "screenshots/offline-empadronamento.png"
+  }
+]

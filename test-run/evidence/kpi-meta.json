@@ -1,0 +1,610 @@
+{
+  "sha": "767b26e2df309b34dc82a22a2c67153b6d2ad73a",
+  "baseline": "b7ee30d",
+  "meta": [
+    {
+      "endpoint": "/api/health",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/api/ping",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/api/health",
+      "method": "POST",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/api/csp-report",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/api/csp-report",
+      "method": "POST",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/_serverFn/a6c1db121df31c780863651ffdf226f842441dec27cf2216ec61f708eb327331",
+      "method": "POST",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/_serverFn/47bfa4d47f930add1773dbb7b4fd0f204baf8c45697d0c1c02954f772426ea64",
+      "method": "POST",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/grammar/gram-a1-enclise",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/read/read-aviso-horario",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/sw.js",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/manifest.webmanifest",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/og.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/phone.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/street.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/padaria.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/terrace.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a2-ctt-banco",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a2-telefone",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a2-saude",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a2-casa",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a2-tempos-livres",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/a1-roupa",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/lesson/b1-trabalho-serio",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/grammar/gram-a2-comparativos",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/grammar/gram-b1-perfeito-composto",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/grammar/gram-b1-passiva",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/verbs/verb-a2-preterito",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scene/scene-mercado",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scene/service-marcar-consulta",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/speak/mercado",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/speak/entrevista",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/speak/reclamacao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/speak/reuniao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/speak/marcar-consulta",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/read/read-tarefa-mensagem",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/market.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/office.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/scenes/farmacia.jpg",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": false
+    },
+    {
+      "endpoint": "/ciple",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/ciple/listening",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-tempo-a2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-noticias-a2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-aviso-a2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-tempo-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-noticias-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-cultura-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/escrita-mensagem",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/escrita-email",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-identificacao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-simulacao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-atualidade",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/read/read-tarefa-postal",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/review",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/grammar/gram-b2-se-tivesse",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/grammar/gram-b2-condicional-composto",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/ciple/b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/ciple/b1-listening",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-condominio-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-greve-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-saude-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-economia-b2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-incendios-b2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/listen/radio-justica-b2",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/scene/service-empadronamento",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/scene/service-imt",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/scene/service-irs",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/scene/service-seguranca-social",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/empadronamento",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/imt-carta",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/irs-declaracao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/seguranca-social",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-b1-identificacao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-b1-simulacao",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/speak/exame-b1-atualidade",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/lesson/a2-empadronamento",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/lesson/a2-imt",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/lesson/a2-irs",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/lesson/a2-seguranca-social",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/read/read-aviso-reuniao-b1",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/read/read-tarefa-b1-carta-amigo",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/me",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/practice",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/grammar/gram-a1-presente-regular",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/read/read-tarefa-b1-email-formal",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    },
+    {
+      "endpoint": "/read/read-tarefa-b1-postal",
+      "method": "GET",
+      "server_timing": null,
+      "colo": "IAD",
+      "fresh": true
+    }
+  ],
+  "controlMaxP95Delta": 17.67,
+  "tputFloor": -10.09
+}

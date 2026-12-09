@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "carta": true,
+    "email": true,
+    "postal": true,
+    "practice": true,
+    "statuses": true,
+    "banned": true,
+    "counter": true,
+    "explain": true,
+    "postalTitle": true,
+    "postalCounter": true,
+    "ov": true,
+    "errors": true
+  },
+  "bannedHits": [],
+  "counter": "0 palavras",
+  "postalCounter": "0 palavras",
+  "errors": []
+}

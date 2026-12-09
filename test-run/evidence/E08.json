@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "status": true,
+    "split": true,
+    "readHtml": true,
+    "no100": true,
+    "a2": true,
+    "restart": true,
+    "tele": true,
+    "phrase": true,
+    "card": true,
+    "oldGone": true,
+    "visibleSplit": true,
+    "visibleRead": true,
+    "ov": true,
+    "errors": true
+  },
+  "chunks": 25,
+  "errors": []
+}

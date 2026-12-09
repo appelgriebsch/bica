@@ -1,0 +1,12 @@
+{
+  "sendChat": "a6c1db121df31c780863651ffdf226f842441dec27cf2216ec61f708eb327331",
+  "reviewScene": "47bfa4d47f930add1773dbb7b4fd0f204baf8c45697d0c1c02954f772426ea64",
+  "chat": {
+    "status": 403,
+    "body": "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"error\"],\"v\":[{\"t\":2,\"s\":3},{\"t\":1,\"s\":\"challenge_required\"}]},\"o\":0}]},\"o\":0}"
+  },
+  "review": {
+    "status": 403,
+    "body": "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"ok\",\"error\"],\"v\":[{\"t\":2,\"s\":3},{\"t\":1,\"s\":\"challenge_required\"}]},\"o\":0}]},\"o\":0}"
+  }
+}

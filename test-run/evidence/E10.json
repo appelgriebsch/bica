@@ -1,0 +1,98 @@
+{
+  "a2First": {
+    "from": [],
+    "to": [],
+    "score": true
+  },
+  "a2Second": {
+    "from": [],
+    "to": [],
+    "score": true
+  },
+  "b1First": {
+    "from": [],
+    "to": [],
+    "score": true
+  },
+  "b1Second": {
+    "from": [],
+    "to": [],
+    "score": true
+  },
+  "a2Stuck": null,
+  "b1Stuck": null,
+  "a2Opens": [
+    {
+      "piece": "O talho",
+      "quiz": "Quiz · 1 / 3",
+      "prompt": "Where is the fish?",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 0
+    },
+    {
+      "piece": "Novo horário",
+      "quiz": "Quiz · 1 / 4",
+      "prompt": "On Saturday the bakery closes at…",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 1
+    },
+    {
+      "piece": "Mensagem",
+      "quiz": "Quiz · 1 / 3",
+      "prompt": "What time does she propose?",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 2
+    }
+  ],
+  "b1Opens": [
+    {
+      "piece": "Reunião de moradores",
+      "quiz": "Quiz · 1 / 4",
+      "prompt": "When is the meeting?",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 0
+    },
+    {
+      "piece": "Mensagem do senhorio",
+      "quiz": "Quiz · 1 / 3",
+      "prompt": "What is the new rent from March?",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 1
+    },
+    {
+      "piece": "A ponte",
+      "quiz": "Quiz · 1 / 4",
+      "prompt": "Lorry traffic on the bridge was…",
+      "feedback": "",
+      "typed": null,
+      "highlighted": [],
+      "pressed": [],
+      "bridge": false,
+      "pieceIndex": 2
+    }
+  ],
+  "errors": {
+    "a2": [],
+    "b1": []
+  }
+}

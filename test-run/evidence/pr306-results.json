@@ -1,0 +1,65 @@
+[
+  {
+    "id": "S01",
+    "title": "On-device available: recognition starts with processLocally true",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Session starts with processLocally true and lang pt-PT. No network speech service.",
+    "actual": "{\"micCount\":1,\"started\":[{\"processLocally\":true,\"lang\":\"pt-PT\",\"hasProp\":true}],\"availableCalls\":[],\"installCalls\":[],\"speechUrls\":[],\"errors\":[],\"defineErrors\":[]}",
+    "evidence": "screenshots/s01.png"
+  },
+  {
+    "id": "S02",
+    "title": "On-device install path still starts with processLocally true",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Session starts with processLocally true. No session with processLocally false. No network speech service.",
+    "actual": "{\"micCount\":1,\"started\":[{\"processLocally\":true,\"lang\":\"pt-PT\",\"hasProp\":true}],\"availableCalls\":[],\"installCalls\":[],\"speechUrls\":[],\"errors\":[],\"defineErrors\":[]}",
+    "evidence": "screenshots/s02.png"
+  },
+  {
+    "id": "S03",
+    "title": "On-device API missing: no cloud fallback",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Mic hidden, the on-device note is shown, start() is not called, typing works, no speech network.",
+    "actual": "{\"before\":1,\"micCount\":0,\"note\":1,\"started\":0,\"value\":\"Olá, eu escrevo.\",\"send\":1,\"speechUrls\":[],\"errors\":[],\"defineErrors\":[],\"availableCalls\":[],\"startedDetail\":[]}",
+    "evidence": "screenshots/s03.png"
+  },
+  {
+    "id": "S04",
+    "title": "available() reports unavailable",
+    "type": "PR-focused",
+    "status": "FAIL",
+    "expected": "Mic hidden, the on-device note is shown, start() is not called, typing works, no speech network.",
+    "actual": "{\"before\":1,\"micCount\":0,\"note\":0,\"started\":1,\"value\":\"Olá, eu escrevo.\",\"send\":1,\"speechUrls\":[],\"errors\":[],\"defineErrors\":[],\"availableCalls\":[],\"startedDetail\":[{\"processLocally\":true,\"lang\":\"pt-PT\",\"hasProp\":true}]}",
+    "evidence": "screenshots/s04.png"
+  },
+  {
+    "id": "S05",
+    "title": "SpeechRecognition absent, as in Firefox",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Mic hidden, the on-device note is shown, typing works, no throw, no speech network.",
+    "actual": "{\"before\":0,\"micCount\":0,\"note\":1,\"started\":0,\"value\":\"Olá, eu escrevo.\",\"send\":1,\"speechUrls\":[],\"errors\":[],\"defineErrors\":[],\"availableCalls\":[],\"startedDetail\":[]}",
+    "evidence": "screenshots/s05.png"
+  },
+  {
+    "id": "S06",
+    "title": "No network speech service across the speech cases",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "No request in S01–S05 is a network speech service.",
+    "actual": "{\"hits\":[],\"requests\":135}",
+    "evidence": "evidence/S06.json"
+  },
+  {
+    "id": "S07",
+    "title": "You page states the on-device rule",
+    "type": "PR-focused",
+    "status": "PASS",
+    "expected": "Spoken answers are recognised on this device only — no audio is ever uploaded.",
+    "actual": "{\"found\":true,\"errors\":[],\"snippet\":\"Bica\\nYou\\n\\nA quiet record. No leagues. Show up, sip, leave.\\n\\nYour progress is saved on this device. It is shared only when you choose Send progress. Spoken answers are recognised on this device only — no audio is ever uploaded.\\n\\nStreak\\n\\n0\\n\\nAround\\n\\nA1\\n\\nXP\\n\\n0\\n\\nProgress by Level\\n\\nFinished items per Level.\\n\\nFinished items per Level and area\\nLevel\\n\\tLessons\\tGramática\\tRádio\\tUma página\\nA1\\t\\nnot loaded\\n–/15\\n\\t\\nnot loaded\\n–/6\\n\\t\\nnot loaded\\n–/2\\n\\t\\nnot loaded\\n–/3\\n\\nA2\\t\\nnot loaded\\n–/21\\n\\t\\nnot loaded\\n–/8\\n\\t\\nnot loade\"}",
+    "evidence": "screenshots/s07-me.png"
+  }
+]

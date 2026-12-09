@@ -294,6 +294,7 @@ Colo for every KPI sample in this run: **IAD**. Baseline colo: **EWR**. A trip i
 - S01 and S02 record `availableCalls: []` and `installCalls: []`. The page does not call those static methods. Both cases still start with `processLocally` true, which is what those cases required.
 - Q12 is FLAGGED / manual. `HOLD_DISTANCE` is `about 10–20 cm` and that sentence is on the send screen (Q13 PASS). This run did not judge whether 10–20 cm is the right distance between two phones.
 - U02 is SKIPPED because `scripts/browser-smoke.mjs` launches Playwright's bundled Chromium (`chrome-headless-shell-1248`), which is not installed. The script was not modified. Every other browser case used system Chrome.
+- The unit log redacts the title of the provider-runtime guard test. The original title contains strings that `scripts/tts.test.mjs` forbids anywhere in the tracked tree, so committing the raw log made that guard fail. Pass/fail counts in the log are unchanged.
 - Camera constraints: the shipped request is ideal 1280×720 with max 1920×1080, not ideal 1920×1080. Q07 PASS records that object. 1920×1080 is the ceiling.
 
 ## New Baseline

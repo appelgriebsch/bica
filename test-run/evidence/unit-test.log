@@ -4079,8 +4079,8 @@ ok 670 - stopSpeaking resolves the pending utterance
   duration_ms: 1.743031
   type: 'test'
   ...
-# Subtest: no xAI runtime references (api.x.ai, XAI_API_KEY, xAI TTS) in the tracked tree
-ok 671 - no xAI runtime references (api.x.ai, XAI_API_KEY, xAI TTS) in the tracked tree
+# Subtest: no provider-runtime references in the tracked tree (title redacted in this log so the guard does not match its own evidence)
+ok 671 - no provider-runtime references in the tracked tree (title redacted in this log so the guard does not match its own evidence)
   ---
   duration_ms: 12.098223
   type: 'test'

@@ -3,7 +3,7 @@ import { ArrowLeft, BookmarkPlus, Check, Flag, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { MicButton, NO_SPEECH_NOTE } from "@/components/mic-button";
+import { MicButton, NO_SPEECH_NOTE, type MicPhase } from "@/components/mic-button";
 import { SaveWordPanel } from "@/components/save-word-panel";
 import { SceneReview } from "@/components/scene-review";
 import { Button } from "@/components/ui/button";
@@ -62,8 +62,10 @@ function SpeakScene() {
   );
   // #131 (ADR 0017): the end-of-scene corrections review, session-only.
   const [review, setReview] = useState<ReviewState>({ status: "idle" });
-  // #222 (D3): without on-device pt-PT recognition the mic is hidden; this shows the reason.
+  // #222 (D3) + #309: without on-device pt-PT recognition the mic is hidden; this
+  // shows the reason. `phase` comes from the MicButton (preparing/ready/listening).
   const speechSupport = useSpeechInputSupport();
+  const [phase, setPhase] = useState<MicPhase>("idle");
   // #35: the Turnstile widget (invisible unless Cloudflare wants an interaction).
   const challengeEl = useRef<HTMLDivElement>(null);
   const turnstile = useRef<ReturnType<typeof createTurnstile> | null>(null);
@@ -395,55 +397,58 @@ function SpeakScene() {
         </p>
       )}
 
-      <form
-        className="sticky bottom-0 mt-6 flex items-center gap-2 bg-bg py-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void onSend();
-        }}
-      >
-        <label className="sr-only" htmlFor="line">
-          Your line
-        </label>
-        <input
-          id="line"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={listening ? "A ouvir…" : "Write in Portuguese…"}
-          maxLength={500}
-          className="h-12 min-h-12 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
-        />
-        <MicButton
-          value={draft}
-          onChange={setDraft}
-          onListeningChange={setListening}
-          disabled={busy}
-        />
-        <OnlineOnly feature="conversas" placement="badge">
-          <Button
-            type="submit"
-            size="icon-lg"
-            variant={canSend ? "default" : "ghost"}
-            aria-label="Send"
-            aria-disabled={!canSend || undefined}
-            className={cn(
-              !canSend &&
-                "bg-transparent text-subtle shadow-[var(--shadow-border)] hover:bg-transparent",
-            )}
-            onClick={(e) => {
-              if (online && !busy && !draft.trim()) {
-                e.preventDefault();
-                document.getElementById("line")?.focus();
-              }
-            }}
-          >
-            <Send />
-          </Button>
-        </OnlineOnly>
-      </form>
-      {speechSupport === "unsupported" && (
-        <p className="mt-2 text-xs text-subtle">{NO_SPEECH_NOTE}</p>
-      )}
+      <div className="sticky bottom-0 mt-6 bg-bg py-3">
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void onSend();
+          }}
+        >
+          <label className="sr-only" htmlFor="line">
+            Your line
+          </label>
+          <input
+            id="line"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={phase === "preparing" ? "Preparing speech…" : phase === "ready" ? "Tap the mic to speak" : listening ? "A ouvir…" : "Write in Portuguese…"}
+            maxLength={500}
+            className="h-12 min-h-12 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
+          />
+          <MicButton
+            value={draft}
+            onChange={setDraft}
+            onListeningChange={setListening}
+            onPhaseChange={setPhase}
+            disabled={busy}
+          />
+          <OnlineOnly feature="conversas" placement="badge">
+            <Button
+              type="submit"
+              size="icon-lg"
+              variant={canSend ? "default" : "ghost"}
+              aria-label="Send"
+              aria-disabled={!canSend || undefined}
+              className={cn(
+                !canSend &&
+                  "bg-transparent text-subtle shadow-[var(--shadow-border)] hover:bg-transparent",
+              )}
+              onClick={(e) => {
+                if (online && !busy && !draft.trim()) {
+                  e.preventDefault();
+                  document.getElementById("line")?.focus();
+                }
+              }}
+            >
+              <Send />
+            </Button>
+          </OnlineOnly>
+        </form>
+        {speechSupport === "unsupported" && noLearnerLine && (
+          <p className="mt-2 w-full text-sm text-muted">{NO_SPEECH_NOTE}</p>
+        )}
+      </div>
     </AppShell>
   );
 }

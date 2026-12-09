@@ -1,10 +1,12 @@
-import { Mic, Square } from "lucide-react";
+import { Loader2, Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { announce } from "@/lib/online";
 import {
+  isFatalSpeechError,
   startSpeechInput,
+  useSpeechInputPreparing,
   useSpeechInputSupport,
   type SpeechInputSession,
 } from "@/lib/speech-input";
@@ -16,54 +18,77 @@ import { cn } from "@/lib/utils";
  * understood streams into the composer input (finals plus interim) so the learner
  * sees it before sending, and typing stays available the whole time. While listening
  * the button becomes Stop (aria-pressed, Square icon), like the Speak button's
- * playing state. With no on-device pt-PT recognition the microphone is hidden and
- * the composer shows NO_SPEECH_NOTE — no audio ever leaves the device.
+ * playing state.
+ *
+ * #309: the mic only renders once on-device pt-PT is known available ("supported");
+ * while the availability pre-check runs ("checking") or when it is "unsupported",
+ * the button is hidden and the composer shows NO_SPEECH_NOTE — no audio ever
+ * leaves the device. A first tap on a downloadable pack installs it (preparing
+ * state, D1) and the second tap starts (ready state, D2).
  */
 export const NO_SPEECH_NOTE =
-  "No on-device European Portuguese speech recognition on this device. Typing still works.";
+  "Spoken answers need on-device European Portuguese recognition, which this device doesn't have. Typing still works.";
 
+/** One channel per event: a toast for recoverable errors, never both. */
 function errorNote(code: string): string {
   if (code === "not-allowed")
     return "Microphone access was blocked. Allow it in the browser settings — typing still works.";
-  if (code === "network") return "Speech recognition needs a connection. Typing still works.";
   if (code === "audio-capture") return "No microphone found on this device. Typing still works.";
   return "Couldn't hear that. Try again, or type your line.";
 }
+
+export type MicPhase = "idle" | "preparing" | "ready" | "listening";
 
 export function MicButton({
   value,
   onChange,
   onListeningChange,
+  onPhaseChange,
   disabled = false,
 }: {
   value: string;
   onChange: (text: string) => void;
   onListeningChange?: (listening: boolean) => void;
+  onPhaseChange?: (phase: MicPhase) => void;
   disabled?: boolean;
 }) {
   const support = useSpeechInputSupport();
+  const packPreparing = useSpeechInputPreparing();
   const [listening, setListening] = useState(false);
+  const [installing, setInstalling] = useState(false);
   const session = useRef<SpeechInputSession | null>(null);
   const base = useRef("");
   const final = useRef("");
-  const unsupported = support === "unsupported";
+  const pending = useRef(false);
+  const gen = useRef(0);
+  const unsupported = support !== "supported";
+  const preparing = installing || packPreparing;
 
   function setListeningBoth(next: boolean) {
     setListening(next);
     onListeningChange?.(next);
   }
 
+  function setPhase(phase: MicPhase) {
+    onPhaseChange?.(phase);
+  }
+
   function stop() {
     session.current?.stop();
     session.current = null;
     setListeningBoth(false);
+    setPhase("idle");
     announce("Stopped listening.");
   }
 
-  function start() {
+  async function start() {
+    if (pending.current || listening) return;
+    pending.current = true;
+    const myGen = ++gen.current;
     base.current = value;
     final.current = "";
-    const s = startSpeechInput({
+    let s: SpeechInputSession | null = null;
+    const result = await startSpeechInput({
       onTranscript(f, interim) {
         final.current = f;
         const spoken = f + interim;
@@ -74,6 +99,12 @@ export function MicButton({
         onChange(text);
       },
       onError(code) {
+        // A fatal code hides the mic (the store already flipped): no toast, the
+        // note shows instead, announced once because the mic just vanished.
+        if (isFatalSpeechError(code)) {
+          announce(NO_SPEECH_NOTE);
+          return;
+        }
         toast(errorNote(code), { id: "speech-input-error" });
       },
       onEnd() {
@@ -81,23 +112,102 @@ export function MicButton({
         if (session.current !== s) return;
         session.current = null;
         setListeningBoth(false);
+        setPhase("idle");
+      },
+      onPreparing() {
+        // D1: first tap downloads/installs the pack — visible preparing state.
+        setInstalling(true);
+        setPhase("preparing");
+        announce("Preparing speech recognition. This can take a moment.");
       },
     });
-    if (!s) return; // no on-device recognition: the mic is hidden, this is unreachable
-    session.current = s;
-    setListeningBoth(true);
-    announce("Listening…");
+    // Drop a result that arrives after unmount or after `disabled` turned true.
+    // A newer tap cannot be in flight: start() returns while this lock is held.
+    // Release it here too, so a gen bump that does not clear the lock cannot
+    // leave the mic inert.
+    if (myGen !== gen.current) {
+      pending.current = false;
+      return;
+    }
+    pending.current = false;
+    if (result.kind === "session") {
+      s = result.session;
+      session.current = s;
+      setInstalling(false);
+      setListeningBoth(true);
+      setPhase("listening");
+      announce("Listening…");
+    } else if (result.kind === "ready") {
+      // D2: the pack is installed; the next tap starts the session.
+      setInstalling(false);
+      setPhase("ready");
+      announce("Speech recognition is ready. Tap the microphone to speak.");
+    } else if (result.kind === "offline-install-failed") {
+      // D3: keep the mic, say why; typing stays.
+      setInstalling(false);
+      toast(
+        "Couldn't set up speech recognition. Check your connection and try again. Typing still works.",
+        { id: "speech-input-error" },
+      );
+    }
+    // "unsupported": the store already flipped; the note shows, no toast.
   }
 
   useEffect(() => {
-    if (disabled) session.current?.stop();
+    if (disabled) {
+      gen.current++; // drop any in-flight start result
+      pending.current = false;
+      setInstalling(false);
+      session.current?.stop();
+    }
   }, [disabled]);
 
-  useEffect(() => () => session.current?.stop(), []);
+  useEffect(() => {
+    gen.current++; // unmount: drop any in-flight start result
+    return () => session.current?.stop();
+  }, []);
 
-  // #222 (D3): without on-device pt-PT recognition the microphone is hidden;
+  // When the mic disappears while it has focus, move focus to the composer input
+  // in the same render, only if focus is on the mic or nowhere, then the note
+  // announcement above carries the reason.
+  const prevSupport = useRef(support);
+  useEffect(() => {
+    if (prevSupport.current === "supported" && support === "unsupported") {
+      const el = document.activeElement;
+      const isMic =
+        el instanceof HTMLButtonElement &&
+        /^(Speak your line|Stop listening|Preparing speech recognition)/.test(
+          el.getAttribute("aria-label") ?? "",
+        );
+      if (isMic || el === document.body) {
+        document.getElementById("line")?.focus();
+      }
+    }
+    prevSupport.current = support;
+  }, [support]);
+
+  // #222 (D3) + #309: without confirmed on-device pt-PT recognition the
+  // microphone is hidden (also while the pre-check is still "checking");
   // the composer shows the one-line NO_SPEECH_NOTE instead.
   if (unsupported) return null;
+
+  if (preparing) {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label="Preparing speech recognition…"
+        title="Preparing speech recognition…"
+        aria-busy="true"
+        aria-disabled="true"
+        onClick={() => announce("Still preparing speech recognition.")}
+        className="text-accent hover:bg-soft"
+      >
+        <Loader2 className="motion-safe:animate-spin" />
+      </Button>
+    );
+  }
 
   return (
     <Button
@@ -111,7 +221,7 @@ export function MicButton({
       onClick={() => {
         if (disabled && !listening) return;
         if (listening) stop();
-        else start();
+        else void start();
       }}
       className={cn(
         "text-accent hover:bg-soft",

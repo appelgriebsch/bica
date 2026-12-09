@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { announce } from "@/lib/online";
 import {
-  getSpeechInputSupport,
   startSpeechInput,
   useSpeechInputSupport,
   type SpeechInputSession,
@@ -12,17 +11,16 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * The Conversas composer's microphone (#83, ADR 0020). One tap starts a pt-PT
- * recognition session; what was understood streams into the composer input
- * (finals plus interim) so the learner sees it before sending, and typing
- * stays available the whole time. While listening the button becomes Stop
- * (aria-pressed, Square icon), like the Speak button's playing state. With no
- * pt-PT speech recognition on the device the button is aria-disabled but
- * focusable and activating it posts NO_SPEECH_NOTE as a toast — the typed
- * Scene keeps working either way.
+ * The Conversas composer's microphone (#83, ADR 0020). One tap starts an on-device
+ * pt-PT recognition session (`processLocally = true`, #222/D3); what was
+ * understood streams into the composer input (finals plus interim) so the learner
+ * sees it before sending, and typing stays available the whole time. While listening
+ * the button becomes Stop (aria-pressed, Square icon), like the Speak button's
+ * playing state. With no on-device pt-PT recognition the microphone is hidden and
+ * the composer shows NO_SPEECH_NOTE — no audio ever leaves the device.
  */
 export const NO_SPEECH_NOTE =
-  "No European Portuguese speech recognition on this device. Typing still works.";
+  "No on-device European Portuguese speech recognition on this device. Typing still works.";
 
 function errorNote(code: string): string {
   if (code === "not-allowed")
@@ -63,10 +61,6 @@ export function MicButton({
   }
 
   function start() {
-    if (unsupported) {
-      toast(NO_SPEECH_NOTE, { id: "no-speech-input" });
-      return;
-    }
     base.current = value;
     final.current = "";
     const s = startSpeechInput({
@@ -80,9 +74,7 @@ export function MicButton({
         onChange(text);
       },
       onError(code) {
-        if (getSpeechInputSupport() === "unsupported")
-          toast(NO_SPEECH_NOTE, { id: "no-speech-input" });
-        else toast(errorNote(code), { id: "speech-input-error" });
+        toast(errorNote(code), { id: "speech-input-error" });
       },
       onEnd() {
         // A superseded session (aborted by a newer start) must not end the live one.
@@ -91,10 +83,7 @@ export function MicButton({
         setListeningBoth(false);
       },
     });
-    if (!s) {
-      toast(NO_SPEECH_NOTE, { id: "no-speech-input" });
-      return;
-    }
+    if (!s) return; // no on-device recognition: the mic is hidden, this is unreachable
     session.current = s;
     setListeningBoth(true);
     announce("Listening…");
@@ -106,37 +95,28 @@ export function MicButton({
 
   useEffect(() => () => session.current?.stop(), []);
 
+  // #222 (D3): without on-device pt-PT recognition the microphone is hidden;
+  // the composer shows the one-line NO_SPEECH_NOTE instead.
+  if (unsupported) return null;
+
   return (
     <Button
       type="button"
       variant="ghost"
       size="icon-lg"
-      aria-label={
-        unsupported
-          ? `Speak your line. ${NO_SPEECH_NOTE}`
-          : listening
-            ? "Stop listening"
-            : "Speak your line in Portuguese"
-      }
+      aria-label={listening ? "Stop listening" : "Speak your line in Portuguese"}
       aria-pressed={listening || undefined}
-      aria-disabled={unsupported || (disabled && !listening) || undefined}
-      title={
-        unsupported
-          ? NO_SPEECH_NOTE
-          : listening
-            ? "Stop listening"
-            : "Speak your line in Portuguese"
-      }
+      aria-disabled={(disabled && !listening) || undefined}
+      title={listening ? "Stop listening" : "Speak your line in Portuguese"}
       onClick={() => {
         if (disabled && !listening) return;
         if (listening) stop();
         else start();
       }}
       className={cn(
-        unsupported ? "text-tile hover:bg-soft" : "text-accent hover:bg-soft",
+        "text-accent hover:bg-soft",
         listening && "bg-soft text-accent",
-        unsupported && "opacity-60",
-        disabled && !listening && !unsupported && "text-subtle hover:bg-transparent",
+        disabled && !listening && "text-subtle hover:bg-transparent",
       )}
     >
       {listening ? <Square className="fill-current" /> : <Mic />}

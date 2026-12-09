@@ -3,7 +3,7 @@ import { ArrowLeft, BookmarkPlus, Check, Flag, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { MicButton } from "@/components/mic-button";
+import { MicButton, NO_SPEECH_NOTE } from "@/components/mic-button";
 import { SaveWordPanel } from "@/components/save-word-panel";
 import { SceneReview } from "@/components/scene-review";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { reviewScene, sendChat } from "@/lib/chat-server";
 import { chatErrorMessage } from "@/lib/chat-messages";
 import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
+import { useSpeechInputSupport } from "@/lib/speech-input";
 import { createTurnstile } from "@/lib/turnstile";
 import { sceneImageFor } from "@/lib/scene-image";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,8 @@ function SpeakScene() {
   );
   // #131 (ADR 0017): the end-of-scene corrections review, session-only.
   const [review, setReview] = useState<ReviewState>({ status: "idle" });
+  // #222 (D3): without on-device pt-PT recognition the mic is hidden; this shows the reason.
+  const speechSupport = useSpeechInputSupport();
   // #35: the Turnstile widget (invisible unless Cloudflare wants an interaction).
   const challengeEl = useRef<HTMLDivElement>(null);
   const turnstile = useRef<ReturnType<typeof createTurnstile> | null>(null);
@@ -438,6 +441,9 @@ function SpeakScene() {
           </Button>
         </OnlineOnly>
       </form>
+      {speechSupport === "unsupported" && (
+        <p className="mt-2 text-xs text-subtle">{NO_SPEECH_NOTE}</p>
+      )}
     </AppShell>
   );
 }

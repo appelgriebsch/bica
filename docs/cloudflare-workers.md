@@ -80,7 +80,7 @@ Progress remains device-only. The only server table is `push_subscriptions`, cre
 
 The top-level D1 binding is local-only. Staging and production use the markers `${BICA_STAGING_PUSH_D1_ID}` and `${BICA_PRODUCTION_PUSH_D1_ID}`. `scripts/push-d1-provision.mjs` finds or creates `bica-push-staging` or `bica-push-production`, then writes the real id to the git-ignored `wrangler.ci.toml`. The Deploy workflow applies the migration before deploying that generated config. Real database ids are never committed.
 
-`GET /api/push/config` returns the public VAPID key. `POST /api/push/subscribe` stores a subscription. The hourly `cloudflare:scheduled` Nitro hook queries due rows and sends through `web-push`; `public/sw.js` shows the delivered notification. Local development without VAPID keys keeps the existing in-page reminder fallback.
+`GET /api/push/config` returns the public VAPID key. `POST /api/push/subscribe` stores or updates a subscription, and `DELETE /api/push/subscribe` removes it by endpoint hash. The reminder UI wires enable, disable and time changes to those routes. The hourly `cloudflare:scheduled` Nitro hook queries due rows and sends through `web-push`; `public/sw.js` shows the delivered notification. Local `setTimeout` scheduling remains only as the fallback when Web Push is unavailable.
 
 ### API token scopes
 

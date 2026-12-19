@@ -1,3 +1,4 @@
+import { endpointHash } from "@/lib/push-shared";
 import { todayKey } from "@/lib/utils";
 
 const PREFS_KEY = "bica.reminder.v1";
@@ -61,6 +62,94 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   } catch {
     return Notification.permission;
   }
+}
+
+export function pushSupported(): boolean {
+  return notificationsSupported() && "PushManager" in window;
+}
+
+function applicationServerKey(publicKey: string): Uint8Array<ArrayBuffer> {
+  const base64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes;
+}
+
+async function currentPushSubscription(): Promise<PushSubscription | null> {
+  if (!pushSupported()) return null;
+  const registration = await navigator.serviceWorker.ready;
+  return registration.pushManager.getSubscription();
+}
+
+function subscriptionPayload(subscription: PushSubscription) {
+  const json = subscription.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
+    throw new Error("push_subscription_invalid");
+  }
+  return {
+    endpoint: json.endpoint,
+    keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+  };
+}
+
+async function storePushSubscription(
+  subscription: PushSubscription,
+  reminderUtc: string,
+): Promise<void> {
+  const payload = subscriptionPayload(subscription);
+  const response = await fetch("/api/push/subscribe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...payload, reminderUtc }),
+  });
+  if (!response.ok) throw new Error("push_subscribe_failed");
+}
+
+export async function subscribeToPush(reminderUtc: string): Promise<PushSubscription> {
+  if (!pushSupported()) throw new Error("push_unsupported");
+  const configResponse = await fetch("/api/push/config", {
+    headers: { accept: "application/json" },
+  });
+  if (!configResponse.ok) throw new Error("push_config_failed");
+  const config = (await configResponse.json()) as { publicKey?: unknown };
+  if (typeof config.publicKey !== "string" || !config.publicKey) {
+    throw new Error("push_config_failed");
+  }
+  const registration = await navigator.serviceWorker.ready;
+  const existing = await registration.pushManager.getSubscription();
+  const subscription =
+    existing ??
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: applicationServerKey(config.publicKey),
+    }));
+  await storePushSubscription(subscription, reminderUtc);
+  return subscription;
+}
+
+export async function updatePushTime(reminderUtc: string): Promise<PushSubscription> {
+  const subscription = await currentPushSubscription();
+  if (!subscription) throw new Error("push_subscription_missing");
+  await storePushSubscription(subscription, reminderUtc);
+  return subscription;
+}
+
+export async function unsubscribeFromPush(): Promise<boolean> {
+  const subscription = await currentPushSubscription();
+  if (!subscription) return false;
+  const hash = await endpointHash(subscription.endpoint);
+  const response = await fetch("/api/push/subscribe", {
+    method: "DELETE",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ endpointHash: hash }),
+  });
+  if (!response.ok) throw new Error("push_unsubscribe_failed");
+  await subscription.unsubscribe();
+  return true;
 }
 
 /** True when preferred time has passed today and the user has not studied. */

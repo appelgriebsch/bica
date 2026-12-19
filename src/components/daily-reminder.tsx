@@ -7,10 +7,14 @@ import {
   msUntilReminder,
   notificationPermission,
   notificationsSupported,
+  pushSupported,
   requestNotificationPermission,
   saveReminderPrefs,
   shouldNudge,
   showDailyNudge,
+  subscribeToPush,
+  unsubscribeFromPush,
+  updatePushTime,
   type ReminderPrefs,
 } from "@/lib/reminder";
 import { useProgress } from "@/lib/progress-store";
@@ -26,11 +30,15 @@ export function DailyReminder({ className }: { className?: string }) {
   const [prefs, setPrefs] = useState<ReminderPrefs>(() => loadReminderPrefs());
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const [busy, setBusy] = useState(false);
+  const [pushAvailable, setPushAvailable] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  const retryRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     setStandalone(isStandaloneDisplay());
     setPerm(notificationPermission());
+    setPushAvailable(pushSupported());
   }, []);
 
   const tryNudge = useCallback(async () => {
@@ -42,7 +50,7 @@ export function DailyReminder({ className }: { className?: string }) {
 
   // Check on mount / study-date change, and schedule the next preferred time.
   useEffect(() => {
-    if (!standalone || !prefs.enabled) return;
+    if (!standalone || !prefs.enabled || pushAvailable) return;
     if (notificationPermission() !== "granted") return;
 
     void tryNudge();
@@ -61,10 +69,16 @@ export function DailyReminder({ className }: { className?: string }) {
       if (timerRef.current != null) window.clearTimeout(timerRef.current);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [standalone, prefs.enabled, prefs.time, tryNudge]);
+  }, [standalone, prefs.enabled, prefs.time, pushAvailable, tryNudge]);
+
+  function fail(message: string, retry: () => void) {
+    setError(message);
+    retryRef.current = retry;
+  }
 
   async function enable() {
     setBusy(true);
+    setError(null);
     try {
       if (!notificationsSupported()) {
         setPerm("unsupported");
@@ -73,24 +87,45 @@ export function DailyReminder({ className }: { className?: string }) {
       const nextPerm = await requestNotificationPermission();
       setPerm(nextPerm);
       if (nextPerm !== "granted") return;
+      if (pushAvailable) await subscribeToPush(prefs.time);
       const next = { ...prefs, enabled: true };
       saveReminderPrefs(next);
       setPrefs(next);
+    } catch {
+      fail("Could not enable notifications.", enable);
     } finally {
       setBusy(false);
     }
   }
 
-  function disable() {
-    const next = { ...prefs, enabled: false };
-    saveReminderPrefs(next);
-    setPrefs(next);
+  async function disable() {
+    setBusy(true);
+    setError(null);
+    try {
+      if (pushAvailable) await unsubscribeFromPush();
+      const next = { ...prefs, enabled: false };
+      saveReminderPrefs(next);
+      setPrefs(next);
+    } catch {
+      fail("Could not disable notifications.", disable);
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function setTime(time: string) {
+  async function setTime(time: string) {
     const next = { ...prefs, time };
     saveReminderPrefs(next);
     setPrefs(next);
+    setBusy(true);
+    setError(null);
+    try {
+      if (prefs.enabled && pushAvailable) await updatePushTime(time);
+    } catch {
+      fail("Could not update the reminder time.", () => void setTime(time));
+    } finally {
+      setBusy(false);
+    }
   }
 
   // Always show the section on You so people discover it.
@@ -151,9 +186,10 @@ export function DailyReminder({ className }: { className?: string }) {
                   className="size-4 accent-[var(--color-accent)]"
                   checked={prefs.enabled}
                   disabled={busy}
+                  aria-busy={busy}
                   onChange={(e) => {
                     if (e.target.checked) void enable();
-                    else disable();
+                    else void disable();
                   }}
                 />
                 <span className="font-medium">Remind me</span>
@@ -163,13 +199,35 @@ export function DailyReminder({ className }: { className?: string }) {
                 <input
                   type="time"
                   value={prefs.time}
-                  disabled={!prefs.enabled && perm !== "granted"}
-                  onChange={(e) => setTime(e.target.value || "08:00")}
+                  disabled={busy || (!prefs.enabled && perm !== "granted")}
+                  onChange={(e) => void setTime(e.target.value || "08:00")}
                   className="h-11 rounded-[var(--radius-md)] border-0 bg-surface-2 px-3 text-fg tabular-nums"
                 />
               </label>
+              {busy ? (
+                <span role="status" className="text-sm text-subtle">
+                  Saving…
+                </span>
+              ) : null}
             </div>
           )}
+
+          {!pushAvailable && perm !== "unsupported" ? (
+            <p className="mt-3 text-sm text-subtle">Notifications work while Bica is open</p>
+          ) : null}
+
+          {error ? (
+            <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 text-sm text-subtle">
+              <span>{error}</span>
+              <button
+                type="button"
+                className="min-h-11 rounded-[var(--radius-md)] bg-surface-2 px-3 font-medium text-fg"
+                onClick={() => retryRef.current()}
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
 
           {prefs.enabled && perm === "granted" ? (
             <p className="mt-2 text-sm text-subtle">

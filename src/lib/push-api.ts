@@ -1,3 +1,11 @@
+import {
+  bindingBurst,
+  clientIp,
+  DEFAULT_LIMITS,
+  ipKey,
+  memoryBurst,
+  type RateLimitBinding,
+} from "@/lib/chat-limit";
 import { endpointHash } from "@/lib/push-shared";
 import { deleteSubscription, insertSubscription, markSent, type D1Database } from "@/lib/push-store";
 
@@ -6,16 +14,81 @@ export type PushEnv = {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  CHAT_RATE?: RateLimitBinding;
 };
 
-function json(body: unknown, status = 200): Response {
+const INVALID_JSON = Symbol("invalid_json");
+const memorySubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      ...headers,
     },
   });
+}
+
+async function readJson(request: Request): Promise<unknown | typeof INVALID_JSON> {
+  const contentType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") return INVALID_JSON;
+  try {
+    return await request.json();
+  } catch {
+    return INVALID_JSON;
+  }
+}
+
+function validEndpoint(value: unknown): value is string {
+  if (typeof value !== "string" || !value || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function decodeBase64Url(value: unknown): Uint8Array | null {
+  if (typeof value !== "string" || !value || value.length > 128) return null;
+  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(value)) return null;
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+  try {
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+function validP256dh(value: unknown): value is string {
+  const bytes = decodeBase64Url(value);
+  return bytes?.length === 65 && bytes[0] === 4;
+}
+
+function validAuth(value: unknown): value is string {
+  return decodeBase64Url(value)?.length === 16;
+}
+
+function validReminderUtc(value: unknown): value is string {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function validEndpointHash(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+async function subscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
+  const key = `push:subscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memorySubscribeLimit;
+  return limit(key, now);
 }
 
 export async function handlePushConfig(env: PushEnv): Promise<Response> {
@@ -23,57 +96,63 @@ export async function handlePushConfig(env: PushEnv): Promise<Response> {
   return json({ publicKey: env.VAPID_PUBLIC_KEY });
 }
 
-export async function handlePushSubscribe(request: Request, env: PushEnv): Promise<Response> {
+export async function handlePushSubscribe(
+  request: Request,
+  env: PushEnv,
+  now = Date.now(),
+): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const body = await readJson(request);
+  if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_subscription" }, 400);
   }
-  if (!body || typeof body !== "object") return json({ error: "invalid_subscription" }, 400);
   const { endpoint, keys, reminderUtc } = body as {
     endpoint?: unknown;
     keys?: { p256dh?: unknown; auth?: unknown };
     reminderUtc?: unknown;
   };
+  const p256dh = keys?.p256dh;
+  const auth = keys?.auth;
   if (
-    typeof endpoint !== "string" ||
-    !endpoint ||
-    typeof keys?.p256dh !== "string" ||
-    !keys.p256dh ||
-    typeof keys.auth !== "string" ||
-    !keys.auth ||
-    typeof reminderUtc !== "string" ||
-    !/^([01]\d|2[0-3]):[0-5]\d$/.test(reminderUtc)
+    !validEndpoint(endpoint) ||
+    !validP256dh(p256dh) ||
+    !validAuth(auth) ||
+    !validReminderUtc(reminderUtc)
   ) {
     return json({ error: "invalid_subscription" }, 400);
   }
-  const id = await endpointHash(endpoint);
-  await insertSubscription(env.DB, {
-    id,
-    endpoint,
-    p256dh: keys.p256dh,
-    auth: keys.auth,
-    reminderUtc,
-  });
-  return json({ ok: true, endpointHash: id });
+  try {
+    if (!(await subscribeAllowed(request, env, now))) {
+      return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+    }
+    const id = await endpointHash(endpoint);
+    await insertSubscription(env.DB, {
+      id,
+      endpoint,
+      p256dh,
+      auth,
+      reminderUtc,
+    });
+    return json({ ok: true, endpointHash: id });
+  } catch {
+    return json({ error: "push_unavailable" }, 503);
+  }
 }
 
 export async function handlePushUnsubscribe(request: Request, env: PushEnv): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
-  let body: unknown;
+  const body = await readJson(request);
+  if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "invalid_subscription" }, 400);
+  }
+  const endpointHash = (body as { endpointHash?: unknown }).endpointHash;
+  if (!validEndpointHash(endpointHash)) return json({ error: "invalid_subscription" }, 400);
   try {
-    body = await request.json();
+    await deleteSubscription(env.DB, endpointHash);
+    return json({ ok: true });
   } catch {
-    return json({ error: "invalid_subscription" }, 400);
+    return json({ error: "push_unavailable" }, 503);
   }
-  const endpointHash = (body as { endpointHash?: unknown } | null)?.endpointHash;
-  if (typeof endpointHash !== "string" || !endpointHash) {
-    return json({ error: "invalid_subscription" }, 400);
-  }
-  await deleteSubscription(env.DB, endpointHash);
-  return json({ ok: true });
 }
 
 export async function handlePushStudied(
@@ -82,16 +161,16 @@ export async function handlePushStudied(
   now = new Date(),
 ): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
-  let body: unknown;
+  const body = await readJson(request);
+  if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "invalid_study_report" }, 400);
+  }
+  const endpointHash = (body as { endpointHash?: unknown }).endpointHash;
+  if (!validEndpointHash(endpointHash)) return json({ error: "invalid_study_report" }, 400);
   try {
-    body = await request.json();
+    await markSent(env.DB, endpointHash, now.toISOString().slice(0, 10));
+    return json({ ok: true });
   } catch {
-    return json({ error: "invalid_study_report" }, 400);
+    return json({ error: "push_unavailable" }, 503);
   }
-  const endpointHash = (body as { endpointHash?: unknown } | null)?.endpointHash;
-  if (typeof endpointHash !== "string" || !endpointHash) {
-    return json({ error: "invalid_study_report" }, 400);
-  }
-  await markSent(env.DB, endpointHash, now.toISOString().slice(0, 10));
-  return json({ ok: true });
 }

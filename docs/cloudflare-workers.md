@@ -84,6 +84,8 @@ The top-level D1 binding is local-only. Staging and production use the markers `
 
 The client keeps the preferred local `HH:MM` and the last synced `Date.getTimezoneOffset()` value. It converts the reminder with the offset at that date, then re-syncs on app open and when the page becomes visible if the offset changed. Older preferences with no stored offset subscribe on the next open.
 
+The API requires JSON, an HTTPS endpoint without credentials, a 65-byte uncompressed P-256 key, a 16-byte auth secret, a valid UTC `HH:MM`, and a 64-character lowercase endpoint hash. Subscribe uses the `CHAT_RATE` binding with a `push:subscribe:` key prefix and the same per-isolate memory fallback as chat. API failures return generic responses without internal details. Cron deletes a subscription after a 410 response and continues with the remaining rows after delivery failures.
+
 ### API token scopes
 
 Create the token from the **Edit Cloudflare Workers** template, scoped to the one account, then make sure it has:

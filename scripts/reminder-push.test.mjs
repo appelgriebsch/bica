@@ -162,6 +162,12 @@ test("#313: subscribe failures reject so the component can offer retry", async (
   await assert.rejects(reminder.subscribeToPush("08:00"), /push_subscribe_failed/);
 });
 
+test("#314: reportStudied is a no-op without a browser push subscription", async () => {
+  browserWith(null);
+  globalThis.fetch = async () => assert.fail("fetch should not be called");
+  assert.equal(await reminder.reportStudied(), false);
+});
+
 test("#313: the component wires subscription actions and accessible states", () => {
   const component = readFileSync(join(root, "src/components/daily-reminder.tsx"), "utf8");
   assert.match(component, /subscribeToPush/);

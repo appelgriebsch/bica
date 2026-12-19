@@ -40,6 +40,7 @@ import { Route as SpeakIdRouteImport } from './routes/speak/$id'
 import { Route as VerbsIndexRouteImport } from './routes/verbs/index'
 import { Route as VerbsIdRouteImport } from './routes/verbs/$id'
 import { Route as ApiPushConfigRouteImport } from './routes/api/push/config'
+import { Route as ApiPushStudiedRouteImport } from './routes/api/push/studied'
 import { Route as ApiPushSubscribeRouteImport } from './routes/api/push/subscribe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -197,6 +198,11 @@ const ApiPushConfigRoute = ApiPushConfigRouteImport.update({
   path: '/api/push/config',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushStudiedRoute = ApiPushStudiedRouteImport.update({
+  id: '/api/push/studied',
+  path: '/api/push/studied',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushSubscribeRoute = ApiPushSubscribeRouteImport.update({
   id: '/api/push/subscribe',
   path: '/api/push/subscribe',
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/speak/': typeof SpeakIndexRoute
   '/verbs/': typeof VerbsIndexRoute
   '/api/push/config': typeof ApiPushConfigRoute
+  '/api/push/studied': typeof ApiPushStudiedRoute
   '/api/push/subscribe': typeof ApiPushSubscribeRoute
 }
 export interface FileRoutesByTo {
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/speak': typeof SpeakIndexRoute
   '/verbs': typeof VerbsIndexRoute
   '/api/push/config': typeof ApiPushConfigRoute
+  '/api/push/studied': typeof ApiPushStudiedRoute
   '/api/push/subscribe': typeof ApiPushSubscribeRoute
 }
 export interface FileRoutesById {
@@ -300,6 +308,7 @@ export interface FileRoutesById {
   '/speak/': typeof SpeakIndexRoute
   '/verbs/': typeof VerbsIndexRoute
   '/api/push/config': typeof ApiPushConfigRoute
+  '/api/push/studied': typeof ApiPushStudiedRoute
   '/api/push/subscribe': typeof ApiPushSubscribeRoute
 }
 export interface FileRouteTypes {
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/speak/'
     | '/verbs/'
     | '/api/push/config'
+    | '/api/push/studied'
     | '/api/push/subscribe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/speak'
     | '/verbs'
     | '/api/push/config'
+    | '/api/push/studied'
     | '/api/push/subscribe'
   id:
     | '__root__'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/speak/'
     | '/verbs/'
     | '/api/push/config'
+    | '/api/push/studied'
     | '/api/push/subscribe'
   fileRoutesById: FileRoutesById
 }
@@ -425,6 +437,7 @@ export interface RootRouteChildren {
   ReadIdRoute: typeof ReadIdRoute
   SceneIdRoute: typeof SceneIdRoute
   ApiPushConfigRoute: typeof ApiPushConfigRoute
+  ApiPushStudiedRoute: typeof ApiPushStudiedRoute
   ApiPushSubscribeRoute: typeof ApiPushSubscribeRoute
 }
 
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push/studied': {
+      id: '/api/push/studied'
+      path: '/api/push/studied'
+      fullPath: '/api/push/studied'
+      preLoaderRoute: typeof ApiPushStudiedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push/subscribe': {
       id: '/api/push/subscribe'
       path: '/api/push/subscribe'
@@ -732,6 +752,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReadIdRoute: ReadIdRoute,
   SceneIdRoute: SceneIdRoute,
   ApiPushConfigRoute: ApiPushConfigRoute,
+  ApiPushStudiedRoute: ApiPushStudiedRoute,
   ApiPushSubscribeRoute: ApiPushSubscribeRoute,
 }
 export const routeTree = rootRouteImport

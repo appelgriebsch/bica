@@ -28,11 +28,13 @@ const bundlePath = join(tmp, "reminder.mjs");
 writeFileSync(bundlePath, bundle.output[0].code);
 const reminder = await import(pathToFileURL(bundlePath).href);
 
-const globals = ["window", "Notification", "PushManager", "navigator", "fetch"].map((name) => [
-  name,
-  Object.getOwnPropertyDescriptor(globalThis, name),
-]);
+const globals = ["window", "Notification", "PushManager", "navigator", "fetch", "localStorage"].map(
+  (name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)],
+);
+const originalTz = process.env.TZ;
 afterEach(() => {
+  if (originalTz === undefined) delete process.env.TZ;
+  else process.env.TZ = originalTz;
   for (const [name, descriptor] of globals) {
     if (descriptor) Object.defineProperty(globalThis, name, descriptor);
     else delete globalThis[name];
@@ -166,6 +168,74 @@ test("#314: reportStudied is a no-op without a browser push subscription", async
   browserWith(null);
   globalThis.fetch = async () => assert.fail("fetch should not be called");
   assert.equal(await reminder.reportStudied(), false);
+});
+
+test("#315: localTimeToUtc uses the offset at the reminder date across DST", () => {
+  process.env.TZ = "Europe/Lisbon";
+  const before = new Date("2026-03-28T12:00:00Z");
+  const after = new Date("2026-03-29T12:00:00Z");
+  assert.equal(before.getTimezoneOffset(), 0);
+  assert.equal(after.getTimezoneOffset(), -60);
+  assert.equal(reminder.localTimeToUtc("08:00", before), "08:00");
+  assert.equal(reminder.localTimeToUtc("08:00", after), "07:00");
+});
+
+test("#315: preferences from older versions start without a stored UTC offset", () => {
+  globalThis.window = globalThis;
+  globalThis.localStorage = {
+    getItem: () => JSON.stringify({ enabled: true, time: "08:00", lastNotifiedDate: null }),
+    setItem: () => {},
+    removeItem: () => {},
+  };
+  assert.equal(reminder.loadReminderPrefs().utcOffset, null);
+});
+
+test("#315: app open re-syncs a changed offset once and preserves the UTC reminder", async () => {
+  process.env.TZ = "Europe/Lisbon";
+  const existing = fakeSubscription();
+  browserWith(existing);
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key),
+  };
+  const requests = [];
+  globalThis.fetch = async (url, options = {}) => {
+    requests.push({ url, options });
+    if (url === "/api/push/config") return Response.json({ publicKey: "AQIDBA" });
+    return Response.json({ ok: true, endpointHash: "hash" });
+  };
+  const before = new Date("2026-03-28T12:00:00Z");
+  const after = new Date("2026-03-29T12:00:00Z");
+  const initial = {
+    enabled: true,
+    time: "08:00",
+    lastNotifiedDate: null,
+    utcOffset: before.getTimezoneOffset(),
+  };
+
+  const next = await reminder.syncPushTimeOnOpen(initial, after);
+  assert.equal(next.utcOffset, after.getTimezoneOffset());
+  assert.equal(requests.length, 1);
+  assert.equal(JSON.parse(requests[0].options.body).reminderUtc, "07:00");
+  assert.equal(JSON.parse(values.get("bica.reminder.v1")).utcOffset, -60);
+
+  assert.equal(await reminder.syncPushTimeOnOpen(next, after), null);
+  assert.equal(requests.length, 1);
+
+  browserWith(null);
+  const legacy = await reminder.syncPushTimeOnOpen({ ...initial, utcOffset: null }, after);
+  assert.equal(legacy.utcOffset, -60);
+  assert.equal(requests.length, 3);
+  assert.equal(JSON.parse(requests[2].options.body).reminderUtc, "07:00");
+});
+
+test("#315: the component converts local time and re-syncs on app open", () => {
+  const component = readFileSync(join(root, "src/components/daily-reminder.tsx"), "utf8");
+  assert.match(component, /subscribeToPush\(localTimeToUtc\(prefs\.time\)\)/);
+  assert.match(component, /updatePushTime\(localTimeToUtc\(time\)\)/);
+  assert.match(component, /syncPushTimeOnOpen\(loadReminderPrefs\(\)\)/);
 });
 
 test("#313: the component wires subscription actions and accessible states", () => {

@@ -8,12 +8,14 @@ export type ReminderPrefs = {
   /** Local wall-clock time, HH:MM */
   time: string;
   lastNotifiedDate: string | null;
+  utcOffset: number | null;
 };
 
 const DEFAULTS: ReminderPrefs = {
   enabled: false,
   time: "08:00",
   lastNotifiedDate: null,
+  utcOffset: null,
 };
 
 export function loadReminderPrefs(): ReminderPrefs {
@@ -29,6 +31,7 @@ export function loadReminderPrefs(): ReminderPrefs {
         : DEFAULTS.time,
       lastNotifiedDate:
         typeof parsed.lastNotifiedDate === "string" ? parsed.lastNotifiedDate : null,
+      utcOffset: typeof parsed.utcOffset === "number" ? parsed.utcOffset : null,
     };
   } catch {
     return { ...DEFAULTS };
@@ -66,6 +69,15 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 
 export function pushSupported(): boolean {
   return notificationsSupported() && "PushManager" in window;
+}
+
+export function localTimeToUtc(time: string, now = new Date()): string {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error("invalid_reminder_time");
+  const [hours, minutes] = time.split(":").map(Number);
+  const target = new Date(now);
+  target.setHours(hours, minutes, 0, 0);
+  const total = ((hours * 60 + minutes + target.getTimezoneOffset()) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
 function applicationServerKey(publicKey: string): Uint8Array<ArrayBuffer> {
@@ -136,6 +148,21 @@ export async function updatePushTime(reminderUtc: string): Promise<PushSubscript
   if (!subscription) throw new Error("push_subscription_missing");
   await storePushSubscription(subscription, reminderUtc);
   return subscription;
+}
+
+export async function syncPushTimeOnOpen(
+  prefs: ReminderPrefs,
+  now = new Date(),
+): Promise<ReminderPrefs | null> {
+  if (!prefs.enabled || !pushSupported()) return null;
+  const utcOffset = now.getTimezoneOffset();
+  if (prefs.utcOffset === utcOffset) return null;
+  const reminderUtc = localTimeToUtc(prefs.time, now);
+  if (prefs.utcOffset === null) await subscribeToPush(reminderUtc);
+  else await updatePushTime(reminderUtc);
+  const next = { ...prefs, utcOffset };
+  saveReminderPrefs(next);
+  return next;
 }
 
 export async function unsubscribeFromPush(): Promise<boolean> {

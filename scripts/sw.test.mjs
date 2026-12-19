@@ -195,3 +195,23 @@ test("#36: skipWaiting only on an explicit SKIP_WAITING message, never on instal
   sw.listeners.message({ data: { type: "SKIP_WAITING" } });
   assert.equal(sw.self.skipped, 1);
 });
+
+test("#312: a push event shows the delivered notification", async () => {
+  const sw = loadSw();
+  const shown = [];
+  sw.self.registration = {
+    showNotification: async (title, options) => shown.push({ title, options }),
+  };
+  let work;
+  sw.listeners.push({
+    data: { json: () => ({ title: "Bica", body: "Time to practise." }) },
+    waitUntil: (promise) => (work = promise),
+  });
+  await work;
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].title, "Bica");
+  assert.equal(shown[0].options.body, "Time to practise.");
+  assert.equal(shown[0].options.tag, "bica-daily");
+  assert.equal(shown[0].options.icon, "/icon-192.png");
+  assert.equal(shown[0].options.data.url, "/");
+});

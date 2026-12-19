@@ -1,5 +1,5 @@
 /**
- * #33: no sign-in, no sync, no D1. Progress is device-only: the real
+ * #33: no sign-in and no progress sync. Progress is device-only: the real
  * progress-store + record-progress (bundled with rolldown) against a fake
  * localStorage, with fetch rigged to fail so any network call shows. Plus the
  * repo-wide acceptance greps from the ticket.
@@ -249,7 +249,7 @@ test("#33 acceptance: no auth leftovers in src, server, scripts, docs or .github
   );
 });
 
-test("#33: the auth, sync and D1 modules and routes are gone, and nothing imports them", () => {
+test("#33: the auth and progress sync modules and routes are gone, and nothing imports them", () => {
   for (const f of [
     "src/lib/auth",
     "server/middleware/auth-popup.ts",
@@ -262,7 +262,6 @@ test("#33: the auth, sync and D1 modules and routes are gone, and nothing import
     "src/lib/progress-hydration.ts",
     "src/lib/db.ts",
     "src/lib/db.local.ts",
-    "scripts/ci-d1-provision.mjs",
   ])
     assert.equal(existsSync(join(root, f)), false, f);
   const r = spawnSync(

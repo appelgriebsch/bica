@@ -1,0 +1,287 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "rolldown";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = (path) => readFileSync(join(root, path), "utf8");
+
+test("#312: migration creates only the anonymous push subscription table", () => {
+  const sql = read("migrations/0005-push-subscriptions.sql");
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS push_subscriptions/i);
+  for (const column of [
+    "id",
+    "endpoint",
+    "p256dh",
+    "auth",
+    "reminder_utc",
+    "enabled",
+    "last_sent_date",
+    "created_at",
+  ]) {
+    assert.match(sql, new RegExp(`\\b${column}\\b`, "i"), column);
+  }
+  assert.match(sql, /PRIMARY KEY\s*\(\s*id\s*\)/i);
+  assert.doesNotMatch(sql, /user_id|progress|lesson|account/i);
+});
+
+test("#312: local, staging and production bind D1 and the hourly cron", () => {
+  const wrangler = read("wrangler.toml");
+  assert.match(wrangler, /\[\[d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-local"\ndatabase_id = "local"\nmigrations_dir = "migrations"/);
+  assert.match(wrangler, /\[\[env\.staging\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-staging"\ndatabase_id = "\$\{BICA_STAGING_PUSH_D1_ID\}"\nmigrations_dir = "migrations"/);
+  assert.match(wrangler, /\[\[env\.production\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-production"\ndatabase_id = "\$\{BICA_PRODUCTION_PUSH_D1_ID\}"\nmigrations_dir = "migrations"/);
+  assert.equal(wrangler.match(/crons = \["0 \* \* \* \*"\]/g)?.length, 3);
+});
+
+test("#312: web-push and its types are exact pins", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(pkg.dependencies["web-push"], /^\d+\.\d+\.\d+$/);
+  assert.match(pkg.devDependencies["@types/web-push"], /^\d+\.\d+\.\d+$/);
+  const bom = read("THIRD-PARTY.md");
+  assert.match(bom, /\| web-push\s+\| \d+\.\d+\.\d+/);
+  assert.match(bom, /\| @types\/web-push\s+\| \d+\.\d+\.\d+/);
+});
+
+test("#312: the service worker shows a notification for a push event", () => {
+  const sw = read("public/sw.js");
+  assert.match(sw, /addEventListener\(["']push["']/);
+  assert.match(sw, /showNotification\(/);
+});
+
+test("#312: deploy provisions the push D1 and applies its migration before deploy", () => {
+  const deploy = read(".github/workflows/deploy.yml");
+  assert.match(deploy, /scripts\/push-d1-provision\.mjs --env staging/);
+  assert.match(deploy, /scripts\/push-d1-provision\.mjs --env production/);
+  assert.match(deploy, /d1 migrations apply bica-push-staging/);
+  assert.match(deploy, /d1 migrations apply bica-push-production/);
+  assert.match(deploy, /tar -czf .* \.output wrangler\.toml migrations/);
+  assert.match(read(".gitignore"), /^wrangler\.ci\.toml$/m);
+});
+
+test("#312: D1 provisioning reuses a named database and injects only its environment marker", async () => {
+  const { findDatabase, injectId, STAGING_MARKER, PRODUCTION_MARKER } = await import(
+    "./push-d1-provision.mjs"
+  );
+  const list = JSON.stringify([
+    { name: "bica-push-staging", uuid: "11111111-1111-4111-8111-111111111111" },
+  ]);
+  assert.equal(findDatabase(list, "bica-push-staging"), "11111111-1111-4111-8111-111111111111");
+  assert.equal(findDatabase(list, "bica-push-production"), undefined);
+  assert.throws(() => findDatabase("not json", "bica-push-staging"), /did not return a list/);
+
+  const source = [
+    "[[env.staging.d1_databases]]",
+    'binding = "DB"',
+    `database_id = "${STAGING_MARKER}"`,
+    "",
+    "[[env.production.d1_databases]]",
+    'binding = "DB"',
+    `database_id = "${PRODUCTION_MARKER}"`,
+    "",
+  ].join("\n");
+  const output = injectId(
+    source,
+    "staging",
+    STAGING_MARKER,
+    "11111111-1111-4111-8111-111111111111",
+  );
+  assert.match(output, /database_id = "11111111-1111-4111-8111-111111111111"/);
+  assert.ok(output.includes(`database_id = "${PRODUCTION_MARKER}"`));
+  assert.throws(
+    () => injectId(source, "staging", STAGING_MARKER, "not-a-uuid"),
+    /not a D1 uuid/,
+  );
+});
+
+const tmp = mkdtempSync(join(root, ".push-test-"));
+let modulesPromise;
+let moduleVersion = 0;
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+function loadModules() {
+  modulesPromise ??= (async () => {
+    const bundle = await build({
+      input: "push-test-entry",
+      cwd: root,
+      write: false,
+      platform: "node",
+      resolve: { alias: { "@": join(root, "src") } },
+      external: ["web-push"],
+      plugins: [
+        {
+          name: "push-test-entry",
+          resolveId: (id) => (id === "push-test-entry" ? "\0push-test-entry" : null),
+          load: (id) =>
+            id === "\0push-test-entry"
+              ? `export * as store from "@/lib/push-store";
+                 export * as api from "@/lib/push-api";
+                 export * as cron from "@/lib/push-cron";
+                 export * as shared from "@/lib/push-shared";`
+              : null,
+        },
+      ],
+      output: { format: "esm" },
+    });
+    const file = join(tmp, `modules-${++moduleVersion}.mjs`);
+    writeFileSync(file, bundle.output[0].code);
+    return import(pathToFileURL(file).href);
+  })();
+  return modulesPromise;
+}
+
+function fakeD1(rows = []) {
+  const calls = [];
+  return {
+    calls,
+    prepare(sql) {
+      return {
+        sql,
+        params: [],
+        bind(...params) {
+          this.params = params;
+          return this;
+        },
+        async run() {
+          calls.push({ sql, params: this.params, method: "run" });
+          return { success: true };
+        },
+        async all() {
+          calls.push({ sql, params: this.params, method: "all" });
+          return { results: rows };
+        },
+      };
+    },
+  };
+}
+
+test("#312: push-store inserts, queries due rows, marks sent and deletes", async () => {
+  const { store } = await loadModules();
+  const db = fakeD1([
+    {
+      id: "hash-1",
+      endpoint: "https://push.example/1",
+      p256dh: "key-1",
+      auth: "auth-1",
+      reminder_utc: "07:30",
+      enabled: 1,
+      last_sent_date: null,
+    },
+  ]);
+  await store.insertSubscription(db, {
+    id: "hash-1",
+    endpoint: "https://push.example/1",
+    p256dh: "key-1",
+    auth: "auth-1",
+    reminderUtc: "07:30",
+  });
+  const inserted = db.calls[0];
+  assert.match(inserted.sql, /INSERT INTO push_subscriptions/i);
+  assert.match(inserted.sql, /ON CONFLICT\s*\(id\)\s*DO UPDATE/i);
+  assert.deepEqual(inserted.params, [
+    "hash-1",
+    "https://push.example/1",
+    "key-1",
+    "auth-1",
+    "07:30",
+  ]);
+
+  const due = await store.queryDue(db, "08:00", "2026-12-19");
+  const queried = db.calls[1];
+  assert.match(queried.sql, /enabled = 1/i);
+  assert.match(queried.sql, /reminder_utc <= \?/i);
+  assert.match(queried.sql, /last_sent_date IS NULL OR last_sent_date < \?/i);
+  assert.deepEqual(queried.params, ["08:00", "2026-12-19"]);
+  assert.equal(due[0].reminderUtc, "07:30");
+  assert.equal(due[0].p256dh, "key-1");
+
+  await store.markSent(db, "hash-1", "2026-12-19");
+  assert.match(db.calls[2].sql, /UPDATE push_subscriptions SET last_sent_date = \?/i);
+  assert.deepEqual(db.calls[2].params, ["2026-12-19", "hash-1"]);
+  await store.deleteSubscription(db, "hash-1");
+  assert.match(db.calls[3].sql, /DELETE FROM push_subscriptions WHERE id = \?/i);
+  assert.deepEqual(db.calls[3].params, ["hash-1"]);
+});
+
+test("#312: endpoint hashing is SHA-256 of the exact endpoint URL", async () => {
+  const { shared } = await loadModules();
+  const endpoint = "https://push.example/subscription/123";
+  const expected = createHash("sha256").update(endpoint).digest("hex");
+  assert.equal(await shared.endpointHash(endpoint), expected);
+});
+
+test("#312: config returns only the public key and subscribe stores the subscription", async () => {
+  const { api, shared } = await loadModules();
+  const db = fakeD1();
+  const env = { DB: db, VAPID_PUBLIC_KEY: "public-test-key", VAPID_PRIVATE_KEY: "private" };
+  const config = await api.handlePushConfig(env);
+  assert.equal(config.status, 200);
+  const configBody = await config.text();
+  assert.deepEqual(JSON.parse(configBody), { publicKey: "public-test-key" });
+  assert.doesNotMatch(configBody, /private/);
+
+  const endpoint = "https://push.example/subscription/123";
+  const response = await api.handlePushSubscribe(
+    new Request("https://bica.test/api/push/subscribe", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        endpoint,
+        keys: { p256dh: "key-1", auth: "auth-1" },
+        reminderUtc: "08:00",
+      }),
+    }),
+    env,
+  );
+  assert.equal(response.status, 200);
+  const hash = await shared.endpointHash(endpoint);
+  assert.deepEqual(await response.json(), { ok: true, endpointHash: hash });
+  assert.equal(db.calls.length, 1);
+  assert.equal(db.calls[0].params[0], hash);
+  assert.equal(db.calls[0].params[1], endpoint);
+
+  const missing = await api.handlePushConfig({ DB: db });
+  assert.equal(missing.status, 503);
+  assert.deepEqual(await missing.json(), { error: "push_unavailable" });
+});
+
+test("#312: cron sends each due subscription and marks it sent only after success", async () => {
+  const { cron } = await loadModules();
+  const db = fakeD1([
+    {
+      id: "hash-1",
+      endpoint: "https://push.example/1",
+      p256dh: "key-1",
+      auth: "auth-1",
+      reminder_utc: "07:30",
+      enabled: 1,
+      last_sent_date: null,
+    },
+  ]);
+  const sent = [];
+  await cron.runPushCron(
+    { DB: db, VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" },
+    new Date("2026-12-19T08:00:00Z"),
+    async (subscription, payload) => sent.push({ subscription, payload }),
+  );
+  assert.deepEqual(db.calls[0].params, ["08:00", "2026-12-19"]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].subscription.endpoint, "https://push.example/1");
+  assert.equal(sent[0].payload.title, "Bica");
+  assert.equal(db.calls[1].method, "run");
+  assert.deepEqual(db.calls[1].params, ["2026-12-19", "hash-1"]);
+});
+
+test("#312: API routes and the Nitro plugin wire config, subscribe and scheduled delivery", () => {
+  const config = read("src/routes/api/push/config.ts");
+  const subscribe = read("src/routes/api/push/subscribe.ts");
+  const plugin = read("server/plugins/push-cron.ts");
+  assert.match(config, /createFileRoute\("\/api\/push\/config"\)/);
+  assert.match(config, /handlePushConfig/);
+  assert.match(subscribe, /createFileRoute\("\/api\/push\/subscribe"\)/);
+  assert.match(subscribe, /handlePushSubscribe/);
+  assert.match(plugin, /cloudflare:scheduled/);
+  assert.match(plugin, /runPushCron/);
+});

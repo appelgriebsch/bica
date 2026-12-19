@@ -67,6 +67,33 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      let payload = {};
+      try {
+        payload = event.data?.json() ?? {};
+      } catch {
+        payload = {};
+      }
+      await self.registration.showNotification(
+        typeof payload.title === "string" ? payload.title : "Bica",
+        {
+          body:
+            typeof payload.body === "string"
+              ? payload.body
+              : "A bica is waiting. Five minutes is enough.",
+          tag: "bica-daily",
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          renotify: true,
+          data: { url: "/" },
+        },
+      );
+    })(),
+  );
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const target = "/";

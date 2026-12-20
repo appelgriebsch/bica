@@ -1,0 +1,32 @@
+{
+  "mode": "after",
+  "base": "http://127.0.0.1:8081",
+  "checks": 1742,
+  "failures": [],
+  "screenshots": [
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/lesson-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/lesson-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/lesson-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/scene-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/scene-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/scene-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/transfer-send-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/transfer-send-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/transfer-send-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/onboarding-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/onboarding-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/onboarding-1280-light.png"
+  ]
+}

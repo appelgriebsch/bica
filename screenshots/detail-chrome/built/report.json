@@ -1,0 +1,7 @@
+{
+  "mode": "after",
+  "base": "http://127.0.0.1:8090",
+  "checks": 1742,
+  "failures": [],
+  "screenshots": []
+}

@@ -76,6 +76,19 @@ export const levelMastery: Record<CefrLevel, LevelMastery> = {
       "Hear the register of the room you are in, and match it.",
     ],
   },
+  C2: {
+    id: "C2",
+    kicker: "Nível concluído",
+    headline: "The language itself",
+    phrase: { pt: "O não-dito pesa mais que o dito.", en: "The unsaid weighs more than the said." },
+    image: "/scenes/books.jpg",
+    canNow: [
+      "Read a literary passage as text — track the voice, the subtext, the withheld clause.",
+      "Argue about arguments: define terms, concede the strong point, sharpen the break.",
+      "Write in the formal register — mesóclise, impersonal se, the institutional voice.",
+      "Choose the personal infinitive and the compound future subjunctive deliberately.",
+    ],
+  },
 };
 
 export function masteryFor(level: CefrLevel): LevelMastery {

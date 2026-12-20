@@ -117,7 +117,7 @@ export type ProgressState = {
   snapshot: () => ProgressSnapshot;
 };
 
-const rank: Record<CefrLevel, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4 };
+const rank: Record<CefrLevel, number> = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
 
 function nextStreak(last: string | null, today: string): number {
   if (last === today) return -1;

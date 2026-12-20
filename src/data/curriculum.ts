@@ -3,6 +3,7 @@ import { a2Lessons } from "./a2";
 import { b1Lessons } from "./b1";
 import { b2Lessons } from "./b2";
 import { c1Lessons } from "./c1";
+import { c2Lessons } from "./c2";
 import { grammarDrills } from "./grammar";
 import { radioBulletins } from "./radio";
 import { readingPieces } from "./reading";
@@ -39,6 +40,7 @@ export const cefrRank: Record<CefrLevel, number> = {
   B1: 2,
   B2: 3,
   C1: 4,
+  C2: 5,
 };
 
 export const levels: { id: CefrLevel; title: string; blurb: string }[] = [
@@ -66,6 +68,11 @@ export const levels: { id: CefrLevel; title: string; blurb: string }[] = [
     id: "C1",
     title: "The country at speed",
     blurb: "A bulletin without the glossary, a column, an argument you don't leave.",
+  },
+  {
+    id: "C2",
+    title: "The language itself",
+    blurb: "Literary analysis, philosophical discourse, formal writing — the language as an object of thought.",
   },
 ];
 
@@ -150,6 +157,14 @@ export const units: Unit[] = [
     blurb: "Radio, a column, the table that turns political.",
     image: "/scenes/radio.jpg",
   },
+  {
+    id: "c2-language",
+    level: "C2",
+    title: "The language itself",
+    titlePt: "A própria língua",
+    blurb: "Literary analysis, philosophical discourse, formal writing.",
+    image: "/scenes/books.jpg",
+  },
 ];
 
 export const lessons: Lesson[] = [
@@ -158,6 +173,7 @@ export const lessons: Lesson[] = [
   ...b1Lessons,
   ...b2Lessons,
   ...c1Lessons,
+  ...c2Lessons,
 ];
 
 export {

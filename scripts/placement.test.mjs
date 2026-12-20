@@ -35,10 +35,12 @@ const { levels } = await load("src/data/curriculum.ts");
 
 const KINDS = new Set(["choice", "truefalse", "listen", "type"]);
 
-test("bank: 5 bands in cefrRank order, PLACEMENT_PER_BAND items each, unique ids", () => {
+test("bank: 5 bands (A1–C1) in cefrRank order, PLACEMENT_PER_BAND items each, unique ids", () => {
+  // C2 placement questions are explicitly out of scope for #364 (ADR 0051) — follow-up issue.
+  // Placement covers A1–C1 only; the levels array now includes C2.
   assert.deepEqual(
     placementBands.map((b) => b.level),
-    levels.map((l) => l.id),
+    levels.filter((l) => l.id !== "C2").map((l) => l.id),
   );
   const ids = new Set();
   for (const band of placementBands) {

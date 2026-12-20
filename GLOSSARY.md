@@ -36,13 +36,13 @@ Seen in: `src/components/app-shell.tsx`, `src/routes/me.tsx`
 
 ## Progress by Level
 
-The You table of finished items per Level (A1–C1) and area: Lessons, Gramática, Rádio and Uma página, each cell `done/total` (#229, ADR 0033). Finished means the item's id is stored as completed — any quiz score counts, no pass mark, a replay counts once. Derived at render time by `progressByLevel`; nothing new is stored. Conversas and Verbos are not counted (Conversas stores no completion record). Today's Levels line reads its Lessons and Gramática counts from the same helper.
+The You table of finished items per Level (A1–C2) and area: Lessons, Gramática, Rádio and Uma página, each cell `done/total` (#229, ADR 0033). Finished means the item's id is stored as completed — any quiz score counts, no pass mark, a replay counts once. Derived at render time by `progressByLevel`; nothing new is stored. Conversas and Verbos are not counted (Conversas stores no completion record). Today's Levels line reads its Lessons and Gramática counts from the same helper.
 
 Seen in: `src/routes/me.tsx`, `src/components/progress-by-level.tsx`, `src/data/curriculum.ts` (`progressByLevel`), `src/routes/index.tsx`
 
 ## Level
 
-CEFR band A1–C1.
+CEFR band A1–C2.
 
 Seen in: `src/data/types.ts` (`CefrLevel`), `src/data/curriculum.ts` (`levels`), `src/routes/path.tsx`
 
@@ -90,7 +90,7 @@ Seen in: `src/routes/practice.tsx`, `src/data/reading.ts`, `src/routes/read/$id.
 
 ## Grammar / Verbs
 
-Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Each drill can declare `srsItems` (#331) — reviewable grammar points (cloze prompt + answer) that feed Palavras when the drill is completed. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries seven, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`); C1 carries four, the fourth os tempos compostos (`gram-c1-tempos-compostos`). Verbos is one desk per level.
+Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Each drill can declare `srsItems` (#331) — reviewable grammar points (cloze prompt + answer) that feed Palavras when the drill is completed. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries seven, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`); C1 carries four, the fourth os tempos compostos (`gram-c1-tempos-compostos`); C2 carries three, the first a mesóclise (`gram-c2-mesoclise`), the second as conjunções avançadas (`gram-c2-conjuntivo-avancado`), the third o infinitivo pessoal (`gram-c2-infinitivo-pessoal`). Verbos is one desk per level.
 
 Seen in: `src/routes/practice.tsx`, `src/routes/grammar/index.tsx`, `src/routes/verbs/index.tsx`, `src/data/types.ts`
 

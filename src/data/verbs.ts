@@ -214,4 +214,44 @@ export const verbDesks: VerbDesk[] = [
       { id: "q7", kind: "choice", prompt: "I would have gone…", options: ["iria", "teria ido", "fui", "tinha ido only as pluperfect scene"], answer: 1, explain: "Teria ido — conditional perfect. Tinha ido is the pluperfect ('I had gone')." },
     ],
   },
+  {
+    id: "verb-c2-infinitivo",
+    level: "C2",
+    minutes: 14,
+    title: "The personal infinitive and the compound future subjunctive",
+    titlePt: "Infinitivo pessoal e futuro composto do conjuntivo",
+    focus: "Sabermos, poderem, quando tivermos feito — the inflected infinitive and its compound",
+    body: "The personal infinitive inflects for person when its subject differs from the main clause: é importante nós sabermos, para eles poderem. Its compound form adds ter + participle: depois de termos chegado, quando tiverem decidido. The futuro composto do conjuntivo stacks further: quando tivermos feito, se tiverem vindo — the future subjunctive of ter plus a participle, for actions completed before a future reference point. These are the forms that mark a writer as C2.",
+    verbs: [
+      verb("ser / ir", "to be / to go — personal infinitive", [
+        tense("Inf. pessoal", "personal infinitive", ["ser", "seres", "ser", "sermos", "serem"]),
+        tense("Inf. pessoal composto", "compound personal infinitive", ["ter sido", "teres sido", "ter sido", "termos sido", "terem sido"]),
+      ], "É importante sermos honestos. Depois de termos sido apresentados."),
+      verb("ter", "to have — personal infinitive", [
+        tense("Inf. pessoal", "personal infinitive", ["ter", "teres", "ter", "termos", "terem"]),
+        tense("Fut. conj. composto", "compound future subjunctive", ["tiver sido", "tiveres sido", "tiver sido", "tivermos sido", "tiverem sido"]),
+      ], "Para termos sucesso. Quando tivermos tido tempo."),
+      verb("fazer", "to do — personal infinitive", [
+        tense("Inf. pessoal", "personal infinitive", ["fazer", "fazeres", "fazer", "fazermos", "fazerem"]),
+        tense("Fut. conj. composto", "compound future subjunctive", ["tiver feito", "tiveres feito", "tiver feito", "tivermos feito", "tiverem feito"]),
+      ], "Antes de fazermos a proposta. Quando tiverem feito o trabalho."),
+      verb("poder", "to be able — personal infinitive", [
+        tense("Inf. pessoal", "personal infinitive", ["poder", "poderes", "poder", "podermos", "poderem"]),
+        tense("Fut. conj. composto", "compound future subjunctive", ["tiver podido", "tiveres podido", "tiver podido", "tivermos podido", "tiverem podido"]),
+      ], "Para podermos decidir. Se tiverem podido vir."),
+      verb("dizer", "to say — personal infinitive", [
+        tense("Inf. pessoal", "personal infinitive", ["dizer", "dizeres", "dizer", "dizermos", "dizerem"]),
+        tense("Fut. conj. composto", "compound future subjunctive", ["tiver dito", "tiveres dito", "tiver dito", "tivermos dito", "tiverem dito"]),
+      ], "Antes de dizeres isso. Quando tivermos dito a verdade."),
+    ],
+    quiz: [
+      { id: "q1", kind: "choice", prompt: "‘É importante nós ___ a verdade.’ (saber)", options: ["saber", "sabemos", "sabermos", "soubermos"], optionsLang: "pt-PT", answer: 2, explain: "Sabermos — personal infinitive for nós." },
+      { id: "q2", kind: "choice", prompt: "‘Para eles ___ decidir.’ (poder)", options: ["poder", "podem", "poderem", "pudessem"], optionsLang: "pt-PT", answer: 2, explain: "Poderem — personal infinitive for eles." },
+      { id: "q3", kind: "type", prompt: "Type 'after we arrived' with the compound personal infinitive (chegar, nós, depois de).", accept: ["depois de termos chegado", "depois de chegarmos"], explain: "Depois de termos chegado (or depois de chegarmos)." },
+      { id: "q4", kind: "truefalse", prompt: "The personal infinitive always inflects, regardless of subject.", options: ["True", "False"], answer: 1, explain: "It inflects only when its subject differs from the main clause." },
+      { id: "q5", kind: "choice", prompt: "‘Quando ___ o trabalho, avisamos.’ (eles / fazer, future subjunctive compound)", options: ["fizerem", "tiverem feito", "fazem", "faziam"], optionsLang: "pt-PT", answer: 1, explain: "Tiverem feito — compound future subjunctive." },
+      { id: "q6", kind: "listen", prompt: "Which form is the personal infinitive?", speak: "É importante nós sabermos a verdade.", options: ["saber", "sabemos", "sabermos", "soubemos"], answer: 2, explain: "Sabermos — inflected for nós." },
+      { id: "q7", kind: "choice", prompt: "The compound future subjunctive (tivermos feito) expresses…", options: ["A present habit", "An action completed before a future reference point", "A past regret only", "A command"], answer: 1, explain: "Quando tivermos feito — by the time we will have done." },
+    ],
+  },
 ];

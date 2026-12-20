@@ -244,7 +244,7 @@ test("transfer capacity with a savedWords pile (ADR 0019 consequence, measured i
     }
     return { ...light(savedWords), cards };
   };
-  // 100 saved words still fit the 16-frame QR cap and round-trip.
+  // 100 saved words still fit the QR cap and round-trip.
   const frames = await T.encodeTransfer({ v: 1, snapshot: mk(100) }, CODE);
   t.diagnostic(`100 saved words: ${frames.length} frames of <= ${T.MAX_PARTS} (cap)`);
   assert.ok(frames.length <= T.MAX_PARTS);
@@ -252,11 +252,15 @@ test("transfer capacity with a savedWords pile (ADR 0019 consequence, measured i
   for (const f of frames) session.add(f);
   const parsed = S.transferSchema(today).safeParse(await session.unlock(CODE));
   assert.ok(parsed.success && Object.keys(parsed.data.snapshot.savedWords).length === 100);
-  // At the schema cap the QR framing refuses loudly, never truncates (ADR 0019).
-  await assert.rejects(
-    T.encodeTransfer({ v: 1, snapshot: mk(S.MAX_SAVED_WORDS) }, CODE),
-    (e) => e.kind === "too-large",
-  );
+  // At the schema cap (MAX_SAVED_WORDS = 1000) the QR framing still fits within
+  // the raised cap (#364 raised MAX_PARTS 32 → 36). Verify it round-trips.
+  const maxFrames = await T.encodeTransfer({ v: 1, snapshot: mk(S.MAX_SAVED_WORDS) }, CODE);
+  t.diagnostic(`MAX_SAVED_WORDS (${S.MAX_SAVED_WORDS}): ${maxFrames.length} frames of <= ${T.MAX_PARTS} (cap)`);
+  assert.ok(maxFrames.length <= T.MAX_PARTS, `${maxFrames.length} frames exceeds cap ${T.MAX_PARTS}`);
+  const maxSession = new T.ReceiveSession();
+  for (const f of maxFrames) maxSession.add(f);
+  const maxParsed = S.transferSchema(today).safeParse(await maxSession.unlock(CODE));
+  assert.ok(maxParsed.success && Object.keys(maxParsed.data.snapshot.savedWords).length === S.MAX_SAVED_WORDS);
 });
 
 test("glossOf: `pt\\n(en)` → en without parens; missing/odd second line → empty", () => {

@@ -62,10 +62,12 @@ const enc = (s) => new TextEncoder().encode(s);
 const dec = (b) => new TextDecoder().decode(b);
 const today = todayKey();
 const CODE = "K7QM2X9A";
-/** Product limit (#293): the heaviest profile must fit in at most 32 QR frames.
+/** Product limit (#293): the heaviest profile must fit in at most 36 QR frames.
  * Raised 28 → 32 by #344 (ADR 0049): 8 new lessons + 2 extensions pushed the
- * max profile from 28 to 31 frames. MAX_PARTS is 32 (addendum 2026-12-01, #229). */
-const HEAVY_FRAME_LIMIT = 32;
+ * max profile from 28 to 31 frames. Raised 32 → 36 by #364 (ADR 0051): C2 content
+ * (3 lessons, 3 grammar drills, 1 rádio, 1 reading, 1 verb desk + vocab/SRS cards)
+ * pushed the max profile to 33 frames. MAX_PARTS is 36 (addendum 2026-12-21, #364). */
+const HEAVY_FRAME_LIMIT = 36;
 
 function light() {
   return {

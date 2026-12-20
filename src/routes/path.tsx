@@ -26,7 +26,7 @@ function PathPage() {
     <AppShell>
       <h1 className="font-display text-3xl font-medium tracking-tight">The path</h1>
       <p className="mt-2 text-muted">
-        A1 through C1, in European Portuguese. Jump in anywhere — adults skip what they already
+        A1 through C2, in European Portuguese. Jump in anywhere — adults skip what they already
         know. After each level, grammar and a verb desk.
       </p>
 

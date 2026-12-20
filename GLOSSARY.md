@@ -24,7 +24,7 @@ Seen in: `src/components/app-shell.tsx`, `src/routes/path.tsx`, `src/data/curric
 
 ## Practice
 
-Tab for Rádio, Uma página, Grammar, Verbs, Conversas and Palavras.
+Tab grouped by language skill (#334): Listen (Rádio with its Ditado step, plus the bulletin list), Read (Uma página, plus the page list), Speak (Conversas plus the Travel, Social and Service Scenes), Review (Palavras, Gramática and Verbos with their level lists). The CIPLE A2 / DEPLE B1 practice sets keep their own section after the four. GLOSSARY feature names stay as item labels within each group, and progress counts stay visible per item.
 
 Seen in: `src/components/app-shell.tsx`, `src/routes/practice.tsx`
 

@@ -252,7 +252,7 @@ export const c1Lessons: Lesson[] = [
         type: "intro",
         kicker: "C1 · 18 min",
         title: "The text is not the meaning",
-        body: "At C1 you stop reading Portuguese literature for the story and start reading it for the voice. Who is speaking? How far are they from what they say? A personagem that says sim with a Certain pause is saying não. The subtext lives in the rhythm, not the dictionary.",
+        body: "At C1 you stop reading Portuguese literature for the story and start reading it for the voice. Who is speaking? How far are they from what they say? A personagem that says sim with a certain pause is saying não. The subtext lives in the rhythm, not the dictionary.",
         phrase: {
           pt: "Ele disse que estava tudo bem, mas a frase ficou no ar.",
           en: "He said everything was fine, but the sentence hung in the air.",
@@ -273,7 +273,7 @@ export const c1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "The imperfect for description, the perfeito for the event that breaks it",
-        body: "Literary Portuguese sets the scene in the imperfeito (era, estava, tinha) and punctuates with the perfeito (disse, entrou, calou-se). The contrast carries the meaning: a opis em imperfeito is a world; a Perfect event is a crack in it. Pay attention to when the tense shifts — that is where the story moves.",
+        body: "Literary Portuguese sets the scene in the imperfeito (era, estava, tinha) and punctuates with the perfeito (disse, entrou, calou-se). The contrast carries the meaning: a scene in the imperfeito is a world; a perfeita event is a crack in it. Pay attention to when the tense shifts — that is where the story moves.",
         examples: [
           { pt: "A casa era grande e estava sempre fria. Um dia, chegou uma carta.", en: "The house was big and always cold. One day, a letter arrived." },
           { pt: "Ele sorria, mas os olhos não acompanhavam.", en: "He smiled, but his eyes did not follow." },
@@ -328,7 +328,7 @@ export const c1Lessons: Lesson[] = [
         type: "intro",
         kicker: "C1 · 18 min",
         title: "Writing that argues",
-        body: "Formal Portuguese writing — the ensaio, the relatório, the artigo de opinião — runs on a visible skeleton: tese, concessao, refutacao, conclusao. You do not hide the argument. You build it where the reader can see the beams. Mesóclise appears here, not at the dinner table.",
+        body: "Formal Portuguese writing — the ensaio, the relatório, the artigo de opinião — runs on a visible skeleton: tese, concessão, refutação, conclusão. You do not hide the argument. You build it where the reader can see the beams. Mesóclise appears here, not at the dinner table.",
         phrase: {
           pt: "Apesar de o argumento ser válido, não me convence de todo.",
           en: "Although the argument is valid, it does not convince me entirely.",
@@ -341,7 +341,7 @@ export const c1Lessons: Lesson[] = [
           { pt: "a concessão", hint: "kon-seh-SOW̃", en: "concession", examplePt: "Faz uma concessão e depois refuta.", exampleEn: "He makes a concession and then refutes." },
           { pt: "a refutação", hint: "reh-foo-TAH-sow̃", en: "refutation", examplePt: "A refutação vem no segundo parágrafo.", exampleEn: "The refutation comes in the second paragraph." },
           { pt: "Apesar de / não obstante", hint: "uh-PEH-zar de", en: "despite / notwithstanding", examplePt: "Não obstante as críticas, o livro vendeu.", exampleEn: "Notwithstanding the criticism, the book sold." },
-          { pt: "por conseguenza", hint: "por kon-seh-KWEN-sha", en: "consequently", examplePt: "Por consequência, o prazo foi alargado.", exampleEn: "Consequently, the deadline was extended." },
+          { pt: "por consequência", hint: "por kon-seh-KWEN-sha", en: "consequently", examplePt: "Por consequência, o prazo foi alargado.", exampleEn: "Consequently, the deadline was extended." },
           { pt: "em suma", hint: "aiñ SOO-muh", en: "in sum / in short", examplePt: "Em suma, o argumento não se sustenta.", exampleEn: "In sum, the argument does not hold." },
           { pt: "sustentar-se", hint: "soos-ten-TAR-se", en: "to hold up / stand (an argument)", examplePt: "A tese não se sustenta.", exampleEn: "The thesis does not hold up." },
         ],
@@ -361,7 +361,7 @@ export const c1Lessons: Lesson[] = [
         setting: "A writing workshop. Someone reads their opinion piece aloud.",
         lines: [
           { speaker: "Colleague", pt: "A minha tese é que a cidade precisa de mais espaços verdes.", en: "My thesis is that the city needs more green spaces." },
-          { speaker: "You", pt: "Está bem defendida. Fazes uma concessao no segundo parágrafo?", en: "It's well defended. Do you make a concession in the second paragraph?" },
+          { speaker: "You", pt: "Está bem defendida. Fazes uma concessão no segundo parágrafo?", en: "It's well defended. Do you make a concession in the second paragraph?" },
           { speaker: "Colleague", pt: "Faço. Digo que os espaços custam dinheiro, mas refuto com os benefícios.", en: "I do. I say green spaces cost money, but I refute with the benefits." },
           { speaker: "You", pt: "E como terminas?", en: "And how do you end?" },
           { speaker: "Colleague", pt: "Em suma. Uma frase curta. Sem repetir a tese.", en: "In sum. One short sentence. Without repeating the thesis." },
@@ -370,7 +370,7 @@ export const c1Lessons: Lesson[] = [
       {
         type: "culture",
         title: "The opinion page is a national sport",
-        body: "Portuguese newspapers run daily opinion pages where columnists argue the country in 800 words. The form is respected: a clear tese, one honest concessão, a refutation that does not caricature. Read three a week and you will absorb the rhythm faster than any grammar book.",
+        body: "Portuguese newspapers run daily opinion pages where columnists argue the country in 800 words. The form is respected: a clear thesis, one honest concession, a refutation that does not caricature. Read three a week and you will absorb the rhythm faster than any grammar book.",
       },
     ],
     quiz: [
@@ -480,7 +480,7 @@ export const c1Lessons: Lesson[] = [
         type: "intro",
         kicker: "C1 · 16 min",
         title: "The register is the skill",
-        body: "At C1 the workplace is not about vocabulary — you already have it. It is about register: quando usar o senhor doutor, quando o tu chega, como discordar do chefe sem o perder. A reunião formal tem regras invisíveis. Este lesson torna-as visíveis.",
+        body: "At C1 the workplace is not about vocabulary — you already have it. It is about register: quando usar o senhor doutor, quando o tu chega, como discordar do chefe sem o perder. A reunião formal tem regras invisíveis. Esta lição torna-as visíveis.",
         phrase: {
           pt: "Respeito a sua opinião, mas gosto de apresentar uma perspetiva diferente.",
           en: "I respect your opinion, but I would like to present a different perspective." },
@@ -494,7 +494,7 @@ export const c1Lessons: Lesson[] = [
           { pt: "ficou decidido que", hint: "fee-KOH dee-see-DOO ke", en: "it was decided that", examplePt: "Ficou decidido que a reunião seria adiada.", exampleEn: "It was decided that the meeting would be postponed." },
           { pt: "dar seguimento a", hint: "seh-ghee-MEN-too", en: "to follow up on", examplePt: "Vou dar seguimento a esse assunto.", exampleEn: "I'll follow up on that matter." },
           { pt: "à atenção de", hint: "ah a-ten-SOW̃ de", en: "for the attention of (email header)", examplePt: "À atenção do Sr. Director.", exampleEn: "For the attention of the Director." },
-          { pt: "sem outro assunto,", hint: "", en: "with no further business, (email close)", examplePt: "Sem outro assunto, subscrevo-me com os melhores cumprimentos.", exampleEn: "With no further business, I remain yours sincerely." },
+          { pt: "sem outro assunto", hint: "", en: "with no further business, (email close)", examplePt: "Sem outro assunto, subscrevo-me com os melhores cumprimentos.", exampleEn: "With no further business, I remain yours sincerely." },
         ],
       },
       {
@@ -570,7 +570,7 @@ export const c1Lessons: Lesson[] = [
           { pt: "o título sensacionalista", hint: "sen-suh-syoo-na-LEES-ta", en: "clickbait / sensational headline", examplePt: "O título sensacionalista esconde a falta de conteúdo.", exampleEn: "The clickbait headline hides the lack of content." },
           { pt: "distinguir facto de opinião", hint: "dees-TING-geer FAH-too", en: "to distinguish fact from opinion", examplePt: "É importante distinguir facto de opinião.", exampleEn: "It is important to distinguish fact from opinion." },
           { pt: "a retórica", hint: "reh-TOO-ree-kuh", en: "rhetoric", examplePt: "A retórica do artigo é alarmista.", exampleEn: "The article's rhetoric is alarmist." },
-          { pt: "ler nas entrelinhas", hint: "", en: "to read between the lines", examplePt: "temos de ler nas entrelinhas.", exampleEn: "We have to read between the lines." },
+          { pt: "ler nas entrelinhas", hint: "", en: "to read between the lines", examplePt: "Temos de ler nas entrelinhas.", exampleEn: "We have to read between the lines." },
         ],
       },
       {

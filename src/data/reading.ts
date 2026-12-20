@@ -1338,8 +1338,7 @@ export const readingPieces: ReadingPiece[] = [
       },
       {
         pt: "Há quem diga que a certeza é uma virtude. Diria que, em certa medida, é um conforto. A certeza fecha a porta; a dúvida deixa-a entreaberta. Salvo se tivermos medo do que está do outro lado.",
-        en: "Some say that certainty is a virtue. I would say that, to some extent, it is a comfort. Certainty closes the door; doubt leaves it ajar. Unless we are afraid of what is on the other side.",
-      },
+        en: "Some say that certainty is a virtue. I would say that, to some extent, it is a comfort. Certainty closes the door; doubt leaves it ajar. Unless we are afraid of what is on the other side.",      },
       {
         pt: "Suspender o juízo não é fugir da decisão. É recusar a decisão precipitada. Nem que isso nos faça parecer lentos, preferimos chegar tarde a chegar errados.",
         en: "Suspending judgment is not fleeing from decision. It is refusing the premature decision. Even if that makes us seem slow, we prefer to arrive late rather than to arrive wrong.",
@@ -1391,7 +1390,7 @@ export const readingPieces: ReadingPiece[] = [
         prompt: "“Nem que isso nos faça parecer lentos” uses…",
         options: ["The indicative", "Nem que + subjunctive (emphatic concession)", "The imperative", "The infinitive"],
         answer: 1,
-        explain: "Nem que + subjuntivo.",
+        explain: "Nem que + conjuntivo.",
       },
     ],
   },

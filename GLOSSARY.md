@@ -52,6 +52,18 @@ Group of Lessons inside a Level.
 
 Seen in: `src/data/types.ts`, `src/data/curriculum.ts` (`units`), `src/routes/path.tsx`
 
+### Unit: Depth (`c1-depth`)
+
+Second C1 Unit (#367). Holds the five C1 Lessons added by the EPIC: literary analysis, formal writing, philosophical discussion, professional contexts, and media literacy. The pedagogical idea is depth over speed — close reading, structured argument, and register control, against the first C1 Unit (`c1-speed`) which trains real-time listening and spoken argument.
+
+Seen in: `src/data/curriculum.ts` (`units`), `src/data/c1.ts`
+
+### Unit: Life admin (`b2-life`)
+
+Second B2 Unit (#367). Holds the five B2 Lessons added by the EPIC: housing, healthcare, education, legal/bureaucratic procedures, and technology. The pedagogical idea is practical life in Portugal — the contracts, appointments, and systems a resident navigates, against the first B2 Unit (`b2-fluent`) which trains conversational fluency.
+
+Seen in: `src/data/curriculum.ts` (`units`), `src/data/b2.ts`
+
 ## Lesson
 
 Sections plus a Quiz.

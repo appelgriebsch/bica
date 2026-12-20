@@ -1047,9 +1047,9 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q8", kind: "listen", prompt: "What is the condition?", speak: "Empresto-te o livro, desde que o devolvas.", options: ["No condition", "You must return it", "It is a gift", "You must buy it"], answer: 1, explain: "Desde que o devolvas = provided you return it." },
     ],
     srsItems: [
-      { prompt: "Locuções conjuntivas: 'even if it rains' (nem que) → ___", answer: "nem que chova", en: "Nem que + subjuntivo — emphatic concession." },
-      { prompt: "Locuções conjuntivas: 'unless there is a problem' (salvo se) → ___", answer: "salvo se houver um problema", en: "Salvo se + subjuntivo." },
-      { prompt: "Locuções conjuntivas: 'provided that you return it' (desde que) → ___", answer: "desde que o devolvas", en: "Desde que + subjuntivo." },
+      { prompt: "Locuções conjuntivas: 'even if it rains' (nem que) → ___", answer: "nem que chova", en: "Nem que + conjuntivo — emphatic concession." },
+      { prompt: "Locuções conjuntivas: 'unless there is a problem' (salvo se) → ___", answer: "salvo se houver um problema", en: "Salvo se + conjuntivo." },
+      { prompt: "Locuções conjuntivas: 'provided that you return it' (desde que) → ___", answer: "desde que o devolvas", en: "Desde que + conjuntivo." },
     ],
   },
   {

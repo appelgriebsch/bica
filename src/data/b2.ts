@@ -521,7 +521,7 @@ export const b2Lessons: Lesson[] = [
         type: "intro",
         kicker: "B2 · 15 min",
         title: "Every system has its map",
-        body: "The Portuguese education system has stages that do not map one-to-one onto other countries: a básica, o secundário, o ensino superior, o politécnico vs. a universidade. And if you arrived with a diploma, the word you need is reconhecimento.",
+        body: "The Portuguese education system has stages that do not map one-to-one onto other countries: o ensino básico, o secundário, o ensino superior, o politécnico vs. a universidade. And if you arrived with a diploma, the word you need is reconhecimento.",
         phrase: {
           pt: "Gostaria de saber como pedir o reconhecimento do meu diploma.",
           en: "I would like to know how to apply for recognition of my diploma.",
@@ -618,7 +618,7 @@ export const b2Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Haver de + infinitive — the bureaucratic future",
-        body: "Official Portuguese loves haver de: hei-de receber, havemos de analisar, خواهند de ser informado. It is a formal future — 'shall' where English uses 'will'. You will see it in letters from the Estado and hear it from any funcionário who went to school before 1980.",
+        body: "Official Portuguese loves haver de: hei-de receber, havemos de analisar, haverão de ser informados. It is a formal future — 'shall' where English uses 'will'. You will see it in letters from the Estado and hear it from any funcionário who went to school before 1980.",
         examples: [
           { pt: "Receberá uma resposta nos próximos dias.", en: "You will receive a reply in the coming days." },
           { pt: "O processo há-de ser analisado.", en: "The process shall be analysed." },

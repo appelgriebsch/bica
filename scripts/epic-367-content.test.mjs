@@ -321,3 +321,31 @@ test("every new lesson references an existing unitId", () => {
     assert.ok(unitIds.has(lesson.unitId), `${id} references unknown unitId: ${lesson.unitId}`);
   }
 });
+
+test("every type question in new content has a non-empty accept list", () => {
+  const newContentIds = [
+    "c1-literaria", "c1-escrita-formal", "c1-filosofia", "c1-profissional", "c1-media",
+    "b2-habitacao", "b2-saude", "b2-educacao", "b2-legal", "b2-tecnologia",
+    "gram-c1-mesoclise-formal", "gram-c1-conjuntivas", "gram-b2-infinitivo-pessoal",
+    "radio-c1-politica", "radio-c1-literatura", "radio-b2-saude",
+    "read-c1-ensaio", "read-c1-opiniao", "read-b2-contrato", "read-b2-sns", "read-b2-digital",
+  ];
+  const allItems = [
+    ...lessons.filter((l) => newContentIds.includes(l.id)),
+    ...grammarDrills.filter((d) => newContentIds.includes(d.id)),
+    ...radioBulletins.filter((b) => newContentIds.includes(b.id)),
+    ...readingPieces.filter((p) => newContentIds.includes(p.id)),
+  ];
+  for (const item of allItems) {
+    for (const q of item.quiz ?? []) {
+      if (q.kind !== "type") continue;
+      assert.ok(
+        Array.isArray(q.accept) && q.accept.length > 0,
+        `${item.id}/${q.id}: type question must have a non-empty accept list`,
+      );
+      for (const a of q.accept) {
+        assert.ok(a.trim().length > 0, `${item.id}/${q.id}: accept entry is empty`);
+      }
+    }
+  }
+});

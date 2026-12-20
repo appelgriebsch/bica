@@ -204,6 +204,125 @@ test("#316 review: subscribe rejects unapproved and local endpoint hosts", async
   assert.equal(valid.status, 200);
 });
 
+test("#316 review: subscribe accepts only the exact official Helium autopush host", async () => {
+  const validDb = fakeD1();
+  const valid = await modules.api.handlePushSubscribe(
+    subscriptionRequest({
+      endpoint: "https://push.helium.computer/wpush/v2/subscription/123",
+      reminderUtc: "15:00",
+      timeZone: "Europe/Berlin",
+    }),
+    { DB: validDb },
+    1000,
+  );
+  assert.equal(valid.status, 200);
+  assert.equal(validDb.calls.length, 1);
+
+  const lookalikeDb = fakeD1();
+  const lookalike = await modules.api.handlePushSubscribe(
+    subscriptionRequest({
+      endpoint: "https://push.helium.computer.example.com/wpush/v2/subscription/123",
+    }),
+    { DB: lookalikeDb },
+    1000,
+  );
+  assert.equal(lookalike.status, 400);
+  assert.equal(lookalikeDb.calls.length, 0);
+});
+
+test("#339: queryDue handles UTC rollover and creation-day boundaries", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(read("migrations/0005-push-subscriptions.sql"));
+  sqlite.exec(read("migrations/0006-push-time-zone.sql"));
+  const db = {
+    prepare(sql) {
+      return {
+        params: [],
+        bind(...params) {
+          this.params = params;
+          return this;
+        },
+        async run() {
+          const result = sqlite.prepare(sql).run(...this.params);
+          return { meta: { changes: Number(result.changes) } };
+        },
+        async all() {
+          return { results: sqlite.prepare(sql).all(...this.params) };
+        },
+      };
+    },
+  };
+  const insert = (id, reminderUtc, createdAt) => {
+    sqlite
+      .prepare(
+        `INSERT INTO push_subscriptions
+        (id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+      )
+      .run(
+        id,
+        `${ENDPOINT}/${id}`,
+        VALID_P256DH,
+        VALID_AUTH,
+        reminderUtc,
+        "Europe/Berlin",
+        createdAt,
+      );
+  };
+
+  try {
+    insert("midnight", "23:30", "2026-12-20T12:00:00Z");
+    insert("created-later", "23:30", "2026-12-21T12:00:00Z");
+    insert("same-day", "16:00", "2026-12-20T15:00:00Z");
+
+    const before = await modules.store.queryDue(db, "23:00", "2026-12-21", 100);
+    assert.deepEqual(
+      before.map((subscription) => subscription.id),
+      ["same-day"],
+    );
+
+    const after = await modules.store.queryDue(db, "00:00", "2026-12-22", 100);
+    assert.deepEqual(
+      after.map((subscription) => subscription.id),
+      ["same-day", "midnight"],
+    );
+
+    const catchUp = await modules.store.queryDue(db, "17:00", "2026-12-21", 100);
+    assert.deepEqual(
+      catchUp.map((subscription) => subscription.id),
+      ["same-day"],
+    );
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("#339: cron marks the occurrence local day for late catch-up", async () => {
+  const db = fakeD1([
+    {
+      ...row("late", "Europe/Berlin"),
+      reminder_utc: "23:30",
+      created_at: "2026-12-20T12:00:00Z",
+      occurrenceUtc: "2026-12-21T23:30:00.000Z",
+      occurrence_utc: "2026-12-21 23:30",
+    },
+  ]);
+  const sent = [];
+  const result = await modules.cron.runPushCron(
+    { DB: db },
+    new Date("2026-12-22T23:00:00Z"),
+    async (subscription) => sent.push(subscription.id),
+    { batchSize: 10, concurrency: 1, timeoutMs: 100 },
+  );
+
+  assert.deepEqual(sent, ["late"]);
+  assert.equal(result.sent, 1);
+  const update = db.calls.find(
+    (call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql),
+  );
+  assert.deepEqual(update.params, ["2026-12-22", "late"]);
+});
+
 test("#316 review: cron refuses an unapproved endpoint already stored in D1", async () => {
   const db = fakeD1([{ ...row("bad"), endpoint: "https://example.com/push" }]);
   const attempted = [];

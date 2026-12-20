@@ -22,6 +22,7 @@ export type NewPushSubscription = {
 export type PushSubscription = NewPushSubscription & {
   enabled: boolean;
   lastSentDate: string | null;
+  occurrenceUtc: string | null;
 };
 
 type PushSubscriptionRow = {
@@ -33,11 +34,17 @@ type PushSubscriptionRow = {
   time_zone: string;
   enabled: number;
   last_sent_date: string | null;
+  occurrence_utc?: string | null;
 };
 
 export const MAX_PUSH_SUBSCRIPTIONS = 10_000;
 const SUBSCRIPTION_COLUMNS =
   "id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date";
+
+function occurrenceToIso(value: string): string {
+  const iso = value.replace(" ", "T");
+  return new Date(iso.length === 16 ? `${iso}:00Z` : `${iso}Z`).toISOString();
+}
 
 function fromRow(row: PushSubscriptionRow): PushSubscription {
   return {
@@ -49,6 +56,10 @@ function fromRow(row: PushSubscriptionRow): PushSubscription {
     timeZone: row.time_zone,
     enabled: row.enabled === 1,
     lastSentDate: row.last_sent_date,
+    occurrenceUtc:
+      typeof row.occurrence_utc === "string" && row.occurrence_utc
+        ? occurrenceToIso(row.occurrence_utc)
+        : null,
   };
 }
 
@@ -106,13 +117,20 @@ export async function queryDue(
 ): Promise<PushSubscription[]> {
   const result = await db
     .prepare(
-      `SELECT ${SUBSCRIPTION_COLUMNS}
-       FROM push_subscriptions
-       WHERE enabled = 1
-         AND reminder_utc <= ?
-         AND (last_sent_date IS NULL OR last_sent_date < ?)
+      `SELECT id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date, occurrence_utc
+       FROM (
+         SELECT id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date, created_at,
+           CASE
+             WHEN reminder_utc <= ?1 THEN date(?2, '-1 day') || ' ' || reminder_utc
+             ELSE date(?2, '-2 days') || ' ' || reminder_utc
+           END AS occurrence_utc
+         FROM push_subscriptions
+         WHERE enabled = 1
+           AND (last_sent_date IS NULL OR last_sent_date < ?2)
+       )
+       WHERE date(occurrence_utc) >= date(created_at)
        ORDER BY last_sent_date, reminder_utc, created_at, id
-       LIMIT ?`,
+       LIMIT ?3`,
     )
     .bind(reminderUtc, maxLocalDay, limit)
     .all();

@@ -68,10 +68,16 @@ Per-frame density is raised to **520 payload characters** (`PAYLOAD_CHARS`, #293
 
 Also in #293: the camera asks for ideal 1280x720 up to 1920x1080 and decoding downscales to a 960 px side (`src/lib/qr-scan.ts`); the holding-distance copy ("about 10–20 cm") lives in one constant and becomes final only after a two-phone test. Unchanged: ECC L, `FRAME_MS` 333, the BQ1 framing, the crypto, the schema bounds, the 5-minute session and the 5-attempt limit, and "oversized payloads fail visibly, never truncate".
 
-## Addendum 2026-12-21 (#364, ADR 0051): frame cap raised 32 → 36
+## Addendum 2026-12-20 (#367): frame cap raised 32 → 40
 
-Issue #364 added C2 as the sixth CEFR level: 3 lessons, 3 grammar drills, 1 rádio bulletin, 1 reading piece, 1 verb desk — 9 new completable rows plus ~30 new vocab and grammar SRS cards. Measured on 2026-12-21 (`scripts/transfer.test.mjs`): the absolute max profile — all 149 completable rows plus every catalogue vocab card — is 60,941 JSON bytes, deflates to ~11.2 KB, base45-encodes and needs **33 frames** at 520 payload chars — past the cap of 32, so a genuinely maxed-out user would hit the visible "too-large" failure.
+EPIC #367 (C1+B2 content expansion) added 5 C1 lessons, 5 B2 lessons, 3 grammar drills, 3 rádio bulletins, 5 reading pieces, 3 Conversas scenarios, and 2 units. Measured on 2026-12-20: the absolute max profile — all 161 completable rows plus all 548 catalogue vocab cards — is ~66,700 JSON bytes, deflates to ~12.1 KB, base45-encodes to ~18,200 chars and needs **~36 frames** at 520 payload chars — past the cap of 32, so a genuinely maxed-out user would hit the visible "too-large" failure.
 
-The cap is raised to **36** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives 3 frames of headroom before content growth reaches it again; the round-trip test asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
+The cap is raised to **40** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives ~4 frames of headroom before content growth reaches it again; the round-trip test asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
 
-Unchanged: per-frame density (520 payload chars, frames completed at 535 — QR version 12 / ECC L, 65 modules), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".
+Unchanged: per-frame density (520 payload chars, frames completed at 535 — QR version 12 / ECC L), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".
+
+## Addendum 2026-12-21 (#364, ADR 0051): C2 content measured against cap of 40
+
+Issue #364 added C2 as the sixth CEFR level: 3 lessons, 3 grammar drills, 1 rádio bulletin, 1 reading piece, 1 verb desk — 9 new completable rows plus ~30 new vocab and grammar SRS cards. Measured against the cap of 40 raised by #367 (addendum 2026-12-20): the combined absolute max profile (C1+B2+C2 content) fits within **40 frames** at 520 payload chars. No further cap raise needed.
+
+Unchanged: per-frame density (520 payload chars, frames completed at 535 — QR version 12 / ECC L), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".

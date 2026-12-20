@@ -150,12 +150,28 @@ export const units: Unit[] = [
     image: "/scenes/books.jpg",
   },
   {
+    id: "b2-life",
+    level: "B2",
+    title: "Life admin",
+    titlePt: "Vida prática",
+    blurb: "Housing, health, school, the counter, the screen.",
+    image: "/scenes/stairwell.jpg",
+  },
+  {
     id: "c1-speed",
     level: "C1",
     title: "At speed",
     titlePt: "Em velocidade",
     blurb: "Radio, a column, the table that turns political.",
     image: "/scenes/radio.jpg",
+  },
+  {
+    id: "c1-depth",
+    level: "C1",
+    title: "Depth",
+    titlePt: "Profundidade",
+    blurb: "Literature, the essay, the seminar, the byline.",
+    image: "/scenes/books.jpg",
   },
   {
     id: "c2-language",

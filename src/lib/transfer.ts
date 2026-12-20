@@ -18,7 +18,7 @@ export const IV_BYTES = 12;
 export const TAG_BYTES = 16;
 export const OVERHEAD_BYTES = SALT_BYTES + IV_BYTES + TAG_BYTES; // 44
 export const PAYLOAD_CHARS = 520; // 480 → 520 (#293): a complete frame is at most 535 chars = QR version 12 / ECC L (65 modules)
-export const MAX_PARTS = 36; // raised 16 → 24 (ADR 0005 addendum 2026-11-22, #196) → 32 (addendum 2026-12-01, #229) → 36 (addendum 2026-12-21, #364); #293 caps the heaviest profile at 28 frames
+export const MAX_PARTS = 40; // raised 16 → 24 (ADR 0005 addendum 2026-11-22, #196) → 32 (addendum 2026-12-01, #229) → 40 (addendum 2026-12-20, #367); #293 caps per-frame density at QR version 12
 export const MAX_FRAME_CHARS = 600;
 export const MAX_INFLATED_BYTES = 256 * 1024;
 export const SESSION_MS = 5 * 60 * 1000;

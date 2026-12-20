@@ -676,7 +676,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "o SNS (Serviço Nacional de Saúde)", hint: "SSS", en: "the National Health Service", examplePt: "O SNS é público e universal.", exampleEn: "The NHS is public and universal." },
+          { pt: "o SNS (Serviço Nacional de Saúde)", hint: "ess-ehn-ess", en: "the National Health Service", examplePt: "O SNS é público e universal.", exampleEn: "The NHS is public and universal." },
           { pt: "o médico de família", hint: "MEH-dee-koo", en: "the family doctor / GP", examplePt: "O meu médico de família é no centro de saúde.", exampleEn: "My GP is at the health centre." },
           { pt: "a referenciação", hint: "heh-feh-ren-see-ah-SOW", en: "the referral (to a specialist)", examplePt: "Preciso de uma referenciação para o cardiologista.", exampleEn: "I need a referral to the cardiologist." },
           { pt: "a consulta de especialidade", hint: "esh-peh-see-ah-lee-DAH-de", en: "the specialty appointment (hospital)", examplePt: "A consulta de especialidade é no hospital.", exampleEn: "The specialty appointment is at the hospital." },
@@ -715,7 +715,7 @@ export const b1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "\"O SNS\" stands for…", options: ["Serviço Nacional de Saúde", "Sistema Nacional de Saúde", "Serviço de Nascimento e Saúde", "Sistema Nacional de Saúde"], answer: 0, explain: "Serviço Nacional de Saúde = the NHS." },
+      { id: "q1", kind: "choice", prompt: "\"O SNS\" stands for…", options: ["Serviço Nacional de Saúde", "Sistema Nacional de Saúde", "Serviço de Nascimento e Saúde", "Serviço de Saúde Nacional"], answer: 0, explain: "Serviço Nacional de Saúde = the NHS." },
       { id: "q2", kind: "choice", prompt: "To see a hospital specialist you usually need…", options: ["Cash only", "A referenciação from your médico de família", "A private insurance", "Nothing"], answer: 1, explain: "Referenciação = the referral." },
       { id: "q3", kind: "listen", prompt: "How long is the wait?", speak: "A primeira consulta disponível é daqui a dois meses.", options: ["Two weeks", "Two months", "Two days", "Two years"], answer: 1, explain: "Daqui a dois meses." },
       { id: "q4", kind: "truefalse", prompt: "Urgências are for non-urgent advice.", options: ["True", "False"], answer: 1, explain: "Urgências are for emergencies; SNS 24 for advice." },
@@ -764,7 +764,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Gostar de + culture, and the passive of recognition",
-        body: "Talk about culture with gosto de + noun (gosto de fado, gosto do cinema português) and ach[o] que + clause (acho que o fado é…). Recognition often uses the passive: foi interpretado por… (it was performed by), é considerado… (is considered). To recommend: recomendo vivamente…, vale a pena ver…",
+        body: "Talk about culture with gosto de + noun (gosto de fado, gosto do cinema português) and acho que + clause (acho que o fado é…). Recognition often uses the passive: foi interpretado por… (it was performed by), é considerado… (is considered). To recommend: recomendo vivamente…, vale a pena ver…",
         examples: [
           { pt: "Gosto muito do cinema de Manoel de Oliveira.", en: "I really like Manoel de Oliveira's cinema." },
           { pt: "O fado foi reconhecido pela UNESCO.", en: "Fado was recognised by UNESCO." },
@@ -779,7 +779,7 @@ export const b1Lessons: Lesson[] = [
           { speaker: "You", pt: "Quero ir ouvir fado. Há uma fadista nova na Alfama.", en: "I want to go listen to fado. There's a new fadista in Alfama." },
           { speaker: "Colleague", pt: "Boa! Gostas de fado? Eu prefiro o cinema português.", en: "Nice! Do you like fado? I prefer Portuguese cinema." },
           { speaker: "You", pt: "Gosto dos dois. Qual foi o último filme que viste?", en: "I like both. What was the last film you saw?" },
-          { speaker: "Colleague", pt: "Um do realizador de João Pedro Rodrigues. Muito bom.", en: "One by director João Pedro Rodrigues. Very good." },
+          { speaker: "Colleague", pt: "Um do realizador João Pedro Rodrigues. Muito bom.", en: "One by director João Pedro Rodrigues. Very good." },
           { speaker: "You", pt: "Vou procurar. E tu, lês algum escritor português?", en: "I'll look it up. And you, do you read any Portuguese writers?" },
           { speaker: "Colleague", pt: "Estou a ler Saramago. A obra dele é densa mas vale a pena.", en: "I'm reading Saramago. His work is dense but worth it." },
         ],
@@ -840,7 +840,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Aconselhar + infinitive, vale a pena + infinitive",
-        body: "Recommend with aconselhar + infinitive (aconselho visitar…), recomendar + infinitive/noun (recomendo este restaurante), and vale a pena + infinitive (vale a pena ver…). To ask: que região aconselha…? / o que recomenda…? Comparisons: mais… do que, menos… do que. The conditional softens: eu ia a…, se fosse si…",
+        body: "Recommend with aconselhar + infinitive (aconselho visitar…), recomendar + infinitive/noun (recomendo este restaurante), and vale a pena + infinitive (vale a pena ver…). To ask: que região aconselha…? / o que recomenda…? Comparisons: mais… do que, menos… do que. The conditional softens: eu ia a…, se eu fosse você…",
         examples: [
           { pt: "Aconselho visitar o Alentejo na primavera.", en: "I recommend visiting the Alentejo in spring." },
           { pt: "Vale a pena ir ao Douro de comboio.", en: "It's worth going to the Douro by train." },
@@ -930,7 +930,7 @@ export const b1Lessons: Lesson[] = [
           { speaker: "You", pt: "Não. Tenho um irmão e uma meia-irmã — o meu pai casou outra vez.", en: "No. I have a brother and a half-sister — my father remarried." },
           { speaker: "Friend", pt: "Uma família recomposta. Dás-te bem com a tua madrasta?", en: "A blended family. Do you get along with your stepmother?" },
           { speaker: "You", pt: "Sim, dou-me muito bem com ela. Está sempre presente.", en: "Yes, I get along very well with her. She's always around." },
-          { speaker: "Friend", pt: "Isso é óptimo. Eu sou muito próximo da minha avó — conto com ela para tudo.", en: "That's great. I'm very close to my grandmother — I count on her for everything." },
+          { speaker: "Friend", pt: "Isso é ótimo. Eu sou muito próximo da minha avó — conto com ela para tudo.", en: "That's great. I'm very close to my grandmother — I count on her for everything." },
         ],
       },
       {
@@ -989,7 +989,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Exigir, reclamar, and the formal complaint",
-        body: "Assert rights with exigir (to demand): exijo o reembolso, exijo uma explicação. Complain with reclamar (to complain): quero reclamar sobre… / venho presentar uma reclamação. The formal register uses você and the conditional: gostaria de apresentar uma queixa, podia resolver esta situação? Deadlines: dentro de… dias, no prazo de…",
+        body: "Assert rights with exigir (to demand): exijo o reembolso, exijo uma explicação. Complain with reclamar (to complain): quero reclamar sobre… / venho apresentar uma reclamação. The formal register uses você and the conditional: gostaria de apresentar uma queixa, podia resolver esta situação? Deadlines: dentro de… dias, no prazo de…",
         examples: [
           { pt: "Exijo o reembolso porque o produto está defeituoso.", en: "I demand a refund because the product is defective." },
           { pt: "Gostaria de apresentar uma reclamação no Livro de Reclamações.", en: "I'd like to file a complaint in the Complaints Book." },
@@ -1011,7 +1011,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "culture",
         title: "The Livro de Reclamações is real power",
-        body: "Every business in Portugal — from the smallest café to the largest supermarket — must have a Livro de Reclamações (physical or electronic). When you write in it, the complaint goes to ASAE (the Authority for Food and Economic Safety) and the business is legally obliged to respond. Mentioning it calmly — vou recorrer ao Livro de Reclamações — resolves most disputes on the spot. Consumer rights in the EU give you 2 years of garantie on most goods; the prazo de devolução for online purchases is 14 days.",
+        body: "Every business in Portugal — from the smallest café to the largest supermarket — must have a Livro de Reclamações (physical or electronic). When you write in it, the complaint goes to ASAE (the Authority for Food and Economic Safety) and the business is legally obliged to respond. Mentioning it calmly — vou recorrer ao Livro de Reclamações — resolves most disputes on the spot. Consumer rights in the EU give you 2 years of guarantee on most goods; the prazo de devolução for online purchases is 14 days.",
       },
     ],
     quiz: [
@@ -1054,7 +1054,7 @@ export const b1Lessons: Lesson[] = [
           { pt: "o MB Way", hint: "em-bee-WAY", en: "MB Way (instant payment app)", examplePt: "Paga com MB Way — é mais rápido.", exampleEn: "Pay with MB Way — it's faster." },
           { pt: "a aplicação / a app", hint: "ah-plee-ka-SOW", en: "the application / the app", examplePt: "Descarreguei a app do banco.", exampleEn: "I downloaded the bank's app." },
           { pt: "actualizar / a atualização", hint: "ak-too-ah-lee-ZAR", en: "to update / the update", examplePt: "Preciso de actualizar a app.", exampleEn: "I need to update the app." },
-          { pt: "o utilisador / o nome de utilizador", hint: "oo-tee-lee-ZA-dor", en: "the username / the user", examplePt: "Esqueci-me do nome de utilizador.", exampleEn: "I forgot my username." },
+          { pt: "o utilizador / o nome de utilizador", hint: "oo-tee-lee-ZA-dor", en: "the username / the user", examplePt: "Esqueci-me do nome de utilizador.", exampleEn: "I forgot my username." },
           { pt: "a palavra-passe", hint: "puh-LAV-ruh PAHS", en: "the password", examplePt: "A palavra-passe está incorrecta.", exampleEn: "The password is incorrect." },
           { pt: "o Portal das Finanças", hint: "por-TAL", en: "the Tax Portal (online)", examplePt: "Entrego o IRS no Portal das Finanças.", exampleEn: "I submit my tax return on the Tax Portal." },
           { pt: "a Segurança Social Direta", hint: "dee-REH-tah", en: "the Social Security online portal", examplePt: "Consulto a Segurança Social Direta.", exampleEn: "I check the Social Security online portal." },
@@ -1160,7 +1160,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "culture",
         title: "Dreaming out loud",
-        body: "Portuguese conversation about the future is often tentative and warm. Gastos de…? is the polite dream-share; se fosse si… offers advice without imposing. The future tense in daily speech is often replaced by vou + infinitive (vou mudar — I'm going to move), but the conditional (mudaria — I would move) signals the hypothetical. Talking about sonhos (dreams) is normal between friends — it is not considered boastful or unrealistic.",
+        body: "Portuguese conversation about the future is often tentative and warm. Gostarias de…? is the polite dream-share; se eu fosse você… offers advice without imposing. The future tense in daily speech is often replaced by vou + infinitive (vou mudar — I'm going to move), but the conditional (mudaria — I would move) signals the hypothetical. Talking about sonhos (dreams) is normal between friends — it is not considered boastful or unrealistic.",
       },
     ],
     quiz: [

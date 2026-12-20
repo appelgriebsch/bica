@@ -319,7 +319,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "o feriado", hint: "feh-ree-AH-doo", en: "the public holiday", examplePt: "Amanhã é feriado.", exampleEn: "Tomorrow is a public holiday." },
           { pt: "o Natal / a Páscoa", hint: "nah-TAHL / PAHS-koh-uh", en: "Christmas / Easter", examplePt: "No Natal vamos à família.", exampleEn: "At Christmas we go to family." },
           { pt: "o São João", hint: "sow ZHOW-ow", en: "St John's festival (Porto, 24 June)", examplePt: "No São João há fogos no Porto.", exampleEn: "At São João there are fireworks in Porto." },
-          { pt: "os santos populares", hint: "SOHN-tosh poo-lee-uh-LAH-resh", en: "the popular saints' festivals (June)", examplePt: "Em Hunyo há santos populares em Lisboa.", exampleEn: "In June there are popular saints' festivals in Lisbon." },
+          { pt: "os santos populares", hint: "SOHN-tosh poo-lee-uh-LAH-resh", en: "the popular saints' festivals (June)", examplePt: "Em Junho há santos populares em Lisboa.", exampleEn: "In June there are popular saints' festivals in Lisbon." },
           { pt: "a tradição / o costume", hint: "trah-dee-SOW / koosh-TOH-me", en: "the tradition / the custom", examplePt: "É um costume português.", exampleEn: "It's a Portuguese custom." },
         ],
         ptNote: {
@@ -1007,7 +1007,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "urgente", hint: "oor-ZHEN-te", en: "urgent", examplePt: "É um problema urgente.", exampleEn: "It's an urgent problem." },
           { pt: "não funciona", hint: "nowng foo-see-OH-nuh", en: "it doesn't work", examplePt: "O aquecedor não funciona.", exampleEn: "The heater doesn't work." },
           { pt: "está avariado / estragado", hint: "es-TAH ah-vee-ah-REE-doo", en: "it's broken", examplePt: "O chuveiro está avariado.", exampleEn: "The shower is broken." },
-          { pt: "a fuga de água", hint: "AH-zuh-uh je AH-gwah", en: "the water leak", examplePt: "Há uma fuga de água na casa de banho.", exampleEn: "There's a water leak in the bathroom." },
+          { pt: "a fuga de água", hint: "FOO-guh je AH-gwah", en: "the water leak", examplePt: "Há uma fuga de água na casa de banho.", exampleEn: "There's a water leak in the bathroom." },
         ],
         ptNote: {
           pt: "Contrato de arrendamento, a renda, o senhorio.",
@@ -2115,7 +2115,7 @@ export const a2Lessons: Lesson[] = [
     title: "No restaurante — dietary needs, the bill, complaints",
     titlePt: "No restaurante",
     skill: "mix",
-    summary: "Deepens a1-mesa: dietary requirements, splitting the bill, and polite complaints at a Portuguese restaurante.",
+    summary: "Deepens a1-mesa: dietary requirements, splitting the bill, and polite complaints at a Portuguese restaurant.",
     goals: [
       "Say you are vegetarian or have an allergy: sou vegetariano, tenho alergia a…",
       "Ask for the bill and split it: a conta, se faz favor; vamos dividir",
@@ -2136,7 +2136,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "sou vegetariano / vegetariana", hint: "veh-zheh-tah-REE-ah-noo", en: "I am vegetarian", examplePt: "Sou vegetariano. Não como carne.", exampleEn: "I'm vegetarian. I don't eat meat." },
           { pt: "tenho alergia a…", hint: "TEH-nyoo ah-ler-JEE-uh", en: "I have an allergy to…", examplePt: "Tenho alergia a amendoins.", exampleEn: "I have an allergy to peanuts." },
           { pt: "sem… / com…", hint: "seng / kong", en: "without… / with…", examplePt: "Queria o prato sem natas.", exampleEn: "I'd like the dish without cream." },
-          { pt: "a conta", hint: "KON-tuh", en: "the bill", examplePt: "A conta, se faz favor.", exampleEn: "The bill, please." },
+          { pt: "a conta", hint: "KON-tuh", en: "the bill", examplePt: "A conta no restaurante, se faz favor.", exampleEn: "The bill at the restaurant, please." },
           { pt: "dividir a conta", hint: "dee-vee-DEER", en: "to split the bill", examplePt: "Vamos dividir a conta?", exampleEn: "Shall we split the bill?" },
           { pt: "está frio / está queimado", hint: "es-TAH FREE-oo", en: "it's cold / it's overcooked", examplePt: "A sopa está fria.", exampleEn: "The soup is cold." },
           { pt: "o sumo", hint: "SOO-moo", en: "the juice (PT)", examplePt: "Um sumo de laranja, por favor.", exampleEn: "An orange juice, please." },
@@ -2151,7 +2151,7 @@ export const a2Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Sou + adjective, tenho alergia a, queria sem…",
-        body: "Describe yourself with ser: sou vegetariano, sou alérgico a… Use ter + alergia a for allergies: tenho alergia a lactose. Order without something: quería… sem… (queria o prato sem queijo). The bill: a conta, se faz favor. Splitting: dividir a conta, pagar cada um a sua parte. Complaints stay polite: desculpe, mas… / gostava de dizer que…",
+        body: "Describe yourself with ser: sou vegetariano, sou alérgico a… Use ter + alergia a for allergies: tenho alergia a lactose. Order without something: queria… sem… (queria o prato sem queijo). The bill: a conta, se faz favor. Splitting: dividir a conta, pagar cada um a sua parte. Complaints stay polite: desculpe, mas… / gostava de dizer que…",
         examples: [
           { pt: "Sou vegetariana. Tem alguma coisa sem carne?", en: "I'm vegetarian. Do you have anything without meat?" },
           { pt: "Desculpe, mas a sopa está fria.", en: "Excuse me, but the soup is cold." },
@@ -2186,7 +2186,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What does the customer ask for?", speak: "A conta, se faz favor. Podemos dividir?", options: ["The menu", "The bill, and to split it", "More bread", "The receipt only"], answer: 1, explain: "A conta + dividir." },
       { id: "q4", kind: "truefalse", prompt: "The couvert (bread, olives) is always free in Portugal.", options: ["True", "False"], answer: 1, explain: "The couvert is charged unless you send it back." },
       { id: "q5", kind: "choice", prompt: "A polite complaint starts with…", options: ["Isto é um absurdo!", "Desculpe, mas…", "Quero o manager!", "Isso é mau!"], answer: 1, explain: "Desculpe, mas… softens the complaint." },
-      { id: "q6", kind: "type", prompt: "Type 'I have an allergy to peanuts'.", accept: ["tenho alergia a amendoins", "tenho alergia a amendoim"], explain: "Tenhos alergia a…" },
+      { id: "q6", kind: "type", prompt: "Type 'I have an allergy to peanuts'.", accept: ["tenho alergia a amendoins", "tenho alergia a amendoim"], explain: "Tenho alergia a…" },
     ],
   },
 ];

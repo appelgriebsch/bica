@@ -1283,7 +1283,7 @@ test("prod smoke retries health and GET / ~60 s, tolerates DNS lag, then fails l
   assert.doesNotMatch(step, /secrets\.|TOKEN/);
 });
 
-test("#55: staging sets CSP_ENFORCE; production does not yet", () => {
+test("#55: staging and production both set CSP_ENFORCE", () => {
   const block = (env) => {
     const start = wrangler.indexOf(`[env.${env}.vars]`);
     const rest = wrangler.slice(start + 1);
@@ -1291,8 +1291,8 @@ test("#55: staging sets CSP_ENFORCE; production does not yet", () => {
     return wrangler.slice(start, next === -1 ? undefined : start + 1 + next);
   };
   assert.match(block("staging"), /^CSP_ENFORCE = "1"$/m);
-  assert.doesNotMatch(block("production"), /CSP_ENFORCE/);
-  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 1);
+  assert.match(block("production"), /^CSP_ENFORCE = "1"$/m);
+  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 2);
 });
 
 test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no public host", () => {

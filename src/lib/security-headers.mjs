@@ -9,8 +9,7 @@
  * - The CSP carries a per-request nonce, so only the Worker can send it. The
  *   router (src/router.tsx) mints the nonce, sets the header and hands the
  *   nonce to TanStack's scripts.
- * - Report-Only unless CSP_ENFORCE=1. Staging sets that var; production stays
- *   Report-Only until the same flip (no code change).
+ * - Report-Only unless CSP_ENFORCE=1. Staging and production both set that var.
  */
 export const STATIC_SECURITY_HEADERS = Object.freeze({
   // ponytail: no `preload` until the production domain is final.

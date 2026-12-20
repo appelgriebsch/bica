@@ -23,7 +23,6 @@ test("#310 warning: a shared Pt component marks European Portuguese", () => {
   assert.match(source, /lang="pt-PT"/);
   for (const file of [
     "src/components/lesson-player.tsx",
-    "src/components/register-pill.tsx",
     "src/components/quiz-block.tsx",
     "src/components/dialogue.tsx",
     "src/components/scene-review.tsx",
@@ -32,6 +31,7 @@ test("#310 warning: a shared Pt component marks European Portuguese", () => {
   ]) {
     assert.match(read(file), /@\/components\/pt"/, `${file} uses the shared Pt component`);
   }
+  assert.match(read("src/components/register-pill.tsx"), /<span\b[^>]*\blang="pt-PT"/);
 });
 
 test("#310 warning: Portuguese fields are not rendered without a language boundary", () => {

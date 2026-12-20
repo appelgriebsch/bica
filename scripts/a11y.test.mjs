@@ -274,7 +274,7 @@ test(
     for (const path of ["/scene/social-almoco-familia", "/speak"]) {
       const { status, body } = await get(path);
       assert.equal(status, 200, path);
-      assert.match(body, /<span lang="pt-PT">você<\/span>/, path);
+      assert.match(body, /<span\b[^>]*\blang="pt-PT"[^>]*>você<\/span>/, path);
     }
   },
 );

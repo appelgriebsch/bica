@@ -1934,4 +1934,4 @@ export const readingPieces: ReadingPiece[] = [
       },
     ],
   },
-};
+];

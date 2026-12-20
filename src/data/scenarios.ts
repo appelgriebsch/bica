@@ -836,4 +836,4 @@ export const speakScenarios: SpeakScenario[] = [
     image: "/scenes/stairwell.jpg",
     register: "você",
   },
-};
+];

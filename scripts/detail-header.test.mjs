@@ -104,3 +104,21 @@ test("#355: the QR send screen also leaves AppShell and keeps title focus", () =
   );
   assert.doesNotMatch(source, /AppShell/);
 });
+
+for (const file of [
+  "src/components/ciple-set-page.tsx",
+  "src/components/ciple-listening-page.tsx",
+]) {
+  test(`#356: ${file} migrates both variants to the shared detail chrome`, () => {
+    const source = read(file);
+    assert.match(
+      source,
+      /import \{ DetailHeader, DetailScreen \} from "@\/components\/detail-header";/,
+    );
+    assert.equal(source.match(/<DetailScreen/g)?.length, 2);
+    assert.equal(source.match(/<DetailHeader/g)?.length, 2);
+    assert.equal(source.match(/to: "\/practice", label: "Back"/g)?.length, 2);
+    assert.equal(source.match(/<h1/g)?.length, 2);
+    assert.doesNotMatch(source, /AppShell|<header/);
+  });
+}

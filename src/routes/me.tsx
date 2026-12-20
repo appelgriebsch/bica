@@ -75,7 +75,7 @@ function MePage() {
           <p className="font-display text-2xl">{estimated}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] bg-surface p-3 shadow-[var(--shadow-border)]">
-          <p className="text-xs text-muted">XP</p>
+          <p className="text-xs text-muted">Sips</p>
           <p className="font-display text-2xl tabular-nums">{xp}</p>
         </div>
       </section>

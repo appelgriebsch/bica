@@ -142,3 +142,26 @@ test("#291: no (#issue) refs in any scene or dialogue setting", () => {
     .map((s) => `${s.id ?? "lesson"}: ${s.setting}`);
   assert.deepEqual(offenders, [], `issue refs in settings: ${offenders.join("; ")}`);
 });
+
+// ---- #326 guards ----
+
+test("#326: no UI-facing \"XP\" label; the points term is \"Sips\" on Today, You and Receive", () => {
+  const uiFiles = [
+    "src/routes/index.tsx",
+    "src/routes/me.tsx",
+    "src/routes/me_.receive.tsx",
+  ];
+  const offenders = [];
+  for (const f of uiFiles) {
+    const src = readFileSync(join(root, f), "utf8");
+    if (/label="XP"/.test(src)) offenders.push(`${f}: label="XP"`);
+    if (/>XP</.test(src)) offenders.push(`${f}: >XP<`);
+    if (/\["XP"/.test(src)) offenders.push(`${f}: ["XP"`);
+  }
+  assert.deepEqual(offenders, [], `XP label left in UI: ${offenders.join("; ")}`);
+});
+
+test("#326: GLOSSARY.md defines \"Sips\" as the points term", () => {
+  const glossary = readFileSync(join(root, "GLOSSARY.md"), "utf8");
+  assert.match(glossary, /^## Sips$/m, "GLOSSARY.md is missing a '## Sips' entry");
+});

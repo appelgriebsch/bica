@@ -615,7 +615,7 @@ function Review({ p, done = false }: { p: MergePreview; done?: boolean }) {
   if (p.changedCards) rows.push(["Cards updated", String(p.changedCards)]);
   if (p.newSaved) rows.push(["Saved words added", `+${p.newSaved}`]);
   if (p.changedSaved) rows.push(["Saved words updated", String(p.changedSaved)]);
-  if (p.xp[0] !== p.xp[1]) rows.push(["XP", `${p.xp[0]} → ${p.xp[1]}`]);
+  if (p.xp[0] !== p.xp[1]) rows.push(["Sips", `${p.xp[0]} → ${p.xp[1]}`]);
   const streak =
     p.streak[0] === p.streak[1] ? `${p.streak[1]} · unchanged` : `${p.streak[0]} → ${p.streak[1]}`;
   const floor =

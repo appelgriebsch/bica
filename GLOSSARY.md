@@ -106,6 +106,12 @@ Consecutive learning days. The header shows it as `{n}d` once it is at least one
 
 Seen in: `src/routes/index.tsx`, `src/routes/me.tsx`, `src/lib/progress-store.ts`, `src/components/app-shell.tsx`
 
+## Sips
+
+The points a learner collects for finished Lessons and study (#326). On-brand with "Portuguese in sips": small, quiet, no league table. The UI label is "Sips" on Today and You, and in the Receive-progress comparison. The stored progress field keeps its internal name `xp` — renaming it would invalidate existing devices' saved progress.
+
+Seen in: `src/routes/index.tsx`, `src/routes/me.tsx`, `src/routes/me_.receive.tsx`, `src/lib/progress-store.ts` (`xp`)
+
 ## Weekly recap
 
 The "This week" card on You (#280, ADR 0043): finished Lessons, Palavras reviews and Streak over the last 7 days, plus an optional personal sessions goal. Derived from stored progress; the goal is the only stored setting (`weeklyGoal`). No leaderboards, no other learners.

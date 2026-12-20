@@ -176,7 +176,7 @@ function Home() {
       <section className="mt-5 grid grid-cols-3 gap-2">
         <Stat label="Streak" value={`${streak}`} hint="days" />
         <Stat label="Lessons" value={`${doneCount}`} hint={`of ${lessons.length}`} />
-        <Stat label="XP" value={`${xp}`} hint="quiet points" />
+        <Stat label="Sips" value={`${xp}`} hint="quiet points" />
       </section>
 
       <div className="mt-4">

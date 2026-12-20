@@ -238,6 +238,41 @@ test("#315: the component converts local time and re-syncs on app open", () => {
   assert.match(component, /syncPushTimeOnOpen\(loadReminderPrefs\(\)\)/);
 });
 
+test("#339: expectedPushDelivery mirrors hourly occurrence boundaries", () => {
+  process.env.TZ = "Europe/Berlin";
+  assert.equal(
+    reminder.expectedPushDelivery("16:10", new Date("2026-12-20T14:00:00Z")).toISOString(),
+    "2026-12-20T16:00:00.000Z",
+  );
+  assert.equal(
+    reminder.expectedPushDelivery("16:00", new Date("2026-12-20T15:05:00Z")).toISOString(),
+    "2026-12-20T16:00:00.000Z",
+  );
+  assert.equal(
+    reminder.expectedPushDelivery("00:30", new Date("2026-12-20T22:00:00Z")).toISOString(),
+    "2026-12-21T00:00:00.000Z",
+  );
+
+  process.env.TZ = "Asia/Kolkata";
+  assert.equal(
+    reminder.expectedPushDelivery("16:00", new Date("2026-12-20T04:00:00Z")).toISOString(),
+    "2026-12-20T11:00:00.000Z",
+  );
+
+  process.env.TZ = "Asia/Kathmandu";
+  assert.equal(
+    reminder.expectedPushDelivery("16:00", new Date("2026-12-20T04:00:00Z")).toISOString(),
+    "2026-12-20T11:00:00.000Z",
+  );
+});
+
+test("#339: the component shows the expected delivery window on You", () => {
+  const component = readFileSync(join(root, "src/components/daily-reminder.tsx"), "utf8");
+  assert.match(component, /expectedPushDelivery/);
+  assert.match(component, /Time chosen:/);
+  assert.match(component, /Expected around/);
+});
+
 test("#313: the component wires subscription actions and accessible states", () => {
   const component = readFileSync(join(root, "src/components/daily-reminder.tsx"), "utf8");
   assert.match(component, /subscribeToPush/);

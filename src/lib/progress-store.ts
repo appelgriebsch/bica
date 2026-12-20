@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
-import { reportStudied } from "@/lib/reminder";
+import { reportStudied, retryStudyReport } from "@/lib/reminder";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
 import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
@@ -275,7 +275,10 @@ export const useProgress = create<ProgressState>()(
 );
 
 useProgress.subscribe((state, previous) => {
-  if (state.lastStudyDate && state.lastStudyDate !== previous.lastStudyDate) {
-    void reportStudied();
+  if (!state.lastStudyDate) return;
+  if (state.lastStudyDate !== previous.lastStudyDate) {
+    void reportStudied(state.lastStudyDate);
+  } else if (state.xp !== previous.xp || state.completed !== previous.completed) {
+    void retryStudyReport();
   }
 });

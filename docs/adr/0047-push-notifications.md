@@ -18,12 +18,12 @@ The question is not "accounts vs. no accounts" (push needs no accounts). It is "
 
 Amend ADR 0002 to allow **one anonymous D1 table** for push subscriptions. No accounts, no progress data, no identity. The "no accounts" principle is unchanged; only "no database" is partially relaxed, for this one table only.
 
-- **Storage**: Cloudflare D1, table `push_subscriptions` keyed by SHA-256 hash of the push endpoint URL. Columns: `id` (hash PK), `endpoint`, `p256dh`, `auth`, `reminder_utc`, `enabled`, `last_sent_date`, `created_at`. No user identity, no progress, no study content.
-- **Sending**: `web-push` library on Cloudflare Workers (`nodejs_compat` already set in `wrangler.toml`). VAPID keys as Worker secrets.
-- **Scheduling**: Cloudflare Workers cron trigger, hourly. Queries D1 for subscriptions where `reminder_utc <= now` and `last_sent_date < today`.
-- **Study suppression**: Client calls `POST /api/push/studied` when the user studies. Server sets `last_sent_date = today`. Cron skips those subscriptions. The endpoint hash is the only identifier — no auth needed.
-- **Timezone**: Client converts local `HH:MM` to UTC before sending. Re-syncs on each app open to handle DST.
-- **Cleanup**: Cron deletes subscriptions that return `410 Gone` from the push service.
+- **Storage**: Cloudflare D1, table `push_subscriptions` keyed by SHA-256 hash of the push endpoint URL. Columns: `id` (hash PK), `endpoint`, `p256dh`, `auth`, `reminder_utc`, `time_zone`, `enabled`, `last_sent_date`, `created_at`. No user identity, no progress, no study content. An atomic write caps the table at 10,000 rows while allowing existing subscriptions to update.
+- **Sending**: `web-push` library on Cloudflare Workers (`nodejs_compat` already set in `wrangler.toml`). VAPID keys as Worker secrets. Only allowlisted browser push-service HTTPS endpoints are accepted.
+- **Scheduling**: Cloudflare Workers cron trigger, hourly. Reads at most 100 candidates, uses concurrency 5 and a 10 s timeout per delivery, and compares `last_sent_date` with each subscriber's local day. Structured run logs carry counts and bounded error categories without endpoints or keys.
+- **Study suppression**: Client calls `POST /api/push/studied` with the endpoint hash and local `studyDate`. Server sets `last_sent_date` to that local day after checking it against the stored IANA zone. Failed reports stay pending on the device and retry later. The endpoint hash is the only identifier — no auth needed.
+- **Timezone**: Client converts local `HH:MM` to UTC before sending and stores its IANA time zone. Every app open and visibility change reensures the subscription and re-syncs the offset to handle DST and subscription rotation.
+- **Cleanup**: Cron deletes subscriptions that return `410 Gone` from the push service. The next app open or visibility change re-creates the browser and server subscription; `pushsubscriptionchange` also notifies open clients.
 - **Fallback**: Devices without `pushManager` (iOS < 16.4) keep the existing local `setTimeout` behavior as progressive enhancement.
 - **Client reports study activity** (not server-side tracking): the server never learns what the user studied, only that they studied. Progress stays on-device.
 
@@ -46,4 +46,4 @@ Amend ADR 0002 to allow **one anonymous D1 table** for push subscriptions. No ac
 - **VAPID key loss** means all subscriptions must be re-created. Document the rotation procedure.
 - **iOS 16.4+ required** for Web Push. Older devices fall back to local notifications (current behavior).
 - **Cost**: at ~1K users, D1 stays on the free tier. At ~100K users, ~$11/month. KV would cost ~$41/month at the same scale.
-- **Revisit when**: iOS supports Periodic Background Sync, or when the push subscription table grows beyond ~10K rows (consider archiving expired subscriptions).
+- **Revisit when**: iOS supports Periodic Background Sync, or when the push subscription table approaches the 10K-row cap (archive expired subscriptions before raising the cap).

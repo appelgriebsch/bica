@@ -55,7 +55,7 @@ function setup(fetchImpl) {
   globalThis.PushManager = function PushManager() {};
   globalThis.localStorage = storage();
   globalThis.fetch = fetchImpl;
-  const subscription = { endpoint: "https://push.example/subscription/123" };
+  const subscription = { endpoint: "https://fcm.googleapis.com/fcm/send/subscription/123" };
   setNavigator({
     serviceWorker: {
       ready: Promise.resolve({ pushManager: { getSubscription: async () => subscription } }),
@@ -88,9 +88,12 @@ test("#314: a new lastStudyDate reports study once with the shared endpoint hash
   assert.equal(requests[0].url, "/api/push/studied");
   assert.equal(requests[0].options.method, "POST");
   const expectedHash = createHash("sha256")
-    .update("https://push.example/subscription/123")
+    .update("https://fcm.googleapis.com/fcm/send/subscription/123")
     .digest("hex");
-  assert.deepEqual(JSON.parse(requests[0].options.body), { endpointHash: expectedHash });
+  assert.deepEqual(JSON.parse(requests[0].options.body), {
+    endpointHash: expectedHash,
+    studyDate: useProgress.getState().lastStudyDate,
+  });
   assert.equal(useProgress.getState().xp, 5);
   assert.match(useProgress.getState().lastStudyDate, /^\d{4}-\d{2}-\d{2}$/);
 
@@ -111,4 +114,25 @@ test("#314: a failed study report does not roll back local progress", async () =
   await waitFor(() => requests.length === 1);
   assert.equal(useProgress.getState().xp, 7);
   assert.match(useProgress.getState().lastStudyDate, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("#316 review: subsequent study activity retries a pending report", async () => {
+  const requests = [];
+  setup(async (url, options = {}) => {
+    requests.push({ url, options });
+    return requests.length === 1 ? new Response("no", { status: 500 }) : Response.json({ ok: true });
+  });
+  const { useProgress } = await loadProgress();
+  useProgress.getState().touchStudy(7);
+  await waitFor(() => requests.length === 1);
+  const studyDate = useProgress.getState().lastStudyDate;
+
+  useProgress.getState().touchStudy(1);
+  await waitFor(() => requests.length === 2);
+  assert.equal(useProgress.getState().xp, 8);
+  assert.equal(JSON.parse(requests[1].options.body).studyDate, studyDate);
+
+  useProgress.getState().touchStudy(1);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(requests.length, 2);
 });

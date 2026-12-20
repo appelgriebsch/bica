@@ -2,6 +2,7 @@ import { endpointHash } from "@/lib/push-shared";
 import { todayKey } from "@/lib/utils";
 
 const PREFS_KEY = "bica.reminder.v1";
+const PENDING_STUDY_KEY = "bica.reminder.pending-study.v1";
 
 export type ReminderPrefs = {
   enabled: boolean;
@@ -108,6 +109,14 @@ function subscriptionPayload(subscription: PushSubscription) {
   };
 }
 
+function currentTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
 async function storePushSubscription(
   subscription: PushSubscription,
   reminderUtc: string,
@@ -116,7 +125,7 @@ async function storePushSubscription(
   const response = await fetch("/api/push/subscribe", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, reminderUtc }),
+    body: JSON.stringify({ ...payload, reminderUtc, timeZone: currentTimeZone() }),
   });
   if (!response.ok) throw new Error("push_subscribe_failed");
 }
@@ -145,7 +154,7 @@ export async function subscribeToPush(reminderUtc: string): Promise<PushSubscrip
 
 export async function updatePushTime(reminderUtc: string): Promise<PushSubscription> {
   const subscription = await currentPushSubscription();
-  if (!subscription) throw new Error("push_subscription_missing");
+  if (!subscription) return subscribeToPush(reminderUtc);
   await storePushSubscription(subscription, reminderUtc);
   return subscription;
 }
@@ -156,10 +165,8 @@ export async function syncPushTimeOnOpen(
 ): Promise<ReminderPrefs | null> {
   if (!prefs.enabled || !pushSupported()) return null;
   const utcOffset = now.getTimezoneOffset();
+  await subscribeToPush(localTimeToUtc(prefs.time, now));
   if (prefs.utcOffset === utcOffset) return null;
-  const reminderUtc = localTimeToUtc(prefs.time, now);
-  if (prefs.utcOffset === null) await subscribeToPush(reminderUtc);
-  else await updatePushTime(reminderUtc);
   const next = { ...prefs, utcOffset };
   saveReminderPrefs(next);
   return next;
@@ -167,7 +174,10 @@ export async function syncPushTimeOnOpen(
 
 export async function unsubscribeFromPush(): Promise<boolean> {
   const subscription = await currentPushSubscription();
-  if (!subscription) return false;
+  if (!subscription) {
+    clearPendingStudyDate();
+    return false;
+  }
   const hash = await endpointHash(subscription.endpoint);
   const response = await fetch("/api/push/subscribe", {
     method: "DELETE",
@@ -176,23 +186,73 @@ export async function unsubscribeFromPush(): Promise<boolean> {
   });
   if (!response.ok) throw new Error("push_unsubscribe_failed");
   await subscription.unsubscribe();
+  clearPendingStudyDate();
   return true;
 }
 
-export async function reportStudied(): Promise<boolean> {
+function loadPendingStudyDate(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = localStorage.getItem(PENDING_STUDY_KEY);
+    return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingStudyDate(studyDate: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(PENDING_STUDY_KEY, studyDate);
+  } catch {
+    return;
+  }
+}
+
+function clearPendingStudyDate(studyDate?: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (studyDate && localStorage.getItem(PENDING_STUDY_KEY) !== studyDate) return;
+    localStorage.removeItem(PENDING_STUDY_KEY);
+  } catch {
+    return;
+  }
+}
+
+async function flushStudyReport(studyDate: string): Promise<boolean> {
   try {
     const subscription = await currentPushSubscription();
-    if (!subscription) return false;
+    if (!subscription) {
+      clearPendingStudyDate(studyDate);
+      return false;
+    }
     const hash = await endpointHash(subscription.endpoint);
     const response = await fetch("/api/push/studied", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ endpointHash: hash }),
+      body: JSON.stringify({ endpointHash: hash, studyDate }),
     });
-    return response.ok;
+    if (response.ok) {
+      clearPendingStudyDate(studyDate);
+      return true;
+    }
+    if (response.status === 400) clearPendingStudyDate(studyDate);
+    return false;
   } catch {
     return false;
   }
+}
+
+export async function reportStudied(studyDate = todayKey()): Promise<boolean> {
+  if (typeof window === "undefined" || !/^\d{4}-\d{2}-\d{2}$/.test(studyDate)) return false;
+  savePendingStudyDate(studyDate);
+  return flushStudyReport(studyDate);
+}
+
+export async function retryStudyReport(): Promise<boolean> {
+  const studyDate = loadPendingStudyDate();
+  if (!studyDate) return true;
+  return flushStudyReport(studyDate);
 }
 
 /** True when preferred time has passed today and the user has not studied. */

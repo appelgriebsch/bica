@@ -167,10 +167,10 @@ test("ADR 0011: the release build bakes the Web Analytics token from an Actions 
 });
 
 test("#311: D1 is limited to the anonymous push subscription table", () => {
-  assert.equal(wrangler.match(/\[\[d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/\[\[d1_databases\]\]/g)?.length ?? 0, 0);
   assert.equal(wrangler.match(/\[\[env\.staging\.d1_databases\]\]/g)?.length, 1);
   assert.equal(wrangler.match(/\[\[env\.production\.d1_databases\]\]/g)?.length, 1);
-  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 3);
+  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 2);
   assert.match(wrangler, /BICA_STAGING_PUSH_D1_ID/);
   assert.match(wrangler, /BICA_PRODUCTION_PUSH_D1_ID/);
   assert.match(deploy, /push-d1-provision\.mjs --env staging/);
@@ -614,7 +614,7 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
   ]) {
     const env = step(jobName, stepName).match(/\n {8}env:\n((?: {10}\S.*\n)+)/)[1];
     const keys = [...env.matchAll(/^ {10}([A-Z0-9_]+):/gm)].map((m) => m[1]);
-    assert.deepEqual(keys, ["SHA", "MODE", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]);
+    assert.deepEqual(keys, ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]);
   }
   assert.doesNotMatch(deploy, /^ {4}env:/m);
   const secretLines = deploy.split("\n").filter((l) => l.includes("secrets."));
@@ -860,7 +860,7 @@ test("#52: build:cf only in the release build, with BICA_BUILD_SHA", () => {
   assert.doesNotMatch(deploy, /PUBLIC_HOSTNAME|VITE_PUBLIC_HOSTNAME/);
 });
 
-test("#52: tip of main is checked before each deploy and again after wrangler install", () => {
+test("#52: tip of main is checked before each deploy and before remote changes", () => {
   for (const name of ["staging", "production"]) {
     const text = job(name);
     const at = text.indexOf('wrangler.js" deploy --env');
@@ -869,10 +869,13 @@ test("#52: tip of main is checked before each deploy and again after wrangler in
       text.indexOf("git fetch --no-tags origin main") <
         text.indexOf("Install wrangler from the lockfile"),
     );
-    const stepAt = text.indexOf("- name: Deploy bica-");
-    assert.ok(text.indexOf("Install wrangler from the lockfile") < stepAt && stepAt < at, name);
-    assert.match(text.slice(stepAt, at), /git fetch --no-tags origin main/);
-    assert.match(text.slice(stepAt, at), /git rev-parse origin\/main/);
+    const installAt = text.indexOf("Install wrangler from the lockfile");
+    const guardAt = text.indexOf("- name: Refuse a stale release before remote changes");
+    const provisionAt = text.indexOf("scripts/push-d1-provision.mjs");
+    assert.ok(installAt < guardAt && guardAt < provisionAt && provisionAt < at, name);
+    const guard = step(name, "Refuse a stale release before remote changes");
+    assert.match(guard, /git fetch --no-tags origin main/);
+    assert.match(guard, /git rev-parse origin\/main/);
   }
 });
 
@@ -1351,8 +1354,8 @@ test("#67 W-2: tip and digest guards fail with ::error:: and exit 1", () => {
     [...text.matchAll(/if \[ "\$SHA" != "\$tip" \]; then\n([\s\S]*?)\n *fi/g)].map((m) => m[1]);
   for (const name of ["staging", "production"]) {
     const tip = step(name, "This SHA is still the tip of main");
-    const dep = step(name, name === "staging" ? "Deploy bica-staging" : "Deploy bica-production");
-    for (const block of [tip, dep]) {
+    const guard = step(name, "Refuse a stale release before remote changes");
+    for (const block of [tip, guard]) {
       const found = bodies(block);
       assert.equal(found.length, 1, name);
       const body = found[0];

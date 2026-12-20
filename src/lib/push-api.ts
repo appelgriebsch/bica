@@ -6,8 +6,20 @@ import {
   memoryBurst,
   type RateLimitBinding,
 } from "@/lib/chat-limit";
-import { endpointHash } from "@/lib/push-shared";
-import { deleteSubscription, insertSubscription, markSent, type D1Database } from "@/lib/push-store";
+import { endpointHash, validEndpoint } from "@/lib/push-shared";
+import {
+  dayKeyInTimeZone,
+  shiftDayKey,
+  validDayKey,
+  validTimeZone,
+} from "@/lib/push-time";
+import {
+  deleteSubscription,
+  getSubscription,
+  insertSubscription,
+  markSent,
+  type D1Database,
+} from "@/lib/push-store";
 
 export type PushEnv = {
   DB?: D1Database;
@@ -38,16 +50,6 @@ async function readJson(request: Request): Promise<unknown | typeof INVALID_JSON
     return await request.json();
   } catch {
     return INVALID_JSON;
-  }
-}
-
-function validEndpoint(value: unknown): value is string {
-  if (typeof value !== "string" || !value || value.length > 2048) return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password;
-  } catch {
-    return false;
   }
 }
 
@@ -106,10 +108,11 @@ export async function handlePushSubscribe(
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_subscription" }, 400);
   }
-  const { endpoint, keys, reminderUtc } = body as {
+  const { endpoint, keys, reminderUtc, timeZone } = body as {
     endpoint?: unknown;
     keys?: { p256dh?: unknown; auth?: unknown };
     reminderUtc?: unknown;
+    timeZone?: unknown;
   };
   const p256dh = keys?.p256dh;
   const auth = keys?.auth;
@@ -117,7 +120,8 @@ export async function handlePushSubscribe(
     !validEndpoint(endpoint) ||
     !validP256dh(p256dh) ||
     !validAuth(auth) ||
-    !validReminderUtc(reminderUtc)
+    !validReminderUtc(reminderUtc) ||
+    !validTimeZone(timeZone)
   ) {
     return json({ error: "invalid_subscription" }, 400);
   }
@@ -126,13 +130,17 @@ export async function handlePushSubscribe(
       return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     }
     const id = await endpointHash(endpoint);
-    await insertSubscription(env.DB, {
+    const accepted = await insertSubscription(env.DB, {
       id,
       endpoint,
       p256dh,
       auth,
       reminderUtc,
+      timeZone,
     });
+    if (!accepted) {
+      return json({ error: "push_quota_reached" }, 429, { "retry-after": "3600" });
+    }
     return json({ ok: true, endpointHash: id });
   } catch {
     return json({ error: "push_unavailable" }, 503);
@@ -165,10 +173,21 @@ export async function handlePushStudied(
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_study_report" }, 400);
   }
-  const endpointHash = (body as { endpointHash?: unknown }).endpointHash;
-  if (!validEndpointHash(endpointHash)) return json({ error: "invalid_study_report" }, 400);
+  const { endpointHash, studyDate } = body as {
+    endpointHash?: unknown;
+    studyDate?: unknown;
+  };
+  if (!validEndpointHash(endpointHash) || !validDayKey(studyDate)) {
+    return json({ error: "invalid_study_report" }, 400);
+  }
   try {
-    await markSent(env.DB, endpointHash, now.toISOString().slice(0, 10));
+    const subscription = await getSubscription(env.DB, endpointHash);
+    if (!subscription) return json({ error: "push_unavailable" }, 503);
+    const localToday = dayKeyInTimeZone(now, subscription.timeZone);
+    if (studyDate < shiftDayKey(localToday, -1) || studyDate > localToday) {
+      return json({ error: "invalid_study_report" }, 400);
+    }
+    await markSent(env.DB, endpointHash, studyDate);
     return json({ ok: true });
   } catch {
     return json({ error: "push_unavailable" }, 503);

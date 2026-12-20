@@ -44,7 +44,7 @@ after(() => rmSync(tmp, { recursive: true, force: true }));
 
 function fakeSubscription(events = []) {
   return {
-    endpoint: "https://push.example/subscription/123",
+    endpoint: "https://fcm.googleapis.com/fcm/send/subscription/123",
     keys: { p256dh: "browser-key", auth: "browser-auth" },
     toJSON() {
       return { endpoint: this.endpoint, keys: this.keys };
@@ -85,7 +85,7 @@ test("#313: subscribeToPush fetches the VAPID key before subscribing and stores 
   };
 
   const subscription = await reminder.subscribeToPush("08:00");
-  assert.equal(subscription.endpoint, "https://push.example/subscription/123");
+  assert.equal(subscription.endpoint, "https://fcm.googleapis.com/fcm/send/subscription/123");
   assert.deepEqual(
     events.map((event) => event.type),
     ["fetch", "pushManager.subscribe", "fetch"],
@@ -96,7 +96,7 @@ test("#313: subscribeToPush fetches the VAPID key before subscribing and stores 
   const storeCall = events[2];
   assert.equal(storeCall.options.method, "POST");
   const body = JSON.parse(storeCall.options.body);
-  assert.equal(body.endpoint, "https://push.example/subscription/123");
+  assert.equal(body.endpoint, "https://fcm.googleapis.com/fcm/send/subscription/123");
   assert.deepEqual(body.keys, { p256dh: "browser-key", auth: "browser-auth" });
   assert.equal(body.reminderUtc, "08:00");
 });
@@ -140,7 +140,7 @@ test("#313: unsubscribeFromPush deletes the server row and the browser subscript
   assert.equal(requests[0].url, "/api/push/subscribe");
   assert.equal(requests[0].options.method, "DELETE");
   const expectedHash = createHash("sha256")
-    .update("https://push.example/subscription/123")
+    .update("https://fcm.googleapis.com/fcm/send/subscription/123")
     .digest("hex");
   assert.deepEqual(JSON.parse(requests[0].options.body), { endpointHash: expectedHash });
   assert.deepEqual(events, ["fetch:delete", "local:unsubscribe"]);
@@ -190,7 +190,7 @@ test("#315: preferences from older versions start without a stored UTC offset", 
   assert.equal(reminder.loadReminderPrefs().utcOffset, null);
 });
 
-test("#315: app open re-syncs a changed offset once and preserves the UTC reminder", async () => {
+test("#315: app open re-syncs a changed offset and reensures the subscription", async () => {
   process.env.TZ = "Europe/Lisbon";
   const existing = fakeSubscription();
   browserWith(existing);
@@ -217,18 +217,18 @@ test("#315: app open re-syncs a changed offset once and preserves the UTC remind
 
   const next = await reminder.syncPushTimeOnOpen(initial, after);
   assert.equal(next.utcOffset, after.getTimezoneOffset());
-  assert.equal(requests.length, 1);
-  assert.equal(JSON.parse(requests[0].options.body).reminderUtc, "07:00");
+  assert.equal(requests.length, 2);
+  assert.equal(JSON.parse(requests[1].options.body).reminderUtc, "07:00");
   assert.equal(JSON.parse(values.get("bica.reminder.v1")).utcOffset, -60);
 
   assert.equal(await reminder.syncPushTimeOnOpen(next, after), null);
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 4);
 
   browserWith(null);
   const legacy = await reminder.syncPushTimeOnOpen({ ...initial, utcOffset: null }, after);
   assert.equal(legacy.utcOffset, -60);
-  assert.equal(requests.length, 3);
-  assert.equal(JSON.parse(requests[2].options.body).reminderUtc, "07:00");
+  assert.equal(requests.length, 6);
+  assert.equal(JSON.parse(requests[5].options.body).reminderUtc, "07:00");
 });
 
 test("#315: the component converts local time and re-syncs on app open", () => {

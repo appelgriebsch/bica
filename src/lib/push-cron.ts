@@ -1,5 +1,7 @@
 import { sendNotification, setVapidDetails } from "web-push";
 import type { PushEnv } from "@/lib/push-api";
+import { validEndpoint } from "@/lib/push-shared";
+import { dayKeyInTimeZone, shiftDayKey } from "@/lib/push-time";
 import {
   deleteSubscription,
   markSent,
@@ -13,7 +15,25 @@ export type PushPayload = {
 };
 
 export type PushSender = (subscription: PushSubscription, payload: PushPayload) => Promise<unknown>;
-export type CronResult = { sent: number; deleted: number; failed: number };
+export type CronResult = {
+  sent: number;
+  deleted: number;
+  failed: number;
+  skipped: number;
+  hasMore: boolean;
+  errors: Record<string, number>;
+};
+export type CronOptions = {
+  batchSize?: number;
+  concurrency?: number;
+  timeoutMs?: number;
+};
+
+const DEFAULT_BATCH_SIZE = 100;
+const DEFAULT_CONCURRENCY = 5;
+const DEFAULT_TIMEOUT_MS = 10_000;
+
+class PushTimeoutError extends Error {}
 
 export function createWebPushSender(env: PushEnv): PushSender {
   if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
@@ -31,6 +51,7 @@ export function createWebPushSender(env: PushEnv): PushSender {
         keys: { p256dh: subscription.p256dh, auth: subscription.auth },
       },
       JSON.stringify(payload),
+      { timeout: DEFAULT_TIMEOUT_MS },
     );
   };
 }
@@ -41,36 +62,123 @@ function errorStatus(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
+function errorCategory(error: unknown): string {
+  if (error instanceof PushTimeoutError) return "timeout";
+  const status = errorStatus(error);
+  if (status === 429) return "rate_limited";
+  if (status !== undefined && status >= 500) return "5xx";
+  if (status !== undefined && status >= 400) return "4xx";
+  return "network";
+}
+
+async function withinTimeout(value: Promise<unknown>, timeoutMs: number): Promise<unknown> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      value,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new PushTimeoutError("push_timeout")), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export function formatPushCronLog(result: CronResult): string {
+  return JSON.stringify({ event: "push_cron_complete", ...result });
+}
+
 export async function runPushCron(
   env: PushEnv,
   now = new Date(),
   send: PushSender = createWebPushSender(env),
+  options: CronOptions = {},
 ): Promise<CronResult> {
-  if (!env.DB) throw new Error("push_unavailable");
-  const today = now.toISOString().slice(0, 10);
+  const db = env.DB;
+  if (!db) throw new Error("push_unavailable");
+  const batchSize = Math.min(100, Math.max(1, Math.floor(options.batchSize ?? DEFAULT_BATCH_SIZE)));
+  const concurrency = Math.min(
+    10,
+    Math.max(1, Math.floor(options.concurrency ?? DEFAULT_CONCURRENCY)),
+  );
+  const timeoutMs = Math.min(
+    30_000,
+    Math.max(1, Math.floor(options.timeoutMs ?? DEFAULT_TIMEOUT_MS)),
+  );
+  const utcDay = now.toISOString().slice(0, 10);
   const reminderUtc = `${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")}`;
-  const due = await queryDue(env.DB, reminderUtc, today);
-  const result: CronResult = { sent: 0, deleted: 0, failed: 0 };
-  for (const subscription of due) {
-    try {
-      await send(subscription, {
-        title: "Bica",
-        body: "A bica is waiting. Five minutes is enough.",
-      });
-      await markSent(env.DB, subscription.id, today);
-      result.sent += 1;
-    } catch (error) {
-      if (errorStatus(error) !== 410) {
-        result.failed += 1;
-        continue;
-      }
+  const candidates = await queryDue(db, reminderUtc, shiftDayKey(utcDay, 1), batchSize);
+  const result: CronResult = {
+    sent: 0,
+    deleted: 0,
+    failed: 0,
+    skipped: 0,
+    hasMore: candidates.length === batchSize,
+    errors: {},
+  };
+  const recordError = (category: string) => {
+    result.failed += 1;
+    result.errors[category] = (result.errors[category] ?? 0) + 1;
+  };
+  let cursor = 0;
+
+  const process = async (subscription: PushSubscription) => {
+    if (!validEndpoint(subscription.endpoint)) {
+      recordError("endpoint");
       try {
-        await deleteSubscription(env.DB, subscription.id);
+        await deleteSubscription(db, subscription.id);
         result.deleted += 1;
       } catch {
-        result.failed += 1;
+        recordError("database");
       }
+      return;
     }
-  }
+    const localToday = dayKeyInTimeZone(now, subscription.timeZone);
+    if (subscription.lastSentDate && subscription.lastSentDate >= localToday) {
+      result.skipped += 1;
+      return;
+    }
+    try {
+      await withinTimeout(
+        Promise.resolve().then(() =>
+          send(subscription, {
+            title: "Bica",
+            body: "A bica is waiting. Five minutes is enough.",
+          }),
+        ),
+        timeoutMs,
+      );
+    } catch (error) {
+      if (errorStatus(error) !== 410) {
+        recordError(errorCategory(error));
+        return;
+      }
+      try {
+        await deleteSubscription(db, subscription.id);
+        result.deleted += 1;
+      } catch {
+        recordError("database");
+      }
+      return;
+    }
+    try {
+      await markSent(db, subscription.id, localToday);
+      result.sent += 1;
+    } catch {
+      recordError("database");
+    }
+  };
+
+  const worker = async () => {
+    while (cursor < candidates.length) {
+      const subscription = candidates[cursor];
+      cursor += 1;
+      await process(subscription);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()),
+  );
   return result;
 }

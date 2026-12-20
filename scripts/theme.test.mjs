@@ -180,6 +180,23 @@ test("ThemePicker component: uses progress store theme and setTheme", () => {
   assert.match(picker, /"system"/);
 });
 
+test("ThemePicker buttons: carry the codebase focus-visible outline classes (#329 review)", () => {
+  const picker = readFileSync(join(root, "src/components/theme-picker.tsx"), "utf8");
+  // Same pattern as ui/button.tsx and quiz-block.tsx. Ring contrast (accent on
+  // bg/surface/surface-2 >= 3:1 in both themes) is pinned by scripts/contrast.test.mjs.
+  assert.match(picker, /focus-visible:outline-2/);
+  assert.match(picker, /focus-visible:outline-offset-2/);
+  assert.match(picker, /focus-visible:outline-accent/);
+});
+
+test("ThemePicker component: uses aria-pressed buttons like StartLevelPicker (#329 review)", () => {
+  const picker = readFileSync(join(root, "src/components/theme-picker.tsx"), "utf8");
+  assert.match(picker, /aria-pressed/);
+  assert.doesNotMatch(picker, /role="radio"/);
+  assert.doesNotMatch(picker, /role="radiogroup"/);
+  assert.doesNotMatch(picker, /aria-checked/);
+});
+
 // ---------------------------------------------------------------- __root.tsx theme script
 
 test("__root.tsx: has an inline theme-init script that reads the stored preference", () => {

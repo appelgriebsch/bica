@@ -18,22 +18,17 @@ export function ThemePicker({ label = "Theme", labelId }: { label?: string; labe
       <p id={labelId} className="text-xs font-medium uppercase tracking-wider text-muted">
         {label}
       </p>
-      <div
-        role="radiogroup"
-        aria-labelledby={labelId}
-        className="mt-2 flex flex-wrap gap-2"
-      >
+      <div className="mt-2 flex flex-wrap gap-2">
         {OPTIONS.map(({ value, label: optionLabel, icon: Icon }) => {
           const on = theme === value;
           return (
             <button
               key={value}
               type="button"
-              role="radio"
-              aria-checked={on}
+              aria-pressed={on}
               onClick={() => setTheme(value)}
               className={cn(
-                "flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-medium transition-colors duration-[var(--motion-quick)]",
+                "flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-medium transition-colors duration-[var(--motion-quick)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 on
                   ? "bg-accent text-accent-fg"
                   : "bg-surface text-fg shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]",

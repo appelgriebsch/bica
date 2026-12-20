@@ -36,3 +36,21 @@ test("#353: listen uses the shared scaffold and keeps its accessible back link",
   assert.doesNotMatch(source, /<header/);
   assert.match(source, /Bulletin not found\./);
 });
+
+for (const [file, to, label] of [
+  ["src/components/lesson-player.tsx", "/path", "Close lesson"],
+  ["src/routes/read/$id.tsx", "/practice", "Back"],
+  ["src/routes/grammar/$id.tsx", "/grammar", "Back"],
+  ["src/routes/verbs/$id.tsx", "/verbs", "Back"],
+]) {
+  test(`#354: ${file} uses the shared detail chrome`, () => {
+    const source = read(file);
+    assert.match(
+      source,
+      /import \{ DetailHeader, DetailScreen \} from "@\/components\/detail-header";/,
+    );
+    assert.match(source, /<DetailScreen\s+header=\{\s*<DetailHeader/);
+    assert.ok(source.includes(`to: "${to}", label: "${label}"`));
+    assert.doesNotMatch(source, /<header/);
+  });
+}

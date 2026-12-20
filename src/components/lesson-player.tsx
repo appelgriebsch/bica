@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DialogueView } from "@/components/dialogue";
 import { Pt } from "@/components/pt";
 import { LevelComplete } from "@/components/level-complete";
@@ -61,83 +62,74 @@ function Player({ lesson }: { lesson: Lesson }) {
   const nxt = nextLesson(lesson.id);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-fg">
-      <header className="sticky top-0 z-20 border-b border-border/80 bg-bg/90 px-3 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Close lesson">
-            <Link to="/path">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-muted">
-              {levelUp ? (
-                <>
-                  {levelUp} · <Pt>Concluído</Pt>
-                </>
-              ) : (
-                <>
-                  {lesson.level} · <Pt>{lesson.titlePt}</Pt>
-                </>
-              )}
-            </p>
-            <Progress
-              value={pct}
-              className="mt-1"
-              label={`Lesson progress: ${done ? totalSteps : step + 1} of ${totalSteps} steps`}
-            />
-          </div>
-          <p className="text-xs tabular-nums text-subtle">{lesson.minutes} min</p>
-        </div>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-5">
-        {done ? (
-          <DoneCard
-            titlePt={lesson.titlePt}
-            correct={correctCount}
-            total={lesson.quiz.length}
-            levelUp={levelUp}
-          >
-            {levelUp ? undefined : (
+    <DetailScreen
+      header={
+        <DetailHeader back={{ to: "/path", label: "Close lesson" }} meta={`${lesson.minutes} min`}>
+          <p className="truncate text-xs font-medium text-muted">
+            {levelUp ? (
               <>
-                {nxt && (
-                  <Button asChild>
-                    <Link to="/lesson/$id" params={{ id: nxt.id }}>
-                      Next lesson
-                      <ArrowRight />
-                    </Link>
-                  </Button>
-                )}
-                <Button asChild variant="outline">
-                  <Link to="/path">Path</Link>
-                </Button>
+                {levelUp} · <Pt>Concluído</Pt>
+              </>
+            ) : (
+              <>
+                {lesson.level} · <Pt>{lesson.titlePt}</Pt>
               </>
             )}
-          </DoneCard>
-        ) : current?.type === "quiz" ? (
-          <QuizBlock questions={lesson.quiz} onFinished={(n) => finishQuiz(n)} />
-        ) : (
-          <SectionStep section={current as LessonSection} />
-        )}
-      </div>
-
-      {!done && current?.type !== "quiz" && (
-        <div className="sticky bottom-0 border-t border-border bg-bg/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto flex max-w-2xl gap-2">
-            {step > 0 && (
-              <Button variant="outline" onClick={() => setStep((s) => s - 1)}>
-                Back
+          </p>
+          <Progress
+            value={pct}
+            className="mt-1"
+            label={`Lesson progress: ${done ? totalSteps : step + 1} of ${totalSteps} steps`}
+          />
+        </DetailHeader>
+      }
+      footer={
+        !done && current?.type !== "quiz" ? (
+          <div className="sticky bottom-0 border-t border-border bg-bg/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto flex max-w-2xl gap-2">
+              {step > 0 && (
+                <Button variant="outline" onClick={() => setStep((s) => s - 1)}>
+                  Back
+                </Button>
+              )}
+              <Button className="ml-auto min-w-32" onClick={goNext}>
+                Continue
+                <ArrowRight />
               </Button>
-            )}
-            <Button className="ml-auto min-w-32" onClick={goNext}>
-              Continue
-              <ArrowRight />
-            </Button>
+            </div>
           </div>
-        </div>
+        ) : undefined
+      }
+    >
+      {done ? (
+        <DoneCard
+          titlePt={lesson.titlePt}
+          correct={correctCount}
+          total={lesson.quiz.length}
+          levelUp={levelUp}
+        >
+          {levelUp ? undefined : (
+            <>
+              {nxt && (
+                <Button asChild>
+                  <Link to="/lesson/$id" params={{ id: nxt.id }}>
+                    Next lesson
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              )}
+              <Button asChild variant="outline">
+                <Link to="/path">Path</Link>
+              </Button>
+            </>
+          )}
+        </DoneCard>
+      ) : current?.type === "quiz" ? (
+        <QuizBlock questions={lesson.quiz} onFinished={(n) => finishQuiz(n)} />
+      ) : (
+        <SectionStep section={current as LessonSection} />
       )}
-    </div>
+    </DetailScreen>
   );
 }
 

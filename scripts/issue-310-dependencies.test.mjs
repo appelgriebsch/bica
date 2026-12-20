@@ -59,3 +59,43 @@ test("#310 warning: the BOM names the current stack base and records the Seroval
   assert.match(row, /GHSA-f86p-h4j2-7qgj/);
   assert.match(row, /GHSA-9wx9-5pv9-3349/);
 });
+
+test("#310 review: the BOM records open transitive advisories", () => {
+  const rows = new Map(
+    read("THIRD-PARTY.md")
+      .split("## Assets")[0]
+      .split("\n")
+      .filter((line) => line.startsWith("| "))
+      .map((line) => [line.split("|")[1].trim(), line]),
+  );
+  const expected = {
+    "@tanstack/react-start": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
+    "@tanstack/router-plugin": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
+    "@vitejs/plugin-react": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
+    "license-checker-rseidelsohn": [
+      "glob@10.5.0",
+      "GHSA-3g3m-2fjr-6pw4",
+      "GHSA-c6wh-w8c3-cv3g",
+      "minimatch@9.0.9",
+      "GHSA-g3hv-75wg-m249",
+      "GHSA-c859-jr93-m5j4",
+      "semver@7.8.5",
+      "semver@6.3.1",
+      "GHSA-rfgr-cjwv-66j6",
+    ],
+    "typescript-eslint": [
+      "minimatch@10.2.6",
+      "GHSA-g3hv-75wg-m249",
+      "GHSA-c859-jr93-m5j4",
+      "semver@7.8.5",
+      "GHSA-rfgr-cjwv-66j6",
+    ],
+    wrangler: ["semver@7.8.5", "GHSA-rfgr-cjwv-66j6"],
+  };
+  for (const [name, notes] of Object.entries(expected)) {
+    const row = rows.get(name);
+    assert.ok(row, `${name} has a BOM row`);
+    assert.doesNotMatch(row, /none found/, `${name} does not claim a clean audit`);
+    for (const note of notes) assert.ok(row.includes(note), `${name} records ${note}`);
+  }
+});

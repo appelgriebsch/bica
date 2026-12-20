@@ -1,12 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
   Clock3,
   Headphones,
+  Landmark,
   MessageCircle,
   PenLine,
+  Plane,
   RotateCcw,
+  Users,
   WholeWord,
 } from "lucide-react";
 import { flushSync } from "react-dom";
@@ -26,6 +29,9 @@ import {
   progressByLevel,
   radioBulletins,
   readingPieces,
+  serviceScenes,
+  socialScenes,
+  travelScenes,
   verbDesks,
   workingLevel,
 } from "@/data/curriculum";
@@ -36,12 +42,16 @@ import { greetingForHour, todayKey } from "@/lib/utils";
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
+  const navigate = useNavigate();
   const completed = useProgress((s) => s.completed);
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => s.streak);
   const floor = useProgress((s) => s.floor);
   const cards = useProgress((s) => s.cards);
   const savedWords = useProgress((s) => s.savedWords);
+  const onboarded = useProgress((s) => s.onboarded);
+  const persona = useProgress((s) => s.persona);
+  const hydrated = useProgress((s) => s.hydrated);
   const [hour, setHour] = useState(9);
   const [showPicker, setShowPicker] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +61,13 @@ function Home() {
     setHour(new Date().getHours());
     void loadPtVoice();
   }, []);
+
+  // #328: new users see the onboarding flow first; returning users never see it again.
+  useEffect(() => {
+    if (hydrated && !onboarded) {
+      void navigate({ to: "/onboarding", search: { step: 0 } });
+    }
+  }, [hydrated, onboarded, navigate]);
 
   // #158: move focus in the click, not in an effect. A mount effect runs twice
   // under StrictMode and would land focus on this toggle on a fresh Today load.
@@ -82,6 +99,21 @@ function Home() {
     () => new Map(progressByLevel(completed).map((row) => [row.level, row.areas])),
     [completed],
   );
+  // #328: persona-based personalization — surface the most relevant scene type.
+  const personaScene = useMemo(() => {
+    if (!persona) return null;
+    const pools = {
+      resident: { scenes: serviceScenes, label: "Service scene", icon: Landmark },
+      traveller: { scenes: travelScenes, label: "Travel scene", icon: Plane },
+      social: { scenes: socialScenes, label: "Social scene", icon: Users },
+    } as const;
+    const pool = pools[persona];
+    if (!pool) return null;
+    const scene = pool.scenes.find((s) => !doneIds.has(s.lessonId)) ?? pool.scenes[0];
+    if (!scene) return null;
+    return { scene, label: pool.label, icon: pool.icon };
+  }, [persona, doneIds]);
+
   const pct = Math.round((doneCount / lessons.length) * 100);
   const todayDone = Object.values(completed).some((r) => {
     const d = new Date(r.completedAt);
@@ -270,6 +302,29 @@ function Home() {
           </span>
         </Link>
       </section>
+
+      {personaScene && (
+        <section className="mt-5">
+          <Link
+            to="/scene/$id"
+            params={{ id: personaScene.scene.id }}
+            className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-surface p-4 no-underline shadow-[var(--shadow-border)] transition-shadow duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
+          >
+            <personaScene.icon className="mt-0.5 size-5 shrink-0 text-accent" />
+            <span className="min-w-0">
+              <span className="block text-xs font-medium uppercase tracking-wider text-accent">
+                Picked for you · {personaScene.label}
+              </span>
+              <span className="mt-1 block font-medium text-fg">
+                <Pt>{personaScene.scene.titlePt}</Pt>
+              </span>
+              <span className="mt-1 block text-sm text-muted">
+                {personaScene.scene.title} · {personaScene.scene.minutes} min
+              </span>
+            </span>
+          </Link>
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="font-display text-xl font-medium">Levels</h2>

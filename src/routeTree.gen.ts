@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CipleRouteImport } from './routes/ciple'
 import { Route as GrammarRouteImport } from './routes/grammar'
 import { Route as MeRouteImport } from './routes/me'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PathRouteImport } from './routes/path'
 import { Route as PlacementRouteImport } from './routes/placement'
 import { Route as PracticeRouteImport } from './routes/practice'
@@ -66,6 +67,11 @@ const GrammarRoute = GrammarRouteImport.update({
 const MeRoute = MeRouteImport.update({
   id: '/me',
   path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PathRoute = PathRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/ciple': typeof CipleRouteWithChildren
   '/grammar': typeof GrammarRouteWithChildren
   '/me': typeof MeRoute
+  '/onboarding': typeof OnboardingRoute
   '/path': typeof PathRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
@@ -248,6 +255,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/me': typeof MeRoute
+  '/onboarding': typeof OnboardingRoute
   '/path': typeof PathRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/ciple': typeof CipleRouteWithChildren
   '/grammar': typeof GrammarRouteWithChildren
   '/me': typeof MeRoute
+  '/onboarding': typeof OnboardingRoute
   '/path': typeof PathRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
@@ -319,6 +328,7 @@ export interface FileRouteTypes {
     | '/ciple'
     | '/grammar'
     | '/me'
+    | '/onboarding'
     | '/path'
     | '/placement'
     | '/practice'
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/me'
+    | '/onboarding'
     | '/path'
     | '/placement'
     | '/practice'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/ciple'
     | '/grammar'
     | '/me'
+    | '/onboarding'
     | '/path'
     | '/placement'
     | '/practice'
@@ -421,6 +433,7 @@ export interface RootRouteChildren {
   CipleRoute: typeof CipleRouteWithChildren
   GrammarRoute: typeof GrammarRouteWithChildren
   MeRoute: typeof MeRoute
+  OnboardingRoute: typeof OnboardingRoute
   PathRoute: typeof PathRoute
   PlacementRoute: typeof PlacementRoute
   PracticeRoute: typeof PracticeRoute
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/me'
       fullPath: '/me'
       preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/path': {
@@ -736,6 +756,7 @@ const rootRouteChildren: RootRouteChildren = {
   CipleRoute: CipleRouteWithChildren,
   GrammarRoute: GrammarRouteWithChildren,
   MeRoute: MeRoute,
+  OnboardingRoute: OnboardingRoute,
   PathRoute: PathRoute,
   PlacementRoute: PlacementRoute,
   PracticeRoute: PracticeRoute,

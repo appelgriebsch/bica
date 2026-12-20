@@ -15,6 +15,13 @@ export type LessonResult = {
   completedAt: string;
 };
 
+/** #328: the learner's persona, chosen during onboarding. Maps to GLOSSARY.md Personas. */
+export type Persona = "resident" | "traveller" | "social";
+
+export function isPersona(value: unknown): value is Persona {
+  return value === "resident" || value === "traveller" || value === "social";
+}
+
 /** A word/phrase saved from a Conversas reply (#80, ADR 0019), keyed by its `chat:` card id. */
 export type SavedWord = {
   pt: string;
@@ -36,6 +43,10 @@ export type ProgressSnapshot = {
   weeklyGoal?: number | null;
   /** #329: theme preference, device-only; absent on old snapshots = "system". */
   theme?: ThemePreference;
+  /** #328: true once the onboarding flow completed or was skipped; absent on old snapshots = false. */
+  onboarded?: boolean;
+  /** #328: the learner's persona from onboarding; absent on old snapshots = null. */
+  persona?: Persona | null;
 };
 
 export type ProgressState = {
@@ -50,6 +61,10 @@ export type ProgressState = {
   weeklyGoal: number | null;
   /** #329: theme preference (light / dark / system), device-only. */
   theme: ThemePreference;
+  /** #328: true once the onboarding flow completed or was skipped. */
+  onboarded: boolean;
+  /** #328: the learner's persona (resident / traveller / social), null before onboarding. */
+  persona: Persona | null;
   /** True once persist has restored this device's progress (false if that failed). */
   hydrated: boolean;
   /** Set when restoring this device's progress from localStorage failed. */
@@ -60,6 +75,10 @@ export type ProgressState = {
   setWeeklyGoal: (goal: number | null) => void;
   /** #329: set the theme preference; invalid values are ignored. */
   setTheme: (theme: ThemePreference) => void;
+  /** #328: mark onboarding as complete (or skipped). */
+  setOnboarded: () => void;
+  /** #328: set the learner's persona; invalid values are ignored. */
+  setPersona: (persona: Persona | null) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -147,6 +166,10 @@ export function mergeProgress(
       local.theme && local.theme !== "system"
         ? local.theme
         : (remote.theme ?? local.theme ?? "system"),
+    // #328: onboarding is one-way — once either device has onboarded, the flag stays true.
+    onboarded: Boolean(local.onboarded || remote.onboarded),
+    // #328: a persona set on this device wins; otherwise adopt the other device's.
+    persona: local.persona ?? remote.persona ?? null,
   };
 }
 
@@ -163,6 +186,8 @@ export const useProgress = create<ProgressState>()(
       floorUpdatedAt: null,
       weeklyGoal: null,
       theme: "system",
+      onboarded: false,
+      persona: null,
       cards: {},
       savedWords: {},
       hydrated: false,
@@ -180,6 +205,11 @@ export const useProgress = create<ProgressState>()(
       setTheme: (theme) => {
         if (!isThemePreference(theme)) return;
         set({ theme });
+      },
+      setOnboarded: () => set({ onboarded: true }),
+      setPersona: (persona) => {
+        if (persona !== null && !isPersona(persona)) return;
+        set({ persona });
       },
       completeLesson: (lessonId, result) => {
         const today = todayKey();
@@ -263,6 +293,8 @@ export const useProgress = create<ProgressState>()(
           floorUpdatedAt: s.floorUpdatedAt,
           weeklyGoal: s.weeklyGoal,
           theme: s.theme,
+          onboarded: s.onboarded,
+          persona: s.persona,
         };
       },
     }),
@@ -279,6 +311,8 @@ export const useProgress = create<ProgressState>()(
         savedWords: s.savedWords,
         weeklyGoal: s.weeklyGoal,
         theme: s.theme,
+        onboarded: s.onboarded,
+        persona: s.persona,
       }),
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),

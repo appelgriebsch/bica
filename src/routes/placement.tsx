@@ -18,7 +18,12 @@ import { announce } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/placement")({ component: PlacementPage });
+export const Route = createFileRoute("/placement")({
+  component: PlacementPage,
+  validateSearch: (search: Record<string, unknown>): { from?: string } => ({
+    from: typeof search.from === "string" ? search.from : undefined,
+  }),
+});
 
 const ALL_ZERO: Record<CefrLevel, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
 
@@ -27,6 +32,7 @@ const focusable =
 
 function PlacementPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const setFloor = useProgress((s) => s.setFloor);
   const [bandIndex, setBandIndex] = useState(0);
   const [scores, setScores] = useState<Partial<Record<CefrLevel, number>>>({});
@@ -39,11 +45,25 @@ function PlacementPage() {
   const full = { ...ALL_ZERO, ...scores };
   const recommended = recommendLevel(full);
   const meta = levels.find((l) => l.id === recommended)!;
+  const fromOnboarding = search.from === "onboarding";
 
   function finishBand(correct: number) {
     const level = band.level;
     setScores((prev) => ({ ...prev, [level]: correct }));
     setBandIndex((i) => i + 1);
+  }
+
+  // #328 review: when the learner came from onboarding, return them to onboarding
+  // step 2 (persona) instead of Today — otherwise Today's redirect sends them back
+  // to onboarding step 1 and the flow loops.
+  function exitAfterAccept() {
+    if (fromOnboarding) {
+      void navigate({ to: "/onboarding", search: { step: 1 } });
+    } else {
+      void navigate({ to: "/" }).then(() => {
+        document.getElementById("today-heading")?.focus();
+      });
+    }
   }
 
   // #158: accepting writes floor + floorUpdatedAt (setFloor) and leaves for Today.
@@ -53,9 +73,7 @@ function PlacementPage() {
     // live region. They use the same words, so a screen reader hears it twice.
     announce(`Start level set to ${recommended}.`);
     toast(`Start level set to ${recommended}.`);
-    void navigate({ to: "/" }).then(() => {
-      document.getElementById("today-heading")?.focus();
-    });
+    exitAfterAccept();
   }
 
   // See results replaces the quiz, and Choose another level replaces its button.
@@ -69,8 +87,13 @@ function PlacementPage() {
   return (
     <AppShell>
       <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to Today">
-          <Link to="/">
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          aria-label={fromOnboarding ? "Back to onboarding" : "Back to Today"}
+        >
+          <Link to={fromOnboarding ? "/onboarding" : "/"} search={fromOnboarding ? { step: 0 } : undefined}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -138,7 +161,11 @@ function PlacementPage() {
             >
               <StartLevelPicker label="Start from" labelId="placement-level-label" />
               <Button asChild variant="outline" className="mt-4 w-full">
-                <Link to="/" className="no-underline">
+                <Link
+                  to={fromOnboarding ? "/onboarding" : "/"}
+                  search={fromOnboarding ? { step: 1 } : undefined}
+                  className="no-underline"
+                >
                   Done
                 </Link>
               </Button>

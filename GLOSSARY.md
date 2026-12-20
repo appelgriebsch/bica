@@ -52,6 +52,18 @@ Group of Lessons inside a Level.
 
 Seen in: `src/data/types.ts`, `src/data/curriculum.ts` (`units`), `src/routes/path.tsx`
 
+### Unit: Depth (`c1-depth`)
+
+Second C1 Unit (#367). Holds the five C1 Lessons added by the EPIC: literary analysis, formal writing, philosophical discussion, professional contexts, and media literacy. The pedagogical idea is depth over speed — close reading, structured argument, and register control, against the first C1 Unit (`c1-speed`) which trains real-time listening and spoken argument.
+
+Seen in: `src/data/curriculum.ts` (`units`), `src/data/c1.ts`
+
+### Unit: Life admin (`b2-life`)
+
+Second B2 Unit (#367). Holds the five B2 Lessons added by the EPIC: housing, healthcare, education, legal/bureaucratic procedures, and technology. The pedagogical idea is practical life in Portugal — the contracts, appointments, and systems a resident navigates, against the first B2 Unit (`b2-fluent`) which trains conversational fluency.
+
+Seen in: `src/data/curriculum.ts` (`units`), `src/data/b2.ts`
+
 ## Lesson
 
 Sections plus a Quiz.
@@ -90,7 +102,7 @@ Seen in: `src/routes/practice.tsx`, `src/data/reading.ts`, `src/routes/read/$id.
 
 ## Grammar / Verbs
 
-Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Each drill can declare `srsItems` (#331) — reviewable grammar points (cloze prompt + answer) that feed Palavras when the drill is completed. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries seven, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`); C1 carries four, the fourth os tempos compostos (`gram-c1-tempos-compostos`). Verbos is one desk per level.
+Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Each drill can declare `srsItems` (#331) — reviewable grammar points (cloze prompt + answer) that feed Palavras when the drill is completed. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries eight, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`), the eighth o infinitivo pessoal (`gram-b2-infinitivo-pessoal`); C1 carries six, the fourth os tempos compostos (`gram-c1-tempos-compostos`), the fifth a mesóclise formal (`gram-c1-mesoclise-formal`), the sixth as locuções conjuntivas (`gram-c1-conjuntivas`). Verbos is one desk per level.
 
 Seen in: `src/routes/practice.tsx`, `src/routes/grammar/index.tsx`, `src/routes/verbs/index.tsx`, `src/data/types.ts`
 

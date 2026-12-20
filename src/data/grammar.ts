@@ -16,12 +16,12 @@ export const grammarDrills: GrammarDrill[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Sou de Frankfurt” uses…", promptSegments: [{ text: "“Sou de Frankfurt”", lang: "pt-PT" }, { text: " uses…" }], options: ["estar", "ser", "ficar", "ir"], optionsLang: "pt-PT", answer: 1, explain: "Origin is ser.", explainSegments: [{ text: "Origin is " }, { text: "ser", lang: "pt-PT" }, { text: "." }] },
-      { id: "q2", kind: "choice", prompt: "You are tired after the tram. You say…", options: ["Sou cansado", "Estou cansado", "Fico cansado agora ser", "É cansado"], answer: 1, explain: "Temporary state → estar." },
+      { id: "q2", kind: "choice", prompt: "You are tired after the tram. You say…", options: ["Sou cansado", "Estou cansado", "Fico cansado agora ser", "É cansado"], optionsLang: "pt-PT", answer: 1, explain: "Temporary state → estar." },
       { id: "q3", kind: "type", prompt: "Type 'I am in Lisbon' (right now).", accept: ["estou em lisboa"], explain: "Estou em + city." },
       { id: "q4", kind: "truefalse", prompt: "Clock time uses ser: são duas horas.", options: ["True", "False"], answer: 0, explain: "Time of day is ser." },
-      { id: "q5", kind: "choice", prompt: "The bakery is shut this afternoon…", options: ["A pastelaria é fechada", "A pastelaria está fechada", "A pastelaria fica ser fechada", "A pastelaria sou fechada"], answer: 1, explain: "Closed today = estar." },
-      { id: "q6", kind: "choice", prompt: "Profession: 'I'm a teacher'…", options: ["Estou professor", "Sou professor", "Fico professor", "Vou professor"], answer: 1, explain: "Who you are = ser." },
-      { id: "q7", kind: "listen", prompt: "Which verb did you hear?", speak: "Estou bem, obrigado.", options: ["ser", "estar", "ir", "ter"], answer: 1, explain: "Estou = I am (state)." },
+      { id: "q5", kind: "choice", prompt: "The bakery is shut this afternoon…", options: ["A pastelaria é fechada", "A pastelaria está fechada", "A pastelaria fica ser fechada", "A pastelaria sou fechada"], optionsLang: "pt-PT", answer: 1, explain: "Closed today = estar." },
+      { id: "q6", kind: "choice", prompt: "Profession: 'I'm a teacher'…", options: ["Estou professor", "Sou professor", "Fico professor", "Vou professor"], optionsLang: "pt-PT", answer: 1, explain: "Who you are = ser." },
+      { id: "q7", kind: "listen", prompt: "Which verb did you hear?", speak: "Estou bem, obrigado.", options: ["ser", "estar", "ir", "ter"], optionsLang: "pt-PT", answer: 1, explain: "Estou = I am (state)." },
     ],
     srsItems: [
       { prompt: "Ser ou estar: 'I am from Frankfurt' (origin) → ___", answer: "sou de Frankfurt", en: "Origin takes ser." },
@@ -43,7 +43,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "abrir: abro, abres, abre, abrimos, abrem", en: "to open: I open, you open, he/she/you open, we open, they/you all open" },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "falar, eu → …", options: ["falo", "falas", "fala", "falamos"], answer: 0, explain: "Eu always ends in -o: falo." },
+      { id: "q1", kind: "choice", prompt: "falar, eu → …", options: ["falo", "falas", "fala", "falamos"], optionsLang: "pt-PT", answer: 0, explain: "Eu always ends in -o: falo." },
       { id: "q2", kind: "choice", prompt: "comer, nós → …", options: ["comemos", "comem", "como", "comes"], answer: 0, explain: "-er and -ir differ only in nós: comemos (abrir → abrimos)." },
       { id: "q3", kind: "truefalse", prompt: "\"Eles abrem a loja.\" — abrem is the eles/vocês form of abrir.", options: ["True", "False"], answer: 0, explain: "Eles/vocês share -em for -er and -ir: abrem." },
       { id: "q4", kind: "listen", prompt: "What do you speak?", speak: "Falo português.", options: ["English", "Portuguese", "Spanish", "German"], answer: 1, explain: "Falo português = I speak Portuguese." },
@@ -71,7 +71,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Como está, senhora Silva?", en: "How are you, Mrs Silva? (polite)" },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "A woman saying thank you uses…", options: ["Obrigado", "Obrigada", "De nada", "Por favor"], answer: 1, explain: "Agrees with the speaker." },
+      { id: "q1", kind: "choice", prompt: "A woman saying thank you uses…", options: ["Obrigado", "Obrigada", "De nada", "Por favor"], optionsLang: "pt-PT", answer: 1, explain: "Agrees with the speaker." },
       { id: "q2", kind: "choice", prompt: "To a close friend: how are you?", options: ["Como está?", "Como estás?", "Como está o senhor?", "Como é?"], answer: 1, explain: "Tu takes estás." },
       { id: "q3", kind: "type", prompt: "Type 'my mother' in Portuguese.", accept: ["a minha mãe", "minha mãe"], explain: "Mãe is feminine: a minha." },
       { id: "q4", kind: "truefalse", prompt: "“Uma bica” is feminine, so uma not um.", options: ["True", "False"], answer: 0, explain: "Bica takes uma." },
@@ -99,7 +99,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "O WC está ao fundo, à direita.", en: "The toilet is at the back, on the right." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“There's a tram stop here” in Portugal…", options: ["Tem uma paragem aqui", "Há uma paragem aqui", "Está uma paragem aqui", "É uma paragem há"], answer: 1, explain: "Existence = há." },
+      { id: "q1", kind: "choice", prompt: "“There's a tram stop here” in Portugal…", options: ["Tem uma paragem aqui", "Há uma paragem aqui", "Está uma paragem aqui", "É uma paragem há"], optionsLang: "pt-PT", answer: 1, explain: "Existence = há." },
       { id: "q2", kind: "choice", prompt: "Asking if the shop has stamps…", options: ["Há selos, a loja?", "Tem selos?", "Está selos?", "É selos?"], answer: 1, explain: "Possession / stock = ter." },
       { id: "q3", kind: "type", prompt: "Type 'there is no bread'.", accept: ["não há pão", "nao ha pao", "não ha pão"], explain: "Não há + noun." },
       { id: "q4", kind: "truefalse", prompt: "“Onde está o WC?” locates a known toilet.", options: ["True", "False"], answer: 0, explain: "Estar for the location of a specific thing." },
@@ -132,7 +132,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal hangs the pronoun on the verb (énclise); Brazil puts it in front (proclise).",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "How do you say “my name is Andreas” in Portugal…", options: ["Meu nome é Andreas", "Chamo-me Andreas", "Eu chamo Andreas", "Nome-me é Andreas"], answer: 1, explain: "Énclise — the pronoun hangs on the verb: chamo-me." },
+      { id: "q1", kind: "choice", prompt: "How do you say “my name is Andreas” in Portugal…", options: ["Meu nome é Andreas", "Chamo-me Andreas", "Eu chamo Andreas", "Nome-me é Andreas"], optionsLang: "pt-PT", answer: 1, explain: "Énclise — the pronoun hangs on the verb: chamo-me." },
       { id: "q2", kind: "choice", prompt: "“My head hurts” in Lisbon…", options: ["A cabeça dói-me", "Dói-me a cabeça", "Dói a cabeça para mim", "Cabeça-me dói a"], answer: 1, explain: "Dói-me a cabeça." },
       { id: "q3", kind: "type", prompt: "Type 'I get up at seven'.", accept: ["levanto-me às sete", "levanto-me as sete", "levanto-me às 7"], explain: "Levanto-me (reflexive) + às sete." },
       { id: "q4", kind: "truefalse", prompt: "After não the pronoun moves in front: “Não me chamo Andreas.”", options: ["True", "False"], answer: 0, explain: "Sentence start and não push the pronoun back in front (proclise)." },
@@ -165,7 +165,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal keeps the three-way split \u2014 este near the speaker, esse near the listener, aquele far away. Brazil often uses esse for what Portugal calls este.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Pointing at my own cup: '_____ caf\u00e9 \u00e9 meu.' (near me)", options: ["Este", "Esse", "Aquele", "Isto"], answer: 0, explain: "este \u2014 near the speaker." },
+      { id: "q1", kind: "choice", prompt: "Pointing at my own cup: '_____ caf\u00e9 \u00e9 meu.' (near me)", options: ["Este", "Esse", "Aquele", "Isto"], optionsLang: "pt-PT", answer: 0, explain: "este \u2014 near the speaker." },
       { id: "q2", kind: "choice", prompt: "Pointing at your cup: '_____ a\u00ed \u00e9 teu.' (near you)", options: ["Esse", "Este", "Aquele", "Isso"], answer: 0, explain: "esse \u2014 near the listener." },
       { id: "q3", kind: "choice", prompt: "Far from both of us: '_____ casa l\u00e1 ao fundo \u00e9 vermelha.'", options: ["Aquela", "Esta", "Essa", "Aquilo"], answer: 0, explain: "aquela \u2014 far from speaker and listener." },
       { id: "q4", kind: "truefalse", prompt: "The neutral forms isto / isso / aquilo have no gender and no plural agreement.", options: ["True", "False"], answer: 0, explain: "isto, isso, aquilo — neutral, no gender." },
@@ -222,7 +222,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Amanhã vou telefonar.", en: "Tomorrow I'll call." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“I went” is…", options: ["vou", "fui", "ia", "irei"], answer: 1, explain: "Fui is pretérito of ir (and ser)." },
+      { id: "q1", kind: "choice", prompt: "“I went” is…", options: ["vou", "fui", "ia", "irei"], optionsLang: "pt-PT", answer: 1, explain: "Fui is pretérito of ir (and ser)." },
       { id: "q2", kind: "choice", prompt: "Gostar needs the preposition…", options: ["a", "de", "em", "por"], answer: 1, explain: "Gosto de / gostei de." },
       { id: "q3", kind: "type", prompt: "Type 'I liked it' (gostar, past).", accept: ["gostei", "gostei disto", "gostei disso"], explain: "Gostei." },
       { id: "q4", kind: "truefalse", prompt: "“Fui” can mean I went or I was.", options: ["True", "False"], answer: 0, explain: "Ir and ser share the form." },
@@ -250,7 +250,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Isto é para a Maria.", en: "This is for Maria." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "I'm going to Porto…", options: ["Vou em Porto", "Vou ao Porto", "Vou de Porto", "Vou para o Porto sempre ser"], answer: 1, explain: "Ir a + o Porto → ao Porto." },
+      { id: "q1", kind: "choice", prompt: "I'm going to Porto…", options: ["Vou em Porto", "Vou ao Porto", "Vou de Porto", "Vou para o Porto sempre ser"], optionsLang: "pt-PT", answer: 1, explain: "Ir a + o Porto → ao Porto." },
       { id: "q2", kind: "choice", prompt: "I live in Lisbon…", options: ["Moro a Lisboa", "Moro em Lisboa", "Moro de Lisboa", "Moro para Lisboa"], answer: 1, explain: "Residence = em." },
       { id: "q3", kind: "type", prompt: "Type 'I am from Frankfurt'.", accept: ["sou de frankfurt", "sou de Frankfurt"], explain: "Ser de + place." },
       { id: "q4", kind: "truefalse", prompt: "“Chegar a” takes a, not em: cheguei a casa.", options: ["True", "False"], answer: 0, explain: "Arrive at = chegar a." },
@@ -283,7 +283,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Affirmative imperativo keeps the pronoun at the end in Portugal (dá-me); Brazil puts it in front (me dá) and uses the você form for every 'you'.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Imperative tu of falar (affirmative)…", options: ["fala", "fale", "falas", "falou"], answer: 0, explain: "Tu affirmative = third person present: fala." },
+      { id: "q1", kind: "choice", prompt: "Imperative tu of falar (affirmative)…", options: ["fala", "fale", "falas", "falou"], optionsLang: "pt-PT", answer: 0, explain: "Tu affirmative = third person present: fala." },
       { id: "q2", kind: "truefalse", prompt: "Negative tu of falar is “não fales” (subjunctive after não).", options: ["True", "False"], answer: 0, explain: "Não + present subjunctive: não fales." },
       { id: "q3", kind: "choice", prompt: "Você / o senhor affirmative of dizer…", options: ["diz", "diga", "diz-me", "disse"], answer: 1, explain: "Você and o senhor take the subjunctive: diga." },
       { id: "q4", kind: "choice", prompt: "“Dá-lhe o livro” — lhe is…", options: ["to me", "to him / polite you", "to us", "to them"], answer: 1, explain: "lhe = him/her/polite-you; me = to me: dá-me vs dá-lhe." },
@@ -316,7 +316,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal keeps 'do que' after mais/menos (mais caro do que); Brazil often drops the 'do' (mais caro que). Both understand both.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Complete: 'O metro é _____ caro _____ a carrinha.'", options: ["mais … do que", "menos … como", "o mais … só", "mais … que só"], answer: 0, explain: "mais … do que — in Portugal the do que stays." },
+      { id: "q1", kind: "choice", prompt: "Complete: 'O metro é _____ caro _____ a carrinha.'", options: ["mais … do que", "menos … como", "o mais … só", "mais … que só"], optionsLang: "pt-PT", answer: 0, explain: "mais … do que — in Portugal the do que stays." },
       { id: "q2", kind: "choice", prompt: "The cheapest fish at the stall…", options: ["o peixe mais barato", "o peixe mais barata", "a peixe mais barato", "o peixe o mais barata"], answer: 0, explain: "o peixe → o mais barato: masculine agreement." },
       { id: "q3", kind: "type", prompt: "Type 'this is more expensive than that'.", accept: ["isto é mais caro do que isso", "isto é mais caro que isso", "esta é mais cara do que essa", "esta é mais cara que essa"], explain: "mais caro do que — Portugal keeps do que (Brazil often drops it)." },
       { id: "q4", kind: "truefalse", prompt: "In Portugal you keep the 'do que': mais caro do que.", options: ["True", "False"], answer: 0, explain: "PT keeps do que; BR often says mais caro que (see the note above)." },
@@ -349,7 +349,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal hangs the object pronoun on the verb (compro-o, énclise); Brazil puts it in front (eu o compro) or says 'comprar ele' in speech.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
+      { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], optionsLang: "pt-PT", answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
       { id: "q2", kind: "choice", prompt: "After -r, -s, -z the pronoun becomes -lo/-la: comprar + o →…", options: ["comprar-o", "comprá-lo", "compro-lo", "compra-lo"], answer: 1, explain: "Drop the final -r/-s/-z and add -lo/-la with an accent on the stem: comprá-lo, lê-lo, fá-lo." },
       { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo", "vou comprar-o"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
       { id: "q4", kind: "truefalse", prompt: "After a nasal ending (-m, -ão) the pronoun becomes -no/-na: compram-no, dão-na.", options: ["True", "False"], answer: 0, explain: "Nasal ending → -no/-na." },
@@ -383,7 +383,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal keeps ter (imperfeito) + participle for 'had already left' even in speech; spoken Brazil often uses the simple pret\u00e9rito (j\u00e1 sa\u00ed). Both understand both.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Complete: 'Quando cheguei, o comboio j\u00e1 _____.'", options: ["tinha sa\u00eddo", "tenho sa\u00eddo", "tive sa\u00eddo", "tenha sa\u00eddo"], answer: 0, explain: "ter no imperfeito + partic\u00edpio: tinha sa\u00eddo." },
+      { id: "q1", kind: "choice", prompt: "Complete: 'Quando cheguei, o comboio j\u00e1 _____.'", options: ["tinha sa\u00eddo", "tenho sa\u00eddo", "tive sa\u00eddo", "tenha sa\u00eddo"], optionsLang: "pt-PT", answer: 0, explain: "ter no imperfeito + partic\u00edpio: tinha sa\u00eddo." },
       { id: "q2", kind: "choice", prompt: "The auxiliary of the mais-que-perfeito is ter in the\u2026", options: ["presente", "imperfeito", "pret\u00e9rito perfeito", "futuro"], answer: 1, explain: "tinha, t\u00ednhamos, tinham \u2014 the imperfeito." },
       { id: "q3", kind: "type", prompt: "Type 'the train had already left'.", accept: ["o comboio j\u00e1 tinha sa\u00eddo", "o comboio tinha sa\u00eddo"], explain: "tinha sa\u00eddo \u2014 imperfeito de ter + partic\u00edpio." },
       { id: "q4", kind: "truefalse", prompt: "tinha sa\u00eddo (had already left) is set against sa\u00ed (left): the pret\u00e9rito perfeito marks the event itself.", options: ["True", "False"], answer: 0, explain: "tinha sa\u00eddo = before the other past event; sa\u00ed = the event." },
@@ -412,7 +412,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Algu\u00e9m deixou isto aqui. Tudo est\u00e1 bem.", en: "Someone left this here. Everything is fine." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "'N\u00e3o vi _____ na rua.' (I didn't see anyone)", options: ["algu\u00e9m", "ningu\u00e9m", "todo", "tudo"], answer: 1, explain: "Double negative: n\u00e3o + ningu\u00e9m = no one." },
+      { id: "q1", kind: "choice", prompt: "'N\u00e3o vi _____ na rua.' (I didn't see anyone)", options: ["algu\u00e9m", "ningu\u00e9m", "todo", "tudo"], optionsLang: "pt-PT", answer: 1, explain: "Double negative: n\u00e3o + ningu\u00e9m = no one." },
       { id: "q2", kind: "choice", prompt: "'N\u00e3o h\u00e1 _____ problema.' (masculine noun)", options: ["nenhum", "algum", "nenhuma", "nada"], answer: 0, explain: "nenhum before a masculine noun; nenhuma would be feminine." },
       { id: "q3", kind: "truefalse", prompt: "In Portuguese the double negative is required: 'N\u00e3o vi ningu\u00e9m' means 'I didn't see anyone', not 'I saw someone'.", options: ["True", "False"], answer: 0, explain: "N\u00e3o + negative word = the negative meaning." },
       { id: "q4", kind: "type", prompt: "Type 'there's nothing here'.", accept: ["n\u00e3o h\u00e1 nada aqui", "nao ha nada aqui", "n\u00e3o h\u00e1 nada"], explain: "N\u00e3o h\u00e1 nada + place." },
@@ -469,7 +469,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Talvez chova amanhã.", en: "It might rain tomorrow." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Present subjunctive of falar (ele) is…", options: ["fala", "fale", "falou", "falava"], answer: 1, explain: "Falam → drop m → fale." },
+      { id: "q1", kind: "choice", prompt: "Present subjunctive of falar (ele) is…", options: ["fala", "fale", "falou", "falava"], optionsLang: "pt-PT", answer: 1, explain: "Falam → drop m → fale." },
       { id: "q2", kind: "choice", prompt: "Ser in the present subjunctive (ele) is…", options: ["é", "foi", "seja", "fosse"], answer: 2, explain: "Ser → seja." },
       { id: "q3", kind: "type", prompt: "Type the missing verb: Quero que tu _____ (vir).", accept: ["venhas"], explain: "Vir → venhas (tu)." },
       { id: "q4", kind: "truefalse", prompt: "Same subject after que often stays in the infinitive: quero ir.", options: ["True", "False"], answer: 0, explain: "Quero ir (I want to go). Quero que venhas (I want you to come)." },
@@ -497,7 +497,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Ao chegarmos, o café já estava cheio.", en: "When we arrived, the café was already full." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Personal infinitive of ir, tu…", options: ["ir", "ires", "vai", "fores"], answer: 1, explain: "Para tu ires." },
+      { id: "q1", kind: "choice", prompt: "Personal infinitive of ir, tu…", options: ["ir", "ires", "vai", "fores"], optionsLang: "pt-PT", answer: 1, explain: "Para tu ires." },
       { id: "q2", kind: "choice", prompt: "Nós of falar in the personal infinitive…", options: ["falar", "falarmos", "falamos", "falemos"], answer: 1, explain: "Para nós falarmos." },
       { id: "q3", kind: "type", prompt: "Type 'for me to go' with para.", accept: ["para eu ir", "para mim ir"], explain: "Para eu ir — subject in the nominative." },
       { id: "q4", kind: "truefalse", prompt: "Same subject can stay in the plain infinitive: quero sair.", options: ["True", "False"], answer: 0, explain: "No new subject, no inflection needed." },
@@ -530,7 +530,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal keeps ter + participle for a past action still relevant (tenho andado); Brazil usually uses the simple pretérito there (andei). The participles are the same in both.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Complete: '_____ andado muito ultimamente.'", options: ["Tenho", "Andei", "Tenha", "Tinha"], answer: 0, explain: "ter no presente + particípio: tenho andado." },
+      { id: "q1", kind: "choice", prompt: "Complete: '_____ andado muito ultimamente.'", options: ["Tenho", "Andei", "Tenha", "Tinha"], optionsLang: "pt-PT", answer: 0, explain: "ter no presente + particípio: tenho andado." },
       { id: "q2", kind: "choice", prompt: "Past participle of fazer…", options: ["fazido", "feito", "fará", "fazendo"], answer: 1, explain: "fazer → feito (irregular)." },
       { id: "q3", kind: "type", prompt: "Type 'I have been walking a lot lately' (Portugal).", accept: ["tenho andado muito ultimamente"], explain: "Tenho andado — ter + particípio." },
       { id: "q4", kind: "truefalse", prompt: "The perfeito composto maps to English 'have done'.", options: ["True", "False"], answer: 1, explain: "Not 'have done' — a past action still relevant or continuing: tenho andado." },
@@ -563,7 +563,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Same forms in PT and BR — the difference is use: Portuguese news and writing keep the analytic passive (foi aprovado, é controlada); spoken Brazilian often uses the active (aprovaram a lei) or the se-passive (aprovou-se a lei).",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Complete: “A carta ___ escrita.” (was written)", options: ["foi", "foi foi", "está", "tinha"], answer: 0, explain: "ser + participle: foi escrita." },
+      { id: "q1", kind: "choice", prompt: "Complete: “A carta ___ escrita.” (was written)", options: ["foi", "foi foi", "está", "tinha"], optionsLang: "pt-PT", answer: 0, explain: "ser + participle: foi escrita." },
       { id: "q2", kind: "choice", prompt: "Plural agreement: “As cartas ___ escritas.”", options: ["foram", "foi", "são", "estão"], answer: 0, explain: "Plural subject → foram escritas." },
       { id: "q3", kind: "choice", prompt: "The agent “by parliament” is…", options: ["pelo parlamento", "para o parlamento", "do parlamento, no por", "pela parlamento"], answer: 0, explain: "por + o = pelo parlamento." },
       { id: "q4", kind: "truefalse", prompt: "“Dizem que a lei vai mudar” is the passive voice.", options: ["True", "False"], answer: 1, explain: "Impersonal dizem que — not ser + participle." },
@@ -620,7 +620,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Procuro algu\u00e9m que saiba nadar.", en: "I'm looking for someone who can swim (indefinite \u2014 not a known person)." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "para que + conjuntivo: 'Estudo muito para que _____ no exame.' (passar)", options: ["passo", "passe", "passava", "passaria"], answer: 1, explain: "passe \u2014 presente do conjuntivo after para que." },
+      { id: "q1", kind: "choice", prompt: "para que + conjuntivo: 'Estudo muito para que _____ no exame.' (passar)", options: ["passo", "passe", "passava", "passaria"], optionsLang: "pt-PT", answer: 1, explain: "passe \u2014 presente do conjuntivo after para que." },
       { id: "q2", kind: "choice", prompt: "embora + conjuntivo: 'Embora _____ cansado, vou sair.' (estar)", options: ["estou", "esteja", "estava", "estive"], answer: 1, explain: "esteja \u2014 conjunction of concession takes the conjuntivo." },
       { id: "q3", kind: "choice", prompt: "antes que + conjuntivo: 'Fecha a porta antes que _____.' (chover)", options: ["chove", "chova", "choveu", "choveria"], answer: 1, explain: "chova." },
       { id: "q4", kind: "choice", prompt: "caso + conjuntivo: 'Caso _____ problemas, telefona.' (haver)", options: ["h\u00e1", "haja", "houve", "houver"], answer: 1, explain: "caso haja." },
@@ -744,7 +744,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "O que me irrita é a fila, não a espera.", en: "What irritates me is the queue, not the wait." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“The book I read”…", options: ["O livro o qual eu", "O livro que li", "O livro quem li", "O livro cujo li"], answer: 1, explain: "Que for things (and many people)." },
+      { id: "q1", kind: "choice", prompt: "“The book I read”…", options: ["O livro o qual eu", "O livro que li", "O livro quem li", "O livro cujo li"], optionsLang: "pt-PT", answer: 1, explain: "Que for things (and many people)." },
       { id: "q2", kind: "choice", prompt: "After a preposition, people often take…", options: ["que only", "quem: com quem falei", "cujo always", "o que for people"], answer: 1, explain: "Com quem, a quem, de quem." },
       { id: "q3", kind: "type", prompt: "Type 'what irritates me' using o que.", accept: ["o que me irrita", "o que me custa"], explain: "O que + clitic + verb." },
       { id: "q4", kind: "truefalse", prompt: "Cujo agrees with the following noun: cuja obra, cujo livro.", options: ["True", "False"], answer: 0, explain: "Not with the owner." },
@@ -772,7 +772,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Se fizeres isso, fico zangado.", en: "If you do that (future), I'll be angry." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "'Se eu _____ tempo, ia contigo.' (ter)", options: ["tiver", "tivesse", "tenho", "terei"], answer: 1, explain: "se + imperfeito do conjuntivo: tivesse." },
+      { id: "q1", kind: "choice", prompt: "'Se eu _____ tempo, ia contigo.' (ter)", options: ["tiver", "tivesse", "tenho", "terei"], optionsLang: "pt-PT", answer: 1, explain: "se + imperfeito do conjuntivo: tivesse." },
       { id: "q2", kind: "choice", prompt: "The other half of a present/future hypothesis is the\u2026", options: ["pret\u00e9rito perfeito", "condicional: ia / poderias", "imperativo", "futuro do indicativo always"], answer: 1, explain: "se tivesse\u2026 ia\u2026 \u2014 the condicional." },
       { id: "q3", kind: "choice", prompt: "'Quem me dera!' means\u2026", options: ["Who gave it to me?", "I wish!", "Whoever gives", "What a gift"], answer: 1, explain: "Fixed expression: I wish!" },
       { id: "q4", kind: "truefalse", prompt: "Se + imperfeito do conjuntivo pairs with the condicional for present/future hypotheses.", options: ["True", "False"], answer: 0, explain: "se eu tivesse\u2026 ia\u2026" },
@@ -865,7 +865,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Teria gostado de te ver.", en: "I would have liked to see you." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "'Se eu tivesse sabido' \u2014 tivesse is\u2026", options: ["pret\u00e9rito perfeito", "mais-que-perfeito do conjuntivo (ter imperfeito do conjuntivo + partic\u00edpio)", "futuro do conjuntivo", "condicional"], answer: 1, explain: "tivesse = ter (imperfeito do conjuntivo) + partic\u00edpio." },
+      { id: "q1", kind: "choice", prompt: "'Se eu tivesse sabido' \u2014 tivesse is\u2026", options: ["pret\u00e9rito perfeito", "mais-que-perfeito do conjuntivo (ter imperfeito do conjuntivo + partic\u00edpio)", "futuro do conjuntivo", "condicional"], optionsLang: "pt-PT", answer: 1, explain: "tivesse = ter (imperfeito do conjuntivo) + partic\u00edpio." },
       { id: "q2", kind: "choice", prompt: "The pair for a past hypothesis: se tivesse sabido, _____\u2026", options: ["teria vindo", "tinha vindo (simple, colloquial)", "tenho vindo", "vou ter vindo"], answer: 0, explain: "teria vindo \u2014 condicional composto." },
       { id: "q3", kind: "choice", prompt: "teria =\u2026", options: ["ter (condicional) + partic\u00edpio", "ter (futuro) + partic\u00edpio", "ser in the past", "haver always"], answer: 0, explain: "condicional composto: teria + partic\u00edpio." },
       { id: "q4", kind: "truefalse", prompt: "Se + tivesse + partic\u00edpio pairs with teria + partic\u00edpio for past counterfactuals.", options: ["True", "False"], answer: 0, explain: "se tivesse sabido, teria vindo." },
@@ -979,7 +979,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "Terá esquecido as chaves em casa?", en: "Could he have forgotten his keys at home? (I wonder)" },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "'Que eu _____ (fazer), fico contente.'", options: ["tenho feito", "tenha feito", "tive feito", "terei feito"], answer: 1, explain: "Perfeito composto do conjuntivo: tenha feito." },
+      { id: "q1", kind: "choice", prompt: "'Que eu _____ (fazer), fico contente.'", options: ["tenho feito", "tenha feito", "tive feito", "terei feito"], optionsLang: "pt-PT", answer: 1, explain: "Perfeito composto do conjuntivo: tenha feito." },
       { id: "q2", kind: "choice", prompt: "Futuro composto, ele + sair:…", options: ["terá saído", "tem saído", "teve saído", "vai ter saído"], answer: 0, explain: "terá saído — ter (futuro) + particípio." },
       { id: "q3", kind: "choice", prompt: "'Terá chegado tarde?' as a question means…", options: ["Did he arrive late?", "He probably arrived late (conjecture)", "Will he arrive late?", "He never arrives late"], answer: 1, explain: "Futuro composto for conjecture about the past." },
       { id: "q4", kind: "truefalse", prompt: "The futuro composto can report what someone is said to have done (news register): terá dito.", options: ["True", "False"], answer: 0, explain: "O ministro terá dito…" },

@@ -334,7 +334,7 @@ export const b1Lessons: Lesson[] = [
       { id: "q2", kind: "choice", prompt: "“Espero que gostes” is aimed at…", options: ["tu", "nós", "eles only", "a senhora only"], answer: 0, explain: "Gostes = tu form." },
       { id: "q3", kind: "listen", prompt: "What's the wish?", speak: "Que corra tudo bem.", options: ["Everything went badly", "Hope it all goes well", "Come here now", "It's raining"], answer: 1, explain: "Set phrase of goodwill." },
       { id: "q4", kind: "truefalse", prompt: "“Talvez” often takes the subjunctive in Portuguese.", options: ["True", "False"], answer: 0, explain: "Talvez vá, talvez haja." },
-      { id: "q5", kind: "choice", prompt: "Subjunctive of estar (eu/ele) is…", options: ["está", "esteja", "esteve", "estava"], answer: 1, explain: "Esteja." },
+      { id: "q5", kind: "choice", prompt: "Subjunctive of estar (eu/ele) is…", options: ["está", "esteja", "esteve", "estava"], optionsLang: "pt-PT", answer: 1, explain: "Esteja." },
     ],
   },
   {
@@ -410,8 +410,8 @@ export const b1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "The formal email opener in Portugal is…", options: ["Exmo. Senhor", "Prezado Senhor", "E aí", "Olá querido"], answer: 0, explain: "Exmo. Senhor… (Brazil: Prezado Senhor — see the note)." },
-      { id: "q2", kind: "choice", prompt: "The formal closer is…", options: ["Atenciosamente", "Com os melhores cumprimentos", "Um abraço", "Até já, querido"], answer: 1, explain: "Com os melhores cumprimentos (Brazil: Atenciosamente)." },
+      { id: "q1", kind: "choice", prompt: "The formal email opener in Portugal is…", options: ["Exmo. Senhor", "Prezado Senhor", "E aí", "Olá querido"], optionsLang: "pt-PT", answer: 0, explain: "Exmo. Senhor… (Brazil: Prezado Senhor — see the note)." },
+      { id: "q2", kind: "choice", prompt: "The formal closer is…", options: ["Atenciosamente", "Com os melhores cumprimentos", "Um abraço", "Até já, querido"], optionsLang: "pt-PT", answer: 1, explain: "Com os melhores cumprimentos (Brazil: Atenciosamente)." },
       { id: "q3", kind: "listen", prompt: "What does the candidate say?", speak: "Trabalho nesta área há cinco anos.", options: ["Five years in this field", "Five months", "He never worked", "He wants to leave"], answer: 0, explain: "Há cinco anos = for five years." },
       { id: "q4", kind: "truefalse", prompt: "“Venho por este meio” means 'I am coming by this means'.", options: ["True", "False"], answer: 1, explain: "It means 'I am writing to' — a formal opener, not travel." },
       { id: "q5", kind: "type", prompt: "Type 'the employment contract' (o contrato de…).", accept: ["o contrato de trabalho"], explain: "O contrato de trabalho." },
@@ -565,7 +565,7 @@ export const b1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“O condomínio” is…", options: ["The ground floor", "The owners' association of the block", "A single flat", "The porter's room"], answer: 1, explain: "O condomínio = the block / owners together." },
-      { id: "q2", kind: "choice", prompt: "A polite written opener for a complaint is…", options: ["Olha lá", "Venho por este meio…", "Isto é uma vergonha", "Tu és o problema"], answer: 1, explain: "Venho por este meio." },
+      { id: "q2", kind: "choice", prompt: "A polite written opener for a complaint is…", options: ["Olha lá", "Venho por este meio…", "Isto é uma vergonha", "Tu és o problema"], optionsLang: "pt-PT", answer: 1, explain: "Venho por este meio." },
       { id: "q3", kind: "listen", prompt: "What is the problem?", speak: "Desculpe incomodar, mas as obras começam muito cedo.", options: ["The lift is broken", "The works start very early", "The rent went up", "The cleaning is late"], answer: 1, explain: "As obras começam muito cedo." },
       { id: "q4", kind: "truefalse", prompt: "“Barulho” means silence.", options: ["True", "False"], answer: 1, explain: "Barulho = noise." },
       { id: "q5", kind: "type", prompt: "Type 'the apartment block' (o…).", accept: ["o prédio", "o predio"], explain: "O prédio." },

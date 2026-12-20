@@ -227,7 +227,7 @@ export const c1Lessons: Lesson[] = [
       { id: "q3", kind: "type", prompt: "Type 'that's another conversation'.", accept: ["isso é outra conversa", "é outra conversa"], explain: "A sidebar, not a storm-off." },
       { id: "q4", kind: "truefalse", prompt: "“Há quem diga” lets you quote a view without owning it.", options: ["True", "False"], answer: 0, explain: "Há quem + subjunctive." },
       { id: "q5", kind: "listen", prompt: "What is she not claiming?", speak: "Ainda que a cidade tenha mudado, não acho que esteja perdida.", options: ["That the city is lost", "That the city changed a bit", "That bread is warm", "That she is leaving"], answer: 0, explain: "Não acho que esteja perdida." },
-      { id: "q6", kind: "choice", prompt: "A landing, not a slam…", options: ["Cala-te", "Podemos ficar por aqui", "Nunca mais falo", "Estás enganado e ponto"], answer: 1, explain: "Leave it there." },
+      { id: "q6", kind: "choice", prompt: "A landing, not a slam…", options: ["Cala-te", "Podemos ficar por aqui", "Nunca mais falo", "Estás enganado e ponto"], optionsLang: "pt-PT", answer: 1, explain: "Leave it there." },
     ],
   },
 ];

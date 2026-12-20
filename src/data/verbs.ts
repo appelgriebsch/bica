@@ -105,9 +105,9 @@ export const verbDesks: VerbDesk[] = [
       { id: "q2", kind: "choice", prompt: "Tu, to a friend: you have…", options: ["tem", "tens", "têm", "tenho"], optionsLang: "pt-PT", answer: 1, explain: "Tu tens.", explainSegments: [{ text: "Tu tens.", lang: "pt-PT" }] },
       { id: "q3", kind: "type", prompt: "Type 'I go' (present).", accept: ["vou", "eu vou"], explain: "Eu vou." },
       { id: "q4", kind: "truefalse", prompt: "Você uses the same verb form as ele / ela.", options: ["True", "False"], answer: 0, explain: "O senhor vai, ela vai, você vai." },
-      { id: "q5", kind: "choice", prompt: "Nós, of ser…", options: ["são", "somos", "estamos", "vamos"], answer: 1, explain: "Nós somos." },
-      { id: "q6", kind: "listen", prompt: "Which person of ir?", speak: "Vais à pastelaria?", options: ["eu", "tu", "nós", "eles"], answer: 1, explain: "Vais = tu." },
-      { id: "q7", kind: "choice", prompt: "They want (eles)…", options: ["quer", "quero", "querem", "queremos"], answer: 2, explain: "Eles querem." },
+      { id: "q5", kind: "choice", prompt: "Nós, of ser…", options: ["são", "somos", "estamos", "vamos"], optionsLang: "pt-PT", answer: 1, explain: "Nós somos." },
+      { id: "q6", kind: "listen", prompt: "Which person of ir?", speak: "Vais à pastelaria?", options: ["eu", "tu", "nós", "eles"], optionsLang: "pt-PT", answer: 1, explain: "Vais = tu." },
+      { id: "q7", kind: "choice", prompt: "They want (eles)…", options: ["quer", "quero", "querem", "queremos"], optionsLang: "pt-PT", answer: 2, explain: "Eles querem." },
     ],
   },
   {
@@ -128,7 +128,7 @@ export const verbDesks: VerbDesk[] = [
       verb("poder", "to be able — polite would", [cortesia.poder], "Podia ajudar-me? — could you help me (polite)."),
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "I went to Lisbon yesterday…", options: ["Ia a Lisboa", "Fui a Lisboa", "Vou a Lisboa", "Era a Lisboa"], answer: 1, explain: "Finished trip = pretérito fui." },
+      { id: "q1", kind: "choice", prompt: "I went to Lisbon yesterday…", options: ["Ia a Lisboa", "Fui a Lisboa", "Vou a Lisboa", "Era a Lisboa"], optionsLang: "pt-PT", answer: 1, explain: "Finished trip = pretérito fui." },
       { id: "q2", kind: "choice", prompt: "Tu, pretérito of ir / ser…", options: ["foste", "fui", "esteve", "eras"], answer: 0, explain: "Tu foste." },
       { id: "q3", kind: "type", prompt: "Type 'I did' (fazer, pretérito).", accept: ["fiz", "eu fiz"], explain: "Eu fiz." },
       { id: "q4", kind: "truefalse", prompt: "Ser and ir share fui / foste / foi in the pretérito.", options: ["True", "False"], answer: 0, explain: "Same set. The rest of the sentence tells you which." },
@@ -205,7 +205,7 @@ export const verbDesks: VerbDesk[] = [
       verb("poder", "to be able — if I can", [futConj.poder], "Se puder, ligo. Compound: teria podido."),
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "When the train arrives (future event)…", options: ["Quando o comboio chega sempre", "Quando chegar o comboio", "Quando chegou", "Quando vai chegar, nós vamos"], answer: 1, explain: "Quando chegar." },
+      { id: "q1", kind: "choice", prompt: "When the train arrives (future event)…", options: ["Quando o comboio chega sempre", "Quando chegar o comboio", "Quando chegou", "Quando vai chegar, nós vamos"], optionsLang: "pt-PT", answer: 1, explain: "Quando chegar." },
       { id: "q2", kind: "choice", prompt: "If you (tu) want…", options: ["se queres", "se quiseres", "se querias", "se quererás"], answer: 1, explain: "Se quiseres." },
       { id: "q3", kind: "type", prompt: "Type 'when I have time'.", accept: ["quando tiver tempo", "quando eu tiver tempo"], explain: "Quando tiver." },
       { id: "q4", kind: "truefalse", prompt: "Ser and ir share for / fores / for in the future subjunctive.", options: ["True", "False"], answer: 0, explain: "Quando for; quando fores." },

@@ -202,7 +202,7 @@ export const b2Lessons: Lesson[] = [
       { id: "q2", kind: "choice", prompt: "“Em certa medida” hedges as…", options: ["Never", "To some extent", "Absolutely", "Yesterday"], answer: 1, explain: "Soft agreement." },
       { id: "q3", kind: "listen", prompt: "What's at stake?", speak: "O que está em causa é a habitação.", options: ["Dessert", "Housing", "Football", "The tram timetable"], answer: 1, explain: "Habitação." },
       { id: "q4", kind: "truefalse", prompt: "“Não concordo de todo” is a total disagreement.", options: ["True", "False"], answer: 0, explain: "De todo = at all." },
-      { id: "q5", kind: "choice", prompt: "A graceful pause is…", options: ["Cala-te", "Vamos deixar isso", "Estás errado sempre", "Não falo mais nunca"], answer: 1, explain: "Leave it for later." },
+      { id: "q5", kind: "choice", prompt: "A graceful pause is…", options: ["Cala-te", "Vamos deixar isso", "Estás errado sempre", "Não falo mais nunca"], optionsLang: "pt-PT", answer: 1, explain: "Leave it for later." },
     ],
   },
   {
@@ -271,7 +271,7 @@ export const b2Lessons: Lesson[] = [
       { id: "q2", kind: "choice", prompt: "“Já agora” often means…", options: ["Never again", "While we're at it", "Yesterday morning", "Run"], answer: 1, explain: "A sidebar in the talk." },
       { id: "q3", kind: "listen", prompt: "Why stop talking?", speak: "Fico por aqui — é a minha vez.", options: ["They're angry", "It's their turn (in the queue)", "The shop is closed", "They missed the tram"], answer: 1, explain: "My turn." },
       { id: "q4", kind: "truefalse", prompt: "“Falar consigo” is a polite 'talk with you'.", options: ["True", "False"], answer: 0, explain: "Consigo = with you (polite)." },
-      { id: "q5", kind: "choice", prompt: "A natural exit is…", options: ["Tenho de ir andando", "Tu és chato, adeus", "Não falo português", "Silêncio"], answer: 0, explain: "I should be getting along." },
+      { id: "q5", kind: "choice", prompt: "A natural exit is…", options: ["Tenho de ir andando", "Tu és chato, adeus", "Não falo português", "Silêncio"], optionsLang: "pt-PT", answer: 0, explain: "I should be getting along." },
     ],
   },
   {

@@ -218,7 +218,7 @@ export const a1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“De onde é?” asks…", options: ["How old you are", "Where you are from", "What you want to eat", "The time"], answer: 1, explain: "Origin." },
-      { id: "q2", kind: "choice", prompt: "A woman from Germany says…", options: ["Sou alemão", "Sou alemã", "Estou Alemanha", "Falo Frankfurt"], answer: 1, explain: "The adjective agrees with the speaker." },
+      { id: "q2", kind: "choice", prompt: "A woman from Germany says…", options: ["Sou alemão", "Sou alemã", "Estou Alemanha", "Falo Frankfurt"], optionsLang: "pt-PT", answer: 1, explain: "The adjective agrees with the speaker." },
       { id: "q3", kind: "listen", prompt: "What is he doing?", speak: "Estou a aprender português.", options: ["Teaching Portuguese", "Learning Portuguese", "Forgetting Portuguese", "Translating a book"], answer: 1, explain: "Estou a aprender." },
       { id: "q4", kind: "truefalse", prompt: "“Vivo em” and “moro em” both mean 'I live in'.", options: ["True", "False"], answer: 0, explain: "Both are common." },
       { id: "q5", kind: "type", prompt: "Type 'I am German' (masculine speaker).", accept: ["sou alemão"], explain: "Sou + nationality." },
@@ -466,11 +466,11 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "A Lisbon espresso is…", options: ["um galão", "uma bica", "uma meia de leite", "um sumo"], answer: 1, explain: "Bica = short espresso in Lisbon." },
-      { id: "q2", kind: "choice", prompt: "To take it away you say…", options: ["Para aqui", "Para levar", "A conta", "Sem gás"], answer: 1, explain: "Levar = to take." },
+      { id: "q1", kind: "choice", prompt: "A Lisbon espresso is…", options: ["um galão", "uma bica", "uma meia de leite", "um sumo"], optionsLang: "pt-PT", answer: 1, explain: "Bica = short espresso in Lisbon." },
+      { id: "q2", kind: "choice", prompt: "To take it away you say…", options: ["Para aqui", "Para levar", "A conta", "Sem gás"], optionsLang: "pt-PT", answer: 1, explain: "Levar = to take." },
       { id: "q3", kind: "listen", prompt: "What was ordered?", speak: "Uma bica e um pastel de nata, se faz favor.", options: ["Tea and cake", "Espresso and a custard tart", "A galão only", "The bill"], answer: 1, explain: "Bica + pastel de nata." },
       { id: "q4", kind: "truefalse", prompt: "“Queria” is softer than “quero”.", options: ["True", "False"], answer: 0, explain: "Conditional = more polite." },
-      { id: "q5", kind: "choice", prompt: "Still water is…", options: ["água com gás", "água sem gás", "um sumo", "um galão"], answer: 1, explain: "Sem gás = without gas." },
+      { id: "q5", kind: "choice", prompt: "Still water is…", options: ["água com gás", "água sem gás", "um sumo", "um galão"], optionsLang: "pt-PT", answer: 1, explain: "Sem gás = without gas." },
     ],
   },
   {
@@ -541,7 +541,7 @@ export const a1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“À esquerda” means…", options: ["On the right", "On the left", "Straight on", "Far away"], answer: 1, explain: "Esquerda = left." },
-      { id: "q2", kind: "choice", prompt: "To squeeze past people in a shop you say…", options: ["Olá", "Com licença", "Tudo bem", "Galão"], answer: 1, explain: "Com licença = coming through." },
+      { id: "q2", kind: "choice", prompt: "To squeeze past people in a shop you say…", options: ["Olá", "Com licença", "Tudo bem", "Galão"], optionsLang: "pt-PT", answer: 1, explain: "Com licença = coming through." },
       { id: "q3", kind: "listen", prompt: "What direction?", speak: "Siga sempre em frente e depois à direita.", options: ["Turn around", "Straight, then right", "Left, then down", "Take the bus"], answer: 1, explain: "Em frente then à direita." },
       { id: "q4", kind: "truefalse", prompt: "In Portugal a city bus is an “autocarro”.", options: ["True", "False"], answer: 0, explain: "Not ônibus." },
       { id: "q5", kind: "choice", prompt: "“É perto, a pé” means…", options: ["It's far by car", "It's nearby on foot", "It's closed", "It's upstairs"], answer: 1, explain: "Perto = near, a pé = walking." },
@@ -610,7 +610,7 @@ export const a1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Sou de Frankfurt” uses…", options: ["estar", "ser", "ficar", "ir"], answer: 1, explain: "Origin uses ser." },
-      { id: "q2", kind: "choice", prompt: "“My sister” is…", options: ["O meu irmã", "A minha irmã", "O minha irmã", "A meu irmã"], answer: 1, explain: "Irmã is feminine → minha." },
+      { id: "q2", kind: "choice", prompt: "“My sister” is…", options: ["O meu irmã", "A minha irmã", "O minha irmã", "A meu irmã"], optionsLang: "pt-PT", answer: 1, explain: "Irmã is feminine → minha." },
       { id: "q3", kind: "listen", prompt: "What did you hear?", speak: "Estou sozinho em Lisboa.", options: ["I live in Lisbon", "I'm alone in Lisbon", "I have a son in Lisbon", "I'm from Lisbon"], answer: 1, explain: "Sozinho = alone." },
       { id: "q4", kind: "truefalse", prompt: "“Estou cansado” describes a temporary state.", options: ["True", "False"], answer: 0, explain: "Estar for states." },
       { id: "q5", kind: "choice", prompt: "“Gosto muito” means…", options: ["I don't like it", "I like it a lot", "I'm leaving", "I'm tired"], answer: 1, explain: "Gostar + muito." },
@@ -678,7 +678,7 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "It's 1:00. You say…", options: ["São uma hora", "É uma hora", "São um", "É duas"], answer: 1, explain: "Singular: é uma hora." },
+      { id: "q1", kind: "choice", prompt: "It's 1:00. You say…", options: ["São uma hora", "É uma hora", "São um", "É duas"], optionsLang: "pt-PT", answer: 1, explain: "Singular: é uma hora." },
       { id: "q2", kind: "listen", prompt: "When do they close?", speak: "Até às dezoito.", options: ["8:00", "16:00", "18:00", "20:00"], answer: 2, explain: "Dezoito = 18." },
       { id: "q3", kind: "choice", prompt: "Breakfast in Portugal is…", options: ["café da manhã", "pequeno-almoço", "jantar", "lanche da tarde only"], answer: 1, explain: "European Portuguese: pequeno-almoço." },
       { id: "q4", kind: "truefalse", prompt: "“Está fechado” means it is closed.", options: ["True", "False"], answer: 0, explain: "Fechado = closed." },
@@ -761,8 +761,8 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "In Portugal, “on Monday” is…", options: ["na segunda-feira", "à segunda-feira", "em segunda-feira", "a segunda"], answer: 1, explain: "À + weekday: à segunda-feira — às terças when it is habitual." },
-      { id: "q2", kind: "choice", prompt: "“In March” is…", options: ["no março", "em março", "à março", "de março"], answer: 1, explain: "Months take em: em março." },
+      { id: "q1", kind: "choice", prompt: "In Portugal, “on Monday” is…", options: ["na segunda-feira", "à segunda-feira", "em segunda-feira", "a segunda"], optionsLang: "pt-PT", answer: 1, explain: "À + weekday: à segunda-feira — às terças when it is habitual." },
+      { id: "q2", kind: "choice", prompt: "“In March” is…", options: ["no março", "em março", "à março", "de março"], optionsLang: "pt-PT", answer: 1, explain: "Months take em: em março." },
       { id: "q3", kind: "listen", prompt: "When are they meeting?", speak: "Pode ser na sexta-feira, dia 20, às oito e meia.", options: ["Friday the 20th, 8:30", "Friday the 20th, 20:00", "Saturday the 20th, 8:30", "Friday, 8:15"], answer: 0, explain: "Sexta-feira, dia 20, às oito e meia — Friday the 20th at half past eight." },
       { id: "q4", kind: "truefalse", prompt: "“O 15 de maio” — dates after the 1st are cardinals.", options: ["True", "False"], answer: 0, explain: "From the 2nd on, cardinals; only o primeiro de maio is an ordinal (a1-ordinais)." },
       { id: "q5", kind: "choice", prompt: "“Às três e meia” is…", options: ["15:15", "15:30", "14:30", "15:45"], answer: 1, explain: "Meia = half: às três e meia = 15:30." },
@@ -919,8 +919,8 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“The sweater is red” (a camisola) is…", options: ["A camisola é vermelha", "O camisola é vermelha", "A camisola é vermelho", "A camisola são vermelha"], answer: 0, explain: "Feminine noun → -a: a camisola vermelha." },
-      { id: "q2", kind: "choice", prompt: "“The shirt is blue” — azul is…", options: ["azul", "azula", "azulo", "azuis"], answer: 0, explain: "Azul is invariable — same form for masc and fem." },
+      { id: "q1", kind: "choice", prompt: "“The sweater is red” (a camisola) is…", options: ["A camisola é vermelha", "O camisola é vermelha", "A camisola é vermelho", "A camisola são vermelha"], optionsLang: "pt-PT", answer: 0, explain: "Feminine noun → -a: a camisola vermelha." },
+      { id: "q2", kind: "choice", prompt: "“The shirt is blue” — azul is…", options: ["azul", "azula", "azulo", "azuis"], optionsLang: "pt-PT", answer: 0, explain: "Azul is invariable — same form for masc and fem." },
       { id: "q3", kind: "listen", prompt: "Which piece does the speaker like?", speak: "Gosto desta camisola vermelha.", options: ["The red sweater", "The blue coat", "The black shoes", "The pink dress"], answer: 0, explain: "Desta camisola vermelha — this red sweater." },
       { id: "q4", kind: "truefalse", prompt: "Shoe size in Portugal is “o tamanho”.", options: ["True", "False"], answer: 1, explain: "Número for shoes (o número 42); tamanho for clothes." },
       { id: "q5", kind: "type", prompt: "Type 'the coat is grey' (PT: cinzento).", accept: ["o casaco é cinzento", "o casaco e cinzento"], explain: "O casaco é cinzento (Brazil: cinza)." },
@@ -994,7 +994,7 @@ export const a1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "The menu in Portugal is…", options: ["o cardápio", "a ementa", "a conta", "o prato"], answer: 1, explain: "Ementa in European Portuguese." },
-      { id: "q2", kind: "choice", prompt: "At a table, a softer order uses…", options: ["Quero", "Queria", "Dou", "Vou"], answer: 1, explain: "Queria = I would like." },
+      { id: "q2", kind: "choice", prompt: "At a table, a softer order uses…", options: ["Quero", "Queria", "Dou", "Vou"], optionsLang: "pt-PT", answer: 1, explain: "Queria = I would like." },
       { id: "q3", kind: "listen", prompt: "What are they asking for?", speak: "A conta, se faz favor.", options: ["The menu", "The bill", "Water", "A table"], answer: 1, explain: "A conta = the bill." },
       { id: "q4", kind: "truefalse", prompt: "Couvert is always free.", options: ["True", "False"], answer: 1, explain: "You pay if you eat it. You may leave it." },
       { id: "q5", kind: "type", prompt: "Type the Portuguese for 'a table for two'.", accept: ["uma mesa para dois", "uma mesa para 2"], explain: "Uma mesa para dois." },
@@ -1077,11 +1077,11 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "In Portugal, “I get up” is…", options: ["Eu me levanto", "Levanto-me", "Me levanto", "Levanto eu"], answer: 1, explain: "Énclise — the pronoun hangs on the verb: levanto-me (see gram-a1-enclise)." },
+      { id: "q1", kind: "choice", prompt: "In Portugal, “I get up” is…", options: ["Eu me levanto", "Levanto-me", "Me levanto", "Levanto eu"], optionsLang: "pt-PT", answer: 1, explain: "Énclise — the pronoun hangs on the verb: levanto-me (see gram-a1-enclise)." },
       { id: "q2", kind: "choice", prompt: "“Às vezes” means…", options: ["always", "never", "sometimes", "every day"], answer: 2, explain: "Às vezes = sometimes." },
       { id: "q3", kind: "listen", prompt: "When does she go to bed?", speak: "Deito-me à meia-noite.", options: ["At midnight", "At seven in the morning", "At noon", "Never"], answer: 0, explain: "Deito-me à meia-noite = I go to bed at midnight." },
       { id: "q4", kind: "truefalse", prompt: "After não the pronoun moves in front: “Não me levanto cedo.”", options: ["True", "False"], answer: 0, explain: "Não pushes the pronoun back in front (proclise) — same rule as in gram-a1-enclise." },
-      { id: "q5", kind: "choice", prompt: "The evening is…", options: ["de manhã", "à tarde", "à noite", "de madrugada"], answer: 2, explain: "De manhã = morning, à tarde = afternoon, à noite = evening." },
+      { id: "q5", kind: "choice", prompt: "The evening is…", options: ["de manhã", "à tarde", "à noite", "de madrugada"], optionsLang: "pt-PT", answer: 2, explain: "De manhã = morning, à tarde = afternoon, à noite = evening." },
       { id: "q6", kind: "type", prompt: "Type 'I get up at seven'.", accept: ["levanto-me às sete", "levanto-me as sete", "levanto-me às 7"], explain: "Levanto-me às sete." },
       { id: "q7", kind: "choice", prompt: "“Todos os dias” means…", options: ["every week", "twice a week", "every day", "on Sundays"], answer: 2, explain: "Todos os dias = every day." },
     ],
@@ -1161,13 +1161,13 @@ export const a1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "The fixed birthday wish is…", options: ["Parabéns!", "Feliz aniversário", "Bom dia", "Obrigado"], answer: 1, explain: "Parabéns! is the general cheer; Feliz aniversário is the birthday wish." },
-      { id: "q2", kind: "choice", prompt: "The New Year wish in Portugal is…", options: ["Feliz Ano Novo", "Bom Ano Novo", "Boa noite", "Feliz Natal"], answer: 1, explain: "Bom Ano Novo in Portugal; Brazil more often says Feliz Ano Novo." },
+      { id: "q1", kind: "choice", prompt: "The fixed birthday wish is…", options: ["Parabéns!", "Feliz aniversário", "Bom dia", "Obrigado"], optionsLang: "pt-PT", answer: 1, explain: "Parabéns! is the general cheer; Feliz aniversário is the birthday wish." },
+      { id: "q2", kind: "choice", prompt: "The New Year wish in Portugal is…", options: ["Feliz Ano Novo", "Bom Ano Novo", "Boa noite", "Feliz Natal"], optionsLang: "pt-PT", answer: 1, explain: "Bom Ano Novo in Portugal; Brazil more often says Feliz Ano Novo." },
       { id: "q3", kind: "listen", prompt: "What is being wished?", speak: "Feliz Natal e Bom Ano Novo!", options: ["Christmas and New Year", "A birthday", "A wedding", "Good luck"], answer: 0, explain: "Feliz Natal e Bom Ano Novo." },
       { id: "q4", kind: "truefalse", prompt: "To decline an invitation politely you can say “Não posso, outra vez.”", options: ["True", "False"], answer: 0, explain: "Não posso + outra vez = I can't, another time." },
       { id: "q5", kind: "choice", prompt: "“Queres vir…?” means…", options: ["Do you want to come…?", "Do you want to eat…?", "Where are you…?", "What time is it…?"], answer: 0, explain: "Queres vir…? = do you want to come…?" },
       { id: "q6", kind: "type", prompt: "Type 'Congratulations!'", accept: ["parabéns", "parabens", "parabéns!"], explain: "Parabéns!" },
-      { id: "q7", kind: "choice", prompt: "On 6 January (Dia de Reis) in Portugal, people eat…", options: ["o bolo-rei", "os pastéis de nata", "o bacalhau", "as sardinhas"], answer: 0, explain: "Dia de Reis: o bolo-rei, with a fava hidden inside." },
+      { id: "q7", kind: "choice", prompt: "On 6 January (Dia de Reis) in Portugal, people eat…", options: ["o bolo-rei", "os pastéis de nata", "o bacalhau", "as sardinhas"], optionsLang: "pt-PT", answer: 0, explain: "Dia de Reis: o bolo-rei, with a fava hidden inside." },
     ],
   },
 ];

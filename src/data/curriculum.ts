@@ -163,7 +163,7 @@ export const units: Unit[] = [
     title: "The language itself",
     titlePt: "A própria língua",
     blurb: "Literary analysis, philosophical discourse, formal writing.",
-    image: "/scenes/books.jpg",
+    image: "/scenes/miradouro.jpg",
   },
 ];
 

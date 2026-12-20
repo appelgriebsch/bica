@@ -69,7 +69,7 @@ export const c1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“Admite rever” in a bulletin usually means…", options: ["A hard refusal", "It may revisit, without promising", "The law is already in force", "A sports result"], answer: 1, explain: "Admitir + infinitive = allow the possibility." },
+      { id: "q1", kind: "choice", prompt: "“Admite rever” in a bulletin usually means…", promptSegments: [{ text: "“Admite rever”", lang: "pt-PT" }, { text: " in a bulletin usually means…" }], options: ["A hard refusal", "It may revisit, without promising", "The law is already in force", "A sports result"], answer: 1, explain: "Admitir + infinitive = allow the possibility.", explainSegments: [{ text: "Admitir", lang: "pt-PT" }, { text: " + infinitive = allow the possibility." }] },
       { id: "q2", kind: "choice", prompt: "“Em vigor” means…", options: ["In vigour / in force", "On holiday", "In the metro", "In English"], answer: 0, explain: "A rule in force." },
       { id: "q3", kind: "type", prompt: "Type 'by all indications'.", accept: ["ao que tudo indica"], explain: "A news hedge." },
       { id: "q4", kind: "truefalse", prompt: "“O ministro terá dito” presents the quote as rumour, not a tape.", options: ["True", "False"], answer: 0, explain: "Future perfect of report." },

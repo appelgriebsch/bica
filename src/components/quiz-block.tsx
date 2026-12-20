@@ -1,5 +1,6 @@
 import { Loader2, Snail, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LangText } from "@/components/lang-text";
 import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { useSpeakPlayback } from "@/components/use-speak-playback";
@@ -103,7 +104,11 @@ export function QuizBlock({
         tabIndex={-1}
         className={cn("mt-2 font-display text-2xl font-medium", focusable)}
       >
-        {question.prompt}
+        {question.promptSegments ? (
+          <LangText segments={question.promptSegments} />
+        ) : (
+          question.prompt
+        )}
       </h2>
       {(question.kind === "listen" || question.speak) && question.speak && (
         <div className="mt-3 flex items-center gap-2">
@@ -191,8 +196,9 @@ export function QuizBlock({
           {(question.options ?? []).map((opt, i) => {
             const selected = picked === i;
             const isAnswer = i === question.answer;
+            const optSegments = question.optionsSegments?.[i];
             return (
-              <li key={opt}>
+              <li key={i}>
                 <button
                   type="button"
                   onClick={() => lockChoice(i)}
@@ -204,7 +210,13 @@ export function QuizBlock({
                     revealed && !selected && !isAnswer && "bg-surface text-muted",
                   )}
                 >
-                  {opt}
+                  {optSegments ? (
+                    <LangText segments={optSegments} />
+                  ) : question.optionsLang ? (
+                    <span lang={question.optionsLang}>{opt}</span>
+                  ) : (
+                    opt
+                  )}
                 </button>
               </li>
             );
@@ -222,7 +234,13 @@ export function QuizBlock({
           >
             {ok ? "That's it." : "Not quite."}
           </p>
-          <p className="mt-1 text-sm text-muted">{question.explain}</p>
+          <p className="mt-1 text-sm text-muted">
+            {question.explainSegments ? (
+              <LangText segments={question.explainSegments} />
+            ) : (
+              question.explain
+            )}
+          </p>
           {isTyped && !ok && (question.accept?.[0] ?? "") && (
             <p className="mt-1 text-sm text-fg">
               Expected: <Pt className="font-medium">{question.accept![0]}</Pt>

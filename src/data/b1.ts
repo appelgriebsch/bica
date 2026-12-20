@@ -62,8 +62,8 @@ export const b1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“Chovia quando o eléctrico parou” — chovia is…", options: ["A finished event", "Background / ongoing past", "Future", "Command"], answer: 1, explain: "Imperfeito paints the scene." },
-      { id: "q2", kind: "choice", prompt: "European Portuguese 'I remember' is often…", options: ["eu recordo isso", "lembro-me de", "eu me lembro que de", "estou memória"], answer: 1, explain: "Lembrar-se de." },
+      { id: "q1", kind: "choice", prompt: "“Chovia quando o eléctrico parou” — chovia is…", promptSegments: [{ text: "“Chovia quando o eléctrico parou”", lang: "pt-PT" }, { text: " — " }, { text: "chovia", lang: "pt-PT" }, { text: " is…" }], options: ["A finished event", "Background / ongoing past", "Future", "Command"], answer: 1, explain: "Imperfeito paints the scene.", explainSegments: [{ text: "Imperfeito", lang: "pt-PT" }, { text: " paints the scene." }] },
+      { id: "q2", kind: "choice", prompt: "European Portuguese 'I remember' is often…", options: ["eu recordo isso", "lembro-me de", "eu me lembro que de", "estou memória"], optionsLang: "pt-PT", answer: 1, explain: "Lembrar-se de.", explainSegments: [{ text: "Lembrar-se de.", lang: "pt-PT" }] },
       { id: "q3", kind: "listen", prompt: "What is the scene?", speak: "Era tarde e havia pouca gente na rua.", options: ["Morning rush hour", "Late, few people in the street", "A party", "The beach at noon"], answer: 1, explain: "Era tarde, pouca gente." },
       { id: "q4", kind: "truefalse", prompt: "“De repente” often introduces a pretérito event.", options: ["True", "False"], answer: 0, explain: "Suddenly + cut." },
       { id: "q5", kind: "choice", prompt: "“Costumava ir a pé” means…", options: ["I will walk", "I used to walk", "I never walk", "Walk now"], answer: 1, explain: "Past habit." },

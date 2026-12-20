@@ -15,7 +15,7 @@ export const grammarDrills: GrammarDrill[] = [
       { pt: "São três horas. Estou cansado.", en: "It's three o'clock. I'm tired." },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“Sou de Frankfurt” uses…", options: ["estar", "ser", "ficar", "ir"], answer: 1, explain: "Origin is ser." },
+      { id: "q1", kind: "choice", prompt: "“Sou de Frankfurt” uses…", promptSegments: [{ text: "“Sou de Frankfurt”", lang: "pt-PT" }, { text: " uses…" }], options: ["estar", "ser", "ficar", "ir"], optionsLang: "pt-PT", answer: 1, explain: "Origin is ser.", explainSegments: [{ text: "Origin is " }, { text: "ser", lang: "pt-PT" }, { text: "." }] },
       { id: "q2", kind: "choice", prompt: "You are tired after the tram. You say…", options: ["Sou cansado", "Estou cansado", "Fico cansado agora ser", "É cansado"], answer: 1, explain: "Temporary state → estar." },
       { id: "q3", kind: "type", prompt: "Type 'I am in Lisbon' (right now).", accept: ["estou em lisboa"], explain: "Estou em + city." },
       { id: "q4", kind: "truefalse", prompt: "Clock time uses ser: são duas horas.", options: ["True", "False"], answer: 0, explain: "Time of day is ser." },

@@ -103,10 +103,11 @@ function PlacementPage() {
       {running ? (
         <>
           <p className="mt-2 text-sm text-muted">
-            Fifteen quick questions, about five minutes. Answer what you know — there is no timer.
+            Fifteen quick questions in five short bands, about five minutes. Answer what you know —
+            there is no timer.
           </p>
           <p className="mt-6 text-xs font-medium uppercase tracking-wider text-accent">
-            {band.level} · {bandIndex + 1} of {placementBands.length}
+            {band.level} · Band {bandIndex + 1} of {placementBands.length}
           </p>
           <div className="mt-2">
             <QuizBlock

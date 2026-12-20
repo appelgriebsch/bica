@@ -1,4 +1,6 @@
 import { Loader2, Snail, Square, Volume2 } from "lucide-react";
+import { useId } from "react";
+import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { useSpeakPlayback } from "@/components/use-speak-playback";
 import { Button } from "@/components/ui/button";
@@ -26,13 +28,31 @@ export function SpeakButton({
   tone?: "default" | "onAccent";
 }) {
   const { playing, activate, none, loading } = useSpeakPlayback(text, rate);
+  const id = useId();
+  const playLabelId = `${id}-play`;
+  const slowLabelId = `${id}-slow`;
+  const playNoVoiceId = `${id}-play-no-voice`;
+  const slowNoVoiceId = `${id}-slow-no-voice`;
   const onAccent = tone === "onAccent";
   const snippet = text.length > 40 ? `${text.slice(0, 40).trimEnd()}…` : text;
-  const playLabel = `Play “${snippet}”`;
-  const slowLabel = `Play “${snippet}” slower`;
+  const quoted = `“${snippet}”`;
 
   const playActive = playing === "normal";
   const slowActive = playing === "slow";
+
+  const playLabel = (
+    <span id={playLabelId} className="sr-only">
+      <span lang="en">Play </span>
+      <Pt>{quoted}</Pt>
+    </span>
+  );
+  const slowLabel = (
+    <span id={slowLabelId} className="sr-only">
+      <span lang="en">Play </span>
+      <Pt>{quoted}</Pt>
+      <span lang="en"> slower</span>
+    </span>
+  );
 
   const pair = (
     <span className="inline-flex shrink-0 items-center gap-0 [&_svg]:size-5">
@@ -40,7 +60,10 @@ export function SpeakButton({
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={none ? `${playLabel}. ${NO_VOICE_NOTE}` : playActive ? "Stop" : playLabel}
+        aria-label={playActive ? "Stop" : undefined}
+        aria-labelledby={
+          playActive ? undefined : `${playLabelId}${none ? ` ${playNoVoiceId}` : ""}`
+        }
         aria-pressed={playActive || undefined}
         aria-disabled={none || undefined}
         title={none ? NO_VOICE_NOTE : undefined}
@@ -59,6 +82,12 @@ export function SpeakButton({
           activate("normal");
         }}
       >
+        {playLabel}
+        {none && (
+          <span id={playNoVoiceId} className="sr-only" lang="en">
+            {`. ${NO_VOICE_NOTE}`}
+          </span>
+        )}
         {loading ? (
           <Loader2 className="animate-spin" />
         ) : playActive ? (
@@ -71,7 +100,10 @@ export function SpeakButton({
         <Button
           type="button"
           variant="ghost"
-          aria-label={none ? `${slowLabel}. ${NO_VOICE_NOTE}` : slowActive ? "Stop" : slowLabel}
+          aria-label={slowActive ? "Stop" : undefined}
+          aria-labelledby={
+            slowActive ? undefined : `${slowLabelId}${none ? ` ${slowNoVoiceId}` : ""}`
+          }
           aria-pressed={slowActive || undefined}
           aria-disabled={none || undefined}
           className={cn(
@@ -84,6 +116,12 @@ export function SpeakButton({
             activate("slow");
           }}
         >
+          {slowLabel}
+          {none && (
+            <span id={slowNoVoiceId} className="sr-only" lang="en">
+              {`. ${NO_VOICE_NOTE}`}
+            </span>
+          )}
           <Snail />
           {slowActive ? "Stop" : "Slower"}
         </Button>
@@ -92,10 +130,13 @@ export function SpeakButton({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={none ? `${slowLabel}. ${NO_VOICE_NOTE}` : slowActive ? "Stop" : slowLabel}
+          aria-label={slowActive ? "Stop" : undefined}
+          aria-labelledby={
+            slowActive ? undefined : `${slowLabelId}${none ? ` ${slowNoVoiceId}` : ""}`
+          }
           aria-pressed={slowActive || undefined}
           aria-disabled={none || undefined}
-          title={none ? NO_VOICE_NOTE : slowLabel}
+          title={none ? NO_VOICE_NOTE : "Play slower"}
           className={cn(
             none ? "text-tile" : "text-muted hover:bg-soft hover:text-accent",
             slowActive && "bg-soft text-accent",
@@ -106,6 +147,12 @@ export function SpeakButton({
             activate("slow");
           }}
         >
+          {slowLabel}
+          {none && (
+            <span id={slowNoVoiceId} className="sr-only" lang="en">
+              {`. ${NO_VOICE_NOTE}`}
+            </span>
+          )}
           <Snail />
         </Button>
       )}

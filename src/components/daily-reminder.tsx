@@ -2,6 +2,7 @@ import { Bell } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isStandaloneDisplay } from "@/components/pwa-display";
 import {
+  expectedPushDelivery,
   loadReminderPrefs,
   localTimeToUtc,
   markNotifiedToday,
@@ -22,6 +23,29 @@ import {
 } from "@/lib/reminder";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
+
+function sameLocalDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+function expectedDeliveryLabel(time: string, now: Date): string {
+  const expected = expectedPushDelivery(time, now);
+  const hh = String(expected.getHours()).padStart(2, "0");
+  const mm = String(expected.getMinutes()).padStart(2, "0");
+  let day = "";
+  if (!sameLocalDay(expected, now)) {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    day = sameLocalDay(expected, tomorrow)
+      ? " tomorrow"
+      : ` on ${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
+  }
+  return `Time chosen: ${time}. Expected around ${hh}:${mm}${day} — only if the day is still empty.`;
+}
 
 /**
  * Daily nudge — only when Bica is installed (standalone).
@@ -276,7 +300,7 @@ export function DailyReminder({ className }: { className?: string }) {
 
           {prefs.enabled && perm === "granted" && !error ? (
             <p className="mt-2 text-sm text-subtle">
-              On at {prefs.time} — only if the day is still empty.
+              {expectedDeliveryLabel(prefs.time, new Date())}
             </p>
           ) : null}
         </div>

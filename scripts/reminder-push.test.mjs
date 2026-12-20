@@ -266,6 +266,13 @@ test("#339: expectedPushDelivery mirrors hourly occurrence boundaries", () => {
   );
 });
 
+test("#339: expectedPushDelivery assumes the hourly cron declared in wrangler.toml", () => {
+  const wrangler = readFileSync(join(root, "wrangler.toml"), "utf8");
+  const local = readFileSync(join(root, "wrangler.local.toml"), "utf8");
+  assert.match(wrangler, /crons = \["0 \* \* \* \*"\]/);
+  assert.match(local, /crons = \["0 \* \* \* \*"\]/);
+});
+
 test("#339: the component shows the expected delivery window on You", () => {
   const component = readFileSync(join(root, "src/components/daily-reminder.tsx"), "utf8");
   assert.match(component, /expectedPushDelivery/);

@@ -134,8 +134,9 @@ export async function runPushCron(
       }
       return;
     }
-    const localToday = dayKeyInTimeZone(now, subscription.timeZone);
-    if (subscription.lastSentDate && subscription.lastSentDate >= localToday) {
+    const occurrenceDate = subscription.occurrenceUtc ? new Date(subscription.occurrenceUtc) : now;
+    const localOccurrenceDay = dayKeyInTimeZone(occurrenceDate, subscription.timeZone);
+    if (subscription.lastSentDate && subscription.lastSentDate >= localOccurrenceDay) {
       result.skipped += 1;
       return;
     }
@@ -163,7 +164,7 @@ export async function runPushCron(
       return;
     }
     try {
-      await markSent(db, subscription.id, localToday);
+      await markSent(db, subscription.id, localOccurrenceDay);
       result.sent += 1;
     } catch {
       recordError("database");

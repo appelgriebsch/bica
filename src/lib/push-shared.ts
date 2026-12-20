@@ -3,6 +3,7 @@ const ENDPOINT_HOSTS = new Set([
   "updates.push.services.mozilla.com",
   "web.push.apple.com",
   "notify.windows.com",
+  "push.helium.computer",
 ]);
 const ENDPOINT_SUFFIXES = [".notify.windows.com"];
 

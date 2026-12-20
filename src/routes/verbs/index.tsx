@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, WholeWord } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { levels, verbDesks } from "@/data/curriculum";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
@@ -13,11 +14,12 @@ function VerbsIndex() {
 
   return (
     <AppShell>
-      <h1 className="font-display text-3xl font-medium tracking-tight">Verbos</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">
+        <Pt>Verbos</Pt>
+      </h1>
       <p className="mt-2 text-muted">
-        One desk per level. The verbs that actually open conversations, with
-        the persons laid out, then a quiz. Present first. Then yesterday.
-        Then will, would, and if.
+        One desk per level. The verbs that actually open conversations, with the persons laid out,
+        then a quiz. Present first. Then yesterday. Then will, would, and if.
       </p>
 
       <div className="mt-8 space-y-10">
@@ -53,16 +55,14 @@ function VerbsIndex() {
                         </span>
                         <span className="min-w-0 flex-1 overflow-hidden">
                           <span className="block truncate font-medium text-fg">
-                            {desk.titlePt}
+                            <Pt>{desk.titlePt}</Pt>
                             <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                               {desk.title}
                             </span>
                           </span>
                           <span className="mt-0.5 block truncate text-xs text-subtle">
                             {desk.minutes} min · {desk.focus}
-                            {score
-                              ? ` · ${score.quizScore}/${score.quizTotal} on the quiz`
-                              : ""}
+                            {score ? ` · ${score.quizScore}/${score.quizTotal} on the quiz` : ""}
                           </span>
                         </span>
                       </Link>

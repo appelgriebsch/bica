@@ -6,7 +6,10 @@ import type { Register } from "@/data/types";
  */
 export function RegisterPill({ register }: { register: Register }) {
   return (
-    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg">
+    <span
+      lang="pt-PT"
+      className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg"
+    >
       {register}
     </span>
   );

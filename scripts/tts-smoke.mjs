@@ -198,9 +198,7 @@ try {
   await endLast(page);
   await playIn().waitFor({ timeout: 5_000 });
   check(
-    (await page.evaluate(() => document.activeElement?.getAttribute("aria-label")))?.startsWith(
-      "Play “",
-    ),
+    (await page.evaluate(() => document.activeElement?.textContent))?.startsWith("Play “"),
     "check 6: after playback ends focus is still on the button",
   );
   await page.keyboard.press("Space"); // speaks again: 2 speak() calls in this focus check
@@ -303,14 +301,12 @@ try {
   check(
     (await nvPlay.getAttribute("aria-disabled")) === "true" &&
       (await nvPlay.getAttribute("disabled")) === null &&
-      (await nvPlay.getAttribute("aria-label"))?.includes(NOTE),
+      (await nvPlay.textContent())?.includes(NOTE),
     "M1: no-voice button is aria-disabled (not disabled) and keeps NO_VOICE_NOTE in the name",
   );
   await nvPlay.focus();
   check(
-    (await nv.evaluate(() => document.activeElement?.getAttribute("aria-label")))?.includes(
-      "Play “",
-    ),
+    (await nv.evaluate(() => document.activeElement?.textContent))?.includes("Play “"),
     "M1: no-voice button stays focusable",
   );
   const nvSpoken0 = await spokenCount(nv);

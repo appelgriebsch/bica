@@ -1,4 +1,5 @@
 import { Languages } from "lucide-react";
+import { Pt } from "@/components/pt";
 import { SpeakButton } from "@/components/speak-button";
 import type { PtNote } from "@/data/types";
 
@@ -22,14 +23,18 @@ export function PortugalNote({ note }: { note: PtNote }) {
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-muted">In Portugal</p>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="min-w-0 font-medium text-fg">{note.pt}</p>
+            <p className="min-w-0 font-medium text-fg">
+              <Pt>{note.pt}</Pt>
+            </p>
             <SpeakButton text={note.pt} />
           </div>
         </div>
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-muted">In Brazil</p>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="min-w-0 text-muted">{note.br}</p>
+            <p className="min-w-0 text-muted">
+              <span lang="pt-BR">{note.br}</span>
+            </p>
             <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg">
               BR
             </span>

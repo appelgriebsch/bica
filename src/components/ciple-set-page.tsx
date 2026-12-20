@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Clock, Flag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
 import type { CipleSet } from "@/data/ciple";
@@ -30,7 +31,7 @@ export function CipleSetPage({ set }: { set: CipleSet }) {
         </div>
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <p className="mt-2 font-display text-lg">Locked until Level {set.level} is complete.</p>
           <p className="mt-1 text-sm text-muted">
@@ -116,8 +117,13 @@ function SetRunner({ set }: { set: CipleSet }) {
       ? `Reading · ${part.reading} min`
       : `Writing · ${part.writing} min`
     : `Timer · ${set.minutes} min`;
-  const timerButton =
-    !started ? "Start timer" : left === 0 ? "Restart timer" : paused ? "Resume timer" : "Pause timer";
+  const timerButton = !started
+    ? "Start timer"
+    : left === 0
+      ? "Restart timer"
+      : paused
+        ? "Resume timer"
+        : "Pause timer";
 
   function toggleTimer() {
     if (!started) {
@@ -191,7 +197,7 @@ function SetRunner({ set }: { set: CipleSet }) {
         </Button>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="font-display text-xl font-medium">{set.title}</h1>
         </div>
@@ -219,7 +225,7 @@ function SetRunner({ set }: { set: CipleSet }) {
           className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)] outline-none"
         >
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <p className="mt-2 font-display text-lg leading-relaxed">
             {part
@@ -235,16 +241,22 @@ function SetRunner({ set }: { set: CipleSet }) {
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             Reading · {readingIndex + 1} / {set.readingIds.length} · {readingPiece.source}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-medium">{readingPiece.titlePt}</h2>
+          <h2 className="mt-2 font-display text-2xl font-medium">
+            <Pt>{readingPiece.titlePt}</Pt>
+          </h2>
           <div className="mt-3 space-y-2">
             {readingPiece.paragraphs.map((p) => (
               <p key={p.pt} className="font-display text-lg leading-relaxed">
-                {p.pt}
+                <Pt>{p.pt}</Pt>
               </p>
             ))}
           </div>
           <div className="mt-6">
-            <QuizBlock key={readingPiece.id} questions={readingPiece.quiz} onFinished={finishReading} />
+            <QuizBlock
+              key={readingPiece.id}
+              questions={readingPiece.quiz}
+              onFinished={finishReading}
+            />
           </div>
         </article>
       ) : phase === "writing" && taskPiece?.task ? (
@@ -278,7 +290,7 @@ function SetRunner({ set }: { set: CipleSet }) {
       ) : (
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <h2 className="mt-2 font-display text-2xl font-medium">Your result</h2>
           <p className="mt-2 text-sm text-muted">
@@ -286,11 +298,13 @@ function SetRunner({ set }: { set: CipleSet }) {
             self-check: {writingTotals.done}/{writingTotals.total}
           </p>
           <p className="mt-3 font-medium">
-            The weaker part is {weaker} — revisit it on Uma página.
+            The weaker part is {weaker} — revisit it on <Pt>Uma página</Pt>.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <Button asChild>
-              <Link to="/practice">Uma página on Practice</Link>
+              <Link to="/practice">
+                <Pt>Uma página</Pt> on Practice
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/read/$id" params={{ id: set.readingIds[0] }}>

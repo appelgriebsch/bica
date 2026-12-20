@@ -255,6 +255,37 @@ test(
   },
 );
 
+test(
+  "#310: SSR marks Portuguese parts while the document stays English",
+  { timeout: 180_000 },
+  async () => {
+    for (const path of [
+      "/lesson/a1-ola",
+      "/scene/scene-cafe",
+      "/speak/pastelaria",
+      "/read/read-aviso",
+      "/listen/radio-tempo",
+    ]) {
+      const { status, body } = await get(path);
+      assert.equal(status, 200, path);
+      assert.match(body, /<html\b[^>]*\blang="en"/, path);
+      assert.match(body, /<span\b[^>]*\blang="pt-PT"/, path);
+    }
+    for (const path of ["/scene/social-almoco-familia", "/speak"]) {
+      const { status, body } = await get(path);
+      assert.equal(status, 200, path);
+      assert.match(body, /<span\b[^>]*\blang="pt-PT"[^>]*>você<\/span>/, path);
+    }
+    const scene = await get("/scene/scene-cafe");
+    assert.equal(scene.status, 200);
+    assert.doesNotMatch(scene.body, /aria-label="Play “/);
+    assert.doesNotMatch(scene.body, /title="Play “/);
+    assert.match(scene.body, /aria-labelledby="[^"]+"/);
+    assert.match(scene.body, /<span lang="en">Play <\/span><span lang="pt-PT">“/);
+    assert.match(scene.body, /<span lang="en"> slower<\/span>/);
+  },
+);
+
 // ------------------------------------------------------- browser (when present)
 
 let browser = null;
@@ -409,10 +440,13 @@ test(
     await page.goto(`${base}/speak/pastelaria`, { waitUntil: "networkidle", timeout: 60_000 });
     // Select "Bom dia" inside the assistant opener bubble.
     await page.evaluate(() => {
-      const p = document.querySelector('li[data-role="assistant"] p');
+      const text = document.querySelector(
+        'li[data-role="assistant"] p [lang="pt-PT"]',
+      )?.firstChild;
+      if (!(text instanceof Text)) throw new Error("Portuguese opener text not found");
       const range = document.createRange();
-      range.setStart(p.firstChild, 0);
-      range.setEnd(p.firstChild, 7);
+      range.setStart(text, 0);
+      range.setEnd(text, 7);
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);

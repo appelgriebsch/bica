@@ -107,10 +107,20 @@ test("classifier ignores statuses and plain objects; 401/403 are no longer mappe
 });
 
 test("Seroval decode failures are recognised, other 500s are not", () => {
-  assert.ok(
-    isUndecodablePayloadError(
-      '{"t":10,"p":{"k":["error"],"v":[{"s":{"message":{"t":1,"s":"Seroval Error (step: 3)"}}}]}}',
-    ),
+  for (const message of [
+    "Seroval Error (step: 3)",
+    "Seroval SRV008: https://seroval.pages.dev/docs/errors/SRV008",
+  ]) {
+    assert.ok(
+      isUndecodablePayloadError(
+        JSON.stringify({ t: 10, p: { k: ["error"], v: [{ s: { message: { t: 1, s: message } } }] } }),
+      ),
+      message,
+    );
+  }
+  assert.equal(
+    isUndecodablePayloadError('{"message":"Seroval SRV001: response serialization failed"}'),
+    false,
   );
   assert.equal(isUndecodablePayloadError('{"message":"Could not reach the account."}'), false);
 });

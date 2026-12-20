@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { DialogueView } from "@/components/dialogue";
+import { Pt } from "@/components/pt";
 import { LevelComplete } from "@/components/level-complete";
 import { PortugalNote } from "@/components/portugal-note";
 import { QuizBlock } from "@/components/quiz-block";
@@ -46,11 +47,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   function finishQuiz(finalCorrect: number) {
     const unlocked = newlyCompletedLevel(lesson.id, useProgress.getState().completed);
     setCorrectCount(finalCorrect);
-    persistCompletion(
-      lesson.id,
-      finalCorrect,
-      lesson.quiz.length
-    );
+    persistCompletion(lesson.id, finalCorrect, lesson.quiz.length);
     setLevelUp(unlocked);
     setDone(true);
   }
@@ -68,9 +65,15 @@ function Player({ lesson }: { lesson: Lesson }) {
           </Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-muted">
-              {levelUp
-                ? `${levelUp} · Concluído`
-                : `${lesson.level} · ${lesson.titlePt}`}
+              {levelUp ? (
+                <>
+                  {levelUp} · <Pt>Concluído</Pt>
+                </>
+              ) : (
+                <>
+                  {lesson.level} · <Pt>{lesson.titlePt}</Pt>
+                </>
+              )}
             </p>
             <Progress
               value={pct}
@@ -145,16 +148,14 @@ function SectionView({ section }: { section: LessonSection }) {
   if (section.type === "intro") {
     return (
       <article>
-        <p className="text-xs font-medium uppercase tracking-wider text-accent">
-          {section.kicker}
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-          {section.title}
-        </h1>
+        <p className="text-xs font-medium uppercase tracking-wider text-accent">{section.kicker}</p>
+        <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{section.title}</h1>
         <p className="mt-3 text-muted">{section.body}</p>
         <div className="mt-6 rounded-[var(--radius-xl)] bg-accent p-5 text-accent-fg">
           <div className="flex items-start justify-between gap-2">
-            <p className="font-display text-2xl font-medium">{section.phrase.pt}</p>
+            <p className="font-display text-2xl font-medium">
+              <Pt>{section.phrase.pt}</Pt>
+            </p>
             <SpeakButton text={section.phrase.pt} tone="onAccent" />
           </div>
           <p className="mt-2 text-sm text-accent-fg/80">{section.phrase.en}</p>
@@ -176,11 +177,13 @@ function SectionView({ section }: { section: LessonSection }) {
             >
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-xl font-medium">{item.pt}</p>
+                  <p className="font-display text-xl font-medium">
+                    <Pt>{item.pt}</Pt>
+                  </p>
                   <p className="text-xs text-subtle">{item.hint}</p>
                   <p className="mt-1 text-sm text-muted">{item.en}</p>
                   <p className="mt-2 text-sm">
-                    <span className="text-fg">{item.examplePt}</span>
+                    <Pt className="text-fg">{item.examplePt}</Pt>
                     <span className="block text-subtle">{item.exampleEn}</span>
                   </p>
                 </div>
@@ -205,7 +208,9 @@ function SectionView({ section }: { section: LessonSection }) {
               className="flex items-start gap-2 rounded-[var(--radius-md)] bg-surface p-3 shadow-[var(--shadow-border)]"
             >
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{ex.pt}</p>
+                <p className="font-medium">
+                  <Pt>{ex.pt}</Pt>
+                </p>
                 <p className="text-sm text-muted">{ex.en}</p>
               </div>
               <SpeakButton text={ex.pt} />
@@ -217,9 +222,7 @@ function SectionView({ section }: { section: LessonSection }) {
   }
 
   if (section.type === "dialogue") {
-    return (
-      <DialogueView heading="A short scene" setting={section.setting} lines={section.lines} />
-    );
+    return <DialogueView heading="A short scene" setting={section.setting} lines={section.lines} />;
   }
 
   return (
@@ -248,7 +251,11 @@ export function DoneCard({
     return (
       <LevelComplete
         level={levelUp}
-        footnote={`${titlePt} · ${correct}/${total} on the quiz`}
+        footnote={
+          <>
+            <Pt>{titlePt}</Pt> · {correct}/{total} on the quiz
+          </>
+        }
       >
         {children}
       </LevelComplete>
@@ -261,10 +268,10 @@ export function DoneCard({
         <Check className="size-6" />
       </div>
       <h1 className="mt-4 font-display text-3xl font-medium">
-        {pass ? "Boa." : "Keep the cup warm."}
+        {pass ? <Pt>Boa.</Pt> : "Keep the cup warm."}
       </h1>
       <p className="mt-2 text-muted">
-        {titlePt} · {correct}/{total} on the quiz.
+        <Pt>{titlePt}</Pt> · {correct}/{total} on the quiz.
         {pass
           ? " That's a solid sip. Come back tomorrow."
           : " Redo whenever you like — it stays open."}

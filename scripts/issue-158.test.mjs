@@ -7,10 +7,9 @@ const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 
 test("composer input can shrink (min-w-0 flex-1) so Send stays in the row", () => {
   const speak = read("src/routes/speak/$id.tsx");
-  assert.match(
-    speak,
-    /id="line"[\s\S]{0,400}?className="[^"]*\bmin-w-0\b[^"]*\bflex-1\b/,
-  );
+  const start = speak.indexOf('id="line"');
+  const input = speak.slice(start, speak.indexOf("/>", start));
+  assert.match(input, /className="[^"]*\bmin-w-0\b[^"]*\bflex-1\b/);
 });
 
 test("Finish scene is aria-disabled without a learner line and not native-disabled for that case", () => {

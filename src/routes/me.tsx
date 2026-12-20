@@ -3,6 +3,7 @@ import { BookmarkPlus, Camera, Check, QrCode } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
 import { StartLevelPicker } from "@/components/start-level";
@@ -136,7 +137,9 @@ function MePage() {
           </div>
           {(vocab.length > 0 || savedCount > 0 || chatWords.length > 0) && (
             <Button asChild variant="ghost" size="sm">
-              <Link to="/review">Palavras</Link>
+              <Link to="/review">
+                <Pt>Palavras</Pt>
+              </Link>
             </Button>
           )}
         </div>
@@ -146,7 +149,7 @@ function MePage() {
         {groups.map((group) => (
           <div key={group.situation} className="mt-4">
             <p className="text-xs font-medium uppercase tracking-wider text-accent">
-              {group.labelPt}
+              <Pt>{group.labelPt}</Pt>
               <span className="ml-2 font-sans normal-case tracking-normal text-muted">
                 {group.labelEn}
               </span>
@@ -174,7 +177,9 @@ function MePage() {
             {chatWords.map((w) => (
               <li key={w.id} className="flex items-center gap-2 px-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{w.pt}</p>
+                  <p className="truncate font-medium">
+                    <Pt>{w.pt}</Pt>
+                  </p>
                   <p className="truncate text-sm text-muted">{w.en}</p>
                 </div>
                 <SpeakButton text={w.pt} />
@@ -191,7 +196,9 @@ function MePage() {
             {vocab.map((item) => (
               <li key={item.id} className="flex items-center gap-2 px-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{item.pt}</p>
+                  <p className="truncate font-medium">
+                    <Pt>{item.pt}</Pt>
+                  </p>
                   <p className="truncate text-sm text-muted">{item.en}</p>
                 </div>
                 <SpeakButton text={item.pt} />
@@ -222,7 +229,9 @@ function PhraseRow({
   return (
     <li className="flex items-center gap-2 px-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{phrase.pt}</p>
+        <p className="truncate font-medium">
+          <Pt>{phrase.pt}</Pt>
+        </p>
         <p className="truncate text-sm text-muted">{phrase.en}</p>
       </div>
       <SpeakButton text={phrase.pt} />

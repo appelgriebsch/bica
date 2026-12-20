@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { OnlineOnly } from "@/components/online-only";
+import { Pt } from "@/components/pt";
 import { RegisterPill } from "@/components/register-pill";
 import { speakScenarioGroups } from "@/data/curriculum";
 import { topicLabels } from "@/data/types";
@@ -43,11 +44,13 @@ function ScenarioCard({ s }: { s: SpeakScenario }) {
                 {s.register ? <RegisterPill register={s.register} /> : null}
                 {s.examPractice && (
                   <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted">
-                    Prática, não é o exame oficial
+                    <Pt>Prática, não é o exame oficial</Pt>
                   </span>
                 )}
               </div>
-              <h4 className="mt-1 font-display text-xl font-medium">{s.titlePt}</h4>
+              <h4 className="mt-1 font-display text-xl font-medium">
+                <Pt>{s.titlePt}</Pt>
+              </h4>
               <p className="text-sm text-muted">{s.title}</p>
               <p className="mt-2 line-clamp-2 text-sm text-subtle">{s.setting}</p>
             </div>

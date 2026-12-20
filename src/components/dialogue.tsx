@@ -1,3 +1,4 @@
+import { Pt } from "@/components/pt";
 import { SpeakButton } from "@/components/speak-button";
 import type { DialogueLine } from "@/data/types";
 import { sceneImageFor } from "@/lib/scene-image";
@@ -38,7 +39,9 @@ export function DialogueView({
               <p className="text-xs font-medium uppercase tracking-wider text-accent">
                 {line.speaker}
               </p>
-              <p className="mt-0.5 font-medium">{line.pt}</p>
+              <p className="mt-0.5 font-medium">
+                <Pt>{line.pt}</Pt>
+              </p>
               <p className="text-sm text-muted">{line.en}</p>
               <SpeakButton text={line.pt} layout="footer" />
             </div>

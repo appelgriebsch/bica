@@ -1,7 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -402,9 +402,11 @@ test("fails an override missing from the lock", async () => {
 
 test("passes with no npm on PATH", async () => {
   const url = await serve((_req, res) => sendJson(res, upToDate));
-  const path = "/usr/bin:/bin";
+  const path = mkdtempSync(join(tmpdir(), "deps-check-path-"));
+  dirs.push(path);
+  symlinkSync(bun, join(path, "bun"));
   const npm = spawnSync("npm", ["--version"], { env: { PATH: path }, encoding: "utf8" });
-  assert.notEqual(npm.status, 0);
+  assert.equal(npm.error?.code, "ENOENT");
   const r = await check(fixture({ ...direct, workflow: pins }), [], {
     DEPS_CHECK_REGISTRY: url,
     PATH: path,

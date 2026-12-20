@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Pause, Play, Repeat, RotateCcw, Snail, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
+import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,9 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
             <p className="truncate text-xs font-medium text-muted">
               {bulletin.level} · {bulletin.station}
             </p>
-            <p className="truncate font-display text-lg font-medium">{bulletin.titlePt}</p>
+            <p className="truncate font-display text-lg font-medium">
+              <Pt>{bulletin.titlePt}</Pt>
+            </p>
           </div>
           <p className="text-xs tabular-nums text-subtle">{bulletin.minutes} min</p>
         </div>
@@ -107,10 +110,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
         ) : phase === "ditado" ? (
           <DitadoBlock sentences={sentences} onDone={() => setPhase("quiz")} />
         ) : phase === "quiz" ? (
-          <QuizBlock
-            questions={bulletin.quiz}
-            onFinished={(n) => finish(n)}
-          />
+          <QuizBlock questions={bulletin.quiz} onFinished={(n) => finish(n)} />
         ) : (
           <article>
             <img
@@ -125,8 +125,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
               {bulletin.title}
             </h1>
             <p className="mt-2 text-sm text-muted">
-              European Portuguese. Play it once — or twice — without the script. Then the
-              quiz.
+              European Portuguese. Play it once — or twice — without the script. Then the quiz.
             </p>
 
             {noVoice ? (
@@ -185,16 +184,14 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
             )}
 
             <div className="mt-8">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setShowScript((v) => !v)}
-              >
+              <Button type="button" variant="ghost" onClick={() => setShowScript((v) => !v)}>
                 {showScript ? "Hide transcript" : "Show transcript"}
               </Button>
               {showScript && (
                 <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-                  <p className="font-display text-lg leading-relaxed">{bulletin.script}</p>
+                  <p className="font-display text-lg leading-relaxed">
+                    <Pt>{bulletin.script}</Pt>
+                  </p>
                   <p className="mt-3 text-sm text-muted">{bulletin.translation}</p>
                 </div>
               )}
@@ -203,7 +200,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
             <div className="mt-8 flex flex-col gap-2">
               {!noVoice && (
                 <Button className="w-full" onClick={() => setPhase("ditado")}>
-                  Ditado: type what you hear
+                  <Pt>Ditado</Pt>: type what you hear
                 </Button>
               )}
               <Button
@@ -282,7 +279,7 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
   return (
     <article>
       <p className="text-xs font-medium uppercase tracking-wider text-accent">
-        Ditado · {index + 1} / {sentences.length}
+        <Pt>Ditado</Pt> · {index + 1} / {sentences.length}
       </p>
       <h2
         ref={promptRef}
@@ -330,6 +327,7 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
         </label>
         <input
           id="ditado-answer"
+          lang="pt-PT"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
           disabled={checked}
@@ -359,7 +357,9 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
             {ok ? "That's it." : "Not quite."}
           </p>
           <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-            <p className="font-display text-lg leading-relaxed">{sentence}</p>
+            <p className="font-display text-lg leading-relaxed">
+              <Pt>{sentence}</Pt>
+            </p>
           </div>
           <Button className="mt-4 w-full" onClick={goNext}>
             {index === sentences.length - 1 ? "Start the quiz" : "Next sentence"}

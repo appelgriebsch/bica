@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { normalizePt } from "@/lib/utils";
@@ -61,7 +62,7 @@ export function SaveWordPanel({
       }}
     >
       <p className="truncate text-sm font-medium" title={pt}>
-        {pt}
+        <Pt>{pt}</Pt>
       </p>
       <label
         htmlFor={enId}

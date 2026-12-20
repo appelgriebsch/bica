@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
+import { Pt } from "@/components/pt";
 import { QuizBlock } from "@/components/quiz-block";
 import { VerbCard } from "@/components/verb-table";
 import { Button } from "@/components/ui/button";
@@ -49,9 +50,11 @@ function VerbPlayer({ desk }: { desk: VerbDesk }) {
           </Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-muted">
-              {desk.level} · Verbos
+              {desk.level} · <Pt>Verbos</Pt>
             </p>
-            <p className="truncate font-display text-lg font-medium">{desk.titlePt}</p>
+            <p className="truncate font-display text-lg font-medium">
+              <Pt>{desk.titlePt}</Pt>
+            </p>
           </div>
           <p className="text-xs tabular-nums text-subtle">{desk.minutes} min</p>
         </div>
@@ -68,7 +71,9 @@ function VerbPlayer({ desk }: { desk: VerbDesk }) {
               </Button>
             )}
             <Button asChild variant="outline">
-              <Link to="/verbs">Verbos</Link>
+              <Link to="/verbs">
+                <Pt>Verbos</Pt>
+              </Link>
             </Button>
           </DoneCard>
         ) : phase === "quiz" ? (
@@ -78,13 +83,9 @@ function VerbPlayer({ desk }: { desk: VerbDesk }) {
             <p className="text-xs font-medium uppercase tracking-wider text-accent">
               {desk.level} · {desk.focus}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-              {desk.title}
-            </h1>
+            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{desk.title}</h1>
             <p className="mt-3 text-muted">{desk.body}</p>
-            <p className="mt-2 text-sm text-subtle">
-              ele/você take the same form. eles/vocês too.
-            </p>
+            <p className="mt-2 text-sm text-subtle">ele/você take the same form. eles/vocês too.</p>
 
             <div className="mt-6 space-y-3">
               {desk.verbs.map((v) => (

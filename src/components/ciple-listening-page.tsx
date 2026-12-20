@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Ear, Play, Square } from "lucide-react";
 import { useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { Button } from "@/components/ui/button";
 import type { CipleListeningSet } from "@/data/ciple-listening";
@@ -29,7 +30,7 @@ export function CipleListeningPage({ set }: { set: CipleListeningSet }) {
         </div>
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <p className="mt-2 font-display text-lg">Locked until Level {set.level} is complete.</p>
           <Button asChild className="mt-4 w-full">
@@ -90,7 +91,7 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
         </Button>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="truncate font-display text-xl font-medium">{set.title}</h1>
         </div>
@@ -108,15 +109,17 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
       {done ? (
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {set.practiceLabel}
+            <Pt>{set.practiceLabel}</Pt>
           </p>
           <h2 className="mt-2 font-display text-2xl font-medium">Your result</h2>
           <p className="mt-2 text-sm text-muted">
-            {correct} / {set.items.length} — revisit Rádio for more listening.
+            {correct} / {set.items.length} — revisit <Pt>Rádio</Pt> for more listening.
           </p>
           <div className="mt-4 flex flex-col gap-2">
             <Button asChild>
-              <Link to="/practice">Rádio on Practice</Link>
+              <Link to="/practice">
+                <Pt>Rádio</Pt> on Practice
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to={set.backRoute}>Back to the practice set</Link>
@@ -126,7 +129,7 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
       ) : (
         <article>
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {item.kind === "announcement" ? "Announcement" : "Dialogue"} · {item.titlePt}
+            {item.kind === "announcement" ? "Announcement" : "Dialogue"} · <Pt>{item.titlePt}</Pt>
           </p>
           <h2 className="mt-2 font-display text-2xl font-medium">{item.title}</h2>
 
@@ -148,7 +151,9 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
           )}
 
           <div className="mt-5 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-            <p className="font-display text-lg leading-relaxed">{item.text}</p>
+            <p className="font-display text-lg leading-relaxed">
+              <Pt>{item.text}</Pt>
+            </p>
             <p className="mt-3 text-sm text-muted">{item.translation}</p>
           </div>
 
@@ -186,7 +191,9 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
                 >
                   {picked === item.question.answer ? "That's it." : "Not quite."}
                 </p>
-                <p className="mt-1 text-sm text-muted">{item.question.explain}</p>
+                <p className="mt-1 text-sm text-muted">
+                  <Pt>{item.question.explain}</Pt>
+                </p>
                 <Button className="mt-4 w-full" onClick={next}>
                   {index === set.items.length - 1 ? "See results" : "Next item"}
                 </Button>

@@ -25,7 +25,7 @@ export function classifyServerFnError(err) {
  * request payload. (Non-JSON bodies are refused before TanStack sees them.)
  */
 export function isUndecodablePayloadError(body) {
-  return /Seroval Error/.test(String(body ?? ""));
+  return /Seroval (?:Error|SRV008)/.test(String(body ?? ""));
 }
 
 /**

@@ -97,7 +97,7 @@ export function QuizBlock({
   return (
     <article>
       <p className="text-xs font-medium uppercase tracking-wider text-accent">
-        Quiz · {index + 1} / {questions.length}
+        Question {index + 1} of {questions.length}
       </p>
       <h2
         ref={promptRef}

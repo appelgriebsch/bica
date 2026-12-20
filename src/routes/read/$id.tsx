@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DoneCard } from "@/components/lesson-player";
 import { OnlineOnly } from "@/components/online-only";
 import { Pt } from "@/components/pt";
@@ -51,100 +51,88 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-fg">
-      <header className="sticky top-0 z-20 border-b border-border/80 bg-bg/90 px-3 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back">
-            <Link to="/practice">
-              <ArrowLeft />
-            </Link>
+    <DetailScreen
+      header={
+        <DetailHeader
+          back={{ to: "/practice", label: "Back" }}
+          eyebrow={`${piece.level} · ${piece.source}`}
+          title={<Pt>{piece.titlePt}</Pt>}
+          meta={`${piece.minutes} min`}
+        />
+      }
+    >
+      {phase === "done" ? (
+        <DoneCard titlePt={piece.titlePt} correct={correct} total={piece.quiz.length}>
+          {next && (
+            <Button asChild>
+              <Link to="/read/$id" params={{ id: next.id }}>
+                Next page
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant="outline">
+            <Link to="/practice">Practice</Link>
           </Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-muted">
-              {piece.level} · {piece.source}
-            </p>
-            <p className="truncate font-display text-lg font-medium">
-              <Pt>{piece.titlePt}</Pt>
-            </p>
-          </div>
-          <p className="text-xs tabular-nums text-subtle">{piece.minutes} min</p>
-        </div>
-      </header>
+        </DoneCard>
+      ) : phase === "quiz" ? (
+        <QuizBlock questions={piece.quiz} onFinished={(n) => finish(n)} />
+      ) : (
+        <article>
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
+            {piece.kind} · tap a paragraph for English
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{piece.title}</h1>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-5">
-        {phase === "done" ? (
-          <DoneCard titlePt={piece.titlePt} correct={correct} total={piece.quiz.length}>
-            {next && (
-              <Button asChild>
-                <Link to="/read/$id" params={{ id: next.id }}>
-                  Next page
-                </Link>
-              </Button>
-            )}
-            <Button asChild variant="outline">
-              <Link to="/practice">Practice</Link>
-            </Button>
-          </DoneCard>
-        ) : phase === "quiz" ? (
-          <QuizBlock questions={piece.quiz} onFinished={(n) => finish(n)} />
-        ) : (
-          <article>
-            <p className="text-xs font-medium uppercase tracking-wider text-accent">
-              {piece.kind} · tap a paragraph for English
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{piece.title}</h1>
-
-            <div className="mt-6 space-y-3">
-              {piece.paragraphs.map((p, i) => {
-                const shown = Boolean(open[i]);
-                return (
-                  <div
-                    key={p.pt}
-                    className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]"
+          <div className="mt-6 space-y-3">
+            {piece.paragraphs.map((p, i) => {
+              const shown = Boolean(open[i]);
+              return (
+                <div
+                  key={p.pt}
+                  className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpen((s) => ({ ...s, [i]: !s[i] }))}
+                    className="block w-full min-w-0 text-left"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setOpen((s) => ({ ...s, [i]: !s[i] }))}
-                      className="block w-full min-w-0 text-left"
-                    >
-                      <p className="font-display text-xl leading-relaxed">
-                        <Pt>{p.pt}</Pt>
-                      </p>
-                    </button>
-                    {shown && <p className="mt-3 text-sm text-muted">{p.en}</p>}
-                    <SpeakButton text={p.pt} rate={READ_RATE} layout="footer" />
-                  </div>
-                );
-              })}
-            </div>
+                    <p className="font-display text-xl leading-relaxed">
+                      <Pt>{p.pt}</Pt>
+                    </p>
+                  </button>
+                  {shown && <p className="mt-3 text-sm text-muted">{p.en}</p>}
+                  <SpeakButton text={p.pt} rate={READ_RATE} layout="footer" />
+                </div>
+              );
+            })}
+          </div>
 
-            {piece.notes.length > 0 && (
-              <section className="mt-6">
-                <h2 className="text-xs font-medium uppercase tracking-wider text-accent">Notes</h2>
-                <ul className="mt-2 divide-y divide-border rounded-[var(--radius-md)] bg-surface shadow-[var(--shadow-border)]">
-                  {piece.notes.map((n) => (
-                    <li key={n.pt} className="px-3 py-2">
-                      <p className="font-medium">
-                        <Pt>{n.pt}</Pt>
-                      </p>
-                      <p className="text-sm text-muted">{n.en}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+          {piece.notes.length > 0 && (
+            <section className="mt-6">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-accent">Notes</h2>
+              <ul className="mt-2 divide-y divide-border rounded-[var(--radius-md)] bg-surface shadow-[var(--shadow-border)]">
+                {piece.notes.map((n) => (
+                  <li key={n.pt} className="px-3 py-2">
+                    <p className="font-medium">
+                      <Pt>{n.pt}</Pt>
+                    </p>
+                    <p className="text-sm text-muted">{n.en}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-            {piece.ptNote && <PortugalNote note={piece.ptNote} />}
+          {piece.ptNote && <PortugalNote note={piece.ptNote} />}
 
-            {piece.task && <TaskBlock task={piece.task} />}
+          {piece.task && <TaskBlock task={piece.task} />}
 
-            <Button className="mt-8 w-full" onClick={() => setPhase("quiz")}>
-              Check what stuck
-            </Button>
-          </article>
-        )}
-      </div>
-    </div>
+          <Button className="mt-8 w-full" onClick={() => setPhase("quiz")}>
+            Check what stuck
+          </Button>
+        </article>
+      )}
+    </DetailScreen>
   );
 }
 

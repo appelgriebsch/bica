@@ -57,7 +57,7 @@ function PathPage() {
                 <button
                   type="button"
                   onClick={() => setReview(lv.id)}
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] bg-success px-4 text-sm font-medium text-success-fg transition-transform duration-[var(--motion-quick)] ease-[var(--ease-out)] active:scale-[0.96]"
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] bg-success px-4 text-sm font-medium text-success-fg transition-transform duration-[var(--motion-quick)] ease-[var(--ease-out)] active:scale-[0.98]"
                 >
                   <Check className="size-4" />
                   You can now

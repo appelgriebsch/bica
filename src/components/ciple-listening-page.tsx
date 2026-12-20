@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Ear, Play, Square } from "lucide-react";
+import { Ear, Play, Square } from "lucide-react";
 import { useRef, useState } from "react";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { Button } from "@/components/ui/button";
@@ -19,15 +19,13 @@ export function CipleListeningPage({ set }: { set: CipleListeningSet }) {
   const completed = useProgress((s) => s.completed);
   if (!isLevelComplete(completed, set.level)) {
     return (
-      <AppShell>
-        <div className="mb-4 flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back">
-            <Link to={set.backRoute}>
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <h1 className="font-display text-xl font-medium">{set.title}</h1>
-        </div>
+      <DetailScreen
+        header={
+          <DetailHeader back={{ to: "/practice", label: "Back" }}>
+            <h1 className="truncate font-display text-xl font-medium">{set.title}</h1>
+          </DetailHeader>
+        }
+      >
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
@@ -37,7 +35,7 @@ export function CipleListeningPage({ set }: { set: CipleListeningSet }) {
             <Link to="/path">Go to the path</Link>
           </Button>
         </div>
-      </AppShell>
+      </DetailScreen>
     );
   }
   return <ListeningRunner key={set.id} set={set} />;
@@ -82,24 +80,19 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
   }
 
   return (
-    <AppShell>
-      <div className="mb-4 flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back">
-          <Link to={set.backRoute}>
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div className="min-w-0 flex-1">
+    <DetailScreen
+      header={
+        <DetailHeader
+          back={{ to: "/practice", label: "Back" }}
+          meta={`${Math.min(index + 1, set.items.length)} / ${set.items.length}`}
+        >
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="truncate font-display text-xl font-medium">{set.title}</h1>
-        </div>
-        <p className="text-xs tabular-nums text-subtle">
-          {Math.min(index + 1, set.items.length)} / {set.items.length}
-        </p>
-      </div>
-
+        </DetailHeader>
+      }
+    >
       {noVoice && (
         <p className="mb-3 rounded-[var(--radius-md)] bg-soft px-3 py-2.5 text-sm text-fg">
           {NO_VOICE_NOTE} Reading set instead — the texts and questions stay below.
@@ -202,6 +195,6 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
           </div>
         </article>
       )}
-    </AppShell>
+    </DetailScreen>
   );
 }

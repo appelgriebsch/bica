@@ -65,7 +65,7 @@ export function OfflineStatus() {
             </p>
             <button
               type="button"
-              className="min-h-11 shrink-0 px-1 text-sm font-medium"
+              className="min-h-11 shrink-0 px-3 text-sm font-medium"
               onClick={dismiss}
             >
               Hide

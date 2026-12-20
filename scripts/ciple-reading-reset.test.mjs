@@ -176,16 +176,13 @@ test("the reading QuizBlock is keyed to the current piece", () => {
   );
 });
 
-test(
-  "the reading quiz is keyed per piece, or no piece is entered out of range",
-  () => {
-    const stuck = [cipleSet, cipleSetB1].flatMap(piecesEnteredOutOfRange);
-    assert.ok(
-      keyedToPiece || stuck.length === 0,
-      `either the reading QuizBlock must be keyed per piece, or no piece may be entered with index >= quiz.length. keyed=${keyedToPiece}; out of range: ${describeStuck(stuck)}`,
-    );
-  },
-);
+test("the reading quiz is keyed per piece, or no piece is entered out of range", () => {
+  const stuck = [cipleSet, cipleSetB1].flatMap(piecesEnteredOutOfRange);
+  assert.ok(
+    keyedToPiece || stuck.length === 0,
+    `either the reading QuizBlock must be keyed per piece, or no piece may be entered with index >= quiz.length. keyed=${keyedToPiece}; out of range: ${describeStuck(stuck)}`,
+  );
+});
 
 test("the writing-branch TaskBlock is keyed to the current task (#304)", () => {
   assert.ok(writingTask, "writing branch has no <TaskBlock>");
@@ -350,12 +347,12 @@ test(
             problems.push(`${where}: piece heading did not appear. Page: ${body}`);
             break;
           }
-          const quizLine = page.locator("p").filter({ hasText: /^Quiz · \d+ \/ \d+$/ });
+          const quizLine = page.locator("p").filter({ hasText: /^Question \d+ of \d+$/ });
           const quizText =
             (await quizLine.count()) === 0
               ? null
               : (await quizLine.first().textContent())?.replace(/\s+/g, " ").trim();
-          const expected = `Quiz · 1 / ${piece.quiz.length}`;
+          const expected = `Question 1 of ${piece.quiz.length}`;
           let openedAtFirst = true;
           if (quizText !== expected) {
             openedAtFirst = false;
@@ -395,7 +392,10 @@ test(
         const bridgeShown = await page
           .getByText(bridgeText, { exact: true })
           .waitFor({ state: "visible", timeout: 10_000 })
-          .then(() => true, () => false);
+          .then(
+            () => true,
+            () => false,
+          );
         if (!bridgeShown) {
           problems.push(`${set.id}: bridge copy ${JSON.stringify(bridgeText)} not shown`);
         }
@@ -408,12 +408,16 @@ test(
               : (await taskLine.first().textContent())?.replace(/\s+/g, " ").trim();
           const expectedTask = `Writing · ${i + 1} / ${set.taskIds.length}`;
           if (taskText !== expectedTask) {
-            problems.push(`${set.id} task ${i + 1}: expected ${JSON.stringify(expectedTask)}, saw ${JSON.stringify(taskText)}`);
+            problems.push(
+              `${set.id} task ${i + 1}: expected ${JSON.stringify(expectedTask)}, saw ${JSON.stringify(taskText)}`,
+            );
           }
           const label = i === set.taskIds.length - 1 ? "Finish the set" : "Next task";
           await page.getByRole("button", { name: label, exact: true }).click();
         }
-        await page.getByRole("heading", { level: 2, name: "Your result", exact: true }).waitFor({ timeout: 10_000 });
+        await page
+          .getByRole("heading", { level: 2, name: "Your result", exact: true })
+          .waitFor({ timeout: 10_000 });
         const bodyText = await page.locator("body").innerText();
         const expectedScore = set.level === "A2" ? "Reading: 13/13" : "Reading: 15/15";
         if (!bodyText.includes(expectedScore)) {

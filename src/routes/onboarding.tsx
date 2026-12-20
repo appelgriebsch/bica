@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Bell, Home, Plane, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AppShell } from "@/components/app-shell";
+import { DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,7 @@ function OnboardingPage() {
   }
 
   return (
-    <AppShell hideNav>
+    <DetailScreen contentClassName="pb-8">
       <div className="mx-auto max-w-md">
         {/* Step indicator */}
         <div className="flex items-center gap-2" aria-hidden="true">
@@ -117,9 +117,7 @@ function OnboardingPage() {
 
         {step === 0 && (
           <section className="mt-6">
-            <h1 className="font-display text-3xl font-medium tracking-tight">
-              Welcome to Bica.
-            </h1>
+            <h1 className="font-display text-3xl font-medium tracking-tight">Welcome to Bica.</h1>
             <p className="mt-3 text-muted">
               European Portuguese in sips. First — how much do you already know?
             </p>
@@ -137,7 +135,10 @@ function OnboardingPage() {
             </div>
 
             <div className="mt-6 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-              <StartLevelPicker label="Or choose your start level" labelId="onboarding-level-label" />
+              <StartLevelPicker
+                label="Or choose your start level"
+                labelId="onboarding-level-label"
+              />
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
@@ -157,9 +158,7 @@ function OnboardingPage() {
             <h1 className="font-display text-3xl font-medium tracking-tight">
               What brings you to Portugal?
             </h1>
-            <p className="mt-3 text-muted">
-              We will shape your Today screen around what you need.
-            </p>
+            <p className="mt-3 text-muted">We will shape your Today screen around what you need.</p>
 
             <div className="mt-6 grid gap-3" role="group" aria-label="Choose your persona">
               {PERSONAS.map((p) => {
@@ -230,8 +229,8 @@ function OnboardingPage() {
                   />
                 </label>
                 <p className="mt-2 text-sm text-subtle">
-                  You can change this later on the You screen. Notifications need the app
-                  installed on your home screen.
+                  You can change this later on the You screen. Notifications need the app installed
+                  on your home screen.
                 </p>
               </div>
             </div>
@@ -248,6 +247,6 @@ function OnboardingPage() {
           </section>
         )}
       </div>
-    </AppShell>
+    </DetailScreen>
   );
 }

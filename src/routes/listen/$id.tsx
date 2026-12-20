@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Pause, Play, Repeat, RotateCcw, Snail, Square } from "lucide-react";
+import { Pause, Play, Repeat, RotateCcw, Snail, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DoneCard } from "@/components/lesson-player";
 import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
@@ -80,148 +81,136 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-fg">
-      <header className="sticky top-0 z-20 border-b border-border/80 bg-bg/90 px-3 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back">
-            <Link to="/practice">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-muted">
-              {bulletin.level} · {bulletin.station}
-            </p>
-            <p className="truncate font-display text-lg font-medium">
-              <Pt>{bulletin.titlePt}</Pt>
-            </p>
-          </div>
-          <p className="text-xs tabular-nums text-subtle">{bulletin.minutes} min</p>
-        </div>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-5">
-        {phase === "done" ? (
-          <DoneCard titlePt={bulletin.titlePt} correct={correct} total={bulletin.quiz.length}>
-            {next && (
-              <Button asChild>
-                <Link to="/listen/$id" params={{ id: next.id }}>
-                  Next bulletin
-                </Link>
-              </Button>
-            )}
-            <Button asChild variant="outline">
-              <Link to="/practice">Practice</Link>
+    <DetailScreen
+      header={
+        <DetailHeader
+          back={{ to: "/practice", label: "Back" }}
+          eyebrow={`${bulletin.level} · ${bulletin.station}`}
+          title={<Pt>{bulletin.titlePt}</Pt>}
+          meta={`${bulletin.minutes} min`}
+        />
+      }
+    >
+      {phase === "done" ? (
+        <DoneCard titlePt={bulletin.titlePt} correct={correct} total={bulletin.quiz.length}>
+          {next && (
+            <Button asChild>
+              <Link to="/listen/$id" params={{ id: next.id }}>
+                Next bulletin
+              </Link>
             </Button>
-          </DoneCard>
-        ) : phase === "ditado" ? (
-          <DitadoBlock sentences={sentences} onDone={() => setPhase("quiz")} />
-        ) : phase === "quiz" ? (
-          <QuizBlock questions={bulletin.quiz} onFinished={(n) => finish(n)} />
-        ) : (
-          <article>
-            <img
-              src={bulletin.image}
-              alt=""
-              className="scene h-40 w-full rounded-[var(--radius-lg)] object-cover"
-            />
-            <p className="mt-5 text-xs font-medium uppercase tracking-wider text-accent">
-              {bulletin.kicker}
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-              {bulletin.title}
-            </h1>
-            <p className="mt-2 text-sm text-muted">
-              European Portuguese. Play it once — or twice — without the script. Then the quiz.
-            </p>
+          )}
+          <Button asChild variant="outline">
+            <Link to="/practice">Practice</Link>
+          </Button>
+        </DoneCard>
+      ) : phase === "ditado" ? (
+        <DitadoBlock sentences={sentences} onDone={() => setPhase("quiz")} />
+      ) : phase === "quiz" ? (
+        <QuizBlock questions={bulletin.quiz} onFinished={(n) => finish(n)} />
+      ) : (
+        <article>
+          <img
+            src={bulletin.image}
+            alt=""
+            className="scene h-40 w-full rounded-[var(--radius-lg)] object-cover"
+          />
+          <p className="mt-5 text-xs font-medium uppercase tracking-wider text-accent">
+            {bulletin.kicker}
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
+            {bulletin.title}
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            European Portuguese. Play it once — or twice — without the script. Then the quiz.
+          </p>
 
-            {noVoice ? (
-              <p className="mt-6 rounded-[var(--radius-md)] bg-soft px-3 py-2.5 text-sm text-fg">
-                {NO_VOICE_NOTE} The transcript below is still yours.
-              </p>
-            ) : (
-              <div className="mt-6 flex flex-col items-center gap-3">
-                <button
+          {noVoice ? (
+            <p className="mt-6 rounded-[var(--radius-md)] bg-soft px-3 py-2.5 text-sm text-fg">
+              {NO_VOICE_NOTE} The transcript below is still yours.
+            </p>
+          ) : (
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void play()}
+                className="grid size-20 place-items-center rounded-full bg-accent text-accent-fg shadow-[var(--shadow-border)]"
+                aria-label={playing ? "Stop" : "Play bulletin"}
+              >
+                {playing ? (
+                  <Pause className="size-8" />
+                ) : (
+                  <Play className="size-8 translate-x-0.5" />
+                )}
+              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button
                   type="button"
-                  onClick={() => void play()}
-                  className="grid size-20 place-items-center rounded-full bg-accent text-accent-fg shadow-[var(--shadow-border)]"
-                  aria-label={playing ? "Stop" : "Play bulletin"}
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={slow || undefined}
+                  className={cn(slow && "bg-soft text-accent")}
+                  onClick={() => setSlow(true)}
                 >
-                  {playing ? (
-                    <Pause className="size-8" />
-                  ) : (
-                    <Play className="size-8 translate-x-0.5" />
-                  )}
-                </button>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-pressed={slow || undefined}
-                    className={cn(slow && "bg-soft text-accent")}
-                    onClick={() => setSlow(true)}
-                  >
-                    <Snail />
-                    Slower
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-pressed={!slow || undefined}
-                    className={cn(!slow && "bg-soft text-accent")}
-                    onClick={() => setSlow(false)}
-                  >
-                    Natural
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-pressed={twice || undefined}
-                    className={cn(twice && "bg-soft text-accent")}
-                    onClick={() => setTwice((v) => !v)}
-                  >
-                    <Repeat />
-                    Play twice
-                  </Button>
-                </div>
+                  <Snail />
+                  Slower
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={!slow || undefined}
+                  className={cn(!slow && "bg-soft text-accent")}
+                  onClick={() => setSlow(false)}
+                >
+                  Natural
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-pressed={twice || undefined}
+                  className={cn(twice && "bg-soft text-accent")}
+                  onClick={() => setTwice((v) => !v)}
+                >
+                  <Repeat />
+                  Play twice
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-8">
+            <Button type="button" variant="ghost" onClick={() => setShowScript((v) => !v)}>
+              {showScript ? "Hide transcript" : "Show transcript"}
+            </Button>
+            {showScript && (
+              <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
+                <p className="font-display text-lg leading-relaxed">
+                  <Pt>{bulletin.script}</Pt>
+                </p>
+                <p className="mt-3 text-sm text-muted">{bulletin.translation}</p>
               </div>
             )}
+          </div>
 
-            <div className="mt-8">
-              <Button type="button" variant="ghost" onClick={() => setShowScript((v) => !v)}>
-                {showScript ? "Hide transcript" : "Show transcript"}
+          <div className="mt-8 flex flex-col gap-2">
+            {!noVoice && (
+              <Button className="w-full" onClick={() => setPhase("ditado")}>
+                <Pt>Ditado</Pt>: type what you hear
               </Button>
-              {showScript && (
-                <div className="mt-3 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-                  <p className="font-display text-lg leading-relaxed">
-                    <Pt>{bulletin.script}</Pt>
-                  </p>
-                  <p className="mt-3 text-sm text-muted">{bulletin.translation}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-8 flex flex-col gap-2">
-              {!noVoice && (
-                <Button className="w-full" onClick={() => setPhase("ditado")}>
-                  <Pt>Ditado</Pt>: type what you hear
-                </Button>
-              )}
-              <Button
-                className="w-full"
-                variant={noVoice ? undefined : "outline"}
-                onClick={() => setPhase("quiz")}
-              >
-                Start the quiz
-              </Button>
-            </div>
-          </article>
-        )}
-      </div>
-    </div>
+            )}
+            <Button
+              className="w-full"
+              variant={noVoice ? undefined : "outline"}
+              onClick={() => setPhase("quiz")}
+            >
+              Start the quiz
+            </Button>
+          </div>
+        </article>
+      )}
+    </DetailScreen>
   );
 }
 

@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { QuizBlock } from "@/components/quiz-block";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
@@ -85,28 +85,29 @@ function PlacementPage() {
   }, [showPicker]);
 
   return (
-    <AppShell>
-      <div className="flex items-center gap-3">
-        <Button
-          asChild
-          variant="ghost"
-          size="icon"
-          aria-label={fromOnboarding ? "Back to onboarding" : "Back to Today"}
+    <DetailScreen
+      header={
+        <DetailHeader
+          back={{
+            to: fromOnboarding ? "/onboarding" : "/",
+            label: fromOnboarding ? "Back to onboarding" : "Back to Today",
+            search: fromOnboarding ? { step: 0 } : undefined,
+          }}
         >
-          <Link to={fromOnboarding ? "/onboarding" : "/"} search={fromOnboarding ? { step: 0 } : undefined}>
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <h1 className="font-display text-3xl font-medium tracking-tight">Placement check</h1>
-      </div>
-
+          <h1 className="truncate font-display text-3xl font-medium tracking-tight">
+            Placement check
+          </h1>
+        </DetailHeader>
+      }
+    >
       {running ? (
         <>
           <p className="mt-2 text-sm text-muted">
-            Fifteen quick questions, about five minutes. Answer what you know — there is no timer.
+            Fifteen quick questions in five short bands, about five minutes. Answer what you know —
+            there is no timer.
           </p>
           <p className="mt-6 text-xs font-medium uppercase tracking-wider text-accent">
-            {band.level} · {bandIndex + 1} of {placementBands.length}
+            {band.level} · Band {bandIndex + 1} of {placementBands.length}
           </p>
           <div className="mt-2">
             <QuizBlock
@@ -188,6 +189,6 @@ function PlacementPage() {
           </p>
         </>
       )}
-    </AppShell>
+    </DetailScreen>
   );
 }

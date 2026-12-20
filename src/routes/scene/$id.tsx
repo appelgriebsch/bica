@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, MessageCircle } from "lucide-react";
+import { BookOpen, MessageCircle } from "lucide-react";
 import { useEffect } from "react";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DialogueView } from "@/components/dialogue";
 import { OnlineOnly } from "@/components/online-only";
 import { Pt } from "@/components/pt";
-import { Button } from "@/components/ui/button";
 import { getLesson, getScriptedScene, speakScenarios } from "@/data/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
@@ -22,12 +21,9 @@ function ScenePage() {
   }, [setLastActive, found, id]);
   if (!found) {
     return (
-      <AppShell>
+      <DetailScreen header={<DetailHeader back={{ to: "/practice", label: "Back to Practice" }} />}>
         <p>Scene not found.</p>
-        <Link to="/practice" className="text-accent">
-          Back to Practice
-        </Link>
-      </AppShell>
+      </DetailScreen>
     );
   }
   const { scene, kind } = found;
@@ -37,14 +33,9 @@ function ScenePage() {
     : undefined;
 
   return (
-    <AppShell>
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to Practice">
-          <Link to="/practice">
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div className="min-w-0">
+    <DetailScreen
+      header={
+        <DetailHeader back={{ to: "/practice", label: "Back to Practice" }}>
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>
               {kind === "travel"
@@ -70,12 +61,10 @@ function ScenePage() {
           <p className="truncate text-sm text-muted">
             {scene.title} · {scene.partner}
           </p>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <DialogueView setting={scene.setting} lines={scene.lines} image={scene.image} />
-      </div>
+        </DetailHeader>
+      }
+    >
+      <DialogueView setting={scene.setting} lines={scene.lines} image={scene.image} />
 
       {lesson && (
         <Link
@@ -118,6 +107,6 @@ function ScenePage() {
           </Link>
         </OnlineOnly>
       )}
-    </AppShell>
+    </DetailScreen>
   );
 }

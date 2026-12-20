@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Clock, Flag } from "lucide-react";
+import { Clock, Flag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
 import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
@@ -20,15 +20,13 @@ export function CipleSetPage({ set }: { set: CipleSet }) {
 
   if (!unlocked) {
     return (
-      <AppShell>
-        <div className="mb-4 flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon" aria-label="Back">
-            <Link to="/practice">
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <h1 className="font-display text-xl font-medium">{set.title}</h1>
-        </div>
+      <DetailScreen
+        header={
+          <DetailHeader back={{ to: "/practice", label: "Back" }}>
+            <h1 className="font-display text-xl font-medium">{set.title}</h1>
+          </DetailHeader>
+        }
+      >
         <div className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
@@ -44,7 +42,7 @@ export function CipleSetPage({ set }: { set: CipleSet }) {
             <Link to={set.listeningRoute}>Listening practice set</Link>
           </Button>
         </div>
-      </AppShell>
+      </DetailScreen>
     );
   }
   return <SetRunner key={set.id} set={set} />;
@@ -188,20 +186,16 @@ function SetRunner({ set }: { set: CipleSet }) {
   const weaker = readingPct <= writingPct ? "reading" : "writing";
 
   return (
-    <AppShell>
-      <div className="mb-4 flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back">
-          <Link to="/practice">
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div className="min-w-0 flex-1">
+    <DetailScreen
+      header={
+        <DetailHeader back={{ to: "/practice", label: "Back" }}>
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="font-display text-xl font-medium">{set.title}</h1>
-        </div>
-      </div>
+        </DetailHeader>
+      }
+    >
       <div className="mb-3 flex h-[94px] items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-surface px-4 shadow-[var(--shadow-border)]">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">{stripLabel}</p>
@@ -317,6 +311,6 @@ function SetRunner({ set }: { set: CipleSet }) {
           </div>
         </div>
       )}
-    </AppShell>
+    </DetailScreen>
   );
 }

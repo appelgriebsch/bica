@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -98,4 +98,43 @@ test("#310 review: the BOM records open transitive advisories", () => {
     assert.doesNotMatch(row, /none found/, `${name} does not claim a clean audit`);
     for (const note of notes) assert.ok(row.includes(note), `${name} records ${note}`);
   }
+});
+
+test("review warning: nf3 uses the patched 0.4.5 bundle", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.overrides.nf3, "0.4.5");
+  assert.equal(lockedVersion("nf3"), "0.4.5");
+  const installed = JSON.parse(read("node_modules/nf3/package.json"));
+  assert.equal(installed.version, "0.4.5");
+  assert.equal(installed.devDependencies.semver, "^7.8.6");
+});
+
+test("review warning: the nf3 bundle omits vulnerable glob and semver range parsing", () => {
+  const dist = join(root, "node_modules/nf3/dist");
+  assert.equal(existsSync(join(dist, "node_modules/glob")), false, "bundled glob is absent");
+  assert.equal(
+    existsSync(join(dist, "node_modules/semver")),
+    false,
+    "separate semver package is absent",
+  );
+  const source = readdirSync(dist, { recursive: true })
+    .filter((file) => /\.(?:js|mjs)$/.test(file))
+    .map((file) => readFileSync(join(dist, file), "utf8"))
+    .join("\n");
+  assert.doesNotMatch(source, /Invalid SemVer Range|parseRange/);
+});
+
+test("review warning: the BOM records the nf3 bundle remediation", () => {
+  const row = read("THIRD-PARTY.md")
+    .split("\n")
+    .find((line) => line.startsWith("| nf3 "));
+  assert.ok(row, "nf3 has a BOM row");
+  assert.equal(row.split("|")[2].trim(), lockedVersion("nf3"), row);
+  assert.match(row, /semver 7\.8\.6/);
+  assert.match(row, /tinyglobby/);
+  assert.match(row, /GHSA-rfgr-cjwv-66j6/);
+  assert.match(row, /GHSA-3g3m-2fjr-6pw4/);
+  assert.match(row, /GHSA-c6wh-w8c3-cv3g/);
+  assert.match(row, /Range parsing and glob are absent/);
+  assert.doesNotMatch(row, /none found/);
 });

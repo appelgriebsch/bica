@@ -230,7 +230,7 @@ export function vocabFromCompleted(completedIds: string[]): CatalogVocab[] {
   return catalogVocab().filter((item) => done.has(item.lessonId));
 }
 
-/** One row of the Palavras pile: lesson vocab, a saved Travel Phrasebook phrase (#77, ADR 0015), or a saved Conversas word (#80, ADR 0019). */
+/** One row of the Palavras pile: lesson vocab, a saved Travel Phrasebook phrase (#77, ADR 0015), a saved Conversas word (#80, ADR 0019), or a grammar SRS item (#331). */
 export type ReviewItem = {
   id: string;
   pt: string;
@@ -239,9 +239,35 @@ export type ReviewItem = {
   hint?: string;
   examplePt?: string;
   exampleEn?: string;
+  /** #331: cloze prompt for grammar SRS cards, e.g. "Mesóclise: dar + o → ___". Absent = vocabulary/phrase/chat card. */
+  grammarPrompt?: string;
 };
 
-/** Lesson vocab from completed lessons plus saved phrases/chat words (they join only once they have a card). */
+/** #331: card id for a grammar SRS item — `grammar:<drillId>:<normalizePt(answer)>`. Fits CARD_ID in transfer-schema. */
+export function grammarSrsCardId(drillId: string, answer: string): string {
+  return `grammar:${drillId}:${normalizePt(answer)}`;
+}
+
+/** #331: grammar SRS items from completed drills. Like lesson vocab, they join the pool on completion (no card needed). */
+export function grammarSrsItems(completedIds: string[]): ReviewItem[] {
+  const done = new Set(completedIds);
+  const out: ReviewItem[] = [];
+  for (const drill of grammarDrills) {
+    if (!done.has(drill.id) || !drill.srsItems) continue;
+    for (const item of drill.srsItems) {
+      out.push({
+        id: grammarSrsCardId(drill.id, item.answer),
+        pt: item.answer,
+        en: item.en ?? "",
+        level: drill.level,
+        grammarPrompt: item.prompt,
+      });
+    }
+  }
+  return out;
+}
+
+/** Lesson vocab from completed lessons, saved phrases/chat words (they join only once they have a card), and grammar SRS items from completed drills (#331). */
 export function reviewPool(
   completedIds: string[],
   cards: Record<string, SrsCard>,
@@ -254,6 +280,7 @@ export function reviewPool(
     ...vocabFromCompleted(completedIds),
     ...travelPhrases.filter((p) => cards[p.id]),
     ...chat,
+    ...grammarSrsItems(completedIds),
   ];
 }
 

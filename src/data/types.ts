@@ -261,6 +261,16 @@ export type ReadingPiece = {
   quiz: QuizQuestion[];
 };
 
+/** #331: one reviewable grammar point a drill exports to Palavras (cloze prompt + answer). */
+export type GrammarSrsItem = {
+  /** Cloze prompt on the review card, e.g. "Mesóclise: dar + o → ___". */
+  prompt: string;
+  /** The answer revealed on tap; also the card's pt text for TTS. */
+  answer: string;
+  /** Optional English gloss shown with the answer. */
+  en?: string;
+};
+
 export type GrammarDrill = {
   id: string;
   level: CefrLevel;
@@ -273,6 +283,8 @@ export type GrammarDrill = {
   /** Portugal × Brasil note (#160, ADR 0024), rendered below the examples on /grammar/$id. */
   ptNote?: PtNote;
   quiz: QuizQuestion[];
+  /** #331: reviewable grammar points that feed Palavras when the drill is completed. */
+  srsItems?: GrammarSrsItem[];
 };
 
 export type VerbForm = {

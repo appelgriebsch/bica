@@ -75,3 +75,9 @@ EPIC #367 (C1+B2 content expansion) added 5 C1 lessons, 5 B2 lessons, 3 grammar 
 The cap is raised to **40** (`MAX_PARTS` in `src/lib/transfer.ts`). That gives ~4 frames of headroom before content growth reaches it again; the round-trip test asserts the absolute-max fixture stays within `MAX_PARTS`, so exceeding the cap fails the build loudly and the cap is re-decided here, deliberately.
 
 Unchanged: per-frame density (520 payload chars, frames completed at 535 — QR version 12 / ECC L), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".
+
+## Addendum 2026-12-21 (#364, ADR 0051): C2 content measured against cap of 40
+
+Issue #364 added C2 as the sixth CEFR level: 3 lessons, 3 grammar drills, 1 rádio bulletin, 1 reading piece, 1 verb desk — 9 new completable rows plus ~30 new vocab and grammar SRS cards. Measured against the cap of 40 raised by #367 (addendum 2026-12-20): the combined absolute max profile (C1+B2+C2 content) fits within **40 frames** at 520 payload chars. No further cap raise needed.
+
+Unchanged: per-frame density (520 payload chars, frames completed at 535 — QR version 12 / ECC L), the BQ1 framing, the crypto, the schema bounds, and "oversized payloads fail visibly, never truncate".

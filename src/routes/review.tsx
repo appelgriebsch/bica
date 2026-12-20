@@ -15,7 +15,8 @@ export const Route = createFileRoute("/review")({ component: ReviewPage });
 
 type Mode = "mix" | "flip" | "type";
 type Filter = "all" | CefrLevel;
-type CardKind = "flip" | "type";
+type SourceFilter = "all" | "words" | "grammar";
+type CardKind = "flip" | "type" | "cloze";
 type QueueCard = ReviewItem & { kind: CardKind; seen: number };
 
 function shuffle<T>(items: T[]): T[] {
@@ -39,7 +40,16 @@ function buildQueue(items: ReviewItem[], mode: Mode): QueueCard[] {
     .slice(0, REVIEW_SESSION_CAP)
     .map((item, i) => ({
       ...item,
-      kind: mode === "type" ? "type" : mode === "flip" ? "flip" : i % 2 === 0 ? "flip" : "type",
+      // #331: grammar SRS items are always cloze cards (prompt → tap to reveal answer).
+      kind: item.grammarPrompt
+        ? "cloze"
+        : mode === "type"
+          ? "type"
+          : mode === "flip"
+            ? "flip"
+            : i % 2 === 0
+              ? "flip"
+              : "type",
       seen: 0,
     }));
 }
@@ -61,13 +71,25 @@ function ReviewPage() {
 
   const pool = useMemo(() => reviewPool(doneIds, cards, savedWords), [doneIds, cards, savedWords]);
   const [filter, setFilter] = useState<Filter>("all");
-  const due = useMemo(
-    () => dueVocab(doneIds, cards, today, filter === "all" ? undefined : filter, savedWords),
-    [doneIds, cards, today, filter, savedWords],
-  );
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
+  const due = useMemo(() => {
+    const all = dueVocab(doneIds, cards, today, filter === "all" ? undefined : filter, savedWords);
+    // #331: group vocabulary and grammar items distinctly.
+    if (sourceFilter === "words") return all.filter((item) => !item.grammarPrompt);
+    if (sourceFilter === "grammar") return all.filter((item) => item.grammarPrompt);
+    return all;
+  }, [doneIds, cards, today, filter, savedWords, sourceFilter]);
   const dueAll = useMemo(
     () => dueVocab(doneIds, cards, today, undefined, savedWords),
     [doneIds, cards, today, savedWords],
+  );
+  const dueWords = useMemo(
+    () => dueAll.filter((item) => !item.grammarPrompt),
+    [dueAll],
+  );
+  const dueGrammar = useMemo(
+    () => dueAll.filter((item) => item.grammarPrompt),
+    [dueAll],
   );
 
   const [phase, setPhase] = useState<"hub" | "session" | "done">("hub");
@@ -126,6 +148,7 @@ function ReviewPage() {
   }
 
   // `card` omitted: a new object with the same id/kind/pt must not re-speak.
+  // #331: cloze cards never auto-speak — that would reveal the answer.
   useEffect(() => {
     if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null) return;
     void speakPt(cardPt, SPEAK_RATE);
@@ -137,8 +160,8 @@ function ReviewPage() {
         <Pt>Palavras</Pt>
       </h1>
       <p className="mt-2 text-muted">
-        Words from finished lessons, saved trip phrases, and your conversas. Due today come back.
-        New ones join the pile. Flip, or type the Portuguese.
+        Words from finished lessons, saved trip phrases, your conversas, and grammar points from
+        finished drills. Due today come back. New ones join the pile. Flip, or type the Portuguese.
       </p>
 
       {pool.length === 0 ? (
@@ -184,6 +207,11 @@ function ReviewPage() {
         <div className="mt-8">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             Due today · {dueAll.length}
+            {dueGrammar.length > 0 && (
+              <span className="ml-2 normal-case tracking-normal text-subtle">
+                ({dueWords.length} words · {dueGrammar.length} grammar)
+              </span>
+            )}
           </p>
           <p className="mt-1 text-sm text-muted">
             {totalPlanned > 0
@@ -208,6 +236,29 @@ function ReviewPage() {
               />
             ))}
           </div>
+
+          {dueGrammar.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <FilterChip
+                label="All"
+                on={sourceFilter === "all"}
+                count={dueAll.length}
+                onClick={() => setSourceFilter("all")}
+              />
+              <FilterChip
+                label="Words"
+                on={sourceFilter === "words"}
+                count={dueWords.length}
+                onClick={() => setSourceFilter("words")}
+              />
+              <FilterChip
+                label="Grammar"
+                on={sourceFilter === "grammar"}
+                count={dueGrammar.length}
+                onClick={() => setSourceFilter("grammar")}
+              />
+            </div>
+          )}
 
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button disabled={due.length === 0} onClick={() => start("mix")}>
@@ -284,15 +335,36 @@ function SessionCard({
   onGrade: (grade: Grade) => void;
 }) {
   const typedOk = typedChecked && answersMatch(typed, acceptFor(card.pt));
-  const revealed = card.kind === "flip" ? flipped : typedChecked;
+  const revealed =
+    card.kind === "flip" || card.kind === "cloze" ? flipped : typedChecked;
 
   return (
     <div className="mt-8">
       <p className="text-xs tabular-nums text-subtle">
         {position} / {remaining} · {card.level}
+        {card.grammarPrompt ? " · Grammar" : ""}
       </p>
 
-      {card.kind === "flip" ? (
+      {card.kind === "cloze" ? (
+        <button
+          type="button"
+          onClick={onFlip}
+          className="mt-3 min-h-48 w-full rounded-[var(--radius-xl)] bg-surface p-6 text-left shadow-[var(--shadow-border)]"
+        >
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">Grammar</p>
+          <p className="mt-2 font-display text-2xl font-medium">{card.grammarPrompt}</p>
+          {flipped ? (
+            <div className="mt-6">
+              <p className="font-display text-3xl font-medium">
+                <Pt>{card.pt}</Pt>
+              </p>
+              {card.en ? <p className="mt-2 text-lg text-fg">{card.en}</p> : null}
+            </div>
+          ) : (
+            <p className="mt-10 text-sm text-subtle">Tap to reveal</p>
+          )}
+        </button>
+      ) : card.kind === "flip" ? (
         <button
           type="button"
           onClick={onFlip}
@@ -374,7 +446,11 @@ function SessionCard({
       )}
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <SpeakButton text={card.examplePt || card.pt} />
+        {card.kind === "cloze" && !revealed ? (
+          <span />
+        ) : (
+          <SpeakButton text={card.examplePt || card.pt} />
+        )}
         <div className="grid grid-cols-3 gap-2 sm:flex">
           <Button variant="outline" disabled={!revealed} onClick={() => onGrade("again")}>
             Again

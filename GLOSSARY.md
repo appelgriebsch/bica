@@ -66,9 +66,9 @@ Seen in: `src/data/types.ts` (`QuizQuestion`), `src/components/quiz-block.tsx`
 
 ## Palavras
 
-Spaced review of words from finished Lessons, saved Travel Phrasebook phrases, and words saved from Conversas (#80, ADR 0019). Graded again / hard / knew; intervals run past 30 days up to a year (#254, ADR 0041).
+Spaced review of words from finished Lessons, saved Travel Phrasebook phrases, words saved from Conversas (#80, ADR 0019), and grammar points from finished Gramática drills (#331). Grammar review cards show a cloze prompt (e.g. "Mesóclise: dar + o → ___") with the answer revealed on tap; they use the same again / hard / knew grading and interval schedule as vocabulary (#254, ADR 0041). The review page groups vocabulary and grammar items distinctly.
 
-Seen in: `src/routes/practice.tsx`, `src/routes/index.tsx`, `src/routes/review.tsx`, `src/lib/online-features.ts`
+Seen in: `src/routes/practice.tsx`, `src/routes/index.tsx`, `src/routes/review.tsx`, `src/lib/online-features.ts`, `src/data/curriculum.ts` (`grammarSrsItems`, `grammarSrsCardId`), `src/data/types.ts` (`GrammarSrsItem`)
 
 ## Phrasebook
 
@@ -90,7 +90,7 @@ Seen in: `src/routes/practice.tsx`, `src/data/reading.ts`, `src/routes/read/$id.
 
 ## Grammar / Verbs
 
-Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries seven, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`); C1 carries four, the fourth os tempos compostos (`gram-c1-tempos-compostos`). Verbos is one desk per level.
+Grammar drills and verb tables by Level. Practice titles them Gramática and Verbos. Each drill can declare `srsItems` (#331) — reviewable grammar points (cloze prompt + answer) that feed Palavras when the drill is completed. Gramática is at least three drills on every level — A1 carries six, the second the regular presente — falar, comer, abrir (`gram-a1-presente-regular`), the sixth demonstrativos — este, esse, aquele (`gram-a1-demonstrativos`); A2 carries eight, the sixth being pronomes complemento — o, a, lhe (`gram-a2-pronomes`), the seventh o mais-que-perfeito (`gram-a2-mais-que-perfeito`), the eighth indefinidos — alguém, ninguém, tudo, nada (`gram-a2-indefinidos`); B1 carries eight, the fifth being a voz passiva (`gram-b1-passiva`), the sixth o discurso indireto (`gram-b1-discurso`), the seventh o conjuntivo depois de conjunções (`gram-b1-conjuntivo-conjuncoes`), the eighth os diminutivos e superlativos \u2014 -inho/-zinho, -ito, -\u00edssimo (`gram-b1-diminutivos`); B2 carries seven, the fourth o condicional com se + imperfeito do conjuntivo (`gram-b2-se-tivesse`), the fifth a mesoclase (`gram-b2-mesoclase`), the sixth o gerundio (`gram-b2-gerundio`), the seventh o condicional composto (`gram-b2-condicional-composto`); C1 carries four, the fourth os tempos compostos (`gram-c1-tempos-compostos`). Verbos is one desk per level.
 
 Seen in: `src/routes/practice.tsx`, `src/routes/grammar/index.tsx`, `src/routes/verbs/index.tsx`, `src/data/types.ts`
 

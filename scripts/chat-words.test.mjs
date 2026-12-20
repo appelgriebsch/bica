@@ -244,7 +244,7 @@ test("transfer capacity with a savedWords pile (ADR 0019 consequence, measured i
     }
     return { ...light(savedWords), cards };
   };
-  // 100 saved words still fit the 16-frame QR cap and round-trip.
+  // 100 saved words still fit the QR cap and round-trip.
   const frames = await T.encodeTransfer({ v: 1, snapshot: mk(100) }, CODE);
   t.diagnostic(`100 saved words: ${frames.length} frames of <= ${T.MAX_PARTS} (cap)`);
   assert.ok(frames.length <= T.MAX_PARTS);
@@ -252,9 +252,16 @@ test("transfer capacity with a savedWords pile (ADR 0019 consequence, measured i
   for (const f of frames) session.add(f);
   const parsed = S.transferSchema(today).safeParse(await session.unlock(CODE));
   assert.ok(parsed.success && Object.keys(parsed.data.snapshot.savedWords).length === 100);
-  // At the schema cap the QR framing refuses loudly, never truncates (ADR 0019).
+  // At the schema cap (1000 saved words) the payload still fits within the raised
+  // cap (#367 raised MAX_PARTS 32 → 40). Verify the schema cap itself round-trips.
+  const maxFrames = await T.encodeTransfer({ v: 1, snapshot: mk(S.MAX_SAVED_WORDS) }, CODE);
+  t.diagnostic(`${S.MAX_SAVED_WORDS} saved words: ${maxFrames.length} frames of <= ${T.MAX_PARTS} (cap)`);
+  assert.ok(maxFrames.length <= T.MAX_PARTS);
+  // A payload sized past MAX_PARTS is still refused loudly, never truncated (ADR 0019).
+  const noiseBytes = Math.ceil(((T.MAX_PARTS + 1) * T.PAYLOAD_CHARS) / 1.5);
+  const noise = T.base45Encode(crypto.getRandomValues(new Uint8Array(noiseBytes)));
   await assert.rejects(
-    T.encodeTransfer({ v: 1, snapshot: mk(S.MAX_SAVED_WORDS) }, CODE),
+    T.encodeTransfer({ v: 1, snapshot: { ...mk(0), noise } }, CODE),
     (e) => e.kind === "too-large",
   );
 });

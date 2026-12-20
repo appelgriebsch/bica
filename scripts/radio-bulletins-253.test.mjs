@@ -37,10 +37,11 @@ const { radioBulletins } = await load("src/data/curriculum.ts");
 const NEW_A2 = ["radio-tempo-a2", "radio-noticias-a2", "radio-aviso-a2"];
 const NEW_B1 = ["radio-tempo-b1", "radio-noticias-b1", "radio-cultura-b1"];
 
-test("bulletins per level: 5 A2, 8 B1, 5 B2 (#253 wave + #282 wave)", () => {
-  // #253 shipped 15 (2 A1, 5 A2, 5 B1, 2 B2, 1 C1); #282 adds 3 B1 + 3 B2 → 21.
-  assert.equal(radioBulletins.length, 21, `expected 21 bulletins, got ${radioBulletins.length}`);
-  for (const [level, n] of [["A2", 5], ["B1", 8], ["B2", 5]]) {
+test("bulletins per level: 5 A2, 8 B1, 6 B2, 3 C1 (#253 + #282 + #367 waves)", () => {
+  // #253 shipped 15 (2 A1, 5 A2, 5 B1, 2 B2, 1 C1); #282 adds 3 B1 + 3 B2 → 21;
+  // #367 adds 1 B2 + 2 C1 → 24.
+  assert.equal(radioBulletins.length, 24, `expected 24 bulletins, got ${radioBulletins.length}`);
+  for (const [level, n] of [["A2", 5], ["B1", 8], ["B2", 6], ["C1", 3]]) {
     assert.equal(
       radioBulletins.filter((b) => b.level === level).length,
       n,

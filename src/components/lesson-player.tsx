@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { DialogueView } from "@/components/dialogue";
 import { Pt } from "@/components/pt";
 import { LevelComplete } from "@/components/level-complete";
@@ -30,11 +30,17 @@ export function LessonPlayer({ id }: { id: string }) {
 }
 
 function Player({ lesson }: { lesson: Lesson }) {
+  const setLastActive = useProgress((s) => s.setLastActive);
   const steps = useMemo(() => [...lesson.sections, { type: "quiz" as const }], [lesson]);
   const [step, setStep] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
   const [levelUp, setLevelUp] = useState<CefrLevel | null>(null);
+
+  // #333: record this lesson as the last active content item for the Today "Continue" card.
+  useEffect(() => {
+    setLastActive("lesson", lesson.id);
+  }, [setLastActive, lesson.id]);
 
   const totalSteps = steps.length;
   const current = steps[step];

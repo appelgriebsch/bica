@@ -8,6 +8,7 @@ import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
 import { getBulletin, radioBulletins } from "@/data/curriculum";
 import type { RadioBulletin } from "@/data/types";
+import { useProgress } from "@/lib/progress-store";
 import { persistCompletion } from "@/lib/record-progress";
 import {
   LISTEN_NATURAL_RATE,
@@ -37,7 +38,13 @@ function ListenPage() {
 }
 
 function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
+  const setLastActive = useProgress((s) => s.setLastActive);
   const [phase, setPhase] = useState<"listen" | "ditado" | "quiz" | "done">("listen");
+
+  // #333: record this bulletin as the last active content item for the Today "Continue" card.
+  useEffect(() => {
+    setLastActive("radio", bulletin.id);
+  }, [setLastActive, bulletin.id]);
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   const [twice, setTwice] = useState(false);

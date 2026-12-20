@@ -241,6 +241,7 @@ test("transfer invariants: snapshot keys and persisted keys unchanged; all area 
     "completed",
     "floor",
     "floorUpdatedAt",
+    "lastActive", // #333
     "lastStudyDate",
     "onboarded", // #328
     "persona", // #328

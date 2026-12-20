@@ -1293,6 +1293,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["Literature", "Administration", "Poetry", "Conversation"],
         answer: 1,
         explain: "Clareza é a virtude administrativa.",
+        explainSegments: [{ text: "Clareza é a virtude administrativa.", lang: "pt-PT" }],
       },
       {
         id: "q2",
@@ -1301,6 +1302,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["He is less intelligent", "He does not decide — he interprets", "He is lazy", "He prefers forms"],
         answer: 1,
         explain: "Não decide — interpreta.",
+        explainSegments: [{ text: "Não decide — interpreta.", lang: "pt-PT" }],
       },
       {
         id: "q3",
@@ -1308,6 +1310,7 @@ export const readingPieces: ReadingPiece[] = [
         prompt: "Type 'the unsaid' in Portuguese.",
         accept: ["o não-dito", "não-dito", "o nao-dito"],
         explain: "O não-dito.",
+        explainSegments: [{ text: "O não-dito.", lang: "pt-PT" }],
       },
       {
         id: "q4",
@@ -1316,6 +1319,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["True", "False"],
         answer: 1,
         explain: "Não deixa de ser verdade em alguns casos — the essay concedes some ambiguity is lazy.",
+        explainSegments: [{ text: "Não deixa de ser verdade em alguns casos", lang: "pt-PT" }, { text: " — the essay concedes some ambiguity is lazy." }],
       },
       {
         id: "q5",
@@ -1325,6 +1329,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["It transforms", "It informs", "It confuses", "It entertains"],
         answer: 1,
         explain: "A frase clara informa.",
+        explainSegments: [{ text: "A frase clara informa.", lang: "pt-PT" }],
       },
     ],
   },

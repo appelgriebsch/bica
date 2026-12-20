@@ -973,6 +973,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["A neutral archive", "Rewritten by each generation", "Fixed and unchangeable", "Only personal"],
         answer: 1,
         explain: "Cada geração reescreve o passado.",
+        explainSegments: [{ text: "Cada geração reescreve o passado.", lang: "pt-PT" }],
       },
       {
         id: "q2",
@@ -981,6 +982,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["An accident", "The condition of collective identity", "A crime", "Irrelevant"],
         answer: 1,
         explain: "É a própria condição da identidade colectiva.",
+        explainSegments: [{ text: "É a própria condição da identidade colectiva.", lang: "pt-PT" }],
       },
       {
         id: "q3",
@@ -988,6 +990,7 @@ export const radioBulletins: RadioBulletin[] = [
         prompt: "Type 'collective identity' in Portuguese.",
         accept: ["identidade colectiva", "identidade coletiva"],
         explain: "Identidade colectiva.",
+        explainSegments: [{ text: "Identidade colectiva.", lang: "pt-PT" }],
       },
       {
         id: "q4",
@@ -997,6 +1000,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["Whether memory is important", "Whether society has the right to forget", "Whether the past exists", "Who writes history"],
         answer: 1,
         explain: "Terá a sociedade o direito de esquecer?",
+        explainSegments: [{ text: "Terá a sociedade o direito de esquecer?", lang: "pt-PT" }],
       },
       {
         id: "q5",

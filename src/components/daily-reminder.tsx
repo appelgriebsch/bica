@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isStandaloneDisplay } from "@/components/pwa-display";
 import {
   loadReminderPrefs,
+  localTimeToUtc,
   markNotifiedToday,
   msUntilReminder,
   notificationPermission,
@@ -13,6 +14,7 @@ import {
   shouldNudge,
   showDailyNudge,
   subscribeToPush,
+  syncPushTimeOnOpen,
   unsubscribeFromPush,
   updatePushTime,
   type ReminderPrefs,
@@ -76,6 +78,32 @@ export function DailyReminder({ className }: { className?: string }) {
     retryRef.current = retry;
   }
 
+  useEffect(() => {
+    if (!standalone || !pushAvailable) return;
+    let active = true;
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      void syncPushTimeOnOpen(loadReminderPrefs())
+        .then((next) => {
+          if (active && next) {
+            setPrefs(next);
+            setError(null);
+          }
+        })
+        .catch(() => {
+          if (!active) return;
+          setError("Could not sync the reminder time.");
+          retryRef.current = sync;
+        });
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [standalone, pushAvailable]);
+
   async function enable() {
     setBusy(true);
     setError(null);
@@ -87,8 +115,12 @@ export function DailyReminder({ className }: { className?: string }) {
       const nextPerm = await requestNotificationPermission();
       setPerm(nextPerm);
       if (nextPerm !== "granted") return;
-      if (pushAvailable) await subscribeToPush(prefs.time);
-      const next = { ...prefs, enabled: true };
+      if (pushAvailable) await subscribeToPush(localTimeToUtc(prefs.time));
+      const next = {
+        ...prefs,
+        enabled: true,
+        utcOffset: pushAvailable ? new Date().getTimezoneOffset() : null,
+      };
       saveReminderPrefs(next);
       setPrefs(next);
     } catch {
@@ -103,7 +135,7 @@ export function DailyReminder({ className }: { className?: string }) {
     setError(null);
     try {
       if (pushAvailable) await unsubscribeFromPush();
-      const next = { ...prefs, enabled: false };
+      const next = { ...prefs, enabled: false, utcOffset: null };
       saveReminderPrefs(next);
       setPrefs(next);
     } catch {
@@ -120,7 +152,12 @@ export function DailyReminder({ className }: { className?: string }) {
     setBusy(true);
     setError(null);
     try {
-      if (prefs.enabled && pushAvailable) await updatePushTime(time);
+      if (prefs.enabled && pushAvailable) {
+        await updatePushTime(localTimeToUtc(time));
+        const synced = { ...next, utcOffset: new Date().getTimezoneOffset() };
+        saveReminderPrefs(synced);
+        setPrefs(synced);
+      }
     } catch {
       fail("Could not update the reminder time.", () => void setTime(time));
     } finally {

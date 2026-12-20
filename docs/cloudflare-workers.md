@@ -82,6 +82,8 @@ The top-level D1 binding is local-only. Staging and production use the markers `
 
 `GET /api/push/config` returns the public VAPID key. `POST /api/push/subscribe` stores or updates a subscription, and `DELETE /api/push/subscribe` removes it by endpoint hash. The reminder UI wires enable, disable and time changes to those routes. `POST /api/push/studied` marks the endpoint hash as studied for the UTC day; the progress store sends it only when `lastStudyDate` changes, and a failed report never blocks local progress. The hourly `cloudflare:scheduled` Nitro hook excludes that day, queries due rows and sends through `web-push`; `public/sw.js` shows the delivered notification. Local `setTimeout` scheduling remains only as the fallback when Web Push is unavailable.
 
+The client keeps the preferred local `HH:MM` and the last synced `Date.getTimezoneOffset()` value. It converts the reminder with the offset at that date, then re-syncs on app open and when the page becomes visible if the offset changed. Older preferences with no stored offset subscribe on the next open.
+
 ### API token scopes
 
 Create the token from the **Edit Cloudflare Workers** template, scoped to the one account, then make sure it has:

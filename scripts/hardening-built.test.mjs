@@ -41,7 +41,7 @@ function spawnWorker(port, inspectorPort, dir, extraVars) {
     [
       "dev",
       "--config",
-      "wrangler.toml",
+      "wrangler.local.toml",
       "--ip",
       "127.0.0.1",
       "--port",
@@ -115,7 +115,7 @@ before(async () => {
   base = `http://127.0.0.1:${port}`;
   prodBase = `http://127.0.0.1:${prodPort}`;
   // Assign before the wait so after() can kill a worker that never becomes ready.
-  // wrangler dev here does not load [env.staging.vars]; pass the staging CSP flip.
+  // The local config does not load [env.staging.vars]; pass the staging CSP flip.
   proc = spawnWorker(port, inspector, state, [
     `BICA_STAGE:staging`,
     `PUBLIC_HOSTNAME:${HOST}`,
@@ -252,8 +252,8 @@ test(
       assert.equal(health.status, 200, stage);
       assert.equal(health.headers.get("cache-control"), "no-store", stage);
       assert.equal(health.headers.get("content-type"), "application/json; charset=utf-8", stage);
-      // #73: `wrangler dev` runs the top-level config, which has no
-      // CF_VERSION_METADATA binding, so the version falls back to "dev".
+      // #73: the local config has no CF_VERSION_METADATA binding, so the
+      // version falls back to "dev".
       assert.equal(
         await health.text(),
         JSON.stringify({ ok: true, stage, sha: full, version: "dev" }),

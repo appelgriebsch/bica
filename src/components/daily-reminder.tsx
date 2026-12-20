@@ -10,6 +10,7 @@ import {
   notificationsSupported,
   pushSupported,
   requestNotificationPermission,
+  retryStudyReport,
   saveReminderPrefs,
   shouldNudge,
   showDailyNudge,
@@ -85,22 +86,29 @@ export function DailyReminder({ className }: { className?: string }) {
       if (document.visibilityState !== "visible") return;
       void syncPushTimeOnOpen(loadReminderPrefs())
         .then((next) => {
-          if (active && next) {
-            setPrefs(next);
-            setError(null);
-          }
+          if (!active) return;
+          if (next) setPrefs(next);
+          setError(null);
         })
         .catch(() => {
           if (!active) return;
           setError("Could not sync the reminder time.");
           retryRef.current = sync;
+        })
+        .finally(() => {
+          if (active) void retryStudyReport();
         });
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "PUSH_SUBSCRIPTION_CHANGED") sync();
     };
     sync();
     document.addEventListener("visibilitychange", sync);
+    navigator.serviceWorker.addEventListener("message", onMessage);
     return () => {
       active = false;
       document.removeEventListener("visibilitychange", sync);
+      navigator.serviceWorker.removeEventListener("message", onMessage);
     };
   }, [standalone, pushAvailable]);
 
@@ -266,7 +274,7 @@ export function DailyReminder({ className }: { className?: string }) {
             </div>
           ) : null}
 
-          {prefs.enabled && perm === "granted" ? (
+          {prefs.enabled && perm === "granted" && !error ? (
             <p className="mt-2 text-sm text-subtle">
               On at {prefs.time} — only if the day is still empty.
             </p>

@@ -215,3 +215,16 @@ test("#312: a push event shows the delivered notification", async () => {
   assert.equal(shown[0].options.icon, "/icon-192.png");
   assert.equal(shown[0].options.data.url, "/");
 });
+
+test("#316 review: a subscription rotation notifies open clients", async () => {
+  const sw = loadSw();
+  const messages = [];
+  sw.self.clients.matchAll = async () => [
+    { postMessage: (message) => messages.push(message) },
+  ];
+  let work;
+  sw.listeners.pushsubscriptionchange({ waitUntil: (promise) => (work = promise) });
+  await work;
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].type, "PUSH_SUBSCRIPTION_CHANGED");
+});

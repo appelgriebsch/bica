@@ -1,6 +1,8 @@
+export type D1RunResult = { meta?: { changes?: number } };
+
 export type D1Statement = {
   bind(...values: unknown[]): D1Statement;
-  run(): Promise<unknown>;
+  run(): Promise<D1RunResult>;
   all(): Promise<{ results: unknown[] }>;
 };
 
@@ -14,6 +16,7 @@ export type NewPushSubscription = {
   p256dh: string;
   auth: string;
   reminderUtc: string;
+  timeZone: string;
 };
 
 export type PushSubscription = NewPushSubscription & {
@@ -27,23 +30,46 @@ type PushSubscriptionRow = {
   p256dh: string;
   auth: string;
   reminder_utc: string;
+  time_zone: string;
   enabled: number;
   last_sent_date: string | null;
 };
 
+export const MAX_PUSH_SUBSCRIPTIONS = 10_000;
+const SUBSCRIPTION_COLUMNS =
+  "id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date";
+
+function fromRow(row: PushSubscriptionRow): PushSubscription {
+  return {
+    id: row.id,
+    endpoint: row.endpoint,
+    p256dh: row.p256dh,
+    auth: row.auth,
+    reminderUtc: row.reminder_utc,
+    timeZone: row.time_zone,
+    enabled: row.enabled === 1,
+    lastSentDate: row.last_sent_date,
+  };
+}
+
 export async function insertSubscription(
   db: D1Database,
   subscription: NewPushSubscription,
-): Promise<void> {
-  await db
+  maxSubscriptions = MAX_PUSH_SUBSCRIPTIONS,
+): Promise<boolean> {
+  const result = await db
     .prepare(
-      `INSERT INTO push_subscriptions (id, endpoint, p256dh, auth, reminder_utc, enabled)
-       VALUES (?, ?, ?, ?, ?, 1)
+      `INSERT INTO push_subscriptions
+         (id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled)
+       SELECT ?, ?, ?, ?, ?, ?, 1
+       WHERE EXISTS (SELECT 1 FROM push_subscriptions WHERE id = ?)
+          OR (SELECT COUNT(*) FROM push_subscriptions) < ?
        ON CONFLICT(id) DO UPDATE SET
          endpoint = excluded.endpoint,
          p256dh = excluded.p256dh,
          auth = excluded.auth,
          reminder_utc = excluded.reminder_utc,
+         time_zone = excluded.time_zone,
          enabled = 1`,
     )
     .bind(
@@ -52,35 +78,45 @@ export async function insertSubscription(
       subscription.p256dh,
       subscription.auth,
       subscription.reminderUtc,
+      subscription.timeZone,
+      subscription.id,
+      maxSubscriptions,
     )
     .run();
+  return result.meta?.changes !== 0;
+}
+
+export async function getSubscription(
+  db: D1Database,
+  id: string,
+): Promise<PushSubscription | null> {
+  const result = await db
+    .prepare(`SELECT ${SUBSCRIPTION_COLUMNS} FROM push_subscriptions WHERE id = ?`)
+    .bind(id)
+    .all();
+  const row = result.results[0] as PushSubscriptionRow | undefined;
+  return row ? fromRow(row) : null;
 }
 
 export async function queryDue(
   db: D1Database,
   reminderUtc: string,
-  today: string,
+  maxLocalDay: string,
+  limit = 100,
 ): Promise<PushSubscription[]> {
   const result = await db
     .prepare(
-      `SELECT id, endpoint, p256dh, auth, reminder_utc, enabled, last_sent_date
+      `SELECT ${SUBSCRIPTION_COLUMNS}
        FROM push_subscriptions
        WHERE enabled = 1
          AND reminder_utc <= ?
          AND (last_sent_date IS NULL OR last_sent_date < ?)
-       ORDER BY reminder_utc, created_at`,
+       ORDER BY last_sent_date, reminder_utc, created_at, id
+       LIMIT ?`,
     )
-    .bind(reminderUtc, today)
+    .bind(reminderUtc, maxLocalDay, limit)
     .all();
-  return (result.results as PushSubscriptionRow[]).map((row) => ({
-    id: row.id,
-    endpoint: row.endpoint,
-    p256dh: row.p256dh,
-    auth: row.auth,
-    reminderUtc: row.reminder_utc,
-    enabled: row.enabled === 1,
-    lastSentDate: row.last_sent_date,
-  }));
+  return (result.results as PushSubscriptionRow[]).map(fromRow);
 }
 
 export async function markSent(db: D1Database, id: string, today: string): Promise<void> {

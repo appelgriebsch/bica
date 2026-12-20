@@ -7,8 +7,10 @@
   "packageManager": "bun@1.4.4",
   "trustedDependencies": [],
   "overrides": {
+    "cross-spawn": "7.1.1",
     "nf3": "0.3.17",
-    "undici": "7.30.1"
+    "undici": "7.30.1",
+    "ws": "8.23.0"
   },
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 8080",

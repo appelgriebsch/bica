@@ -4,7 +4,7 @@ Review of `main` at `188691f` after the in-range dependency update in this PR.
 Direct dependencies are the lockfile resolution of `package.json`.
 `h3` and `nf3` are transitives of Nitro. `@electric-sql/pglite` left the lockfile with the Nitro bump (#48). `better-auth` and its transitives (`better-call`, `jose`, `kysely`, `pg`, `pg-connection-string`) left the lockfile with sign-in (#33).
 The app no longer imports `pg`, `kysely`, or PGLite since the D1 move (#19), and `@types/pg` is gone from the lockfile.
-`package.json` overrides `undici` to 7.30.1, recorded in `bun.lock`; remove the override once miniflare ships undici >= 7.30.1.
+`package.json` overrides `nf3` to 0.3.17, `cross-spawn` to 7.1.1, `undici` to 7.30.1 and `ws` to 8.23.0, all recorded in `bun.lock`. Remove each override once its dependents ship a fixed version. The cross-spawn and ws pins clear their critical/high advisories on 2026-12-20.
 CVE cells marked `none found` are OSV lookups for that exact version on 2026-10-13; `jsqr` 1.4.0 and `uqr` 0.1.3 (#36) were looked up on 2026-11-06. `license-checker-rseidelsohn` 4.4.2 and its transitives were looked up on 2026-10-20. `h3` 2.0.7 and `nitro` 3.0.260903-beta were looked up on 2026-10-20. `wrangler` 4.150.0, miniflare 5.20261006.2-beta, undici 7.30.1 and sharp 0.35.5 were looked up on 2026-10-20.
 Cells marked `not checked` were not queried.
 

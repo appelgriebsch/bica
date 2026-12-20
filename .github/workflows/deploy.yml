@@ -258,6 +258,19 @@ jobs:
             *"$version"*) ;;
             *) echo "::error::wrangler $got does not contain $version"; exit 1 ;;
           esac
+      - name: Refuse a stale release before remote changes
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+          MODE: ${{ needs.build.outputs.mode }}
+        run: |
+          if [ "$MODE" = release ]; then
+            git fetch --no-tags origin main
+            tip=$(git rev-parse origin/main)
+            if [ "$SHA" != "$tip" ]; then
+              echo "::error::Refusing staging deploy. $SHA is not origin/main $tip"
+              exit 1
+            fi
+          fi
       - name: Provision push D1 and apply its migration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -271,19 +284,9 @@ jobs:
       - name: Deploy bica-staging
         id: deploy
         env:
-          SHA: ${{ needs.build.outputs.sha }}
-          MODE: ${{ needs.build.outputs.mode }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "$MODE" = release ]; then
-            git fetch --no-tags origin main
-            tip=$(git rev-parse origin/main)
-            if [ "$SHA" != "$tip" ]; then
-              echo "::error::Refusing staging deploy. $SHA is not origin/main $tip"
-              exit 1
-            fi
-          fi
           cd "$RUNNER_TEMP/release/worker"
           config=wrangler.toml
           if [ -f wrangler.ci.toml ]; then config=wrangler.ci.toml; fi
@@ -506,6 +509,19 @@ jobs:
             *"$version"*) ;;
             *) echo "::error::wrangler $got does not contain $version"; exit 1 ;;
           esac
+      - name: Refuse a stale release before remote changes
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+          MODE: ${{ needs.build.outputs.mode }}
+        run: |
+          if [ "$MODE" = release ]; then
+            git fetch --no-tags origin main
+            tip=$(git rev-parse origin/main)
+            if [ "$SHA" != "$tip" ]; then
+              echo "::error::Not published. Production unchanged."
+              exit 1
+            fi
+          fi
       - name: Provision push D1 and apply its migration
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -533,19 +549,9 @@ jobs:
       - name: Deploy bica-production
         id: deploy
         env:
-          SHA: ${{ needs.build.outputs.sha }}
-          MODE: ${{ needs.build.outputs.mode }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "$MODE" = release ]; then
-            git fetch --no-tags origin main
-            tip=$(git rev-parse origin/main)
-            if [ "$SHA" != "$tip" ]; then
-              echo "::error::Not published. Production unchanged."
-              exit 1
-            fi
-          fi
           echo "attempted=true" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP/release/worker"
           config=wrangler.toml

@@ -1,0 +1,36 @@
+name = "bica-local"
+main = ".output/server/staging-entry.mjs"
+compatibility_date = "2026-10-05"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+no_bundle = true
+
+[assets]
+binding = "ASSETS"
+directory = ".output/public"
+html_handling = "none"
+not_found_handling = "none"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bica-push-local"
+database_id = "local"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[observability]
+enabled = true
+
+[[migrations]]
+tag = "v1-chat-budget"
+new_sqlite_classes = ["ChatBudget"]
+
+[[durable_objects.bindings]]
+name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[rules]]
+type = "ESModule"
+globs = ["**/*.mjs", "**/*.js"]

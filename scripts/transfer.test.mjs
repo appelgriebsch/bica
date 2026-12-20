@@ -62,8 +62,10 @@ const enc = (s) => new TextEncoder().encode(s);
 const dec = (b) => new TextDecoder().decode(b);
 const today = todayKey();
 const CODE = "K7QM2X9A";
-/** Product limit (#293): the heaviest profile must fit in at most 28 QR frames. */
-const HEAVY_FRAME_LIMIT = 28;
+/** Product limit (#293): the heaviest profile must fit in at most 32 QR frames.
+ * Raised 28 → 32 by #344 (ADR 0049): 8 new lessons + 2 extensions pushed the
+ * max profile from 28 to 31 frames. MAX_PARTS is 32 (addendum 2026-12-01, #229). */
+const HEAVY_FRAME_LIMIT = 32;
 
 function light() {
   return {

@@ -110,6 +110,8 @@ const NOTED_LESSONS = [
   "a2-imt",
   "a2-irs",
   "a2-seguranca-social",
+  // #344 (ADR 0049): content expansion — a2-restaurante joins with the sumo/suco contrast
+  "a2-restaurante",
 ];
 
 test("the A1/A2 lessons carrying a note are exactly the planned set", () => {
@@ -174,6 +176,7 @@ test("the T2 widening contrasts are present (spelling, words, word order)", () =
   assert.ok(hasNote("a2-papeis", "finanças", "receita federal"), "tax-office contrast missing (a2-papeis)");
   assert.ok(hasNote("a2-papeis", "cartão de cidadão", "rg"), "ID-card contrast missing (a2-papeis)");
   assert.ok(hasNote("a2-tempos-livres", "voleibol", "vôlei"), "volleyball contrast missing (a2-tempos-livres)");
+  assert.ok(hasNote("a2-restaurante", "sumo", "suco"), "juice contrast missing (a2-restaurante)");
 });
 
 test("every A1/A2 lesson whose section body or quiz explain mentions Brazil has a ptNote (#82 AC1)", () => {
@@ -535,4 +538,83 @@ test("a2-papeis (#225): appended at max a2-life order + 1, 12 min, skill mix, vo
   const clerk = dialogue.lines.filter((l) => l.speaker === "Clerk").map((l) => l.pt).join(" ");
   assert.ok(/consigo|o seu|vá ao guichê/i.test(clerk), "the clerk must use the você register");
   assert.ok(!/\b(tu és|tu tens|tu queres|és de onde)\b/i.test(clerk), "no tu forms from the clerk");
+});
+
+test("a2-restaurante (#344, ADR 0049): appended at max a2-life order + 1, vocab >= 5, image exists, quiz kinds, sumo/suco coverage", () => {
+  const lesson = lessons.find((l) => l.id === "a2-restaurante");
+  assert.ok(lesson, "a2-restaurante missing");
+  assert.equal(lesson.level, "A2");
+  assert.equal(lesson.unitId, "a2-life");
+  const life = lessons.filter((l) => l.unitId === "a2-life");
+  const before = life.slice(0, life.findIndex((l) => l.id === "a2-restaurante"));
+  assert.equal(
+    lesson.order,
+    Math.max(...before.map((l) => l.order)) + 1,
+    "appended in a2-life: order = max+1 of the lessons before it, never renumber existing lessons",
+  );
+  assert.equal(lesson.image, "/scenes/tasca.jpg");
+  assert.ok(existsSync(join(root, "public", lesson.image)), "lesson image must exist under public/");
+  const vocab = lesson.sections.find((s) => s.type === "vocab");
+  assert.ok(vocab && vocab.items.length >= 5, "vocab section with >=5 items (feeds Palavras on completion)");
+  assert.deepEqual(
+    [...new Set(lesson.quiz.map((q) => q.kind))].sort(),
+    ["choice", "listen", "truefalse", "type"],
+    "quiz uses only the four existing kinds",
+  );
+  for (const q of lesson.quiz) {
+    assert.ok(q.explain.trim(), `${q.id}: explain required`);
+    if (q.kind === "listen") assert.ok(q.speak?.trim(), `${q.id}: listen needs a speak line (Play + Slower)`);
+    if (q.kind === "type") assert.ok(q.accept?.length, `${q.id}: type needs accept`);
+  }
+  const all = [
+    lesson.summary,
+    ...lesson.goals,
+    ...lesson.sections.flatMap((s) => [
+      "title" in s ? s.title : "",
+      "body" in s ? s.body : "",
+      "kicker" in s ? s.kicker : "",
+      ...("setting" in s ? [s.setting] : []),
+      ...("items" in s ? s.items.flatMap((i) => [i.pt, i.en, i.examplePt, i.exampleEn]) : []),
+      ...("examples" in s ? s.examples.flatMap((e) => [e.pt, e.en]) : []),
+      ...("lines" in s ? s.lines.flatMap((l) => [l.pt, l.en]) : []),
+      ...("phrase" in s ? [s.phrase.pt, s.phrase.en] : []),
+    ]),
+    ...lesson.quiz.flatMap((q) => [q.prompt, ...(q.options ?? []), ...(q.accept ?? []), q.explain]),
+  ].join(" ");
+  for (const re of [/sumo/i, /suco/i, /restaurante/i, /conta/i, /ementa/i]) {
+    assert.ok(re.test(all), `coverage: ${re} missing from a2-restaurante`);
+  }
+});
+
+test("B1 content expansion (#344, ADR 0049): 7 new B1 lessons with shape, image, vocab >= 5, quiz kinds", () => {
+  const expected = [
+    { id: "b1-saude-sns", unitId: "b1-life", order: 4, image: "/scenes/centro-saude.jpg" },
+    { id: "b1-cultura", unitId: "b1-listen-read", order: 5, image: "/scenes/books.jpg" },
+    { id: "b1-viajar", unitId: "b1-life", order: 5, image: "/scenes/street.jpg" },
+    { id: "b1-familia", unitId: "b1-nuance", order: 6, image: "/scenes/family-lunch.jpg" },
+    { id: "b1-consumo", unitId: "b1-life", order: 6, image: "/scenes/market.jpg" },
+    { id: "b1-tecnologia", unitId: "b1-life", order: 7, image: "/scenes/texting.jpg" },
+    { id: "b1-planos-sonhos", unitId: "b1-nuance", order: 7, image: "/scenes/miradouro.jpg" },
+  ];
+  for (const exp of expected) {
+    const lesson = lessons.find((l) => l.id === exp.id);
+    assert.ok(lesson, `${exp.id} missing`);
+    assert.equal(lesson.level, "B1", `${exp.id}: level must be B1`);
+    assert.equal(lesson.unitId, exp.unitId, `${exp.id}: unitId mismatch`);
+    assert.equal(lesson.order, exp.order, `${exp.id}: order mismatch`);
+    assert.equal(lesson.image, exp.image, `${exp.id}: image mismatch`);
+    assert.ok(existsSync(join(root, "public", lesson.image)), `${exp.id}: image must exist under public/`);
+    const vocab = lesson.sections.find((s) => s.type === "vocab");
+    assert.ok(vocab && vocab.items.length >= 5, `${exp.id}: vocab section with >=5 items`);
+    const sectionTypes = lesson.sections.map((s) => s.type);
+    for (const t of ["intro", "vocab", "grammar", "dialogue", "culture"]) {
+      assert.ok(sectionTypes.includes(t), `${exp.id}: missing ${t} section`);
+    }
+    assert.ok(lesson.quiz.length >= 5, `${exp.id}: quiz needs >=5 questions`);
+    for (const q of lesson.quiz) {
+      assert.ok(q.explain.trim(), `${exp.id}/${q.id}: explain required`);
+      if (q.kind === "listen") assert.ok(q.speak?.trim(), `${exp.id}/${q.id}: listen needs a speak line`);
+      if (q.kind === "type") assert.ok(q.accept?.length, `${exp.id}/${q.id}: type needs accept`);
+    }
+  }
 });

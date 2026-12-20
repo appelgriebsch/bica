@@ -1,6 +1,6 @@
 # Third-party bill of materials
 
-Review of the stack at `b8d352a15d0eda377aef3c803aa492c105d61a01` after the in-range dependency update in this PR.
+Review of the stack at `b536430c3f140b36ce0a5246ade4d5709e4f0e66` after the in-range dependency update in this PR.
 Direct dependencies are the lockfile resolution of `package.json`.
 `h3` and `nf3` are transitives of Nitro. `@electric-sql/pglite` left the lockfile with the Nitro bump (#48). `better-auth` and its transitives (`better-call`, `jose`, `kysely`, `pg`, `pg-connection-string`) left the lockfile with sign-in (#33).
 The app no longer imports `pg`, `kysely`, or PGLite since the D1 move (#19), and `@types/pg` is gone from the lockfile.

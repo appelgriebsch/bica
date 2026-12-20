@@ -32,7 +32,7 @@ function versionAtLeast(actual, minimum) {
   return true;
 }
 
-test("#310 critical: the Vite and cross-spawn fixes on PR #323 remain in the lockfile", () => {
+test("#310 critical: the Vite and cross-spawn fixes remain in the lockfile", () => {
   assert.ok(versionAtLeast(lockedVersion("vite"), "8.3.7"), lockedVersion("vite"));
   assert.ok(versionAtLeast(lockedVersion("cross-spawn"), "7.1.1"), lockedVersion("cross-spawn"));
 });
@@ -51,7 +51,7 @@ test("#310 warning: Seroval is at least 1.6.11", () => {
 
 test("#310 warning: the BOM names the current stack base and records the Seroval fix", () => {
   const bom = read("THIRD-PARTY.md");
-  assert.match(bom, /Review of the stack at `b8d352a15d0eda377aef3c803aa492c105d61a01`/);
+  assert.match(bom, /Review of the stack at `b536430c3f140b36ce0a5246ade4d5709e4f0e66`/);
   assert.doesNotMatch(bom, /Review of `main` at `188691f`/);
   const row = bom.split("\n").find((line) => line.startsWith("| seroval "));
   assert.ok(row, "seroval has a BOM row");

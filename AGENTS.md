@@ -12,9 +12,11 @@ a change request: answer questions directly instead of building.
 
 ## Project rules (Bica)
 
-- **No sign-in, no accounts, no database (#33, ADR 0002 addendum).** There is
-  no Better Auth, no `/login`, no `/api/auth/*`, no `DB` binding and no
-  `@/lib/db`. Don't add them back.
+- **No sign-in, no accounts (#33, ADR 0002 addendum).** There is no Better
+  Auth, no `/login`, no `/api/auth/*` and no `@/lib/db`. Don't add them back.
+- **Server storage is only for anonymous push subscriptions (#311, ADR 0047).**
+  The single `push_subscriptions` D1 table stores no identity, accounts,
+  progress or study content. Don't add any other server database.
 - Progress is device-only: `src/lib/progress-store.ts` (zustand persist,
   localStorage). Moving it between devices is encrypted QR transfer, no server
   (#36, ADR 0005).
@@ -120,7 +122,7 @@ bun run dev >>/tmp/app-startup.log 2>&1 &
 - **AI features:** the only AI call is the Conversas chat, server-side against
   **Mistral AI** (`MISTRAL_API_KEY`, ADR 0006). Keep AI calls user-initiated
   and capped; don't mock responses or use another provider.
-- No sign-in / database — see *Project rules*.
+- No other server database — see *Project rules*.
 
 ## Verification loop & quality bar
 
@@ -169,7 +171,7 @@ deploy:    Cloudflare Workers only (.github/workflows/deploy.yml); you never dep
 head:      twitter:card=summary_large_image, manifest link, og:image → og.jpg
 ai:        only Conversas → Mistral (MISTRAL_API_KEY, ADR 0006); xAI removed (#91)
 say:       product terms only — never ports, paths, localhost, container, tool names
-never:     add sign-in/accounts/database (#33); ask the user to run anything
+never:     add sign-in/accounts or another database (#33/#311); ask the user to run anything
 ```
 
 ## Expert: lexicography-linguistics

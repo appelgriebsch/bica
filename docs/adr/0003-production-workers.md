@@ -24,3 +24,7 @@ Prod runs on Cloudflare Workers (#8, #40). Since #33 there are no accounts and n
 ## Note 2026-11-06: #34 superseded by #36 (ADR 0005)
 
 The text above is kept as written. #34's export/import was replaced by encrypted QR transfer between two devices (#36, [ADR 0005](0005-cross-device-qr-transfer.md)); no file export/import exists. After a prod hostname change, progress stays on the old origin; users can move it by sending from the old origin on one device and receiving on the new origin on another. One device can't transfer to itself.
+
+## Note 2026-12-19: anonymous push subscriptions (#311, ADR 0047)
+
+[ADR 0047](0047-push-notifications.md) adds one production D1 binding for anonymous push subscriptions and an hourly cron. The no-accounts decision and device-only progress decision are unchanged.

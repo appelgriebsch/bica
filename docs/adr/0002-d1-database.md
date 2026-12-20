@@ -46,3 +46,7 @@ Everything above this addendum describes the D1 period (#19 to #33) and is kept 
 ## Note 2026-11-06: #34 and #36 superseded (ADR 0005)
 
 The addendum above is kept as written. Since then, #36 replaced #34's JSON export/import with encrypted QR transfer between devices ([ADR 0005](0005-cross-device-qr-transfer.md)); there is no file export/import. #36 no longer brings a database back: no D1, KV or other server storage is planned. `mergeRemote` now serves the QR import.
+
+## Note 2026-12-19: anonymous push subscriptions (#311, ADR 0047)
+
+[ADR 0047](0047-push-notifications.md) partially supersedes the no-database addendum for one anonymous `push_subscriptions` table. It stores push endpoints, encryption keys and reminder delivery state only. No accounts, identity, progress or study content move to the server; all other parts of the addendum remain in force.

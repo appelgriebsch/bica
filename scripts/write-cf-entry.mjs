@@ -1,7 +1,7 @@
 /**
  * Workers treat every named export of the entry module as a handler.
  * Nitro's bundle exports app symbols too, so the entry must re-export
- * only the default fetch handler, plus the Durable Object classes that
+ * only the default Worker handler, plus the Durable Object classes that
  * wrangler.toml binds (#35: ChatBudget).
  */
 import { copyFileSync, writeFileSync } from "node:fs";

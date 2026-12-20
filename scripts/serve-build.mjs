@@ -26,7 +26,7 @@ const TYPES = {
   ".webmanifest": "application/manifest+json",
 };
 
-/** Import the built server function (no database: the shell and static paths never query). */
+/** Import the built server function (the shell and static paths never query D1). */
 export async function loadBuildHandler() {
   const { default: handler } = await import(pathToFileURL(join(process.cwd(), serverEntry)).href);
   return { handler };

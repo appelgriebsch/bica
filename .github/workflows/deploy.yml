@@ -132,7 +132,7 @@ jobs:
         if: steps.resolve.outputs.mode == 'release'
         run: |
           mkdir -p "$RUNNER_TEMP/release"
-          tar -czf "$RUNNER_TEMP/release/bica-worker.tar.gz" .output wrangler.toml
+          tar -czf "$RUNNER_TEMP/release/bica-worker.tar.gz" .output wrangler.toml migrations
           digest=$(sha256sum "$RUNNER_TEMP/release/bica-worker.tar.gz" | awk '{print $1}')
           printf '%s\n' "$digest" > "$RUNNER_TEMP/release/bica-worker.tar.gz.sha256"
           echo "artifact sha256: $digest"
@@ -258,6 +258,16 @@ jobs:
             *"$version"*) ;;
             *) echo "::error::wrangler $got does not contain $version"; exit 1 ;;
           esac
+      - name: Provision push D1 and apply its migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if grep -q 'BICA_STAGING_PUSH_D1_ID' "$RUNNER_TEMP/release/worker/wrangler.toml"; then
+            node scripts/push-d1-provision.mjs --env staging --input "$RUNNER_TEMP/release/worker/wrangler.toml" --output "$RUNNER_TEMP/release/worker/wrangler.ci.toml"
+            cd "$RUNNER_TEMP/release/worker"
+            node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" d1 migrations apply bica-push-staging --remote --env staging --config wrangler.ci.toml
+          fi
       - name: Deploy bica-staging
         id: deploy
         env:
@@ -275,7 +285,9 @@ jobs:
             fi
           fi
           cd "$RUNNER_TEMP/release/worker"
-          node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deploy --env staging --config wrangler.toml | tee "$RUNNER_TEMP/deploy.log"
+          config=wrangler.toml
+          if [ -f wrangler.ci.toml ]; then config=wrangler.ci.toml; fi
+          node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deploy --env staging --config "$config" | tee "$RUNNER_TEMP/deploy.log"
           echo "uploaded=true" >> "$GITHUB_OUTPUT"
       - name: Smoke /api/health
         env:
@@ -494,6 +506,16 @@ jobs:
             *"$version"*) ;;
             *) echo "::error::wrangler $got does not contain $version"; exit 1 ;;
           esac
+      - name: Provision push D1 and apply its migration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if grep -q 'BICA_PRODUCTION_PUSH_D1_ID' "$RUNNER_TEMP/release/worker/wrangler.toml"; then
+            node scripts/push-d1-provision.mjs --env production --input "$RUNNER_TEMP/release/worker/wrangler.toml" --output "$RUNNER_TEMP/release/worker/wrangler.ci.toml"
+            cd "$RUNNER_TEMP/release/worker"
+            node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" d1 migrations apply bica-push-production --remote --env production --config wrangler.ci.toml
+          fi
       - name: Record live version
         id: live
         env:
@@ -501,8 +523,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           previous=$(
-            cd "$RUNNER_TEMP/release/worker" &&
-            node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deployments list --env production --json |
+            cd "$RUNNER_TEMP/release/worker"
+            config=wrangler.toml
+            if [ -f wrangler.ci.toml ]; then config=wrangler.ci.toml; fi
+            node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deployments list --env production --json --config "$config" |
             jq -r 'sort_by(.created_on) | last | .versions[0].version_id // empty'
           ) || true
           echo "previous=${previous:-}" >> "$GITHUB_OUTPUT"
@@ -524,7 +548,9 @@ jobs:
           fi
           echo "attempted=true" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP/release/worker"
-          node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deploy --env production --config wrangler.toml | tee "$RUNNER_TEMP/deploy.log"
+          config=wrangler.toml
+          if [ -f wrangler.ci.toml ]; then config=wrangler.ci.toml; fi
+          node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deploy --env production --config "$config" | tee "$RUNNER_TEMP/deploy.log"
           echo "uploaded=true" >> "$GITHUB_OUTPUT"
       # The custom domain can lag behind `wrangler deploy`: DNS may not resolve
       # yet (exit code 6) and / can answer 500 while it warms up (run

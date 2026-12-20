@@ -66,7 +66,7 @@ test("#17: default build is the Cloudflare Nitro build", () => {
 test("deploy scripts always target the staging environment", () => {
   assert.match(
     pkg.scripts["deploy:staging"],
-    /wrangler deploy --env staging --config wrangler\.toml$/,
+    /wrangler deploy --env staging --config wrangler\.ci\.toml$/,
   );
   assert.equal(pkg.scripts.deploy, undefined);
   assert.match(
@@ -79,8 +79,8 @@ test("deploy scripts always target the staging environment", () => {
   assert.match(deploy, /actions\/checkout@[0-9a-f]{40}/);
   assert.match(deploy, /actions\/setup-node@[0-9a-f]{40}/);
   assert.doesNotMatch(deploy, /uses:\s*actions\/(?:checkout|setup-node)@v4\b/);
-  // #33: no generated wrangler.ci.toml any more; the root config ships as is.
-  assert.doesNotMatch(deploy, /wrangler\.ci\.toml/);
+  assert.match(deploy, /wrangler\.ci\.toml/);
+  assert.match(readFileSync(join(root, ".gitignore"), "utf8"), /^wrangler\.ci\.toml$/m);
   assert.doesNotMatch(deploy, /cloudflare\/wrangler-action/);
   assert.doesNotMatch(deploy, /pull_request/);
 });
@@ -150,7 +150,7 @@ test("#52: release build, then staging smoke, then production", () => {
   assert.doesNotMatch(deploy, /DATABASE_URL/);
   assert.equal(
     pkg.scripts["deploy:staging"],
-    "bun run build:cf && wrangler deploy --env staging --config wrangler.toml",
+    "bun run build:cf && node scripts/push-d1-provision.mjs --env staging && wrangler d1 migrations apply bica-push-staging --remote --env staging --config wrangler.ci.toml && wrangler deploy --env staging --config wrangler.ci.toml",
   );
   assert.match(smokeHealth, /test "\$\(jq -r \.stage <<<"\$body"\)" = "\$stage"/);
 });
@@ -166,13 +166,24 @@ test("ADR 0011: the release build bakes the Web Analytics token from an Actions 
   assert.doesNotMatch(block, /secrets\./);
 });
 
-test("#33: no D1 anywhere: no binding, no D1 steps, no provisioning", () => {
-  assert.doesNotMatch(wrangler, /d1_databases/);
-  assert.doesNotMatch(wrangler, /^binding = "DB"$/m);
-  assert.doesNotMatch(wrangler, /BICA_STAGING_D1_ID|migrations_dir/);
-  assert.doesNotMatch(deploy, /\bd1\b|ci-d1-provision|migrations apply|wrangler\.ci\.toml/i);
-  assert.doesNotMatch(pkg.scripts["deploy:staging"], /d1|migrations|ci-d1-provision/);
+test("#311: D1 is limited to the anonymous push subscription table", () => {
+  assert.equal(wrangler.match(/\[\[d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/\[\[env\.staging\.d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/\[\[env\.production\.d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 3);
+  assert.match(wrangler, /BICA_STAGING_PUSH_D1_ID/);
+  assert.match(wrangler, /BICA_PRODUCTION_PUSH_D1_ID/);
+  assert.match(deploy, /push-d1-provision\.mjs --env staging/);
+  assert.match(deploy, /push-d1-provision\.mjs --env production/);
+  assert.match(deploy, /d1 migrations apply bica-push-staging/);
+  assert.match(deploy, /d1 migrations apply bica-push-production/);
+  assert.doesNotMatch(deploy, /ci-d1-provision/);
+  assert.match(pkg.scripts["deploy:staging"], /d1 migrations apply bica-push-staging/);
+  assert.doesNotMatch(pkg.scripts["deploy:staging"], /ci-d1-provision/);
   assert.doesNotMatch(ci, /\bd1\b/i);
+  const migration = readFileSync(join(root, "migrations/0005-push-subscriptions.sql"), "utf8");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS push_subscriptions/i);
+  assert.doesNotMatch(migration, /user_id|progress|lesson|account/i);
 });
 
 test("no Postgres, Neon, Hyperdrive or DATABASE_URL left outside the ADRs", () => {
@@ -590,7 +601,13 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
       }
     }
   }
-  assert.deepEqual(names, ["Deploy bica-staging", "Record live version", "Deploy bica-production"]);
+  assert.deepEqual(names, [
+    "Provision push D1 and apply its migration",
+    "Deploy bica-staging",
+    "Provision push D1 and apply its migration",
+    "Record live version",
+    "Deploy bica-production",
+  ]);
   for (const [jobName, stepName] of [
     ["staging", "Deploy bica-staging"],
     ["production", "Deploy bica-production"],
@@ -765,7 +782,7 @@ test("#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never l
 
 const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
 
-test("#8: [env.production] custom domain, stage, CHAT_RATE and DO; no D1, no auth", () => {
+test("#8/#311: production has its custom domain, chat bindings and push D1, but no auth", () => {
   assert.ok(wrangler.indexOf("[env.production]") > wrangler.indexOf("[env.staging]"));
   assert.match(prod, /^\[env\.production\]\nworkers_dev = false\n/);
   assert.match(
@@ -786,7 +803,11 @@ test("#8: [env.production] custom domain, stage, CHAT_RATE and DO; no D1, no aut
     prod,
     /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
   );
-  assert.doesNotMatch(wrangler, /d1_databases|hyperdrive|DATABASE_URL|BETTER_AUT[H]|GROK_AUT[H]/);
+  assert.match(
+    prod,
+    /\[\[env\.production\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-production"/,
+  );
+  assert.doesNotMatch(wrangler, /hyperdrive|DATABASE_URL|BETTER_AUT[H]|GROK_AUT[H]/);
 });
 
 test("#52: triggers, build guard, and no push or pull_request", () => {

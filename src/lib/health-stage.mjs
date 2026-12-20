@@ -1,7 +1,7 @@
 /**
  * Pure health decision for the staging and production Workers.
  * Accepts only the exact stage strings "staging" and "production". No I/O,
- * no auth, no database.
+ * no auth, no progress database.
  */
 
 /** @param {unknown} value */

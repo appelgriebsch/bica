@@ -4,6 +4,7 @@ import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { reportStudied, retryStudyReport } from "@/lib/reminder";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
+import { isThemePreference, type ThemePreference } from "@/lib/theme";
 import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
 
@@ -33,6 +34,8 @@ export type ProgressSnapshot = {
   floorUpdatedAt?: string | null;
   /** #280 (ADR 0043): personal sessions-per-week goal, device-only; null = no goal. */
   weeklyGoal?: number | null;
+  /** #329: theme preference, device-only; absent on old snapshots = "system". */
+  theme?: ThemePreference;
 };
 
 export type ProgressState = {
@@ -45,6 +48,8 @@ export type ProgressState = {
   cards: Record<string, SrsCard>;
   savedWords: Record<string, SavedWord>;
   weeklyGoal: number | null;
+  /** #329: theme preference (light / dark / system), device-only. */
+  theme: ThemePreference;
   /** True once persist has restored this device's progress (false if that failed). */
   hydrated: boolean;
   /** Set when restoring this device's progress from localStorage failed. */
@@ -53,6 +58,8 @@ export type ProgressState = {
   setFloor: (level: CefrLevel) => void;
   /** #280: set the personal weekly goal (1..7 sessions); null or 0 clears it. */
   setWeeklyGoal: (goal: number | null) => void;
+  /** #329: set the theme preference; invalid values are ignored. */
+  setTheme: (theme: ThemePreference) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -135,6 +142,11 @@ export function mergeProgress(
     floorUpdatedAt: remoteWins ? (remote.floorUpdatedAt ?? null) : (local.floorUpdatedAt ?? null),
     // #280: a goal set on this device wins; otherwise adopt the other device's.
     weeklyGoal: local.weeklyGoal ?? remote.weeklyGoal ?? null,
+    // #329: an explicit theme on this device wins; "system" defers to the remote.
+    theme:
+      local.theme && local.theme !== "system"
+        ? local.theme
+        : (remote.theme ?? local.theme ?? "system"),
   };
 }
 
@@ -150,6 +162,7 @@ export const useProgress = create<ProgressState>()(
       floor: "A1",
       floorUpdatedAt: null,
       weeklyGoal: null,
+      theme: "system",
       cards: {},
       savedWords: {},
       hydrated: false,
@@ -164,6 +177,10 @@ export const useProgress = create<ProgressState>()(
         set({
           weeklyGoal: goal == null || goal <= 0 ? null : Math.min(WEEK_DAYS, Math.floor(goal)),
         }),
+      setTheme: (theme) => {
+        if (!isThemePreference(theme)) return;
+        set({ theme });
+      },
       completeLesson: (lessonId, result) => {
         const today = todayKey();
         const prev = get();
@@ -245,6 +262,7 @@ export const useProgress = create<ProgressState>()(
           floor: s.floor,
           floorUpdatedAt: s.floorUpdatedAt,
           weeklyGoal: s.weeklyGoal,
+          theme: s.theme,
         };
       },
     }),
@@ -260,6 +278,7 @@ export const useProgress = create<ProgressState>()(
         cards: s.cards,
         savedWords: s.savedWords,
         weeklyGoal: s.weeklyGoal,
+        theme: s.theme,
       }),
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),

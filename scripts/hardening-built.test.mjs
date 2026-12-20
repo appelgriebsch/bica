@@ -357,23 +357,17 @@ test("the static manifest is served at /manifest.webmanifest and named Bica", { 
   assert.equal((await alias.text()).includes('"short_name"'), false);
 });
 
-test("GET / serves both theme-color metas and no black one", { skip }, async () => {
+test("GET / serves one theme-color meta (updated by the theme-init script) and no black one", { skip }, async () => {
   const html = await (await get("/")).text();
   const tags = html.match(/<meta\b[^>]*\bname="theme-color"[^>]*>/g) ?? [];
-  assert.equal(tags.length, 2);
-  assert.ok(
-    tags.some(
-      (tag) =>
-        tag.includes('content="#1E4D73"') && tag.includes('media="(prefers-color-scheme: light)"'),
-    ),
-  );
-  assert.ok(
-    tags.some(
-      (tag) =>
-        tag.includes('content="#141922"') && tag.includes('media="(prefers-color-scheme: dark)"'),
-    ),
-  );
-  assert.ok(tags.every((tag) => tag.includes("media=")));
+  // #329: a single theme-color meta; the inline theme-init script in <head>
+  // sets its content from the stored preference before first paint.
+  assert.equal(tags.length, 1);
+  assert.ok(tags[0].includes('content="#1E4D73"'), "defaults to the light brand color");
+  assert.ok(!tags[0].includes("media="), "no media attribute — the script drives it");
+  // The inline script carries both theme colors for the switch.
+  assert.match(html, /#141922/);
+  assert.match(html, /#1E4D73/);
   assert.doesNotMatch(html, /content="#000000"/);
 });
 

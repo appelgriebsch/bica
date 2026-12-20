@@ -14,16 +14,10 @@ function tokens(block) {
 }
 
 const themeBlock = css.match(/@theme\s*\{([\s\S]*?)\n\}/);
-const darkMedia = css.match(/@media \(prefers-color-scheme: dark\)\s*\{([\s\S]*?)\n\}/);
-// The dark overrides must live in exactly one :root block: a second block would
-// silently win in the browser while this test only reads the first one.
-assert.ok(darkMedia, "could not locate the dark prefers-color-scheme block");
-assert.equal(
-  (darkMedia[1].match(/:root\s*\{/g) ?? []).length,
-  1,
-  "expected exactly one :root block in the dark media query",
-);
-const darkBlock = darkMedia[1].match(/:root\s*\{([\s\S]*?)\}/);
+// #329: dark overrides live in a .dark class block (class-based dark mode), not a media query.
+const darkMatches = [...css.matchAll(/^\.dark\s*\{([\s\S]*?)\n\}/gm)];
+assert.equal(darkMatches.length, 1, "expected exactly one .dark block in styles.css");
+const darkBlock = darkMatches[0];
 assert.ok(themeBlock && darkBlock, "could not locate theme blocks in styles.css");
 const light = tokens(themeBlock[1]);
 const dark = { ...light, ...tokens(darkBlock[1]) };

@@ -52,7 +52,7 @@ TURNSTILE_HOSTNAMES = "bica-staging.appelgriebsch.workers.dev"
 # #51: the og:image host. Read at runtime, not baked into the build (the PWA
 # manifest is a static file, public/manifest.webmanifest, with a pinned id).
 PUBLIC_HOSTNAME = "bica-staging.appelgriebsch.workers.dev"
-# #55: enforce CSP here. Production stays Report-Only until a few clean days.
+# #55: enforce CSP here and in production (below).
 CSP_ENFORCE = "1"
 
 [[env.staging.d1_databases]]
@@ -93,6 +93,8 @@ BICA_STAGE = "production"
 # Only the prod hostname, never localhost. Add it to the Turnstile widget too.
 TURNSTILE_HOSTNAMES = "bica.appelgriebsch.org"
 PUBLIC_HOSTNAME = "bica.appelgriebsch.org"
+# #55: enforce the CSP here too; the staging soak is done.
+CSP_ENFORCE = "1"
 
 [[env.production.d1_databases]]
 binding = "DB"

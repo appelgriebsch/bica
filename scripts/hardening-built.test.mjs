@@ -115,7 +115,7 @@ before(async () => {
   base = `http://127.0.0.1:${port}`;
   prodBase = `http://127.0.0.1:${prodPort}`;
   // Assign before the wait so after() can kill a worker that never becomes ready.
-  // The local config does not load [env.staging.vars]; pass the staging CSP flip.
+  // The local config does not load [env.*.vars]; pass each env's CSP flip.
   proc = spawnWorker(port, inspector, state, [
     `BICA_STAGE:staging`,
     `PUBLIC_HOSTNAME:${HOST}`,
@@ -124,6 +124,7 @@ before(async () => {
   prodProc = spawnWorker(prodPort, prodInspector, prodState, [
     "BICA_STAGE:production",
     `PUBLIC_HOSTNAME:${PROD_HOST}`,
+    "CSP_ENFORCE:1",
   ]);
   await Promise.all([waitForPing(proc, base), waitForPing(prodProc, prodBase)]);
 });
@@ -220,13 +221,13 @@ test("each response gets a fresh nonce", { skip }, async () => {
   assert.notEqual(a, b);
 });
 
-test("#55: production stays Report-Only", { skip }, async () => {
+test("#55: production enforces the CSP", { skip }, async () => {
   const res = await fetch(`${prodBase}/`, {
     headers: { host: PROD_HOST, accept: "text/html" },
   });
   assert.equal(res.status, 200);
-  assert.match(res.headers.get("content-security-policy-report-only") ?? "", /'nonce-[^']+'/);
-  assert.equal(res.headers.get("content-security-policy"), null);
+  assert.match(res.headers.get("content-security-policy") ?? "", /'nonce-[^']+'/);
+  assert.equal(res.headers.get("content-security-policy-report-only"), null);
 });
 
 test("static assets get the _headers security headers", { skip }, async () => {

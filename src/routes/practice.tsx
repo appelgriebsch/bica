@@ -60,6 +60,7 @@ function PracticePage() {
   ).length;
   const cipleUnlocked = isLevelComplete(completed, "A2");
   const depleB1Unlocked = isLevelComplete(completed, "B1");
+  const depleC1Unlocked = isLevelComplete(completed, "C1");
 
   return (
     <AppShell>
@@ -589,10 +590,10 @@ function PracticePage() {
         </div>
       </section>
 
-      <section aria-label="CIPLE A2 / DEPLE B1 practice" className="mt-10">
+      <section aria-label="CIPLE A2 / DEPLE B1 / DEPLE C1 practice" className="mt-10">
         <h2 className="flex items-center gap-2 font-display text-2xl font-medium">
           <GraduationCap className="size-6 text-accent" />
-          CIPLE A2 / DEPLE B1 practice
+          CIPLE A2 / DEPLE B1 / DEPLE C1 practice
         </h2>
         <ul className="mt-3 grid gap-3">
           <li>
@@ -629,6 +630,25 @@ function PracticePage() {
                 </span>
                 <span className="mt-1 block text-sm text-muted">
                   Reading 30 min, writing 60 min, practice — not the official exam.
+                </span>
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/ciple/c1"
+              className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-surface p-4 no-underline shadow-[var(--shadow-border)]"
+            >
+              <GraduationCap className="mt-0.5 size-5 shrink-0 text-accent" />
+              <span>
+                <span className="block text-xs font-medium uppercase tracking-wider text-accent">
+                  DEPLE C1 practice · {depleC1Unlocked ? "unlocked" : "locked until C1"}
+                </span>
+                <span className="mt-1 block font-display text-xl font-medium text-fg">
+                  Practice set
+                </span>
+                <span className="mt-1 block text-sm text-muted">
+                  Reading 40 min, writing 90 min, practice — not the official exam.
                 </span>
               </span>
             </Link>

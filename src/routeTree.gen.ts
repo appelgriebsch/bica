@@ -27,6 +27,8 @@ import { Route as ApiPingRouteImport } from './routes/api/ping'
 import { Route as CipleIndexRouteImport } from './routes/ciple/index'
 import { Route as CipleB1RouteImport } from './routes/ciple/b1'
 import { Route as CipleB1ListeningRouteImport } from './routes/ciple/b1-listening'
+import { Route as CipleC1RouteImport } from './routes/ciple/c1'
+import { Route as CipleC1ListeningRouteImport } from './routes/ciple/c1-listening'
 import { Route as CipleListeningRouteImport } from './routes/ciple/listening'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarIdRouteImport } from './routes/grammar/$id'
@@ -134,6 +136,16 @@ const CipleB1ListeningRoute = CipleB1ListeningRouteImport.update({
   path: '/b1-listening',
   getParentRoute: () => CipleRoute,
 } as any)
+const CipleC1Route = CipleC1RouteImport.update({
+  id: '/c1',
+  path: '/c1',
+  getParentRoute: () => CipleRoute,
+} as any)
+const CipleC1ListeningRoute = CipleC1ListeningRouteImport.update({
+  id: '/c1-listening',
+  path: '/c1-listening',
+  getParentRoute: () => CipleRoute,
+} as any)
 const CipleListeningRoute = CipleListeningRouteImport.update({
   id: '/listening',
   path: '/listening',
@@ -233,6 +245,8 @@ export interface FileRoutesByFullPath {
   '/api/ping': typeof ApiPingRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
+  '/ciple/c1': typeof CipleC1Route
+  '/ciple/c1-listening': typeof CipleC1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -265,6 +279,8 @@ export interface FileRoutesByTo {
   '/api/ping': typeof ApiPingRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
+  '/ciple/c1': typeof CipleC1Route
+  '/ciple/c1-listening': typeof CipleC1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -302,6 +318,8 @@ export interface FileRoutesById {
   '/api/ping': typeof ApiPingRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
+  '/ciple/c1': typeof CipleC1Route
+  '/ciple/c1-listening': typeof CipleC1ListeningRoute
   '/ciple/listening': typeof CipleListeningRoute
   '/grammar/$id': typeof GrammarIdRoute
   '/lesson/$id': typeof LessonIdRoute
@@ -340,6 +358,8 @@ export interface FileRouteTypes {
     | '/api/ping'
     | '/ciple/b1'
     | '/ciple/b1-listening'
+    | '/ciple/c1'
+    | '/ciple/c1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -372,6 +392,8 @@ export interface FileRouteTypes {
     | '/api/ping'
     | '/ciple/b1'
     | '/ciple/b1-listening'
+    | '/ciple/c1'
+    | '/ciple/c1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -408,6 +430,8 @@ export interface FileRouteTypes {
     | '/api/ping'
     | '/ciple/b1'
     | '/ciple/b1-listening'
+    | '/ciple/c1'
+    | '/ciple/c1-listening'
     | '/ciple/listening'
     | '/grammar/$id'
     | '/lesson/$id'
@@ -582,6 +606,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CipleB1ListeningRouteImport
       parentRoute: typeof CipleRoute
     }
+    '/ciple/c1': {
+      id: '/ciple/c1'
+      path: '/c1'
+      fullPath: '/ciple/c1'
+      preLoaderRoute: typeof CipleC1RouteImport
+      parentRoute: typeof CipleRoute
+    }
+    '/ciple/c1-listening': {
+      id: '/ciple/c1-listening'
+      path: '/c1-listening'
+      fullPath: '/ciple/c1-listening'
+      preLoaderRoute: typeof CipleC1ListeningRouteImport
+      parentRoute: typeof CipleRoute
+    }
     '/ciple/listening': {
       id: '/ciple/listening'
       path: '/listening'
@@ -700,6 +738,8 @@ declare module '@tanstack/react-router' {
 interface CipleRouteChildren {
   CipleB1Route: typeof CipleB1Route
   CipleB1ListeningRoute: typeof CipleB1ListeningRoute
+  CipleC1Route: typeof CipleC1Route
+  CipleC1ListeningRoute: typeof CipleC1ListeningRoute
   CipleListeningRoute: typeof CipleListeningRoute
   CipleIndexRoute: typeof CipleIndexRoute
 }
@@ -707,6 +747,8 @@ interface CipleRouteChildren {
 const CipleRouteChildren: CipleRouteChildren = {
   CipleB1Route: CipleB1Route,
   CipleB1ListeningRoute: CipleB1ListeningRoute,
+  CipleC1Route: CipleC1Route,
+  CipleC1ListeningRoute: CipleC1ListeningRoute,
   CipleListeningRoute: CipleListeningRoute,
   CipleIndexRoute: CipleIndexRoute,
 }

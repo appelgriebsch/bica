@@ -96,7 +96,11 @@ test("progress store: setPersona rejects invalid values", () => {
   const s = useProgress.getState();
   s.setPersona("resident");
   s.setPersona("bogus");
-  assert.equal(useProgress.getState().persona, "resident", "invalid value leaves the previous persona");
+  assert.equal(
+    useProgress.getState().persona,
+    "resident",
+    "invalid value leaves the previous persona",
+  );
   s.setPersona(null);
 });
 
@@ -119,9 +123,18 @@ test("progress store: onboarded and persona are persisted to localStorage", () =
 });
 
 test("mergeProgress: onboarded wins when either side is true", () => {
-  assert.equal(mergeProgress(snap({ onboarded: true }), snap({ onboarded: false })).onboarded, true);
-  assert.equal(mergeProgress(snap({ onboarded: false }), snap({ onboarded: true })).onboarded, true);
-  assert.equal(mergeProgress(snap({ onboarded: false }), snap({ onboarded: false })).onboarded, false);
+  assert.equal(
+    mergeProgress(snap({ onboarded: true }), snap({ onboarded: false })).onboarded,
+    true,
+  );
+  assert.equal(
+    mergeProgress(snap({ onboarded: false }), snap({ onboarded: true })).onboarded,
+    true,
+  );
+  assert.equal(
+    mergeProgress(snap({ onboarded: false }), snap({ onboarded: false })).onboarded,
+    false,
+  );
 });
 
 test("mergeProgress: local persona wins when set, otherwise remote is adopted", () => {
@@ -149,10 +162,7 @@ test("transfer schema: accepts onboarded and persona, rejects invalid persona", 
   const { onboarded: _o, persona: _p, ...oldSnap } = snap();
   assert.equal(schema.safeParse({ v: 1, snapshot: oldSnap }).success, true);
   // Invalid persona values are rejected.
-  assert.equal(
-    schema.safeParse({ v: 1, snapshot: snap({ persona: "bogus" }) }).success,
-    false,
-  );
+  assert.equal(schema.safeParse({ v: 1, snapshot: snap({ persona: "bogus" }) }).success, false);
 });
 
 // ---------------------------------------------------------------- onboarding route
@@ -184,10 +194,13 @@ test("onboarding route: is skippable and sets onboarded on completion", () => {
   assert.match(src, /setPersona/, "persona step must call setPersona");
 });
 
-test("onboarding route: uses AppShell with hideNav (no bottom nav during onboarding)", () => {
+test("onboarding route: uses DetailScreen without AppShell or a bottom nav", () => {
   const src = readFileSync(join(root, "src/routes/onboarding.tsx"), "utf8");
-  assert.match(src, /AppShell/, "must use AppShell");
-  assert.match(src, /hideNav/, "must hide the bottom nav during onboarding");
+  assert.match(src, /import \{ DetailScreen \} from "@\/components\/detail-header";/);
+  assert.match(src, /<DetailScreen/);
+  assert.doesNotMatch(src, /AppShell|hideNav/);
+  assert.match(src, /Step \{step \+ 1\} of 3/);
+  assert.match(src, /\{\[0, 1, 2\]\.map/);
 });
 
 // ---------------------------------------------------------------- review fixes (#328)

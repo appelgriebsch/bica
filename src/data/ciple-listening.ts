@@ -226,3 +226,106 @@ export const cipleListeningSetB1: CipleListeningSet = {
     },
   ],
 };
+
+/** #336 (ADR 0051): the DEPLE C1 listening practice set — six C1-level
+ * announcements and dialogues, each played twice on the device pt-PT voice,
+ * with the same reading fallback as the A2/B1 sets (#256, ADR 0039). */
+export const cipleListeningSetC1: CipleListeningSet = {
+  id: "diple-c1-listening",
+  level: "C1",
+  practiceLabel: "Prática, não é o exame oficial",
+  title: "DEPLE C1 listening practice",
+  backRoute: "/ciple/c1",
+  items: [
+    {
+      id: "ouvir-c1-economia",
+      kind: "announcement",
+      title: "Economic briefing",
+      titlePt: "Briefing económico",
+      text: "Bom dia. Os mercados reagiram hoje com cautela ao anúncio do Banco Central, que manteve as taxas de juro inalteradas, mas sinalizou uma possível descida no próximo trimestre. Os analistas divergem quanto ao impacto no crédito à habitação, com alguns a preverem uma estabilização e outros a anteciparem nova pressão sobre as famílias endividadas.",
+      translation:
+        "Good morning. Markets reacted cautiously today to the Central Bank's announcement, which kept interest rates unchanged but signalled a possible cut next quarter. Analysts diverge on the impact on mortgage credit, with some predicting stabilisation and others anticipating further pressure on indebted households.",
+      question: {
+        prompt: "What did the Central Bank signal?",
+        options: ["An immediate rate rise", "A possible rate cut next quarter", "No change ever", "The end of mortgage credit"],
+        answer: 1,
+        explain: "Sinalizou uma possível descida no próximo trimestre.",
+      },
+    },
+    {
+      id: "ouvir-c1-entrevista",
+      kind: "dialogue",
+      title: "A radio interview",
+      titlePt: "Uma entrevista na rádio",
+      text: "— Professora, o senhor coordena um projeto de literacia digital nas escolas. Que resultados têm observado? — Bem, diria que há uma melhoria significativa na forma como os alunos avaliam fontes, mas ainda persistem dificuldades na distinção entre opinião e facto. — E os professores? — Há maior resistência da parte deles: muitos sentem que a formação é insuficiente.",
+      translation:
+        "— Professor, you coordinate a digital literacy project in schools. What results have you observed? — Well, I would say there has been significant improvement in how students evaluate sources, but difficulties persist in distinguishing opinion from fact. — And the teachers? — They show greater resistance: many feel the training is insufficient.",
+      question: {
+        prompt: "What difficulty do students still have?",
+        options: ["Using computers", "Distinguishing opinion from fact", "Typing fast", "Finding Wi-Fi"],
+        answer: 1,
+        explain: "Dificuldades na distinção entre opinião e facto.",
+      },
+    },
+    {
+      id: "ouvir-c1-transito",
+      kind: "announcement",
+      title: "Traffic and transport update",
+      titlePt: "Informação de trânsito",
+      text: "Informação aos utentes: devido a trabalhos de manutenção na linha de Cascais, os comboios entre o Cais do Sodré e Oeiras estarão suprimidos este fim de semana, sendo assegurado um serviço alternativo de autocarros. A CP recomenda que os passageiros consultem os horários atualizados na aplicação móvel antes de se deslocarem à estação.",
+      translation:
+        "Information for passengers: due to maintenance work on the Cascais line, trains between Cais do Sodré and Oeiras will be suspended this weekend, with an alternative bus service provided. CP recommends that passengers check updated schedules on the mobile app before travelling to the station.",
+      question: {
+        prompt: "What should passengers do before going to the station?",
+        options: ["Buy tickets in advance", "Check updated schedules on the app", "Bring their own bus", "Call the police"],
+        answer: 1,
+        explain: "Consultem os horários atualizados na aplicação móvel.",
+      },
+    },
+    {
+      id: "ouvir-c1-saude",
+      kind: "dialogue",
+      title: "At the health centre",
+      titlePt: "No centro de saúde",
+      text: "— Bom dia, tenho uma consulta marcada para as onze e meia. — Sim, vêamos… está aqui. A doutora está a atrasar-se cerca de vinte minutos devido a uma urgência. Pode esperar na sala ou, se preferir, reagendar para outra data. — Prefiro esperar. Obrigado pela informação.",
+      translation:
+        "— Good morning, I have an appointment at half past eleven. — Yes, let's see… here it is. The doctor is running about twenty minutes late due to an emergency. You can wait in the room or, if you prefer, reschedule for another date. — I'd rather wait. Thank you for the information.",
+      question: {
+        prompt: "Why is the doctor running late?",
+        options: ["A meeting", "An emergency", "Traffic", "A public holiday"],
+        answer: 1,
+        explain: "Devido a uma urgência.",
+      },
+    },
+    {
+      id: "ouvir-c1-cultura",
+      kind: "announcement",
+      title: "Cultural programme",
+      titlePt: "Programação cultural",
+      text: "A Fundação Calouste Gulbenkian apresenta, a partir do próximo mês, um ciclo de conferências dedicado às migrações e à identidade portuguesa contemporânea. As sessões, com entrada gratuita mediante inscrição prévia, decorrerão às quintas-feiras, às dezoito horas, no auditório principal, e contarão com a presença de investigadores de várias universidades europeias.",
+      translation:
+        "The Calouste Gulbenkian Foundation presents, starting next month, a conference series dedicated to migrations and contemporary Portuguese identity. The sessions, with free entry upon prior registration, will take place on Thursdays at six p.m. in the main auditorium, and will feature researchers from several European universities.",
+      question: {
+        prompt: "When do the conference sessions take place?",
+        options: ["On Mondays at 9 a.m.", "On Thursdays at 6 p.m.", "On Saturdays at noon", "Every day at 8 p.m."],
+        answer: 1,
+        explain: "Às quintas-feiras, às dezoito horas.",
+      },
+    },
+    {
+      id: "ouvir-c1-ambiente",
+      kind: "announcement",
+      title: "Environmental report",
+      titlePt: "Relatório ambiental",
+      text: "Um estudo hoje divulgado pela Agência Portuguesa do Ambiente indica que a qualidade do ar nas principais cidades melhorou nos últimos cinco anos, sobretudo devido à renovação da frota de transportes públicos e à expansão das zonas de baixas emissões. Contudo, os níveis de ruído mantêm-se acima do recomendado pela Organização Mundial de Saúde junto às principais vias rodoviárias.",
+      translation:
+        "A study released today by the Portuguese Environment Agency indicates that air quality in the main cities has improved over the last five years, mainly due to the renewal of the public transport fleet and the expansion of low-emission zones. However, noise levels remain above those recommended by the World Health Organization near main roadways.",
+      question: {
+        prompt: "What remains above recommended levels?",
+        options: ["Air quality", "Noise levels", "Temperature", "Rainfall"],
+        answer: 1,
+        explain: "Os níveis de ruído mantêm-se acima do recomendado.",
+      },
+    },
+  ],
+};

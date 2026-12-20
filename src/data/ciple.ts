@@ -51,4 +51,26 @@ export const cipleSetB1: CipleSet = {
   taskIds: ["read-tarefa-b1-carta-amigo", "read-tarefa-b1-email-formal", "read-tarefa-b1-postal"],
 };
 
-export const cipleSets: CipleSet[] = [cipleSet, cipleSetB1];
+/** #336 (ADR 0051): the DEPLE C1 practice set — same pattern, unlocked after
+ * Level C1. Reading: two new C1 notices/messages + the existing C1 crónica and
+ * a second C1 column; writing: a C1 opinion text and a formal request (the
+ * `rewrite` quiz kind in the new pieces is plain practice, #255). The timer
+ * follows the official DEPLE format, 40 min reading + 90 min writing. */
+export const cipleSetC1: CipleSet = {
+  id: "diple-c1",
+  level: "C1",
+  minutes: 130,
+  partMinutes: { reading: 40, writing: 90 },
+  practiceLabel: "Prática, não é o exame oficial",
+  title: "DEPLE C1 practice",
+  listeningRoute: "/ciple/c1-listening",
+  readingIds: [
+    "read-aviso-condominio-c1",
+    "read-mensagem-camara-c1",
+    "read-cronica-electrico",
+    "read-cronica-mercado-c1",
+  ],
+  taskIds: ["read-tarefa-c1-opiniao", "read-tarefa-c1-reclamacao"],
+};
+
+export const cipleSets: CipleSet[] = [cipleSet, cipleSetB1, cipleSetC1];

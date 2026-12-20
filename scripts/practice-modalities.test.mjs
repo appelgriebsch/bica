@@ -1,9 +1,9 @@
 /** #334: Practice screen regrouped by modality — Listen (Rádio + Ditado), Read
  * (Uma página), Speak (Conversas + Travel/Social/Service Scenes), Review
- * (Palavras + Gramática + Verbos), with the CIPLE A2 / DEPLE B1 exam sets in
- * their own section after the four. Source-level guard: section order, group
- * membership, preserved GLOSSARY feature labels, visible progress counts, and
- * the GLOSSARY.md Practice term. Run with `bun run test`. */
+ * (Palavras + Gramática + Verbos), with the CIPLE A2 / DEPLE B1 / DEPLE C1 exam
+ * sets in their own section after the four. Source-level guard: section order,
+ * group membership, preserved GLOSSARY feature labels, visible progress counts,
+ * and the GLOSSARY.md Practice term. Run with `bun run test`. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +28,7 @@ const SECTIONS = [
   ["Read", "BookOpen"],
   ["Speak", "MessageCircle"],
   ["Review", "RotateCcw"],
-  ["CIPLE A2 / DEPLE B1 practice", "GraduationCap"],
+  ["CIPLE A2 / DEPLE B1 / DEPLE C1 practice", "GraduationCap"],
 ];
 
 test("#334: five labelled sections exist, in order Listen → Read → Speak → Review → exam practice", () => {
@@ -106,15 +106,21 @@ test("#334: Review holds Palavras, Gramática and Verbos with their level lists"
   assert.ok(!text.includes('to="/ciple"'), "exam card leaked into Review");
 });
 
-test("#334: the exam section holds both CIPLE A2 and DEPLE B1 cards after Review", () => {
-  const { start, text } = section("CIPLE A2 / DEPLE B1 practice");
+test("#334: the exam section holds CIPLE A2, DEPLE B1 and DEPLE C1 cards after Review", () => {
+  const { start, text } = section("CIPLE A2 / DEPLE B1 / DEPLE C1 practice");
   assert.ok(start > section("Review").start, "exam section must come after Review");
   assert.ok(text.includes('to="/ciple"'), "CIPLE A2 card link missing");
   assert.ok(text.includes('to="/ciple/b1"'), "DEPLE B1 card link missing");
+  assert.ok(text.includes('to="/ciple/c1"'), "DEPLE C1 card link missing");
   assert.ok(text.includes("locked until B1"), "DEPLE B1 lock label lost");
+  assert.ok(text.includes("locked until C1"), "DEPLE C1 lock label lost");
   assert.ok(
     text.includes("Reading 30 min, writing 60 min, practice — not the official exam."),
     "DEPLE B1 30+60 copy lost",
+  );
+  assert.ok(
+    text.includes("Reading 40 min, writing 90 min, practice — not the official exam."),
+    "DEPLE C1 40+90 copy lost",
   );
 });
 

@@ -315,3 +315,40 @@ test("#313: unsubscribe deletes the row identified by the endpoint hash", async 
   assert.equal(db.calls.length, 1);
   assert.match(read("src/routes/api/push/subscribe.ts"), /DELETE:.*handlePushUnsubscribe/);
 });
+
+test("#314: studied marks the endpoint as suppressed for the UTC day", async () => {
+  const { api, store } = await loadModules();
+  const db = fakeD1();
+  const response = await api.handlePushStudied(
+    new Request("https://bica.test/api/push/studied", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ endpointHash: "hash-1" }),
+    }),
+    { DB: db },
+    new Date("2026-12-19T23:30:00Z"),
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(db.calls.length, 1);
+  assert.match(db.calls[0].sql, /UPDATE push_subscriptions SET last_sent_date = \?/i);
+  assert.deepEqual(db.calls[0].params, ["2026-12-19", "hash-1"]);
+
+  await store.queryDue(db, "08:00", "2026-12-19");
+  assert.match(db.calls[1].sql, /last_sent_date IS NULL OR last_sent_date < \?/i);
+  assert.deepEqual(db.calls[1].params, ["08:00", "2026-12-19"]);
+
+  const invalid = await api.handlePushStudied(
+    new Request("https://bica.test/api/push/studied", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    }),
+    { DB: db },
+  );
+  assert.equal(invalid.status, 400);
+  assert.equal(db.calls.length, 2);
+  const route = read("src/routes/api/push/studied.ts");
+  assert.match(route, /createFileRoute\("\/api\/push\/studied"\)/);
+  assert.match(route, /POST:.*handlePushStudied/);
+});

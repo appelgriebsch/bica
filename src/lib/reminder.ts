@@ -152,6 +152,22 @@ export async function unsubscribeFromPush(): Promise<boolean> {
   return true;
 }
 
+export async function reportStudied(): Promise<boolean> {
+  try {
+    const subscription = await currentPushSubscription();
+    if (!subscription) return false;
+    const hash = await endpointHash(subscription.endpoint);
+    const response = await fetch("/api/push/studied", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ endpointHash: hash }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** True when preferred time has passed today and the user has not studied. */
 export function shouldNudge(
   lastStudyDate: string | null,

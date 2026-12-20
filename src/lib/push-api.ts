@@ -1,5 +1,5 @@
 import { endpointHash } from "@/lib/push-shared";
-import { insertSubscription, type D1Database } from "@/lib/push-store";
+import { deleteSubscription, insertSubscription, type D1Database } from "@/lib/push-store";
 
 export type PushEnv = {
   DB?: D1Database;
@@ -58,4 +58,20 @@ export async function handlePushSubscribe(request: Request, env: PushEnv): Promi
     reminderUtc,
   });
   return json({ ok: true, endpointHash: id });
+}
+
+export async function handlePushUnsubscribe(request: Request, env: PushEnv): Promise<Response> {
+  if (!env.DB) return json({ error: "push_unavailable" }, 503);
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_subscription" }, 400);
+  }
+  const endpointHash = (body as { endpointHash?: unknown } | null)?.endpointHash;
+  if (typeof endpointHash !== "string" || !endpointHash) {
+    return json({ error: "invalid_subscription" }, 400);
+  }
+  await deleteSubscription(env.DB, endpointHash);
+  return json({ ok: true });
 }

@@ -285,3 +285,33 @@ test("#312: API routes and the Nitro plugin wire config, subscribe and scheduled
   assert.match(plugin, /cloudflare:scheduled/);
   assert.match(plugin, /runPushCron/);
 });
+
+test("#313: unsubscribe deletes the row identified by the endpoint hash", async () => {
+  const { api } = await loadModules();
+  const db = fakeD1();
+  const response = await api.handlePushUnsubscribe(
+    new Request("https://bica.test/api/push/subscribe", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ endpointHash: "hash-1" }),
+    }),
+    { DB: db },
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
+  assert.equal(db.calls.length, 1);
+  assert.match(db.calls[0].sql, /DELETE FROM push_subscriptions WHERE id = \?/i);
+  assert.deepEqual(db.calls[0].params, ["hash-1"]);
+
+  const invalid = await api.handlePushUnsubscribe(
+    new Request("https://bica.test/api/push/subscribe", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    }),
+    { DB: db },
+  );
+  assert.equal(invalid.status, 400);
+  assert.equal(db.calls.length, 1);
+  assert.match(read("src/routes/api/push/subscribe.ts"), /DELETE:.*handlePushUnsubscribe/);
+});

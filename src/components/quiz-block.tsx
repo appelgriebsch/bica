@@ -212,8 +212,10 @@ export function QuizBlock({
                 >
                   {optSegments ? (
                     <LangText segments={optSegments} />
-                  ) : (
+                  ) : question.optionsLang ? (
                     <span lang={question.optionsLang}>{opt}</span>
+                  ) : (
+                    opt
                   )}
                 </button>
               </li>

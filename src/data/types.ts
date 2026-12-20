@@ -10,17 +10,34 @@ export type VocabItem = {
   exampleEn: string;
 };
 
+/** #325: one run of text with an explicit BCP-47 language. Unmarked runs inherit the document language (en). */
+export type LangSegment = {
+  text: string;
+  lang?: "pt-PT" | "pt-BR";
+};
+
+/** #325: explicit per-run language segments for a mixed-language string. */
+export type LangSegments = LangSegment[];
+
 export type QuizQuestion = {
   id: string;
   kind: "choice" | "truefalse" | "listen" | "type" | "rewrite";
   prompt: string;
+  /** #325: explicit language segments for a mixed-language prompt. When present, rendered instead of `prompt`. */
+  promptSegments?: LangSegments;
   speak?: string;
   options?: string[];
+  /** #325: BCP-47 language applied to every option, when the whole list is single-language. */
+  optionsLang?: "pt-PT" | "pt-BR";
+  /** #325: per-option language segments for mixed-language option lists. Overrides `optionsLang` per option. */
+  optionsSegments?: (LangSegments | undefined)[];
   answer?: number;
   accept?: string[];
   /** #255 rewrite kind (DIPLE part III): the given opening the answer must start with, pt. */
   startWith?: string;
   explain: string;
+  /** #325: explicit language segments for a mixed-language explanation. When present, rendered instead of `explain`. */
+  explainSegments?: LangSegments;
 };
 
 /** Portugal × Brasil note (#82, ADR 0018): both forms of a contrast, side by side. */

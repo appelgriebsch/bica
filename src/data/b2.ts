@@ -62,7 +62,7 @@ export const b2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“Tenho saudades tuas” means…", options: ["I have your keys", "I miss you", "I don't know you", "I'm angry at you"], answer: 1, explain: "Ter saudades de alguém." },
+      { id: "q1", kind: "choice", prompt: "“Tenho saudades tuas” means…", promptSegments: [{ text: "“Tenho saudades tuas”", lang: "pt-PT" }, { text: " means…" }], options: ["I have your keys", "I miss you", "I don't know you", "I'm angry at you"], answer: 1, explain: "Ter saudades de alguém.", explainSegments: [{ text: "Ter saudades de alguém.", lang: "pt-PT" }] },
       { id: "q2", kind: "choice", prompt: "“Apetece-me um café” is closest to…", options: ["I must drink coffee", "I fancy a coffee", "Coffee is expensive", "I spilled coffee"], answer: 1, explain: "Apetecer." },
       { id: "q3", kind: "listen", prompt: "How does he feel about home?", speak: "Ainda tenho saudades de casa, mas já menos.", options: ["He doesn't miss it", "He still misses it, but less", "He's moving tomorrow", "He hates Lisbon"], answer: 1, explain: "Ainda… mas já menos." },
       { id: "q4", kind: "truefalse", prompt: "“Faz-me confusão” can mean something is confusing / bothersome.", options: ["True", "False"], answer: 0, explain: "Very common." },

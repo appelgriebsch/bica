@@ -22,6 +22,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["Sunny", "Cloudy", "Snowing", "Very hot"],
         answer: 1,
         explain: "De manhã, nublado.",
+        explainSegments: [{ text: "De manhã, nublado.", lang: "pt-PT" }],
       },
       {
         id: "q2",
@@ -30,6 +31,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["Now", "This morning", "This afternoon", "Tonight only"],
         answer: 2,
         explain: "À tarde, prevê-se chuva.",
+        explainSegments: [{ text: "À tarde, prevê-se chuva.", lang: "pt-PT" }],
       },
       {
         id: "q3",
@@ -37,6 +39,7 @@ export const radioBulletins: RadioBulletin[] = [
         prompt: "Type the city named in the bulletin.",
         accept: ["Lisboa", "lisboa"],
         explain: "São oito horas em Lisboa.",
+        explainSegments: [{ text: "São oito horas em Lisboa.", lang: "pt-PT" }],
       },
       {
         id: "q4",
@@ -46,6 +49,7 @@ export const radioBulletins: RadioBulletin[] = [
         options: ["A coat", "An umbrella", "The tram", "Sunglasses"],
         answer: 1,
         explain: "Guarda-chuva = umbrella.",
+        explainSegments: [{ text: "Guarda-chuva", lang: "pt-PT" }, { text: " = umbrella." }],
       },
     ],
   },

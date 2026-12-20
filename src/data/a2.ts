@@ -67,7 +67,7 @@ export const a2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "European Portuguese for 'it's raining'…", options: ["Está chovendo", "Está a chover", "Choveu agora não", "Faz rain"], answer: 1, explain: "Está a + infinitive." },
+      { id: "q1", kind: "choice", prompt: "European Portuguese for 'it's raining'…", options: ["Está chovendo", "Está a chover", "Choveu agora não", "Faz rain"], optionsSegments: [[{ text: "Está chovendo", lang: "pt-BR" }], [{ text: "Está a chover", lang: "pt-PT" }], [{ text: "Choveu agora não", lang: "pt-PT" }], undefined], answer: 1, explain: "Está a + infinitive.", explainSegments: [{ text: "Está a", lang: "pt-PT" }, { text: " + infinitive." }] },
       { id: "q2", kind: "listen", prompt: "What's the weather?", speak: "Está um dia lindo, não está?", options: ["Stormy", "Lovely", "Freezing", "Foggy"], answer: 1, explain: "Um dia lindo." },
       { id: "q3", kind: "choice", prompt: "“Não está?” is…", options: ["A refusal", "A tag seeking agreement", "Past tense", "A goodbye"], answer: 1, explain: "Tag question." },
       { id: "q4", kind: "truefalse", prompt: "“Está calor” uses ser.", options: ["True", "False"], answer: 1, explain: "Weather uses estar." },
@@ -136,7 +136,7 @@ export const a2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“I went” is…", options: ["vou", "fui", "ia", "irei"], answer: 1, explain: "Fui is pretérito of ir (and ser)." },
+      { id: "q1", kind: "choice", prompt: "“I went” is…", options: ["vou", "fui", "ia", "irei"], optionsLang: "pt-PT", answer: 1, explain: "Fui is pretérito of ir (and ser).", explainSegments: [{ text: "Fui", lang: "pt-PT" }, { text: " is pretérito of " }, { text: "ir", lang: "pt-PT" }, { text: " (and " }, { text: "ser", lang: "pt-PT" }, { text: ")." }] },
       { id: "q2", kind: "choice", prompt: "“Gostei” means…", options: ["I will like", "I like (now)", "I liked", "I don't like"], answer: 2, explain: "Past of gostar." },
       { id: "q3", kind: "listen", prompt: "What happened?", speak: "Ontem fui a Belém e comi um pastel.", options: ["Tomorrow I'll go", "Yesterday I went to Belém and ate a tart", "I never eat tarts", "I'm in Belém now"], answer: 1, explain: "Ontem + fui + comi." },
       { id: "q4", kind: "truefalse", prompt: "“Fui” can mean I went or I was.", options: ["True", "False"], answer: 0, explain: "Ir and ser share the form." },

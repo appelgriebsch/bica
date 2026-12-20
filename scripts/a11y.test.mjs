@@ -622,3 +622,40 @@ test(
     }
   },
 );
+
+test(
+  "#325: quiz options and explanations render with correct lang boundaries in the browser",
+  { timeout: 180_000 },
+  async (t) => {
+    if (needBrowser(t)) return;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(`${base}/placement`, { waitUntil: "networkidle", timeout: 60_000 });
+    // Start the placement check to reveal the first quiz question.
+    const startButton = page.getByRole("button", { name: /start|começar/i });
+    if (await startButton.count()) {
+      await startButton.first().click();
+      await page.waitForTimeout(500);
+    }
+    const result = await page.evaluate(() => {
+      const ptSpans = [...document.querySelectorAll('[lang="pt-PT"]')];
+      const brSpans = [...document.querySelectorAll('[lang="pt-BR"]')];
+      const options = [...document.querySelectorAll("ul li button span[lang]")];
+      return {
+        ptCount: ptSpans.length,
+        brCount: brSpans.length,
+        optionLangs: options.map((s) => ({ lang: s.getAttribute("lang"), text: s.textContent })),
+        hasHtml: document.documentElement.lang,
+      };
+    });
+    await page.close();
+    assert.equal(result.hasHtml, "en", "document stays English");
+    assert.ok(result.ptCount > 0, "expected pt-PT spans on the quiz page");
+    // Every option button with a lang span must have a valid BCP-47 tag.
+    for (const opt of result.optionLangs) {
+      assert.ok(
+        ["pt-PT", "pt-BR"].includes(opt.lang),
+        `option "${opt.text}" has unexpected lang="${opt.lang}"`,
+      );
+    }
+  },
+);

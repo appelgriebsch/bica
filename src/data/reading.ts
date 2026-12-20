@@ -32,6 +32,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["Open", "Closed for lunch", "Closed all day", "Open only on Mondays"],
         answer: 1,
         explain: "Fechados para almoço; they reopen at 15:00.",
+        explainSegments: [{ text: "Fechados para almoço", lang: "pt-PT" }, { text: "; they reopen at 15:00." }],
       },
       {
         id: "q2",
@@ -40,6 +41,7 @@ export const readingPieces: ReadingPiece[] = [
         options: ["True", "False"],
         answer: 1,
         explain: "Às segundas estamos encerrados.",
+        explainSegments: [{ text: "Às segundas estamos encerrados.", lang: "pt-PT" }],
       },
       {
         id: "q3",
@@ -47,6 +49,7 @@ export const readingPieces: ReadingPiece[] = [
         prompt: "Type the Portuguese word for lunch used on the sign.",
         accept: ["almoço", "almoco"],
         explain: "Almoço — lunch.",
+        explainSegments: [{ text: "Almoço", lang: "pt-PT" }, { text: " — lunch." }],
       },
     ],
   },

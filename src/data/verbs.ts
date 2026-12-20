@@ -101,8 +101,8 @@ export const verbDesks: VerbDesk[] = [
       verb("querer", "to want", [present.querer]),
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "Eu ___ de Frankfurt. (ser)", options: ["estou", "sou", "tenho", "vou"], answer: 1, explain: "Origin is ser: sou." },
-      { id: "q2", kind: "choice", prompt: "Tu, to a friend: you have…", options: ["tem", "tens", "têm", "tenho"], answer: 1, explain: "Tu tens." },
+      { id: "q1", kind: "choice", prompt: "Eu ___ de Frankfurt. (ser)", promptSegments: [{ text: "Eu ___ de Frankfurt. (ser)", lang: "pt-PT" }], options: ["estou", "sou", "tenho", "vou"], optionsLang: "pt-PT", answer: 1, explain: "Origin is ser: sou.", explainSegments: [{ text: "Origin is " }, { text: "ser", lang: "pt-PT" }, { text: ": " }, { text: "sou", lang: "pt-PT" }, { text: "." }] },
+      { id: "q2", kind: "choice", prompt: "Tu, to a friend: you have…", options: ["tem", "tens", "têm", "tenho"], optionsLang: "pt-PT", answer: 1, explain: "Tu tens.", explainSegments: [{ text: "Tu tens.", lang: "pt-PT" }] },
       { id: "q3", kind: "type", prompt: "Type 'I go' (present).", accept: ["vou", "eu vou"], explain: "Eu vou." },
       { id: "q4", kind: "truefalse", prompt: "Você uses the same verb form as ele / ela.", options: ["True", "False"], answer: 0, explain: "O senhor vai, ela vai, você vai." },
       { id: "q5", kind: "choice", prompt: "Nós, of ser…", options: ["são", "somos", "estamos", "vamos"], answer: 1, explain: "Nós somos." },

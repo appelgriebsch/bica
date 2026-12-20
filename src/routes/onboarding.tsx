@@ -1,16 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Bell, Home, Plane, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
+import { announce } from "@/lib/online";
 import type { Persona } from "@/lib/progress-store";
 import { useProgress } from "@/lib/progress-store";
 import { loadReminderPrefs, saveReminderPrefs } from "@/lib/reminder";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/onboarding")({ component: OnboardingPage });
+export const Route = createFileRoute("/onboarding")({
+  component: OnboardingPage,
+  validateSearch: (search: Record<string, unknown>): { step: number } => {
+    const raw = search.step;
+    const n = typeof raw === "number" ? raw : typeof raw === "string" ? parseInt(raw, 10) : 0;
+    return { step: Number.isFinite(n) ? Math.max(0, Math.min(2, Math.floor(n))) : 0 };
+  },
+});
 
 const PERSONAS: {
   id: Persona;
@@ -44,11 +52,18 @@ const PERSONAS: {
 
 function OnboardingPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const setOnboarded = useProgress((s) => s.setOnboarded);
   const setPersona = useProgress((s) => s.setPersona);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(search.step);
   const [persona, setLocalPersona] = useState<Persona | null>(null);
   const [reminderTime, setReminderTime] = useState(() => loadReminderPrefs().time);
+
+  // #328 review: sync step from the URL so returning from /placement?from=onboarding
+  // lands on the right step instead of restarting the flow.
+  useEffect(() => {
+    setStep(search.step);
+  }, [search.step]);
 
   function finish() {
     if (persona) setPersona(persona);
@@ -62,8 +77,13 @@ function OnboardingPage() {
   }
 
   function next() {
-    if (step < 2) setStep(step + 1);
-    else finish();
+    if (step < 2) {
+      const nextStep = step + 1;
+      setStep(nextStep);
+      announce(`Step ${nextStep + 1} of 3`);
+    } else {
+      finish();
+    }
   }
 
   function pickPersona(id: Persona) {
@@ -106,7 +126,7 @@ function OnboardingPage() {
 
             <div className="mt-6">
               <Button asChild className="w-full" size="lg">
-                <Link to="/placement" className="no-underline">
+                <Link to="/placement" search={{ from: "onboarding" }} className="no-underline">
                   Take the five-minute check
                   <ArrowRight />
                 </Link>

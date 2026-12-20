@@ -65,7 +65,7 @@ function Home() {
   // #328: new users see the onboarding flow first; returning users never see it again.
   useEffect(() => {
     if (hydrated && !onboarded) {
-      void navigate({ to: "/onboarding" });
+      void navigate({ to: "/onboarding", search: { step: 0 } });
     }
   }, [hydrated, onboarded, navigate]);
 

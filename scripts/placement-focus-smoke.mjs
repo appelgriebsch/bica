@@ -28,6 +28,31 @@ export async function runFocusSmoke(page, base) {
     check(tag !== "BODY", `${label} focus is ${tag}`);
   };
 
+  // #328: set onboarded so Today's new-user redirect does not interfere with
+  // the focus assertions this smoke test makes.
+  await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "bica.progress.v1",
+      JSON.stringify({
+        state: {
+          completed: {},
+          xp: 0,
+          streak: 0,
+          lastStudyDate: null,
+          floor: "A1",
+          floorUpdatedAt: null,
+          cards: {},
+          savedWords: {},
+          weeklyGoal: null,
+          theme: "system",
+          onboarded: true,
+          persona: null,
+        },
+        version: 0,
+      }),
+    );
+  });
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
   await page.waitForTimeout(400);
   const freshToggle = await page.evaluate(() => {
@@ -61,7 +86,28 @@ export async function runFocusSmoke(page, base) {
   check((await closed.getAttribute("aria-expanded")) === "false", "toggle aria-expanded is false");
 
   async function placement(then) {
-    await page.evaluate(() => localStorage.removeItem("bica.progress.v1"));
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "bica.progress.v1",
+        JSON.stringify({
+          state: {
+            completed: {},
+            xp: 0,
+            streak: 0,
+            lastStudyDate: null,
+            floor: "A1",
+            floorUpdatedAt: null,
+            cards: {},
+            savedWords: {},
+            weeklyGoal: null,
+            theme: "system",
+            onboarded: true,
+            persona: null,
+          },
+          version: 0,
+        }),
+      );
+    });
     await page.goto(`${base}/placement`, { waitUntil: "networkidle" });
     await page.locator("article h2").first().waitFor();
     const bandOne = await page.evaluate(() => document.activeElement?.tagName ?? "none");

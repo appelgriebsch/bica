@@ -190,6 +190,54 @@ test("onboarding route: uses AppShell with hideNav (no bottom nav during onboard
   assert.match(src, /hideNav/, "must hide the bottom nav during onboarding");
 });
 
+// ---------------------------------------------------------------- review fixes (#328)
+
+test("onboarding route: placement link carries from=onboarding (review critical fix)", () => {
+  const src = readFileSync(join(root, "src/routes/onboarding.tsx"), "utf8");
+  assert.match(
+    src,
+    /search=\{\{[^}]*from:\s*["']onboarding["']/,
+    "placement link must pass from=onboarding so placement can return to the flow",
+  );
+});
+
+test("onboarding route: validateSearch reads step param for return navigation", () => {
+  const src = readFileSync(join(root, "src/routes/onboarding.tsx"), "utf8");
+  assert.match(src, /validateSearch/, "onboarding must validate the step search param");
+  assert.match(src, /search\.step/, "onboarding must read the step search param");
+});
+
+test("onboarding route: announces step transitions to screen readers (review warning fix)", () => {
+  const src = readFileSync(join(root, "src/routes/onboarding.tsx"), "utf8");
+  assert.match(src, /announce/, "onboarding must import announce for step transitions");
+  assert.match(
+    src,
+    /announce\(`Step \$\{/,
+    "onboarding must announce the new step number on transition",
+  );
+});
+
+test("placement route: validateSearch reads from param (review critical fix)", () => {
+  const src = readFileSync(join(root, "src/routes/placement.tsx"), "utf8");
+  assert.match(src, /validateSearch/, "placement must validate the from search param");
+  assert.match(src, /search\.from/, "placement must read the from search param");
+});
+
+test("placement route: returns to onboarding when from=onboarding (review critical fix)", () => {
+  const src = readFileSync(join(root, "src/routes/placement.tsx"), "utf8");
+  assert.match(
+    src,
+    /fromOnboarding/,
+    "placement must compute fromOnboarding from the search param",
+  );
+  // When fromOnboarding, accept() must navigate to /onboarding with step 1.
+  assert.match(
+    src,
+    /navigate\(\{[^}]*to:\s*["']\/onboarding["'][^}]*search:\s*\{\s*step:\s*1\s*\}/s,
+    "placement accept() must return to /onboarding?step=1 when from=onboarding",
+  );
+});
+
 // ---------------------------------------------------------------- index route
 
 test("index route: redirects new users to /onboarding", () => {

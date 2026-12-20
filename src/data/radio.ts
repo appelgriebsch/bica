@@ -157,7 +157,7 @@ export const radioBulletins: RadioBulletin[] = [
         id: "q1",
         kind: "choice",
         prompt: "Where is the festival?",
-        options: ["Alfama", "Belém", "Porto", "Cascais"],
+        options: ["Alfama", "Belém", "Porto", "Cascais"], optionsLang: "pt-PT",
         answer: 1,
         explain: "Há festa em Belém.",
       },

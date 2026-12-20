@@ -118,6 +118,10 @@ export function transferSchema(today: string) {
     weeklyGoal: count(7).nullable().optional(),
     // #329: theme preference; absent on old senders = "system".
     theme: z.enum(["light", "dark", "system"]).optional(),
+    // #328: onboarding flag; absent on old senders = false.
+    onboarded: z.boolean().optional(),
+    // #328: learner persona; absent on old senders = null.
+    persona: z.enum(["resident", "traveller", "social"]).nullable().optional(),
   });
   return z.strictObject({ v: z.literal(1), snapshot });
 }

@@ -208,8 +208,14 @@ Dictation in Rádio (#237): the learner hears one sentence of a bulletin at the 
 
 Seen in: `src/routes/listen/$id.tsx`
 
+## Onboarding
+
+The 3-step first-run flow (#328): (1) a welcome screen that offers the Placement check or a manual Start level, (2) a persona selector (Resident / Traveller / Social learner), (3) a daily-reminder time picker. Skippable at any step; the `onboarded` flag in progress-store means returning users never see it again. The chosen `persona` personalizes the Today screen.
+
+Seen in: `src/routes/onboarding.tsx`, `src/routes/index.tsx`, `src/lib/progress-store.ts` (`onboarded`, `persona`)
+
 ## Personas
 
-The learners Bica serves, in roadmap order. Resident first: people living in or moving to Portugal \u2014 the core persona (D0) \u2014 who need daily-life Portuguese: paperwork, health, housing, school, the building. Then Traveller and Social learner, equally: the Traveller needs trip situations (transport, hotels, the chemist), the Social learner needs scenes to practise talking with people \u2014 family, friends, colleagues.
+The learners Bica serves, in roadmap order. Resident first: people living in or moving to Portugal \u2014 the core persona (D0) \u2014 who need daily-life Portuguese: paperwork, health, housing, school, the building. Then Traveller and Social learner, equally: the Traveller needs trip situations (transport, hotels, the chemist), the Social learner needs scenes to practise talking with people \u2014 family, friends, colleagues. Since #328 the learner picks a persona during Onboarding; the choice is stored as `persona` in progress-store and personalizes the Today screen.
 
-Seen in: roadmap issues and ADRs (D0 persona decisions); not a screen.
+Seen in: `src/routes/onboarding.tsx` (persona selector), `src/routes/index.tsx` (Today personalization), `src/lib/progress-store.ts` (`persona`); roadmap issues and ADRs (D0 persona decisions)

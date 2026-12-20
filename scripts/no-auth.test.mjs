@@ -104,6 +104,8 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
     "floor",
     "floorUpdatedAt",
     "lastStudyDate",
+    "onboarded", // #328: onboarding flag, device-only
+    "persona", // #328: learner persona, device-only
     "savedWords", // #80 (ADR 0019): words saved from Conversas persist locally too
     "streak",
     "theme", // #329: theme preference, device-only

@@ -231,7 +231,7 @@ function SpeakScene() {
     <DetailScreen
       header={
         <DetailHeader back={{ to: "/speak", label: "Back" }}>
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-accent">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
             {scenario.level}
             {scenario.register ? (
               <>

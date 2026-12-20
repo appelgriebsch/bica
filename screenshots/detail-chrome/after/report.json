@@ -1,7 +1,7 @@
 {
   "mode": "after",
   "base": "http://127.0.0.1:8081",
-  "checks": 1742,
+  "checks": 1876,
   "failures": [],
   "screenshots": [
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/lesson-390-light.png",
@@ -13,6 +13,10 @@
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-exam-320-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-exam-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-exam-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/speak-exam-1280-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/placement-1280-light.png",
@@ -22,6 +26,7 @@
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-running-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-320-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/after/ciple-listening-running-1280-light.png",

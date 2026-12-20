@@ -189,7 +189,7 @@ function SetRunner({ set }: { set: CipleSet }) {
     <DetailScreen
       header={
         <DetailHeader back={{ to: "/practice", label: "Back" }}>
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-accent">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="font-display text-xl font-medium">{set.title}</h1>

@@ -86,7 +86,7 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
           back={{ to: "/practice", label: "Back" }}
           meta={`${Math.min(index + 1, set.items.length)} / ${set.items.length}`}
         >
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-accent">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>{set.practiceLabel}</Pt>
           </p>
           <h1 className="truncate font-display text-xl font-medium">{set.title}</h1>

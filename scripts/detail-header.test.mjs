@@ -122,3 +122,18 @@ for (const file of [
     assert.doesNotMatch(source, /AppShell|<header/);
   });
 }
+
+test("review: custom eyebrows wrap so exam-practice labels stay visible", () => {
+  for (const file of [
+    "src/routes/scene/$id.tsx",
+    "src/routes/speak/$id.tsx",
+    "src/components/ciple-set-page.tsx",
+    "src/components/ciple-listening-page.tsx",
+  ]) {
+    assert.doesNotMatch(
+      read(file),
+      /<p className="truncate text-xs font-medium uppercase tracking-wider text-accent">/,
+      file,
+    );
+  }
+});

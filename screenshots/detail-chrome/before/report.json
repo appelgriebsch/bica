@@ -1,7 +1,7 @@
 {
   "mode": "before",
   "base": "http://127.0.0.1:8080",
-  "checks": 760,
+  "checks": 800,
   "failures": [],
   "screenshots": [
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/lesson-390-light.png",
@@ -13,6 +13,10 @@
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-exam-320-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-exam-390-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-exam-390-dark.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/speak-exam-1280-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/placement-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/placement-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/placement-1280-light.png",
@@ -22,6 +26,7 @@
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-running-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-running-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-running-1280-light.png",
+    "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-listening-running-320-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-listening-running-390-light.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-listening-running-390-dark.png",
     "/workspace/github__appelgriebsch__bica/screenshots/detail-chrome/before/ciple-listening-running-1280-light.png",

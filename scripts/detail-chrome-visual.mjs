@@ -32,6 +32,7 @@ const routes = [
   { path: "/verbs/verb-a1-presente", name: "verbs" },
   { name: "scene", path: "/scene/scene-cafe", screenshot: true },
   { name: "speak", path: "/speak/pastelaria", screenshot: true },
+  { name: "speak-exam", path: "/speak/exame-identificacao", screenshot: true },
   { name: "placement", path: "/placement", screenshot: true },
   { name: "transfer-send", path: "/me/send", screenshot: true },
   { name: "transfer-receive", path: "/me/receive" },
@@ -142,6 +143,29 @@ try {
                 `${where}: invalid truncation ${JSON.stringify(style)}`,
               );
             }
+            if (
+              mode === "after" &&
+              [
+                "speak-exam",
+                "ciple-running",
+                "ciple-listening-running",
+                "deple-running",
+                "deple-listening-running",
+              ].includes(route.name)
+            ) {
+              check(
+                body.includes("Prática, não é o exame oficial"),
+                `${where}: exam-practice label is missing`,
+              );
+              const clipped = await header
+                .locator("p")
+                .evaluateAll((elements) =>
+                  elements
+                    .filter((element) => element.scrollWidth > element.clientWidth + 1)
+                    .map((element) => element.textContent),
+                );
+              check(clipped.length === 0, `${where}: clipped eyebrow: ${clipped.join(" | ")}`);
+            }
             const scrollable = await page.evaluate(
               () => document.documentElement.scrollHeight > window.innerHeight + 200,
             );
@@ -189,7 +213,10 @@ try {
             capture &&
             route.screenshot &&
             ((width === 390 && (theme === "light" || theme === "dark")) ||
-              (width === 1280 && theme === "light"))
+              (width === 1280 && theme === "light") ||
+              (width === 320 &&
+                theme === "light" &&
+                ["speak-exam", "ciple-listening-running"].includes(route.name)))
           ) {
             const path = checkedOutputPath(join(outDir, `${route.name}-${width}-${theme}.png`), [
               "/workspace",
@@ -203,6 +230,83 @@ try {
           await context.close();
         }
         if (failures.length >= 20) throw new Error(`Too many failures: ${failures.join("\n")}`);
+      }
+    }
+  }
+
+  if (mode === "after") {
+    for (const flow of ["complete", "skip"]) {
+      for (const theme of ["light", "dark"]) {
+        const where = `onboarding-${flow}-390-${theme}`;
+        const context = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          deviceScaleFactor: 1,
+          colorScheme: theme,
+          reducedMotion: "reduce",
+          locale: "en-US",
+        });
+        await context.addInitScript((theme) => {
+          localStorage.setItem(
+            "bica.progress.v1",
+            JSON.stringify({
+              state: {
+                completed: {},
+                xp: 0,
+                streak: 0,
+                lastStudyDate: null,
+                floor: "A1",
+                floorUpdatedAt: null,
+                cards: {},
+                savedWords: {},
+                weeklyGoal: null,
+                theme,
+                onboarded: false,
+                persona: null,
+              },
+              version: 0,
+            }),
+          );
+        }, theme);
+        const page = await context.newPage();
+        const consoleErrors = [];
+        page.on("console", (message) => {
+          if (message.type() === "error") consoleErrors.push(message.text());
+        });
+        page.on("pageerror", (error) => consoleErrors.push(String(error)));
+        try {
+          await page.goto(`${base}/onboarding`, { waitUntil: "networkidle" });
+          if (flow === "complete") {
+            await page.getByRole("button", { name: "Continue", exact: true }).click();
+            await page.getByRole("main").getByText("Step 2 of 3", { exact: true }).waitFor();
+            check(true, `${where}: Continue advances to step 2`);
+            await page.getByRole("button", { name: /Resident/ }).click();
+            await page.getByRole("button", { name: "Continue", exact: true }).click();
+            await page.getByRole("main").getByText("Step 3 of 3", { exact: true }).waitFor();
+            check(true, `${where}: persona selection advances to step 3`);
+            await page.getByRole("button", { name: "Done", exact: true }).click();
+          } else {
+            await page.getByRole("button", { name: "Skip onboarding", exact: true }).click();
+          }
+          await page.waitForURL(`${base}/`, { waitUntil: "domcontentloaded" });
+          const stored = await page.evaluate(() =>
+            JSON.parse(localStorage.getItem("bica.progress.v1") || "null"),
+          );
+          check(stored?.state?.onboarded === true, `${where}: completion is not persisted`);
+          if (flow === "complete") {
+            check(
+              stored?.state?.persona === "resident",
+              `${where}: selected persona is not persisted`,
+            );
+          }
+          check(
+            consoleErrors.length === 0,
+            `${where}: console errors: ${consoleErrors.join(" | ")}`,
+          );
+        } catch (error) {
+          failures.push(`${where}: ${String(error?.message || error)}`);
+        } finally {
+          await context.close();
+        }
       }
     }
   }

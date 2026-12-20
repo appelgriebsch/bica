@@ -36,7 +36,7 @@ function ScenePage() {
     <DetailScreen
       header={
         <DetailHeader back={{ to: "/practice", label: "Back to Practice" }}>
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-accent">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>
               {kind === "travel"
                 ? "Cenas de viagem"

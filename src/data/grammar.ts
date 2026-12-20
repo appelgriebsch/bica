@@ -349,7 +349,7 @@ export const grammarDrills: GrammarDrill[] = [
       en: "Portugal hangs the object pronoun on the verb (compro-o, énclise); Brazil puts it in front (eu o compro) or says 'comprar ele' in speech.",
     },
     quiz: [
-      { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], optionsLang: "pt-PT", answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
+      { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], optionsSegments: [[{ text: "Eu o compro", lang: "pt-BR" }], [{ text: "Compro-o", lang: "pt-PT" }], [{ text: "Compro ele", lang: "pt-PT" }], [{ text: "Eu compro-o", lang: "pt-PT" }]], answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
       { id: "q2", kind: "choice", prompt: "After -r, -s, -z the pronoun becomes -lo/-la: comprar + o →…", options: ["comprar-o", "comprá-lo", "compro-lo", "compra-lo"], answer: 1, explain: "Drop the final -r/-s/-z and add -lo/-la with an accent on the stem: comprá-lo, lê-lo, fá-lo." },
       { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo", "vou comprar-o"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
       { id: "q4", kind: "truefalse", prompt: "After a nasal ending (-m, -ão) the pronoun becomes -no/-na: compram-no, dão-na.", options: ["True", "False"], answer: 0, explain: "Nasal ending → -no/-na." },

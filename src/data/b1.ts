@@ -410,8 +410,8 @@ export const b1Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "The formal email opener in Portugal is…", options: ["Exmo. Senhor", "Prezado Senhor", "E aí", "Olá querido"], optionsLang: "pt-PT", answer: 0, explain: "Exmo. Senhor… (Brazil: Prezado Senhor — see the note)." },
-      { id: "q2", kind: "choice", prompt: "The formal closer is…", options: ["Atenciosamente", "Com os melhores cumprimentos", "Um abraço", "Até já, querido"], optionsLang: "pt-PT", answer: 1, explain: "Com os melhores cumprimentos (Brazil: Atenciosamente)." },
+      { id: "q1", kind: "choice", prompt: "The formal email opener in Portugal is…", options: ["Exmo. Senhor", "Prezado Senhor", "E aí", "Olá querido"], optionsSegments: [[{ text: "Exmo. Senhor", lang: "pt-PT" }], [{ text: "Prezado Senhor", lang: "pt-BR" }], [{ text: "E aí", lang: "pt-PT" }], [{ text: "Olá querido", lang: "pt-PT" }]], answer: 0, explain: "Exmo. Senhor… (Brazil: Prezado Senhor — see the note)." },
+      { id: "q2", kind: "choice", prompt: "The formal closer is…", options: ["Atenciosamente", "Com os melhores cumprimentos", "Um abraço", "Até já, querido"], optionsSegments: [[{ text: "Atenciosamente", lang: "pt-BR" }], [{ text: "Com os melhores cumprimentos", lang: "pt-PT" }], [{ text: "Um abraço", lang: "pt-PT" }], [{ text: "Até já, querido", lang: "pt-PT" }]], answer: 1, explain: "Com os melhores cumprimentos (Brazil: Atenciosamente)." },
       { id: "q3", kind: "listen", prompt: "What does the candidate say?", speak: "Trabalho nesta área há cinco anos.", options: ["Five years in this field", "Five months", "He never worked", "He wants to leave"], answer: 0, explain: "Há cinco anos = for five years." },
       { id: "q4", kind: "truefalse", prompt: "“Venho por este meio” means 'I am coming by this means'.", options: ["True", "False"], answer: 1, explain: "It means 'I am writing to' — a formal opener, not travel." },
       { id: "q5", kind: "type", prompt: "Type 'the employment contract' (o contrato de…).", accept: ["o contrato de trabalho"], explain: "O contrato de trabalho." },

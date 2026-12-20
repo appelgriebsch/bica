@@ -1162,7 +1162,7 @@ export const a1Lessons: Lesson[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "The fixed birthday wish is…", options: ["Parabéns!", "Feliz aniversário", "Bom dia", "Obrigado"], optionsLang: "pt-PT", answer: 1, explain: "Parabéns! is the general cheer; Feliz aniversário is the birthday wish." },
-      { id: "q2", kind: "choice", prompt: "The New Year wish in Portugal is…", options: ["Feliz Ano Novo", "Bom Ano Novo", "Boa noite", "Feliz Natal"], optionsLang: "pt-PT", answer: 1, explain: "Bom Ano Novo in Portugal; Brazil more often says Feliz Ano Novo." },
+      { id: "q2", kind: "choice", prompt: "The New Year wish in Portugal is…", options: ["Feliz Ano Novo", "Bom Ano Novo", "Boa noite", "Feliz Natal"], optionsSegments: [[{ text: "Feliz Ano Novo", lang: "pt-BR" }], [{ text: "Bom Ano Novo", lang: "pt-PT" }], [{ text: "Boa noite", lang: "pt-PT" }], [{ text: "Feliz Natal", lang: "pt-PT" }]], answer: 1, explain: "Bom Ano Novo in Portugal; Brazil more often says Feliz Ano Novo." },
       { id: "q3", kind: "listen", prompt: "What is being wished?", speak: "Feliz Natal e Bom Ano Novo!", options: ["Christmas and New Year", "A birthday", "A wedding", "Good luck"], answer: 0, explain: "Feliz Natal e Bom Ano Novo." },
       { id: "q4", kind: "truefalse", prompt: "To decline an invitation politely you can say “Não posso, outra vez.”", options: ["True", "False"], answer: 0, explain: "Não posso + outra vez = I can't, another time." },
       { id: "q5", kind: "choice", prompt: "“Queres vir…?” means…", options: ["Do you want to come…?", "Do you want to eat…?", "Where are you…?", "What time is it…?"], answer: 0, explain: "Queres vir…? = do you want to come…?" },

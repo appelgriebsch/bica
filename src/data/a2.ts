@@ -364,7 +364,7 @@ export const a2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“I'm a Sporting fan” is…", options: ["Sou adepto do Sporting", "Tenho adepto do Sporting", "Sou fã do Sporting", "Gosto adepto do Sporting"], optionsLang: "pt-PT", answer: 0, explain: "Adepto = fan in Portugal (fã is Brazilian)." },
+      { id: "q1", kind: "choice", prompt: "“I'm a Sporting fan” is…", options: ["Sou adepto do Sporting", "Tenho adepto do Sporting", "Sou fã do Sporting", "Gosto adepto do Sporting"], optionsSegments: [[{ text: "Sou adepto do Sporting", lang: "pt-PT" }], [{ text: "Tenho adepto do Sporting", lang: "pt-PT" }], [{ text: "Sou fã do Sporting", lang: "pt-BR" }], [{ text: "Gosto adepto do Sporting", lang: "pt-PT" }]], answer: 0, explain: "Adepto = fan in Portugal (fã is Brazilian)." },
       { id: "q2", kind: "choice", prompt: "In Portugal, basketball is…", options: ["basquete", "basquetebol", "basket", "basquet"], answer: 1, explain: "Basquetebol in PT (Brazil: basquete) — see the note." },
       { id: "q3", kind: "listen", prompt: "What is the plan?", speak: "Vamos à praia no sábado?", options: ["The beach on Saturday", "Football on Saturday", "A party at night", "The cinema"], answer: 0, explain: "Vamos à praia no sábado." },
       { id: "q4", kind: "truefalse", prompt: "“Arraial” is a party at someone's home.", options: ["True", "False"], answer: 1, explain: "Arraial = the village street festival (festa popular)." },
@@ -879,7 +879,7 @@ export const a2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "You answer the phone in Portugal…", options: ["Alô", "Está?", "Olá, sim?", "Quem é?"], optionsLang: "pt-PT", answer: 1, explain: "Está? (or Estou). Alô is Brazilian." },
+      { id: "q1", kind: "choice", prompt: "You answer the phone in Portugal…", options: ["Alô", "Está?", "Olá, sim?", "Quem é?"], optionsSegments: [[{ text: "Alô", lang: "pt-BR" }], [{ text: "Está?", lang: "pt-PT" }], [{ text: "Olá, sim?", lang: "pt-PT" }], [{ text: "Quem é?", lang: "pt-PT" }]], answer: 1, explain: "Está? (or Estou). Alô is Brazilian." },
       { id: "q2", kind: "choice", prompt: "'May I speak with Mr Silva?' is…", options: ["Posso falar com o senhor Silva?", "O senhor Silva está?", "Quero o senhor Silva", "Falo com o Silva já"], optionsLang: "pt-PT", answer: 0, explain: "posso falar com + person." },
       { id: "q3", kind: "listen", prompt: "They are out — what can you do?", speak: "Posso deixar um recado?", options: ["Leave a message", "Hang up at once", "Call 112", "Only send an email"], answer: 0, explain: "Deixar um recado = leave a message." },
       { id: "q4", kind: "truefalse", prompt: "Spelling your name on the phone is 'letra a letra' — letter by letter.", options: ["True", "False"], answer: 0, explain: "Letra a letra." },
@@ -1859,7 +1859,7 @@ export const a2Lessons: Lesson[] = [
         id: "q1",
         kind: "choice",
         prompt: "In Portugal the yearly tax return is…",
-        options: ["a declaração do IR", "a declaração de IRS", "o reembolso", "o NIF"], optionsLang: "pt-PT",
+        options: ["a declaração do IR", "a declaração de IRS", "o reembolso", "o NIF"], optionsSegments: [[{ text: "a declaração do IR", lang: "pt-BR" }], [{ text: "a declaração de IRS", lang: "pt-PT" }], [{ text: "o reembolso", lang: "pt-PT" }], [{ text: "o NIF", lang: "pt-PT" }]],
         answer: 1,
         explain: "A declaração de IRS (Brazil: a declaração do IR).",
       },

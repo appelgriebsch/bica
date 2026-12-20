@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, MessageCircle } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { DialogueView } from "@/components/dialogue";
 import { OnlineOnly } from "@/components/online-only";
+import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { getLesson, getScriptedScene, speakScenarios } from "@/data/curriculum";
 
@@ -37,11 +38,26 @@ function ScenePage() {
         </Button>
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
-            {kind === "travel" ? "Cenas de viagem" : kind === "social" ? "Cenas sociais" : "Cenas de serviço"} · {scene.level}
-            {scenario?.register ? ` · ${scenario.register}` : ""} · {scene.minutes} min
+            <Pt>
+              {kind === "travel"
+                ? "Cenas de viagem"
+                : kind === "social"
+                  ? "Cenas sociais"
+                  : "Cenas de serviço"}
+            </Pt>{" "}
+            · {scene.level}
+            {scenario?.register ? (
+              <>
+                {" "}
+                · <Pt>{scenario.register}</Pt>
+              </>
+            ) : (
+              ""
+            )}{" "}
+            · {scene.minutes} min
           </p>
           <h1 className="truncate font-display text-2xl font-medium tracking-tight">
-            {scene.titlePt}
+            <Pt>{scene.titlePt}</Pt>
           </h1>
           <p className="truncate text-sm text-muted">
             {scene.title} · {scene.partner}
@@ -65,7 +81,7 @@ function ScenePage() {
               Lesson · {lesson.level}
             </span>
             <span className="mt-1 block font-display text-xl font-medium text-fg">
-              {lesson.titlePt}
+              <Pt>{lesson.titlePt}</Pt>
             </span>
             <span className="mt-1 block text-sm text-muted">
               Learn the words — finish it and they join Palavras.
@@ -88,7 +104,7 @@ function ScenePage() {
               </span>
               <span className="mt-1 block font-display text-xl font-medium">Practice it live</span>
               <span className="mt-1 block text-sm text-accent-fg/80">
-                {scenario.titlePt} with {scenario.partner} — needs internet.
+                <Pt>{scenario.titlePt}</Pt> with {scenario.partner} — needs internet.
               </span>
             </span>
           </Link>

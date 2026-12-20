@@ -1,4 +1,5 @@
 import { ListChecks, RotateCcw } from "lucide-react";
+import { Pt } from "@/components/pt";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import type { Correction } from "@/lib/chat-core";
@@ -26,7 +27,7 @@ export function SceneReview({
       <div className="flex items-center gap-2">
         <ListChecks className="size-5 shrink-0 text-accent" />
         <h2 id="scene-review-heading" tabIndex={-1} className="font-display text-lg font-medium">
-          As tuas correções
+          <Pt>As tuas correções</Pt>
         </h2>
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -34,10 +35,12 @@ export function SceneReview({
       </p>
       {loading ? (
         <p id="scene-review-status" tabIndex={-1} className="mt-3 text-sm text-muted">
-          A rever a conversa…
+          <Pt>A rever a conversa…</Pt>
         </p>
       ) : corrections.length === 0 ? (
-        <p className="mt-3 text-sm text-fg">Sem erros — muito bem! No corrections needed.</p>
+        <p className="mt-3 text-sm text-fg">
+          <Pt>Sem erros — muito bem!</Pt> No corrections needed.
+        </p>
       ) : (
         <ul className="mt-3 space-y-3">
           {corrections.map((c, i) => (
@@ -46,13 +49,17 @@ export function SceneReview({
               className="rounded-[var(--radius-md)] bg-soft px-3 py-2"
             >
               <p className="text-xs font-medium uppercase tracking-wider text-muted">You said</p>
-              <p className="text-sm text-muted">{c.youSaid}</p>
+              <p className="text-sm text-muted">
+                <span lang={c.brazilian ? "pt-BR" : "pt-PT"}>{c.youSaid}</span>
+              </p>
               <div className="mt-1.5 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted">
                     In Portugal
                   </p>
-                  <p className="text-sm font-medium text-fg">{c.pt}</p>
+                  <p className="text-sm font-medium text-fg">
+                    <Pt>{c.pt}</Pt>
+                  </p>
                   {c.note && <p className="mt-0.5 text-xs text-muted">{c.note}</p>}
                 </div>
                 {c.brazilian && (

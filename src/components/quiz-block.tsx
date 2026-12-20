@@ -1,5 +1,6 @@
 import { Loader2, Snail, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { useSpeakPlayback } from "@/components/use-speak-playback";
 import { Button } from "@/components/ui/button";
@@ -26,10 +27,13 @@ export function QuizBlock({
   autoFocusOnMount?: boolean;
 }) {
   const [index, setIndex] = useState(0);
-  const { playing, activate, reset, none: noVoice, loading: voiceLoading } = useSpeakPlayback(
-    questions[index]?.speak ?? "",
-    QUIZ_RATE,
-  );
+  const {
+    playing,
+    activate,
+    reset,
+    none: noVoice,
+    loading: voiceLoading,
+  } = useSpeakPlayback(questions[index]?.speak ?? "", QUIZ_RATE);
   const [picked, setPicked] = useState<number | null>(null);
   const [typed, setTyped] = useState("");
   const [typedChecked, setTypedChecked] = useState(false);
@@ -60,9 +64,7 @@ export function QuizBlock({
 
   if (!question) return null;
 
-  const ok = isTyped
-    ? answersMatch(typed, question.accept ?? [])
-    : picked === question.answer;
+  const ok = isTyped ? answersMatch(typed, question.accept ?? []) : picked === question.answer;
 
   function lockChoice(i: number) {
     if (picked !== null || isTyped) return;
@@ -109,7 +111,11 @@ export function QuizBlock({
             type="button"
             variant="outline"
             aria-label={
-              noVoice ? `Play the line. ${NO_VOICE_NOTE}` : playing === "normal" ? "Stop" : undefined
+              noVoice
+                ? `Play the line. ${NO_VOICE_NOTE}`
+                : playing === "normal"
+                  ? "Stop"
+                  : undefined
             }
             aria-pressed={playing === "normal" || undefined}
             aria-disabled={noVoice || undefined}
@@ -156,7 +162,7 @@ export function QuizBlock({
         >
           {question.kind === "rewrite" && question.startWith && (
             <p className="mb-2 rounded-[var(--radius-md)] bg-soft px-3 py-2 text-sm text-fg">
-              Start with: <span className="font-display font-medium">{question.startWith}</span>
+              Start with: <Pt className="font-display font-medium">{question.startWith}</Pt>
             </p>
           )}
           <label className="sr-only" htmlFor="typed-answer">
@@ -164,6 +170,7 @@ export function QuizBlock({
           </label>
           <input
             id="typed-answer"
+            lang="pt-PT"
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             disabled={typedChecked}
@@ -211,18 +218,14 @@ export function QuizBlock({
             id="quiz-result"
             ref={feedbackRef}
             tabIndex={-1}
-            className={cn(
-              "text-sm font-medium",
-              focusable,
-              ok ? "text-success" : "text-danger",
-            )}
+            className={cn("text-sm font-medium", focusable, ok ? "text-success" : "text-danger")}
           >
             {ok ? "That's it." : "Not quite."}
           </p>
           <p className="mt-1 text-sm text-muted">{question.explain}</p>
           {isTyped && !ok && (question.accept?.[0] ?? "") && (
             <p className="mt-1 text-sm text-fg">
-              Expected: <span className="font-medium">{question.accept![0]}</span>
+              Expected: <Pt className="font-medium">{question.accept![0]}</Pt>
             </p>
           )}
           <Button className="mt-4 w-full" onClick={goNext}>

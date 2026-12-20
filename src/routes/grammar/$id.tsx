@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
+import { Pt } from "@/components/pt";
 import { PortugalNote } from "@/components/portugal-note";
 import { QuizBlock } from "@/components/quiz-block";
 import { SpeakButton } from "@/components/speak-button";
@@ -50,9 +51,11 @@ function GrammarPlayer({ drill }: { drill: GrammarDrill }) {
           </Button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-muted">
-              {drill.level} · Gramática
+              {drill.level} · <Pt>Gramática</Pt>
             </p>
-            <p className="truncate font-display text-lg font-medium">{drill.titlePt}</p>
+            <p className="truncate font-display text-lg font-medium">
+              <Pt>{drill.titlePt}</Pt>
+            </p>
           </div>
           <p className="text-xs tabular-nums text-subtle">{drill.minutes} min</p>
         </div>
@@ -79,9 +82,7 @@ function GrammarPlayer({ drill }: { drill: GrammarDrill }) {
             <p className="text-xs font-medium uppercase tracking-wider text-accent">
               {drill.level} · {drill.focus}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-              {drill.title}
-            </h1>
+            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{drill.title}</h1>
             <p className="mt-3 text-muted">{drill.body}</p>
 
             <ul className="mt-6 space-y-2">
@@ -91,7 +92,9 @@ function GrammarPlayer({ drill }: { drill: GrammarDrill }) {
                   className="flex items-start gap-2 rounded-[var(--radius-md)] bg-surface p-3 shadow-[var(--shadow-border)]"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{ex.pt}</p>
+                    <p className="font-medium">
+                      <Pt>{ex.pt}</Pt>
+                    </p>
                     <p className="text-sm text-muted">{ex.en}</p>
                   </div>
                   <SpeakButton text={ex.pt} />

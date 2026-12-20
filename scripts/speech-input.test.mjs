@@ -242,7 +242,12 @@ test("the /speak/$id composer keeps the typed input and adds the mic button besi
   assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/);
   assert.match(page, /<input[\s\S]{0,200}?id="line"/, "typed input must stay");
   assert.match(page, /<MicButton[\s\S]{0,200}?onChange=\{setDraft\}/, "mic streams into the draft");
-  assert.match(page, /placeholder=\{phase === "preparing" \? "Preparing speech…" : phase === "ready" \? "Tap the mic to speak" : listening \? "A ouvir…" : "Write in Portuguese…"\}/);
+  const start = page.indexOf('id="line"');
+  const input = page.slice(start, page.indexOf("/>", start)).replace(/\s+/g, " ");
+  assert.match(
+    input,
+    /placeholder=\{ phase === "preparing" \? "Preparing speech…" : phase === "ready" \? "Tap the mic to speak" : listening \? "A ouvir…" : "Write in Portuguese…" \}/,
+  );
   // the mic is not inside the online-only send button: recognition is a local capability
   const form = page.slice(page.indexOf("<form"));
   assert.ok(form.indexOf("<MicButton") < form.indexOf("<OnlineOnly"), "mic before the OnlineOnly gate");

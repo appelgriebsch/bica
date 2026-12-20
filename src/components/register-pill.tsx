@@ -1,3 +1,4 @@
+import { Pt } from "@/components/pt";
 import type { Register } from "@/data/types";
 
 /**
@@ -7,7 +8,7 @@ import type { Register } from "@/data/types";
 export function RegisterPill({ register }: { register: Register }) {
   return (
     <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg">
-      {register}
+      <Pt>{register}</Pt>
     </span>
   );
 }

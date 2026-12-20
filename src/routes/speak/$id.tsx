@@ -3,6 +3,7 @@ import { ArrowLeft, BookmarkPlus, Check, Flag, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { MicButton, NO_SPEECH_NOTE, type MicPhase } from "@/components/mic-button";
 import { SaveWordPanel } from "@/components/save-word-panel";
 import { SceneReview } from "@/components/scene-review";
@@ -32,10 +33,7 @@ type ReviewState =
 
 function SpeakScene() {
   const { id } = Route.useParams();
-  const scenario = useMemo(
-    () => speakScenarios.find((s) => s.id === id),
-    [id],
-  );
+  const scenario = useMemo(() => speakScenarios.find((s) => s.id === id), [id]);
   const online = useOnline();
   const [turns, setTurns] = useState<Turn[]>(() =>
     scenario
@@ -192,8 +190,6 @@ function SpeakScene() {
     }
   }
 
-  const ptOf = (content: string) => content.split("\n")[0] ?? content;
-
   const bookmarkId = (i: number) => `save-palavras-${i}`;
 
   /** The current selection's text when its anchor lies inside assistant bubble `i`, else null. */
@@ -243,10 +239,27 @@ function SpeakScene() {
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-accent">
             {scenario.level}
-            {scenario.register ? ` · ${scenario.register}` : ""} · {scenario.partner}
-            {scenario.examPractice ? " · Prática, não é o exame oficial" : ""}
+            {scenario.register ? (
+              <>
+                {" "}
+                · <Pt>{scenario.register}</Pt>
+              </>
+            ) : (
+              ""
+            )}{" "}
+            · {scenario.partner}
+            {scenario.examPractice ? (
+              <>
+                {" "}
+                · <Pt>Prática, não é o exame oficial</Pt>
+              </>
+            ) : (
+              ""
+            )}
           </p>
-          <h1 className="truncate font-display text-xl font-medium">{scenario.titlePt}</h1>
+          <h1 className="truncate font-display text-xl font-medium">
+            <Pt>{scenario.titlePt}</Pt>
+          </h1>
         </div>
       </div>
 
@@ -274,7 +287,8 @@ function SpeakScene() {
 
       <ol className="mt-6 space-y-3">
         {turns.map((t, i) => {
-          const line = ptOf(t.content);
+          const [ptLine, ...glossLines] = t.content.split("\n");
+          const line = ptLine;
           const cardId = chatCardId(line);
           const saved = Boolean(savedWords[cardId]);
           return (
@@ -289,7 +303,18 @@ function SpeakScene() {
                   : "bg-surface text-fg shadow-[var(--shadow-border)]",
               )}
             >
-              <p className="min-w-0 whitespace-pre-wrap">{t.content}</p>
+              <p className="min-w-0 whitespace-pre-wrap">
+                {t.role === "user" ? (
+                  <Pt>{t.content}</Pt>
+                ) : (
+                  <>
+                    <Pt>{ptLine}</Pt>
+                    {glossLines.length > 0 && (
+                      <span className="block">{glossLines.join("\n")}</span>
+                    )}
+                  </>
+                )}
+              </p>
               {t.role === "assistant" && (
                 <div className="flex items-center justify-between">
                   <SpeakButton text={line} layout="footer" />
@@ -332,7 +357,9 @@ function SpeakScene() {
           );
         })}
         {busy && (
-          <li className="text-sm text-muted">A pensar…</li>
+          <li className="text-sm text-muted">
+            <Pt>A pensar…</Pt>
+          </li>
         )}
       </ol>
 
@@ -393,7 +420,8 @@ function SpeakScene() {
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
       {!online && (
         <p className="mt-3 text-sm text-muted">
-          You're offline. Your transcript stays here; replies need internet and nothing is sent until you're back.
+          You're offline. Your transcript stays here; replies need internet and nothing is sent
+          until you're back.
         </p>
       )}
 
@@ -410,9 +438,18 @@ function SpeakScene() {
           </label>
           <input
             id="line"
+            lang="pt-PT"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={phase === "preparing" ? "Preparing speech…" : phase === "ready" ? "Tap the mic to speak" : listening ? "A ouvir…" : "Write in Portuguese…"}
+            placeholder={
+              phase === "preparing"
+                ? "Preparing speech…"
+                : phase === "ready"
+                  ? "Tap the mic to speak"
+                  : listening
+                    ? "A ouvir…"
+                    : "Write in Portuguese…"
+            }
             maxLength={500}
             className="h-12 min-h-12 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
           />

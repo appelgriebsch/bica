@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { dueVocab, levels, reviewPool, type ReviewItem } from "@/data/curriculum";
@@ -38,8 +39,7 @@ function buildQueue(items: ReviewItem[], mode: Mode): QueueCard[] {
     .slice(0, REVIEW_SESSION_CAP)
     .map((item, i) => ({
       ...item,
-      kind:
-        mode === "type" ? "type" : mode === "flip" ? "flip" : i % 2 === 0 ? "flip" : "type",
+      kind: mode === "type" ? "type" : mode === "flip" ? "flip" : i % 2 === 0 ? "flip" : "type",
       seen: 0,
     }));
 }
@@ -59,12 +59,10 @@ function ReviewPage() {
     () => dueVocab(doneIds, cards, today, filter === "all" ? undefined : filter, savedWords),
     [doneIds, cards, today, filter, savedWords],
   );
-  const dueAll = useMemo(() => dueVocab(doneIds, cards, today, undefined, savedWords), [
-    doneIds,
-    cards,
-    today,
-    savedWords,
-  ]);
+  const dueAll = useMemo(
+    () => dueVocab(doneIds, cards, today, undefined, savedWords),
+    [doneIds, cards, today, savedWords],
+  );
 
   const [phase, setPhase] = useState<"hub" | "session" | "done">("hub");
   const [queue, setQueue] = useState<QueueCard[]>([]);
@@ -80,9 +78,7 @@ function ReviewPage() {
   const cardPt = card?.pt;
   const totalPlanned = Math.min(due.length, REVIEW_SESSION_CAP);
 
-  const levelsWithVocab = levels.filter((lv) =>
-    pool.some((item) => item.level === lv.id),
-  );
+  const levelsWithVocab = levels.filter((lv) => pool.some((item) => item.level === lv.id));
 
   function start(mode: Mode) {
     const next = buildQueue(due, mode);
@@ -125,17 +121,18 @@ function ReviewPage() {
 
   // `card` omitted: a new object with the same id/kind/pt must not re-speak.
   useEffect(() => {
-    if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null)
-      return;
+    if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null) return;
     void speakPt(cardPt, SPEAK_RATE);
   }, [phase, cardId, cardKind, cardPt, flipped]);
 
   return (
     <AppShell>
-      <h1 className="font-display text-3xl font-medium tracking-tight">Palavras</h1>
+      <h1 className="font-display text-3xl font-medium tracking-tight">
+        <Pt>Palavras</Pt>
+      </h1>
       <p className="mt-2 text-muted">
-        Words from finished lessons, saved trip phrases, and your conversas. Due
-        today come back. New ones join the pile. Flip, or type the Portuguese.
+        Words from finished lessons, saved trip phrases, and your conversas. Due today come back.
+        New ones join the pile. Flip, or type the Portuguese.
       </p>
 
       {pool.length === 0 ? (
@@ -148,17 +145,19 @@ function ReviewPage() {
         </div>
       ) : phase === "done" ? (
         <div className="mt-8">
-          <h2 className="font-display text-2xl font-medium">Boa.</h2>
+          <h2 className="font-display text-2xl font-medium">
+            <Pt>Boa.</Pt>
+          </h2>
           <p className="mt-2 text-muted">
-            {known} felt ready. Again waits until later today — then three days, a
-            week, a month, and further out.
+            {known} felt ready. Again waits until later today — then three days, a week, a month,
+            and further out.
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button asChild>
               <Link to="/">Today</Link>
             </Button>
             <Button type="button" variant="outline" onClick={() => setPhase("hub")}>
-              Palavras
+              <Pt>Palavras</Pt>
             </Button>
           </div>
         </div>
@@ -208,24 +207,16 @@ function ReviewPage() {
             <Button disabled={due.length === 0} onClick={() => start("mix")}>
               Start · mix
             </Button>
-            <Button
-              variant="outline"
-              disabled={due.length === 0}
-              onClick={() => start("flip")}
-            >
+            <Button variant="outline" disabled={due.length === 0} onClick={() => start("flip")}>
               Listen and flip
             </Button>
-            <Button
-              variant="outline"
-              disabled={due.length === 0}
-              onClick={() => start("type")}
-            >
+            <Button variant="outline" disabled={due.length === 0} onClick={() => start("type")}>
               Type Portuguese
             </Button>
           </div>
           <p className="mt-3 text-sm text-subtle">
-            Mix plays Portuguese first, then asks you to type it. Honest taps
-            schedule tomorrow, three days, a week.
+            Mix plays Portuguese first, then asks you to type it. Honest taps schedule tomorrow,
+            three days, a week.
           </p>
         </div>
       )}
@@ -301,14 +292,18 @@ function SessionCard({
           onClick={onFlip}
           className="mt-3 min-h-48 w-full rounded-[var(--radius-xl)] bg-surface p-6 text-left shadow-[var(--shadow-border)]"
         >
-          <p className="font-display text-3xl font-medium">{card.pt}</p>
+          <p className="font-display text-3xl font-medium">
+            <Pt>{card.pt}</Pt>
+          </p>
           {card.hint ? <p className="mt-1 text-sm text-subtle">{card.hint}</p> : null}
           {flipped ? (
             <div className="mt-6">
               <p className="text-lg text-fg">{card.en}</p>
               {card.examplePt ? (
                 <>
-                  <p className="mt-3 text-sm text-muted">{card.examplePt}</p>
+                  <p className="mt-3 text-sm text-muted">
+                    <Pt>{card.examplePt}</Pt>
+                  </p>
                   <p className="text-sm text-subtle">{card.exampleEn}</p>
                 </>
               ) : null}
@@ -335,6 +330,7 @@ function SessionCard({
             </label>
             <input
               id="palavras-type"
+              lang="pt-PT"
               value={typed}
               onChange={(e) => onTyped(e.target.value)}
               disabled={typedChecked}
@@ -355,10 +351,14 @@ function SessionCard({
               <p className={cn("text-sm font-medium", typedOk ? "text-success" : "text-danger")}>
                 {typedOk ? "That's it." : "Not quite."}
               </p>
-              <p className="mt-1 font-medium text-fg">{card.pt}</p>
+              <p className="mt-1 font-medium text-fg">
+                <Pt>{card.pt}</Pt>
+              </p>
               {card.examplePt ? (
                 <>
-                  <p className="mt-2 text-sm text-muted">{card.examplePt}</p>
+                  <p className="mt-2 text-sm text-muted">
+                    <Pt>{card.examplePt}</Pt>
+                  </p>
                   <p className="text-sm text-subtle">{card.exampleEn}</p>
                 </>
               ) : null}
@@ -370,18 +370,10 @@ function SessionCard({
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <SpeakButton text={card.examplePt || card.pt} />
         <div className="grid grid-cols-3 gap-2 sm:flex">
-          <Button
-            variant="outline"
-            disabled={!revealed}
-            onClick={() => onGrade("again")}
-          >
+          <Button variant="outline" disabled={!revealed} onClick={() => onGrade("again")}>
             Again
           </Button>
-          <Button
-            variant="outline"
-            disabled={!revealed}
-            onClick={() => onGrade("hard")}
-          >
+          <Button variant="outline" disabled={!revealed} onClick={() => onGrade("hard")}>
             Hard
           </Button>
           <Button disabled={!revealed} onClick={() => onGrade("knew")}>

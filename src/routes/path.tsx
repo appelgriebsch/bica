@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Clock3, PenLine, WholeWord } from "lucide-react";
 import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { LevelCompleteOverlay } from "@/components/level-complete";
 import {
   grammarDrills,
@@ -25,8 +26,8 @@ function PathPage() {
     <AppShell>
       <h1 className="font-display text-3xl font-medium tracking-tight">The path</h1>
       <p className="mt-2 text-muted">
-        A1 through C1, in European Portuguese. Jump in anywhere — adults skip
-        what they already know. After each level, grammar and a verb desk.
+        A1 through C1, in European Portuguese. Jump in anywhere — adults skip what they already
+        know. After each level, grammar and a verb desk.
       </p>
 
       {review && <LevelCompleteOverlay level={review} onClose={() => setReview(null)} />}
@@ -41,7 +42,14 @@ function PathPage() {
             <div key={lv.id}>
               <p className="text-xs font-medium uppercase tracking-wider text-accent">
                 {lv.id}
-                {done ? " · Concluído" : ""}
+                {done ? (
+                  <>
+                    {" "}
+                    · <Pt>Concluído</Pt>
+                  </>
+                ) : (
+                  ""
+                )}
               </p>
               <h2 className="font-display text-2xl font-medium">{lv.title}</h2>
               <p className="mt-1 text-sm text-muted">{lv.blurb}</p>
@@ -63,7 +71,7 @@ function PathPage() {
                     <section key={unit.id}>
                       <div className="mb-3">
                         <p className="text-xs font-medium uppercase tracking-wider text-muted">
-                          {unit.titlePt}
+                          <Pt>{unit.titlePt}</Pt>
                         </p>
                         <h3 className="font-display text-xl font-medium">{unit.title}</h3>
                         <p className="text-sm text-muted">{unit.blurb}</p>
@@ -82,9 +90,7 @@ function PathPage() {
                                 <span
                                   className={cn(
                                     "grid size-10 shrink-0 place-items-center rounded-[var(--radius-md)]",
-                                    done
-                                      ? "bg-success text-success-fg"
-                                      : "bg-soft text-accent",
+                                    done ? "bg-success text-success-fg" : "bg-soft text-accent",
                                   )}
                                 >
                                   {done ? (
@@ -95,7 +101,7 @@ function PathPage() {
                                 </span>
                                 <span className="min-w-0 flex-1 overflow-hidden">
                                   <span className="block truncate font-medium text-fg">
-                                    {lesson.titlePt}
+                                    <Pt>{lesson.titlePt}</Pt>
                                     <span className="ml-2 font-sans text-sm font-normal text-muted">
                                       {lesson.title.includes("—")
                                         ? lesson.title.split("—").slice(1).join("—").trim()
@@ -125,7 +131,7 @@ function PathPage() {
                   <div className="mb-3 flex flex-col gap-2 px-1 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                        {lv.id} · Gramática · {drills.length} drills
+                        {lv.id} · <Pt>Gramática</Pt> · {drills.length} drills
                       </p>
                       <h3 className="font-display text-xl font-medium">Grammar</h3>
                       <p className="text-sm text-muted">
@@ -152,9 +158,7 @@ function PathPage() {
                             <span
                               className={cn(
                                 "grid size-10 shrink-0 place-items-center rounded-[var(--radius-sm)]",
-                                score
-                                  ? "bg-success text-success-fg"
-                                  : "bg-accent text-accent-fg",
+                                score ? "bg-success text-success-fg" : "bg-accent text-accent-fg",
                               )}
                             >
                               {score ? (
@@ -165,7 +169,7 @@ function PathPage() {
                             </span>
                             <span className="min-w-0 flex-1 overflow-hidden">
                               <span className="block truncate font-medium text-fg">
-                                {drill.titlePt}
+                                <Pt>{drill.titlePt}</Pt>
                                 <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                                   {drill.title}
                                 </span>
@@ -191,7 +195,7 @@ function PathPage() {
                   <div className="mb-3 flex flex-col gap-2 px-1 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                        {lv.id} · Verbos
+                        {lv.id} · <Pt>Verbos</Pt>
                       </p>
                       <h3 className="font-display text-xl font-medium">Verbs</h3>
                       <p className="text-sm text-muted">
@@ -218,9 +222,7 @@ function PathPage() {
                             <span
                               className={cn(
                                 "grid size-10 shrink-0 place-items-center rounded-[var(--radius-sm)]",
-                                score
-                                  ? "bg-success text-success-fg"
-                                  : "bg-accent text-accent-fg",
+                                score ? "bg-success text-success-fg" : "bg-accent text-accent-fg",
                               )}
                             >
                               {score ? (
@@ -231,7 +233,7 @@ function PathPage() {
                             </span>
                             <span className="min-w-0 flex-1 overflow-hidden">
                               <span className="block truncate font-medium text-fg">
-                                {desk.titlePt}
+                                <Pt>{desk.titlePt}</Pt>
                                 <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                                   {desk.title}
                                 </span>

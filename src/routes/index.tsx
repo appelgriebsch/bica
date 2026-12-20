@@ -1,8 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Clock3, Headphones, MessageCircle, PenLine, RotateCcw, WholeWord } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Clock3,
+  Headphones,
+  MessageCircle,
+  PenLine,
+  RotateCcw,
+  WholeWord,
+} from "lucide-react";
 import { flushSync } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Pt } from "@/components/pt";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -58,7 +68,13 @@ function Home() {
   const nextRead = firstIncompleteOf(readingPieces, doneIds, level);
   const nextGram = firstIncompleteOf(grammarDrills, doneIds, level);
   const nextVerb = firstIncompleteOf(verbDesks, doneIds, level);
-  const dueCount = dueVocab(Object.keys(completed), cards, todayKey(), undefined, savedWords).length;
+  const dueCount = dueVocab(
+    Object.keys(completed),
+    cards,
+    todayKey(),
+    undefined,
+    savedWords,
+  ).length;
   const doneCount = lessons.filter((l) => doneIds.has(l.id)).length;
   // #229 (ADR 0033): the Levels line reads Lessons and Gramática from the same
   // helper as You's Progress by Level; the rendered text is unchanged.
@@ -79,7 +95,9 @@ function Home() {
 
   return (
     <AppShell>
-      <p className="text-sm font-medium tracking-wide text-accent">{greet.pt}</p>
+      <p className="text-sm font-medium tracking-wide text-accent">
+        <Pt>{greet.pt}</Pt>
+      </p>
       <h1
         id="today-heading"
         tabIndex={-1}
@@ -88,8 +106,8 @@ function Home() {
         Portuguese in sips.
       </h1>
       <p className="mt-2 max-w-prose text-muted">
-        European Portuguese, under twenty minutes. Built for the gap between
-        meetings — then the café, the book, the radio.
+        European Portuguese, under twenty minutes. Built for the gap between meetings — then the
+        café, the book, the radio.
       </p>
 
       {doneCount === 0 && (
@@ -128,25 +146,22 @@ function Home() {
           >
             <StartLevelPicker label="I am starting at" labelId="today-level-label" />
             <p className="mt-2 text-sm text-subtle">
-              Jump the early units if you already greet and order. The path stays
-              open.
+              Jump the early units if you already greet and order. The path stays open.
             </p>
           </div>
         </section>
       )}
 
       <section className="mt-6 overflow-hidden rounded-[var(--radius-xl)] bg-surface shadow-[var(--shadow-border)]">
-        <img
-          src={next.image}
-          alt=""
-          className="scene h-44 w-full object-cover"
-        />
+        <img src={next.image} alt="" className="scene h-44 w-full object-cover" />
         <div className="p-5">
           <p className="text-xs font-medium uppercase tracking-wider text-muted">
             {todayDone ? "Done for today — or one more" : "Continue"} · {next.level} ·{" "}
             {next.minutes} min
           </p>
-          <h2 className="mt-1 font-display text-2xl font-medium">{next.titlePt}</h2>
+          <h2 className="mt-1 font-display text-2xl font-medium">
+            <Pt>{next.titlePt}</Pt>
+          </h2>
           <p className="mt-1 text-muted">{next.title}</p>
           <p className="mt-2 text-sm text-muted">{next.summary}</p>
           <Button asChild className="mt-4 w-full sm:w-auto">
@@ -179,7 +194,8 @@ function Home() {
         <RotateCcw className="mt-0.5 size-5 shrink-0 text-accent" />
         <span className="min-w-0">
           <span className="block text-xs font-medium uppercase tracking-wider text-accent">
-            Palavras{dueCount > 0 ? ` · ${dueCount} due` : ""}
+            <Pt>Palavras</Pt>
+            {dueCount > 0 ? ` · ${dueCount} due` : ""}
           </span>
           <span className="mt-1 block font-medium text-fg">
             {dueCount > 0 ? "Words waiting" : "Caught up"}
@@ -202,7 +218,7 @@ function Home() {
           <span>
             <span className="block font-medium">Listen</span>
             <span className="mt-1 block text-sm text-accent-fg/80">
-              {nextRadio.station} · {nextRadio.titlePt}
+              {nextRadio.station} · <Pt>{nextRadio.titlePt}</Pt>
             </span>
           </span>
         </Link>
@@ -214,7 +230,9 @@ function Home() {
           <BookOpen className="mt-0.5 size-5 shrink-0 text-accent" />
           <span>
             <span className="block font-medium text-fg">Read</span>
-            <span className="mt-1 block text-sm text-muted">{nextRead.titlePt}</span>
+            <span className="mt-1 block text-sm text-muted">
+              <Pt>{nextRead.titlePt}</Pt>
+            </span>
           </span>
         </Link>
         <Link
@@ -225,7 +243,7 @@ function Home() {
           <span>
             <span className="block font-medium text-fg">Grammar</span>
             <span className="mt-1 block text-sm text-muted">
-              {nextGram.level} · {nextGram.titlePt}
+              {nextGram.level} · <Pt>{nextGram.titlePt}</Pt>
             </span>
           </span>
         </Link>
@@ -237,7 +255,7 @@ function Home() {
           <span>
             <span className="block font-medium text-fg">Verbs</span>
             <span className="mt-1 block text-sm text-muted">
-              {nextVerb.level} · {nextVerb.titlePt}
+              {nextVerb.level} · <Pt>{nextVerb.titlePt}</Pt>
             </span>
           </span>
         </Link>
@@ -277,8 +295,8 @@ function Home() {
                     <span className="block font-medium text-fg">{lv.title}</span>
                     <span className="mt-0.5 block text-sm text-muted">{lv.blurb}</span>
                     <span className="mt-2 block text-xs tabular-nums text-subtle">
-                      {done}/{inLevelTotal} lessons · {gDone}/{gramsTotal} grammar ·{" "}
-                      {vDone}/{desks.length} verbs
+                      {done}/{inLevelTotal} lessons · {gDone}/{gramsTotal} grammar · {vDone}/
+                      {desks.length} verbs
                     </span>
                   </span>
                 </Link>
@@ -290,8 +308,8 @@ function Home() {
 
       <p className="mt-8 flex items-center gap-2 text-sm text-subtle">
         <Clock3 className="size-4" />
-        {lessons.length} lessons · {grammarDrills.length} grammar · {verbDesks.length}{" "}
-        verb desks · none over 18 minutes
+        {lessons.length} lessons · {grammarDrills.length} grammar · {verbDesks.length} verb desks ·
+        none over 18 minutes
       </p>
     </AppShell>
   );

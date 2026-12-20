@@ -1,6 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Check, Compass, GraduationCap, Headphones, Landmark, MessageCircle, PenLine, RotateCcw, Users, WholeWord } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  Compass,
+  GraduationCap,
+  Headphones,
+  Landmark,
+  MessageCircle,
+  PenLine,
+  RotateCcw,
+  Users,
+  WholeWord,
+} from "lucide-react";
 import { OnlineOnly } from "@/components/online-only";
+import { Pt } from "@/components/pt";
 import { AppShell } from "@/components/app-shell";
 import {
   dueVocab,
@@ -38,17 +51,22 @@ function PracticePage() {
   const readDone = readingPieces.filter((p) => doneIds.has(p.id)).length;
   const gramDone = grammarDrills.filter((d) => doneIds.has(d.id)).length;
   const verbDone = verbDesks.filter((d) => doneIds.has(d.id)).length;
-  const dueCount = dueVocab(Object.keys(completed), cards, todayKey(), undefined, savedWords).length;
+  const dueCount = dueVocab(
+    Object.keys(completed),
+    cards,
+    todayKey(),
+    undefined,
+    savedWords,
+  ).length;
   const cipleUnlocked = isLevelComplete(completed, "A2");
   const depleB1Unlocked = isLevelComplete(completed, "B1");
-
 
   return (
     <AppShell>
       <h1 className="font-display text-3xl font-medium tracking-tight">Practice</h1>
       <p className="mt-2 text-muted">
-        The path teaches. This page is the country: a bulletin, a page, a café
-        counter, a grammar drill, a verb desk, the words you already met.
+        The path teaches. This page is the country: a bulletin, a page, a café counter, a grammar
+        drill, a verb desk, the words you already met.
       </p>
 
       <ul className="mt-6 grid gap-3">
@@ -70,9 +88,11 @@ function PracticePage() {
                   <p className="text-xs font-medium uppercase tracking-wider text-accent">
                     Listen · {radioDone}/{radioBulletins.length}
                   </p>
-                  <h2 className="mt-1 font-display text-xl font-medium">Rádio</h2>
+                  <h2 className="mt-1 font-display text-xl font-medium">
+                    <Pt>Rádio</Pt>
+                  </h2>
                   <p className="mt-1 text-sm text-muted">
-                    {nextRadio.station}: {nextRadio.titlePt}. Under {nextRadio.minutes}{" "}
+                    {nextRadio.station}: <Pt>{nextRadio.titlePt}</Pt>. Under {nextRadio.minutes}{" "}
                     minutes.
                   </p>
                 </div>
@@ -136,9 +156,11 @@ function PracticePage() {
                   <p className="text-xs font-medium uppercase tracking-wider text-accent">
                     Read · {readDone}/{readingPieces.length}
                   </p>
-                  <h2 className="mt-1 font-display text-xl font-medium">Uma página</h2>
+                  <h2 className="mt-1 font-display text-xl font-medium">
+                    <Pt>Uma página</Pt>
+                  </h2>
                   <p className="mt-1 text-sm text-muted">
-                    {nextRead.titlePt} — {nextRead.source}.
+                    <Pt>{nextRead.titlePt}</Pt> — {nextRead.source}.
                   </p>
                 </div>
               </div>
@@ -156,11 +178,11 @@ function PracticePage() {
                 Grammar · {gramDone}/{grammarDrills.length}
               </span>
               <span className="mt-1 block font-display text-xl font-medium text-fg">
-                Gramática
+                <Pt>Gramática</Pt>
               </span>
               <span className="mt-1 block text-sm text-muted">
-                {nextGram.level}: {nextGram.titlePt}. At least three drills on
-                every level, {nextGram.minutes} min each.
+                {nextGram.level}: <Pt>{nextGram.titlePt}</Pt>. At least three drills on every level,{" "}
+                {nextGram.minutes} min each.
               </span>
             </span>
           </Link>
@@ -176,11 +198,11 @@ function PracticePage() {
                 Verbs · {verbDone}/{verbDesks.length}
               </span>
               <span className="mt-1 block font-display text-xl font-medium text-fg">
-                Verbos
+                <Pt>Verbos</Pt>
               </span>
               <span className="mt-1 block text-sm text-muted">
-                {nextVerb.level}: {nextVerb.titlePt}. Persons, then a quiz.
-                Present through will, would, and if.
+                {nextVerb.level}: <Pt>{nextVerb.titlePt}</Pt>. Persons, then a quiz. Present through
+                will, would, and if.
               </span>
             </span>
           </Link>
@@ -197,7 +219,7 @@ function PracticePage() {
                   Speak · {speakScenarios.length} scenes
                 </span>
                 <span className="mt-1 block font-display text-xl font-medium">
-                  Conversas
+                  <Pt>Conversas</Pt>
                 </span>
                 <span className="mt-1 block text-sm text-accent-fg/80">
                   Café, tickets, family lunch — a Lisbon partner.
@@ -217,7 +239,7 @@ function PracticePage() {
                 Review{dueCount > 0 ? ` · ${dueCount} due` : ""}
               </span>
               <span className="mt-1 block font-display text-xl font-medium text-fg">
-                Palavras
+                <Pt>Palavras</Pt>
               </span>
               <span className="mt-1 block text-sm text-muted">
                 {dueCount > 0
@@ -230,10 +252,11 @@ function PracticePage() {
       </ul>
 
       <section className="mt-10">
-        <h2 className="font-display text-xl font-medium">Cenas de viagem</h2>
+        <h2 className="font-display text-xl font-medium">
+          <Pt>Cenas de viagem</Pt>
+        </h2>
         <p className="mt-1 text-sm text-muted">
-          Travel scenes. The text and sound work offline; the live partner needs
-          internet.
+          Travel scenes. The text and sound work offline; the live partner needs internet.
         </p>
         <ul className="mt-3 grid gap-2">
           {travelScenes.map((s) => {
@@ -255,14 +278,21 @@ function PracticePage() {
                   />
                   <span className="min-w-0 flex-1 overflow-hidden">
                     <span className="block truncate font-medium text-fg">
-                      {s.titlePt}
+                      <Pt>{s.titlePt}</Pt>
                       <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                         {s.title}
                       </span>
                     </span>
                     <span className="block truncate text-xs text-subtle">
                       {s.level} · {s.minutes} min
-                      {lesson ? ` · Lesson: ${lesson.titlePt}` : ""}
+                      {lesson ? (
+                        <>
+                          {" "}
+                          · Lesson: <Pt>{lesson.titlePt}</Pt>
+                        </>
+                      ) : (
+                        ""
+                      )}
                     </span>
                   </span>
                 </Link>
@@ -274,10 +304,12 @@ function PracticePage() {
 
       {socialScenes.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-display text-xl font-medium">Cenas sociais</h2>
+          <h2 className="font-display text-xl font-medium">
+            <Pt>Cenas sociais</Pt>
+          </h2>
           <p className="mt-1 text-sm text-muted">
-            Family, friends and colleagues, with tu or você. The text and sound work
-            offline; the live partner needs internet.
+            Family, friends and colleagues, with tu or você. The text and sound work offline; the
+            live partner needs internet.
           </p>
           <ul className="mt-3 grid gap-2">
             {socialScenes.map((s) => {
@@ -300,15 +332,29 @@ function PracticePage() {
                     />
                     <span className="min-w-0 flex-1 overflow-hidden">
                       <span className="block truncate font-medium text-fg">
-                        {s.titlePt}
+                        <Pt>{s.titlePt}</Pt>
                         <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                           {s.title}
                         </span>
                       </span>
                       <span className="block truncate text-xs text-subtle">
                         {s.level} · {s.minutes} min
-                        {register ? ` · ${register}` : ""}
-                        {lesson ? ` · Lesson: ${lesson.titlePt}` : ""}
+                        {register ? (
+                          <>
+                            {" "}
+                            · <Pt>{register}</Pt>
+                          </>
+                        ) : (
+                          ""
+                        )}
+                        {lesson ? (
+                          <>
+                            {" "}
+                            · Lesson: <Pt>{lesson.titlePt}</Pt>
+                          </>
+                        ) : (
+                          ""
+                        )}
                       </span>
                     </span>
                   </Link>
@@ -321,10 +367,12 @@ function PracticePage() {
 
       {serviceScenes.length > 0 && (
         <section className="mt-10">
-          <h2 className="font-display text-xl font-medium">Cenas de serviço</h2>
+          <h2 className="font-display text-xl font-medium">
+            <Pt>Cenas de serviço</Pt>
+          </h2>
           <p className="mt-1 text-sm text-muted">
-            Public services — the health centre, the post office, the bank. The text
-            and sound work offline; the live partner needs internet.
+            Public services — the health centre, the post office, the bank. The text and sound work
+            offline; the live partner needs internet.
           </p>
           <ul className="mt-3 grid gap-2">
             {serviceScenes.map((s) => {
@@ -347,15 +395,29 @@ function PracticePage() {
                     />
                     <span className="min-w-0 flex-1 overflow-hidden">
                       <span className="block truncate font-medium text-fg">
-                        {s.titlePt}
+                        <Pt>{s.titlePt}</Pt>
                         <span className="ml-2 hidden font-sans text-sm font-normal text-muted sm:inline">
                           {s.title}
                         </span>
                       </span>
                       <span className="block truncate text-xs text-subtle">
                         {s.level} · {s.minutes} min
-                        {register ? ` · ${register}` : ""}
-                        {lesson ? ` · Lesson: ${lesson.titlePt}` : ""}
+                        {register ? (
+                          <>
+                            {" "}
+                            · <Pt>{register}</Pt>
+                          </>
+                        ) : (
+                          ""
+                        )}
+                        {lesson ? (
+                          <>
+                            {" "}
+                            · Lesson: <Pt>{lesson.titlePt}</Pt>
+                          </>
+                        ) : (
+                          ""
+                        )}
                       </span>
                     </span>
                   </Link>
@@ -382,10 +444,16 @@ function PracticePage() {
                     doneIds.has(b.id) ? "bg-success text-success-fg" : "bg-soft text-accent",
                   )}
                 >
-                  {doneIds.has(b.id) ? <Check className="size-4" /> : <Headphones className="size-4" />}
+                  {doneIds.has(b.id) ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <Headphones className="size-4" />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-fg">{b.titlePt}</span>
+                  <span className="block truncate font-medium text-fg">
+                    <Pt>{b.titlePt}</Pt>
+                  </span>
                   <span className="block text-xs text-subtle">
                     {b.level} · {b.station} · {b.minutes} min
                   </span>
@@ -412,15 +480,21 @@ function PracticePage() {
                     doneIds.has(p.id) ? "bg-success text-success-fg" : "bg-soft text-accent",
                   )}
                 >
-                  {doneIds.has(p.id) ? <Check className="size-4" /> : <BookOpen className="size-4" />}
+                  {doneIds.has(p.id) ? (
+                    <Check className="size-4" />
+                  ) : (
+                    <BookOpen className="size-4" />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-fg">{p.titlePt}</span>
+                  <span className="block truncate font-medium text-fg">
+                    <Pt>{p.titlePt}</Pt>
+                  </span>
                   <span className="block text-xs text-subtle">
                     {p.level} · {p.minutes} min
                     {p.kind === "task" && (
                       <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-fg">
-                        escrita
+                        <Pt>escrita</Pt>
                       </span>
                     )}
                   </span>
@@ -465,7 +539,7 @@ function PracticePage() {
                         </span>
                         <span className="min-w-0 flex-1 overflow-hidden">
                           <span className="block truncate font-medium text-fg">
-                            {d.titlePt}
+                            <Pt>{d.titlePt}</Pt>
                           </span>
                           <span className="block truncate text-xs text-subtle">
                             {d.minutes} min · {d.focus}
@@ -515,7 +589,7 @@ function PracticePage() {
                         </span>
                         <span className="min-w-0 flex-1 overflow-hidden">
                           <span className="block truncate font-medium text-fg">
-                            {d.titlePt}
+                            <Pt>{d.titlePt}</Pt>
                           </span>
                           <span className="block truncate text-xs text-subtle">
                             {d.minutes} min · {d.focus}

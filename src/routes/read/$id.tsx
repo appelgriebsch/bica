@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
 import { OnlineOnly } from "@/components/online-only";
+import { Pt } from "@/components/pt";
 import { PortugalNote } from "@/components/portugal-note";
 import { QuizBlock } from "@/components/quiz-block";
 import { SpeakButton } from "@/components/speak-button";
@@ -55,7 +56,9 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
             <p className="truncate text-xs font-medium text-muted">
               {piece.level} · {piece.source}
             </p>
-            <p className="truncate font-display text-lg font-medium">{piece.titlePt}</p>
+            <p className="truncate font-display text-lg font-medium">
+              <Pt>{piece.titlePt}</Pt>
+            </p>
           </div>
           <p className="text-xs tabular-nums text-subtle">{piece.minutes} min</p>
         </div>
@@ -76,18 +79,13 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
             </Button>
           </DoneCard>
         ) : phase === "quiz" ? (
-          <QuizBlock
-            questions={piece.quiz}
-            onFinished={(n) => finish(n)}
-          />
+          <QuizBlock questions={piece.quiz} onFinished={(n) => finish(n)} />
         ) : (
           <article>
             <p className="text-xs font-medium uppercase tracking-wider text-accent">
               {piece.kind} · tap a paragraph for English
             </p>
-            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">
-              {piece.title}
-            </h1>
+            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{piece.title}</h1>
 
             <div className="mt-6 space-y-3">
               {piece.paragraphs.map((p, i) => {
@@ -102,7 +100,9 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
                       onClick={() => setOpen((s) => ({ ...s, [i]: !s[i] }))}
                       className="block w-full min-w-0 text-left"
                     >
-                      <p className="font-display text-xl leading-relaxed">{p.pt}</p>
+                      <p className="font-display text-xl leading-relaxed">
+                        <Pt>{p.pt}</Pt>
+                      </p>
                     </button>
                     {shown && <p className="mt-3 text-sm text-muted">{p.en}</p>}
                     <SpeakButton text={p.pt} rate={READ_RATE} layout="footer" />
@@ -113,13 +113,13 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
 
             {piece.notes.length > 0 && (
               <section className="mt-6">
-                <h2 className="text-xs font-medium uppercase tracking-wider text-accent">
-                  Notes
-                </h2>
+                <h2 className="text-xs font-medium uppercase tracking-wider text-accent">Notes</h2>
                 <ul className="mt-2 divide-y divide-border rounded-[var(--radius-md)] bg-surface shadow-[var(--shadow-border)]">
                   {piece.notes.map((n) => (
                     <li key={n.pt} className="px-3 py-2">
-                      <p className="font-medium">{n.pt}</p>
+                      <p className="font-medium">
+                        <Pt>{n.pt}</Pt>
+                      </p>
                       <p className="text-sm text-muted">{n.en}</p>
                     </li>
                   ))}
@@ -158,10 +158,15 @@ export function TaskBlock({
   const words = draft.trim() ? draft.trim().split(/\s+/).length : 0;
   return (
     <section className="mt-6 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-      <p className="text-xs font-medium uppercase tracking-wider text-accent">{task.practiceLabel}</p>
-      <p className="mt-2 font-display text-xl leading-relaxed">{task.prompt.pt}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-accent">
+        <Pt>{task.practiceLabel}</Pt>
+      </p>
+      <p className="mt-2 font-display text-xl leading-relaxed">
+        <Pt>{task.prompt.pt}</Pt>
+      </p>
       <p className="mt-1 text-sm text-muted">{task.prompt.en}</p>
       <textarea
+        lang="pt-PT"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         rows={6}
@@ -179,7 +184,9 @@ export function TaskBlock({
       </Button>
       {showModel && (
         <div className="mt-3 rounded-[var(--radius-md)] border border-border p-3">
-          <p className="font-display text-lg leading-relaxed">{task.model.pt}</p>
+          <p className="font-display text-lg leading-relaxed">
+            <Pt>{task.model.pt}</Pt>
+          </p>
           <p className="mt-2 text-sm text-muted">{task.model.en}</p>
           <SpeakButton text={task.model.pt} rate={READ_RATE} layout="footer" />
         </div>
@@ -204,7 +211,7 @@ export function TaskBlock({
                 }
               />
               <span>
-                <span className="block font-medium">{c.pt}</span>
+                <Pt className="block font-medium">{c.pt}</Pt>
                 <span className="block text-xs text-muted">{c.en}</span>
               </span>
             </label>

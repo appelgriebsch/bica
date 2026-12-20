@@ -1,3 +1,4 @@
+import { Pt } from "@/components/pt";
 import type { VerbEntry } from "@/data/types";
 import { SPEAK_RATE, speakPt } from "@/lib/tts";
 import { cn } from "@/lib/utils";
@@ -14,22 +15,19 @@ export function VerbCard({ verb }: { verb: VerbEntry }) {
   return (
     <section className="rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
       <div>
-        <h3 className="font-display text-xl font-medium">{verb.inf}</h3>
+        <h3 className="font-display text-xl font-medium">
+          <Pt>{verb.inf}</Pt>
+        </h3>
         <p className="text-sm text-muted">{verb.en}</p>
         {verb.note ? <p className="mt-2 text-sm text-subtle">{verb.note}</p> : null}
       </div>
       <p className="mt-3 text-xs text-subtle">Tap a line to hear it.</p>
       <div className="mt-2">
-        <div
-          className={cn(
-            grid,
-            "pb-1 text-xs font-medium uppercase tracking-wider text-subtle",
-          )}
-        >
+        <div className={cn(grid, "pb-1 text-xs font-medium uppercase tracking-wider text-subtle")}>
           <span aria-hidden="true" />
           {verb.tenses.map((t) => (
             <span key={t.label} className="min-w-0 truncate">
-              {t.label}
+              <Pt>{t.label}</Pt>
             </span>
           ))}
         </div>
@@ -43,7 +41,9 @@ export function VerbCard({ verb }: { verb: VerbEntry }) {
                   onClick={() => void speakPt(spoken, SPEAK_RATE)}
                   className={cn(grid, "min-h-11 w-full py-2 text-left")}
                 >
-                  <span className="min-w-0 text-sm text-subtle">{row.person}</span>
+                  <span className="min-w-0 text-sm text-subtle">
+                    <Pt>{row.person}</Pt>
+                  </span>
                   {verb.tenses.map((t) => (
                     <span
                       key={t.label}
@@ -52,7 +52,7 @@ export function VerbCard({ verb }: { verb: VerbEntry }) {
                         verb.tenses.length === 1 && "text-base",
                       )}
                     >
-                      {t.forms[i]?.form}
+                      <Pt>{t.forms[i]?.form}</Pt>
                     </span>
                   ))}
                 </button>

@@ -1332,7 +1332,7 @@ test("#132: corrections panel UI states + a11y (source level)", () => {
   assert.match(panel, /bg-accent px-2 py-0\.5 text-xs font-medium text-accent-fg/);
   assert.doesNotMatch(panel, /bg-accent\/\d+/);
   // empty state ("a learner with no errors is told so") and a semantic list
-  assert.match(panel, /Sem erros — muito bem! No corrections needed\./);
+  assert.match(panel, /<Pt>Sem erros — muito bem!<\/Pt> No corrections needed\./);
   assert.match(panel, /<ul className="mt-3 space-y-3">/);
   assert.match(panel, /<li/);
   // a11y: live region + accessible name, text-only rendering, ≥44px controls (no size="sm")

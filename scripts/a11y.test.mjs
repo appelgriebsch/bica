@@ -255,6 +255,30 @@ test(
   },
 );
 
+test(
+  "#310: SSR marks Portuguese parts while the document stays English",
+  { timeout: 180_000 },
+  async () => {
+    for (const path of [
+      "/lesson/a1-ola",
+      "/scene/scene-cafe",
+      "/speak/pastelaria",
+      "/read/read-aviso",
+      "/listen/radio-tempo",
+    ]) {
+      const { status, body } = await get(path);
+      assert.equal(status, 200, path);
+      assert.match(body, /<html\b[^>]*\blang="en"/, path);
+      assert.match(body, /<span\b[^>]*\blang="pt-PT"/, path);
+    }
+    for (const path of ["/scene/social-almoco-familia", "/speak"]) {
+      const { status, body } = await get(path);
+      assert.equal(status, 200, path);
+      assert.match(body, /<span lang="pt-PT">você<\/span>/, path);
+    }
+  },
+);
+
 // ------------------------------------------------------- browser (when present)
 
 let browser = null;

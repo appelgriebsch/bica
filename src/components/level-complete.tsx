@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { firstLessonOf, grammarDrills, nextCefr } from "@/data/curriculum";
 import { masteryFor } from "@/data/level-mastery";
@@ -15,7 +16,7 @@ export function LevelComplete({
   children,
 }: {
   level: CefrLevel;
-  footnote?: string;
+  footnote?: ReactNode;
   onClose?: () => void;
   children?: ReactNode;
 }) {
@@ -64,7 +65,7 @@ export function LevelComplete({
         <LevelSeal />
         <div className="min-w-0">
           <p className="level-up-enter text-xs font-medium uppercase tracking-wider text-accent">
-            {mastery.kicker}
+            <Pt>{mastery.kicker}</Pt>
           </p>
           <h1
             className="level-up-enter font-display text-4xl font-medium tracking-tight"
@@ -81,25 +82,19 @@ export function LevelComplete({
       >
         {mastery.headline}
       </p>
-      <p
-        className="level-up-enter mt-2 text-lg text-fg"
-        style={{ animationDelay: "200ms" }}
-      >
-        {mastery.phrase.pt}
+      <p className="level-up-enter mt-2 text-lg text-fg" style={{ animationDelay: "200ms" }}>
+        <Pt>{mastery.phrase.pt}</Pt>
       </p>
-      <p
-        className="level-up-enter text-sm text-muted"
-        style={{ animationDelay: "240ms" }}
-      >
+      <p className="level-up-enter text-sm text-muted" style={{ animationDelay: "240ms" }}>
         {mastery.phrase.en}
-        {footnote ? ` · ${footnote}` : ""}
+        {footnote ? <> · {footnote}</> : ""}
       </p>
 
       <h2
         className="level-up-enter mt-8 text-xs font-medium uppercase tracking-wider text-accent"
         style={{ animationDelay: "300ms" }}
       >
-        Agora consegue · You can now
+        <Pt>Agora consegue</Pt> · You can now
       </h2>
       <ul className="mt-3 space-y-2">
         {mastery.canNow.map((line, i) => (
@@ -124,11 +119,7 @@ export function LevelComplete({
           <>
             {nextLesson && nxt && (
               <Button asChild>
-                <Link
-                  to="/lesson/$id"
-                  params={{ id: nextLesson.id }}
-                  onClick={onClose}
-                >
+                <Link to="/lesson/$id" params={{ id: nextLesson.id }} onClick={onClose}>
                   Begin {nxt}
                   <ArrowRight />
                 </Link>
@@ -136,11 +127,7 @@ export function LevelComplete({
             )}
             {nextGram && (
               <Button asChild variant={nextLesson ? "outline" : "default"}>
-                <Link
-                  to="/grammar/$id"
-                  params={{ id: nextGram.id }}
-                  onClick={onClose}
-                >
+                <Link to="/grammar/$id" params={{ id: nextGram.id }} onClick={onClose}>
                   {level} grammar
                 </Link>
               </Button>

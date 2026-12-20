@@ -576,10 +576,10 @@ export const c1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "The futuro composto as a rhetorical hedge",
-        body: "News Portuguese uses the futuro composto to attribute without verifying: terá dito, خواهند foi, teria afirmado. It looks like the future but does the job of 'allegedly'. Spotting it is a media-literacy skill: the journalist is distancing the desk from the claim.",
+        body: "News Portuguese uses the futuro composto to attribute without verifying: terá dito, terá sido, teria afirmado. It looks like the future but does the job of 'allegedly'. Spotting it is a media-literacy skill: the journalist is distancing the desk from the claim.",
         examples: [
           { pt: "O ministro terá dito que não há recuo.", en: "The minister is said to have said there is no climb-down." },
-          { pt: "Fontes ouvidas dizem que o acordo teria sido adiado.", en: "Sources heard say that the deal was allegedly postponed." },
+          { pt: "Segundo fontes, o acordo teria sido adiado.", en: "According to sources, the deal was allegedly postponed." },
           { pt: "O relatório aparentemente confirma as suspeitas.", en: "The report would appear to confirm the suspicions." },
         ],
       },

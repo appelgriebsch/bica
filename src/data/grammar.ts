@@ -1012,7 +1012,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q2", kind: "choice", prompt: "Which verb forms allow mesóclise?", options: ["Present indicative only", "Future of the indicative and conditional", "The infinitive only", "The gerund only"], answer: 1, explain: "Dar-se-á (future), fá-se-ia (conditional)." },
       { id: "q3", kind: "choice", prompt: "“Não ___ os interessados.” (informar, future) — why próclise not mesóclise?", options: ["Não attracts the clitic before the verb", "Mesóclise is impossible with informar", "The future does not allow clitics", "Interessados is plural"], answer: 0, explain: "Não se informarão — não forces próclise." },
       { id: "q4", kind: "truefalse", prompt: "Mesóclise is common in everyday spoken Portuguese.", options: ["True", "False"], answer: 1, explain: "It belongs to formal and literary writing." },
-      { id: "q5", kind: "type", prompt: "Type 'it will be done' with mesóclise (fazer, ele, future).", accept: ["far-se-á", "far-sea", "far-se-á."], explain: "Far-se-á." },
+      { id: "q5", kind: "type", prompt: "Type 'it will be done' with mesóclise (fazer, ele, future).", accept: ["far-se-á", "far-se-a", "far-se-á."], explain: "Far-se-á." },
       { id: "q6", kind: "listen", prompt: "Which register uses mesóclise?", speak: "Informar-se-á o interessado até sexta-feira.", options: ["A text to a friend", "A formal letter", "A café order", "A football chant"], answer: 1, explain: "Formal register." },
       { id: "q7", kind: "choice", prompt: "Which word blocks mesóclise and forces próclise?", options: ["amanhã", "que", "talvez", "sempre"], answer: 1, explain: "Que se informará — relative pronouns attract." },
     ],

@@ -74,11 +74,11 @@ export const c2Lessons: Lesson[] = [
       { id: "q3", kind: "type", prompt: "Type 'between the lines' in Portuguese.", accept: ["nas entrelinhas", "entrelinhas", "às entrelinhas"], explain: "Nas entrelinhas." },
       { id: "q4", kind: "truefalse", prompt: "“Subentende-se que ele sabia” uses the impersonal se to hide the agent.", options: ["True", "False"], answer: 0, explain: "Subentende-se = it is implied (by someone unspecified)." },
       { id: "q5", kind: "listen", prompt: "What weighs more, according to the passage?", speak: "O não-dito pesa mais que o dito.", options: ["The said", "The unsaid", "The author", "The reader"], answer: 1, explain: "O não-dito pesa mais." },
-      { id: "q6", kind: "choice", prompt: "“A reticência” is best translated as…", options: ["Relicence / trailing off", "A reticule bag", "A recipe", "A rhythm"], answer: 0, explain: "Reticência — the deliberate trailing off." },
+      { id: "q6", kind: "choice", prompt: "“A reticência” is best translated as…", options: ["Reticence / trailing off", "A reticule bag", "A recipe", "A rhythm"], answer: 0, explain: "Reticência — the deliberate trailing off." },
     ],
   },
   {
-    id: "c2-filosoofica",
+    id: "c2-filosofica",
     level: "C2",
     unitId: "c2-language",
     unit: "The language itself",
@@ -120,7 +120,7 @@ export const c2Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "The subjunctive as the grammar of hypothesis",
-        body: "At C2 the subjunctive is not 'polite doubt' — it is precision. Se a premissa for falsa (if the premise were false — and it might be), a conclusão cai. The imperfect subjunctive (fosse, tivesse, fosse) frames the counterfactual; the future subjunctive (for, tiver) frames the yet-to-be-determined. Also: quer… quer… (whether… or…), seja… seja… (be it… be it…).",
+        body: "At C2 the subjunctive is not 'polite doubt' — it is precision. Se a premissa for falsa (if the premise were false — and it might be), a conclusão cai. The imperfect subjunctive (fosse, tivesse, houvesse) frames the counterfactual; the future subjunctive (for, tiver) frames the yet-to-be-determined. Also: quer… quer… (whether… or…), seja… seja… (be it… be it…).",
         examples: [
           { pt: "Se a premissa fosse falsa, a conclusão cairia.", en: "If the premise were false, the conclusion would fall." },
           { pt: "Quer aceite quer recuse, o pressuposto permanece.", en: "Whether he accepts or refuses, the presupposition remains." },

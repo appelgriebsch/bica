@@ -229,7 +229,7 @@ export const verbDesks: VerbDesk[] = [
       ], "É importante sermos honestos. Depois de termos sido apresentados."),
       verb("ter", "to have — personal infinitive", [
         tense("Inf. pessoal", "personal infinitive", ["ter", "teres", "ter", "termos", "terem"]),
-        tense("Fut. conj. composto", "compound future subjunctive", ["tiver sido", "tiveres sido", "tiver sido", "tivermos sido", "tiverem sido"]),
+        tense("Fut. conj. composto", "compound future subjunctive", ["tiver tido", "tiveres tido", "tiver tido", "tivermos tido", "tiverem tido"]),
       ], "Para termos sucesso. Quando tivermos tido tempo."),
       verb("fazer", "to do — personal infinitive", [
         tense("Inf. pessoal", "personal infinitive", ["fazer", "fazeres", "fazer", "fazermos", "fazerem"]),

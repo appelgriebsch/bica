@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookmarkPlus, Check, Flag, Send } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { BookmarkPlus, Check, Flag, Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
 import { MicButton, NO_SPEECH_NOTE, type MicPhase } from "@/components/mic-button";
 import { SaveWordPanel } from "@/components/save-word-panel";
@@ -119,10 +119,9 @@ function SpeakScene() {
 
   if (!scenario) {
     return (
-      <AppShell>
+      <DetailScreen header={<DetailHeader back={{ to: "/speak", label: "Back" }} />}>
         <p>Scene not found.</p>
-        <Link to="/speak">Back</Link>
-      </AppShell>
+      </DetailScreen>
     );
   }
 
@@ -229,15 +228,10 @@ function SpeakScene() {
   }
 
   return (
-    <AppShell hideNav>
-      <div className="mb-4 flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="Back">
-          <Link to="/speak">
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-accent">
+    <DetailScreen
+      header={
+        <DetailHeader back={{ to: "/speak", label: "Back" }}>
+          <p className="truncate text-xs font-medium uppercase tracking-wider text-accent">
             {scenario.level}
             {scenario.register ? (
               <>
@@ -260,9 +254,9 @@ function SpeakScene() {
           <h1 className="truncate font-display text-xl font-medium">
             <Pt>{scenario.titlePt}</Pt>
           </h1>
-        </div>
-      </div>
-
+        </DetailHeader>
+      }
+    >
       <div className="mb-4 overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-border)]">
         <img
           src={scenario.image || sceneImageFor(scenario.setting)}
@@ -486,6 +480,6 @@ function SpeakScene() {
           <p className="mt-2 w-full text-sm text-muted">{NO_SPEECH_NOTE}</p>
         )}
       </div>
-    </AppShell>
+    </DetailScreen>
   );
 }

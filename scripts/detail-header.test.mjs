@@ -54,3 +54,53 @@ for (const [file, to, label] of [
     assert.doesNotMatch(source, /<header/);
   });
 }
+
+for (const [file, to, label] of [
+  ["src/routes/scene/$id.tsx", "/practice", "Back to Practice"],
+  ["src/routes/speak/$id.tsx", "/speak", "Back"],
+]) {
+  test(`#355: ${file} leaves AppShell for the shared detail chrome`, () => {
+    const source = read(file);
+    assert.match(
+      source,
+      /import \{ DetailHeader, DetailScreen \} from "@\/components\/detail-header";/,
+    );
+    assert.match(source, /<DetailScreen\s+header=\{\s*<DetailHeader/);
+    assert.ok(source.includes(`to: "${to}", label: "${label}"`));
+    assert.match(source, /<h1/);
+    assert.doesNotMatch(source, /AppShell/);
+  });
+}
+
+test("#355: placement keeps its dynamic back destination and heading", () => {
+  const source = read("src/routes/placement.tsx");
+  assert.match(source, /<DetailScreen\s+header=\{\s*<DetailHeader/);
+  assert.match(source, /to: fromOnboarding \? "\/onboarding" : "\/"/);
+  assert.match(source, /label: fromOnboarding \? "Back to onboarding" : "Back to Today"/);
+  assert.match(source, /search: fromOnboarding \? \{ step: 0 \} : undefined/);
+  assert.match(source, /<h1/);
+  assert.doesNotMatch(source, /AppShell/);
+});
+
+test("#355: transfer keeps its focused title and leaves AppShell", () => {
+  const source = read("src/components/transfer.tsx");
+  assert.match(
+    source,
+    /import \{ DetailHeader, DetailScreen \} from "@\/components\/detail-header";/,
+  );
+  assert.match(source, /to: "\/me", label: "Back to You"/);
+  assert.match(source, /<h1\s+ref=\{ref\}\s+tabIndex=\{-1\}/);
+  assert.match(source, /if \(focusKey\) ref\.current\?\.focus\(\)/);
+  assert.match(source, /<DetailScreen header=\{<BackTitle/);
+  assert.doesNotMatch(source, /AppShell/);
+});
+
+test("#355: the QR send screen also leaves AppShell and keeps title focus", () => {
+  const source = read("src/routes/me_.send.tsx");
+  assert.match(source, /import \{ DetailScreen \} from "@\/components\/detail-header";/);
+  assert.match(
+    source,
+    /<DetailScreen\s+header=\{<BackTitle title="Send progress" focusKey="showing"/,
+  );
+  assert.doesNotMatch(source, /AppShell/);
+});

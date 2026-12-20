@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Pause, Play, Sun } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { renderSVG } from "uqr";
-import { AppShell } from "@/components/app-shell";
+import { DetailScreen } from "@/components/detail-header";
 import { Actions, BackTitle, BackToYou, TransferCode, TransferScreen } from "@/components/transfer";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
@@ -130,10 +130,9 @@ function SendPage() {
   const mmss = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
   const svg = renderSVG(session.frames[part]!, { border: 4, boostEcc: false, pixelSize: 8 });
   return (
-    <AppShell hideNav>
+    <DetailScreen header={<BackTitle title="Send progress" focusKey="showing" />}>
       <div className="short-landscape:-mt-4 short-landscape:grid short-landscape:grid-cols-[280px_1fr] short-landscape:gap-x-6">
         <div className="short-landscape:col-start-2">
-          <BackTitle title="Send progress" focusKey="showing" />
           <p className="mt-3 font-medium short-landscape:mt-0">On the other phone</p>
           <p className="text-muted">Open You → Receive progress.</p>
         </div>
@@ -203,7 +202,7 @@ function SendPage() {
           </Button>
         </div>
       </div>
-    </AppShell>
+    </DetailScreen>
   );
 }
 

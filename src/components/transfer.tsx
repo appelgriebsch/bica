@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { AppShell } from "@/components/app-shell";
+import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { Button } from "@/components/ui/button";
 
 /** Back to You plus the page title; focuses the title when `focusKey` changes. */
@@ -11,20 +10,15 @@ export function BackTitle({ title, focusKey }: { title: string; focusKey?: strin
     if (focusKey) ref.current?.focus();
   }, [focusKey]);
   return (
-    <div className="flex items-center gap-1">
-      <Button asChild variant="ghost" size="icon" aria-label="Back to You">
-        <Link to="/me">
-          <ChevronLeft aria-hidden />
-        </Link>
-      </Button>
+    <DetailHeader back={{ to: "/me", label: "Back to You" }}>
       <h1
         ref={ref}
         tabIndex={-1}
-        className="font-display text-3xl font-medium tracking-tight outline-none"
+        className="truncate font-display text-3xl font-medium tracking-tight outline-none"
       >
         {title}
       </h1>
-    </div>
+    </DetailHeader>
   );
 }
 
@@ -43,13 +37,12 @@ export function TransferScreen({
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), [stateKey]);
   return (
-    <AppShell hideNav>
-      <BackTitle title={title} />
-      <h2 ref={ref} tabIndex={-1} className="mt-6 font-display text-2xl font-medium outline-none">
+    <DetailScreen header={<BackTitle title={title} />}>
+      <h2 ref={ref} tabIndex={-1} className="font-display text-2xl font-medium outline-none">
         {heading}
       </h2>
       <div className="mt-3 space-y-4">{children}</div>
-    </AppShell>
+    </DetailScreen>
   );
 }
 

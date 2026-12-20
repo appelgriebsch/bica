@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type RouterLinkProps = ComponentProps<typeof Link>;
+type RouterLinkProps = LinkProps;
 
 export function DetailHeader({
   back,

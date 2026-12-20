@@ -1492,7 +1492,7 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/books.jpg",
     task: {
       prompt: {
-        pt: "Escreva um texto de opinião (você): o teletrabalho deve ser regulamentado por lei? Apresente a sua tese, dois argumentos com exemplos e uma conclusão. Use conectores de contraste e concessivo.",
+        pt: "Escreva um texto de opinião (você): o teletrabalho deve ser regulamentado por lei? Apresente a sua tese, dois argumentos com exemplos e uma conclusão. Use conectores de contraste e concessivos.",
         en: "Write an opinion text (você): should teleworking be regulated by law? Present your thesis, two arguments with examples and a conclusion. Use contrast and concessive connectors.",
       },
       model: {
@@ -1550,7 +1550,7 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Uma reclamação formal",
     paragraphs: [
       {
-        pt: "No DEPLE C1, a escrita pode exigir uma reclamação formal a uma instituição: factos, fundamento e pedido, em registo cuidado. Aqui pratica: escreva uma reclamação à empresa de tubigagem sobre uma fatura indevida.",
+        pt: "No DEPLE C1, a escrita pode exigir uma reclamação formal a uma instituição: factos, fundamento e pedido, em registo cuidado. Aqui pratica: escreva uma reclamação à empresa de águas sobre uma fatura indevida.",
         en: "In the DEPLE C1, writing can require a formal complaint to an institution: facts, grounds and request, in a careful register. Here you practise: write a complaint to the water company about an undue bill.",
       },
       {

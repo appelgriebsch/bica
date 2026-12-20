@@ -279,7 +279,7 @@ export const cipleListeningSetC1: CipleListeningSet = {
         prompt: "What should passengers do before going to the station?",
         options: ["Buy tickets in advance", "Check updated schedules on the app", "Bring their own bus", "Call the police"],
         answer: 1,
-        explain: "Consultem os horários actualizados na aplicação móvel.",
+        explain: "Consultem os horários atualizados na aplicação móvel.",
       },
     },
     {

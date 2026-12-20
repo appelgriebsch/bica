@@ -15,6 +15,27 @@ export type LessonResult = {
   completedAt: string;
 };
 
+/** #333: the kind of content a learner was last engaged with. */
+export type LastActiveType = "lesson" | "scene" | "radio" | "reading" | "review";
+
+export function isLastActiveType(value: unknown): value is LastActiveType {
+  return (
+    value === "lesson" ||
+    value === "scene" ||
+    value === "radio" ||
+    value === "reading" ||
+    value === "review"
+  );
+}
+
+/** #333: the last content item the learner opened, for the Today "Continue" card. */
+export type LastActive = {
+  type: LastActiveType;
+  id: string;
+  /** Date.toISOString() when the item was opened. */
+  timestamp: string;
+};
+
 /** #328: the learner's persona, chosen during onboarding. Maps to GLOSSARY.md Personas. */
 export type Persona = "resident" | "traveller" | "social";
 
@@ -47,6 +68,8 @@ export type ProgressSnapshot = {
   onboarded?: boolean;
   /** #328: the learner's persona from onboarding; absent on old snapshots = null. */
   persona?: Persona | null;
+  /** #333: the last content item opened, for the Today "Continue" card; absent on old snapshots = null. */
+  lastActive?: LastActive | null;
 };
 
 export type ProgressState = {
@@ -65,6 +88,8 @@ export type ProgressState = {
   onboarded: boolean;
   /** #328: the learner's persona (resident / traveller / social), null before onboarding. */
   persona: Persona | null;
+  /** #333: the last content item opened, for the Today "Continue" card. */
+  lastActive: LastActive | null;
   /** True once persist has restored this device's progress (false if that failed). */
   hydrated: boolean;
   /** Set when restoring this device's progress from localStorage failed. */
@@ -79,6 +104,8 @@ export type ProgressState = {
   setOnboarded: () => void;
   /** #328: set the learner's persona; invalid values are ignored. */
   setPersona: (persona: Persona | null) => void;
+  /** #333: record the last content item opened; invalid types are ignored. */
+  setLastActive: (type: LastActiveType, id: string) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -170,6 +197,14 @@ export function mergeProgress(
     onboarded: Boolean(local.onboarded || remote.onboarded),
     // #328: a persona set on this device wins; otherwise adopt the other device's.
     persona: local.persona ?? remote.persona ?? null,
+    // #333: the newer lastActive timestamp wins; a set value beats null.
+    lastActive: (() => {
+      const l = local.lastActive ?? null;
+      const r = remote.lastActive ?? null;
+      if (!l) return r;
+      if (!r) return l;
+      return l.timestamp >= r.timestamp ? l : r;
+    })(),
   };
 }
 
@@ -188,6 +223,7 @@ export const useProgress = create<ProgressState>()(
       theme: "system",
       onboarded: false,
       persona: null,
+      lastActive: null,
       cards: {},
       savedWords: {},
       hydrated: false,
@@ -210,6 +246,10 @@ export const useProgress = create<ProgressState>()(
       setPersona: (persona) => {
         if (persona !== null && !isPersona(persona)) return;
         set({ persona });
+      },
+      setLastActive: (type, id) => {
+        if (!isLastActiveType(type)) return;
+        set({ lastActive: { type, id, timestamp: new Date().toISOString() } });
       },
       completeLesson: (lessonId, result) => {
         const today = todayKey();
@@ -295,6 +335,7 @@ export const useProgress = create<ProgressState>()(
           theme: s.theme,
           onboarded: s.onboarded,
           persona: s.persona,
+          lastActive: s.lastActive,
         };
       },
     }),
@@ -313,6 +354,7 @@ export const useProgress = create<ProgressState>()(
         theme: s.theme,
         onboarded: s.onboarded,
         persona: s.persona,
+        lastActive: s.lastActive,
       }),
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),

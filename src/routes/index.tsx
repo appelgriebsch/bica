@@ -23,6 +23,10 @@ import {
   dueVocab,
   firstIncomplete,
   firstIncompleteOf,
+  getBulletin,
+  getLesson,
+  getReading,
+  getScriptedScene,
   grammarDrills,
   lessons,
   levels,
@@ -36,8 +40,82 @@ import {
   workingLevel,
 } from "@/data/curriculum";
 import { loadPtVoice } from "@/lib/tts";
-import { useProgress } from "@/lib/progress-store";
+import { useProgress, type LastActive } from "@/lib/progress-store";
 import { greetingForHour, todayKey } from "@/lib/utils";
+
+/** #333: how long a lastActive item stays on the Today "Continue" card. */
+const CONTINUE_CARD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** #333: resolve a lastActive entry to display data for the Continue card. */
+function resolveLastActive(lastActive: LastActive | null): {
+  href: string;
+  params?: Record<string, string>;
+  icon: typeof BookOpen;
+  label: string;
+  titlePt: string;
+  title: string;
+} | null {
+  if (!lastActive) return null;
+  switch (lastActive.type) {
+    case "lesson": {
+      const lesson = getLesson(lastActive.id);
+      if (!lesson) return null;
+      return {
+        href: "/lesson/$id",
+        params: { id: lesson.id },
+        icon: BookOpen,
+        label: `Lesson · ${lesson.level}`,
+        titlePt: lesson.titlePt,
+        title: lesson.title,
+      };
+    }
+    case "scene": {
+      const found = getScriptedScene(lastActive.id);
+      if (!found) return null;
+      return {
+        href: "/scene/$id",
+        params: { id: found.scene.id },
+        icon: MessageCircle,
+        label: `Scene · ${found.scene.level}`,
+        titlePt: found.scene.titlePt,
+        title: found.scene.title,
+      };
+    }
+    case "radio": {
+      const bulletin = getBulletin(lastActive.id);
+      if (!bulletin) return null;
+      return {
+        href: "/listen/$id",
+        params: { id: bulletin.id },
+        icon: Headphones,
+        label: `Rádio · ${bulletin.level}`,
+        titlePt: bulletin.titlePt,
+        title: bulletin.title,
+      };
+    }
+    case "reading": {
+      const piece = getReading(lastActive.id);
+      if (!piece) return null;
+      return {
+        href: "/read/$id",
+        params: { id: piece.id },
+        icon: BookOpen,
+        label: `Reading · ${piece.level}`,
+        titlePt: piece.titlePt,
+        title: piece.title,
+      };
+    }
+    case "review": {
+      return {
+        href: "/review",
+        icon: RotateCcw,
+        label: "Palavras",
+        titlePt: "Palavras",
+        title: "Review session",
+      };
+    }
+  }
+}
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -51,6 +129,7 @@ function Home() {
   const savedWords = useProgress((s) => s.savedWords);
   const onboarded = useProgress((s) => s.onboarded);
   const persona = useProgress((s) => s.persona);
+  const lastActive = useProgress((s) => s.lastActive);
   const hydrated = useProgress((s) => s.hydrated);
   const [hour, setHour] = useState(9);
   const [showPicker, setShowPicker] = useState(false);
@@ -125,6 +204,17 @@ function Home() {
     );
   });
 
+  // #333: the "Continue where you left off" card. Shows when lastActive exists,
+  // is fresh (< 7 days), and is not the same as the already-suggested next lesson.
+  const continueCard = useMemo(() => {
+    if (!lastActive) return null;
+    const ageMs = Date.now() - new Date(lastActive.timestamp).getTime();
+    if (ageMs > CONTINUE_CARD_TTL_MS) return null;
+    // Don't duplicate the next-lesson card: if lastActive is that lesson, skip.
+    if (lastActive.type === "lesson" && lastActive.id === next.id) return null;
+    return resolveLastActive(lastActive);
+  }, [lastActive, next.id]);
+
   return (
     <AppShell>
       <p className="text-sm font-medium tracking-wide text-accent">
@@ -141,6 +231,28 @@ function Home() {
         European Portuguese, under twenty minutes. Built for the gap between meetings — then the
         café, the book, the radio.
       </p>
+
+      {continueCard && (
+        <section className="mt-6">
+          <Link
+            to={continueCard.href}
+            params={continueCard.params}
+            className="flex items-start gap-3 rounded-[var(--radius-lg)] bg-accent p-4 text-accent-fg no-underline shadow-[var(--shadow-border)] transition-shadow duration-[var(--motion-quick)] hover:shadow-[var(--shadow-border-hover)]"
+          >
+            <continueCard.icon className="mt-0.5 size-5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-medium uppercase tracking-wider text-accent-fg/80">
+                Continue where you left off · {continueCard.label}
+              </span>
+              <span className="mt-1 block font-display text-xl font-medium">
+                <Pt>{continueCard.titlePt}</Pt>
+              </span>
+              <span className="mt-1 block text-sm text-accent-fg/80">{continueCard.title}</span>
+            </span>
+            <ArrowRight className="mt-1 size-5 shrink-0" />
+          </Link>
+        </section>
+      )}
 
       {doneCount === 0 && (
         <section className="mt-6">

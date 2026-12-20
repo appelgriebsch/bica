@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DoneCard } from "@/components/lesson-player";
 import { OnlineOnly } from "@/components/online-only";
 import { Pt } from "@/components/pt";
@@ -10,6 +10,7 @@ import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { getReading, readingPieces } from "@/data/curriculum";
 import type { ReadingPiece, ReadingTask } from "@/data/types";
+import { useProgress } from "@/lib/progress-store";
 import { persistCompletion } from "@/lib/record-progress";
 import { READ_RATE } from "@/lib/tts";
 
@@ -32,10 +33,16 @@ function ReadPage() {
 }
 
 function ReadPlayer({ piece }: { piece: ReadingPiece }) {
+  const setLastActive = useProgress((s) => s.setLastActive);
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const [phase, setPhase] = useState<"read" | "quiz" | "done">("read");
   const [correct, setCorrect] = useState(0);
   const next = readingPieces[readingPieces.findIndex((p) => p.id === piece.id) + 1];
+
+  // #333: record this reading piece as the last active content item for the Today "Continue" card.
+  useEffect(() => {
+    setLastActive("reading", piece.id);
+  }, [setLastActive, piece.id]);
 
   function finish(n: number) {
     setCorrect(n);

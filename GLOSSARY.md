@@ -10,6 +10,12 @@ Home tab. It offers the next lesson and any Palavras that are due.
 
 Seen in: `src/components/app-shell.tsx` (nav label), `src/routes/index.tsx`
 
+## Continue card
+
+A one-tap resume card at the top of Today (#333). It appears when the learner was mid-item — a Lesson, Scene, Rádio bulletin, reading page, or Palavras review — and the item is not the already-suggested next lesson. The card shows the content type icon, the title, and a link straight back into the item. It dismisses after 7 days of inactivity on that item. The `lastActive` field in progress-store (`{ type, id, timestamp }`) tracks the last opened item, set on mount by each content route.
+
+Seen in: `src/routes/index.tsx`, `src/lib/progress-store.ts` (`lastActive`, `setLastActive`)
+
 ## Path
 
 Ordered lessons by Level and Unit. The page title is "The path".

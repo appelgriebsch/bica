@@ -103,6 +103,7 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
     "completed",
     "floor",
     "floorUpdatedAt",
+    "lastActive", // #333: last active content item, device-only
     "lastStudyDate",
     "onboarded", // #328: onboarding flag, device-only
     "persona", // #328: learner persona, device-only

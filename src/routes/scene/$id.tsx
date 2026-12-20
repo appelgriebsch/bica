@@ -1,17 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookOpen, MessageCircle } from "lucide-react";
+import { useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
 import { DialogueView } from "@/components/dialogue";
 import { OnlineOnly } from "@/components/online-only";
 import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { getLesson, getScriptedScene, speakScenarios } from "@/data/curriculum";
+import { useProgress } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/scene/$id")({ component: ScenePage });
 
 function ScenePage() {
   const { id } = Route.useParams();
+  const setLastActive = useProgress((s) => s.setLastActive);
   const found = getScriptedScene(id);
+
+  // #333: record this scene as the last active content item for the Today "Continue" card.
+  useEffect(() => {
+    if (found) setLastActive("scene", id);
+  }, [setLastActive, found, id]);
   if (!found) {
     return (
       <AppShell>

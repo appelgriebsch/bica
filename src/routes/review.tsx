@@ -50,7 +50,13 @@ function ReviewPage() {
   const savedWords = useProgress((s) => s.savedWords);
   const gradeVocab = useProgress((s) => s.gradeVocab);
   const touchStudy = useProgress((s) => s.touchStudy);
+  const setLastActive = useProgress((s) => s.setLastActive);
   const today = todayKey();
+
+  // #333: record the review session as the last active content item for the Today "Continue" card.
+  useEffect(() => {
+    setLastActive("review", "review");
+  }, [setLastActive]);
   const doneIds = useMemo(() => Object.keys(completed), [completed]);
 
   const pool = useMemo(() => reviewPool(doneIds, cards, savedWords), [doneIds, cards, savedWords]);

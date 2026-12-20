@@ -122,6 +122,15 @@ export function transferSchema(today: string) {
     onboarded: z.boolean().optional(),
     // #328: learner persona; absent on old senders = null.
     persona: z.enum(["resident", "traveller", "social"]).nullable().optional(),
+    // #333: last active content item; absent on old senders = null.
+    lastActive: z
+      .strictObject({
+        type: z.enum(["lesson", "scene", "radio", "reading", "review"]),
+        id: z.string().min(1).max(128),
+        timestamp: observedTime,
+      })
+      .nullable()
+      .optional(),
   });
   return z.strictObject({ v: z.literal(1), snapshot });
 }

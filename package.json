@@ -8,7 +8,7 @@
   "trustedDependencies": [],
   "overrides": {
     "cross-spawn": "7.1.1",
-    "nf3": "0.3.17",
+    "nf3": "0.4.5",
     "undici": "7.30.1",
     "ws": "8.23.0"
   },

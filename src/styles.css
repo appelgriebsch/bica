@@ -4,6 +4,9 @@
 /* Phones on their side (#36 Send): QR left, code and actions right. */
 @custom-variant short-landscape (@media (orientation: landscape) and (max-height: 500px));
 
+/* #329: class-based dark mode so the You screen can offer Light / Dark / System. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Self-hosted so the path still has a face when the network is gone. */
 @font-face {
   font-family: "Fraunces Variable";
@@ -80,38 +83,42 @@
   --motion-emphasis: 500ms;
 }
 
-/* Night kitchen: same cream as ink, azulejo catching the lamp — not generic OLED. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-bg: #141922;
-    --color-surface: #1c2430;
-    --color-surface-2: #273140;
-    --color-fg: #f3eee6;
-    --color-muted: #b7aea3;
-    --color-subtle: #9e978e;
-    --color-accent: #8fb6d4;
-    --color-accent-fg: #12202c;
-    --color-tile: #a8c8e0;
-    --color-soft: #243548;
-    --color-border: #3a4554;
-    --color-success: #6fad88;
-    --color-success-fg: #0f1a14;
-    --color-danger: #d4897e;
-    --color-danger-fg: #2a1210;
-    --color-warn: #d4a86a;
-    --shadow-border:
-      0 0 0 1px rgb(243 238 230 / 0.08), 0 1px 2px rgb(0 0 0 / 0.35);
-    --shadow-border-hover:
-      0 0 0 1px rgb(243 238 230 / 0.14), 0 8px 24px -12px rgb(0 0 0 / 0.55);
-  }
+/* Night kitchen: same cream as ink, azulejo catching the lamp — not generic OLED.
+ * #329: driven by the .dark class on <html> (set by the theme-init script), not
+ * a media query, so the You screen can offer Light / Dark / System explicitly. */
+.dark {
+  color-scheme: dark;
+  --color-bg: #141922;
+  --color-surface: #1c2430;
+  --color-surface-2: #273140;
+  --color-fg: #f3eee6;
+  --color-muted: #b7aea3;
+  --color-subtle: #9e978e;
+  --color-accent: #8fb6d4;
+  --color-accent-fg: #12202c;
+  --color-tile: #a8c8e0;
+  --color-soft: #243548;
+  --color-border: #3a4554;
+  --color-success: #6fad88;
+  --color-success-fg: #0f1a14;
+  --color-danger: #d4897e;
+  --color-danger-fg: #2a1210;
+  --color-warn: #d4a86a;
+  --shadow-border:
+    0 0 0 1px rgb(243 238 230 / 0.08), 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-border-hover:
+    0 0 0 1px rgb(243 238 230 / 0.14), 0 8px 24px -12px rgb(0 0 0 / 0.55);
 }
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: light dark;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   html,

@@ -116,6 +116,8 @@ export function transferSchema(today: string) {
     floorUpdatedAt: observedTime.nullable().optional(),
     // #280 (ADR 0043): personal weekly goal, 0..7 sessions; absent on old senders.
     weeklyGoal: count(7).nullable().optional(),
+    // #329: theme preference; absent on old senders = "system".
+    theme: z.enum(["light", "dark", "system"]).optional(),
   });
   return z.strictObject({ v: z.literal(1), snapshot });
 }

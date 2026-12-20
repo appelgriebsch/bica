@@ -7,6 +7,7 @@ import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
 import { StartLevelPicker } from "@/components/start-level";
+import { ThemePicker } from "@/components/theme-picker";
 import { DailyReminder } from "@/components/daily-reminder";
 import { InstallHint } from "@/components/pwa";
 import { ProgressByLevel } from "@/components/progress-by-level";
@@ -120,6 +121,13 @@ function MePage() {
             Find my level with a short check
           </Link>
         </Button>
+      </section>
+
+      <section className="mt-8">
+        <ThemePicker label="Theme" labelId="theme-picker-label" />
+        <p className="mt-2 text-sm text-subtle">
+          Light, dark, or match this device. Saved on this device only.
+        </p>
       </section>
 
       <DailyReminder className="mt-8" />

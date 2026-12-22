@@ -285,6 +285,8 @@ test("#339/#380: queryDue handles UTC rollover and the 60-minute catch-up window
 
     // Cron at 2026-12-21 00:00 UTC. The 23:30 occurrence is 30 min before
     // the cron — inside the window. The 16:00 occurrence is 8 h before — out.
+    // created-later appears here because all rows are inserted before any
+    // query; in production the row would not exist at this cron instant.
     const after = await modules.store.queryDue(db, "00:00", "2026-12-22", 100);
     assert.deepEqual(
       after.map((subscription) => subscription.id),

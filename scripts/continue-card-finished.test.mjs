@@ -13,7 +13,7 @@
  * store must not keep a finished item as the resume target.
  *
  * Run with `node --test scripts/continue-card-finished.test.mjs`.
- * These tests are expected to FAIL on the current code until the fix lands.
+ * These tests pass with the fix from #378 applied.
  */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

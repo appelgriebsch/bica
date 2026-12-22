@@ -20,7 +20,7 @@
  * chosen time is close to now (reporter's guess: within the current hour).
  *
  * Run with `node --test scripts/reminder-catchup-window.test.mjs`.
- * The two repro tests are expected to FAIL on current code until the fix lands.
+ * These tests pass with the fix from #380 applied.
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

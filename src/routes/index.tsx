@@ -205,15 +205,17 @@ function Home() {
   });
 
   // #333: the "Continue where you left off" card. Shows when lastActive exists,
-  // is fresh (< 7 days), and is not the same as the already-suggested next lesson.
+  // is fresh (< 7 days), is not finished, and is not the already-suggested next lesson.
   const continueCard = useMemo(() => {
     if (!lastActive) return null;
     const ageMs = Date.now() - new Date(lastActive.timestamp).getTime();
     if (ageMs > CONTINUE_CARD_TTL_MS) return null;
+    // #378: hide the card when its item is already finished.
+    if (doneIds.has(lastActive.id)) return null;
     // Don't duplicate the next-lesson card: if lastActive is that lesson, skip.
     if (lastActive.type === "lesson" && lastActive.id === next.id) return null;
     return resolveLastActive(lastActive);
-  }, [lastActive, next.id]);
+  }, [lastActive, next.id, doneIds]);
 
   return (
     <AppShell>

@@ -269,6 +269,7 @@ export const useProgress = create<ProgressState>()(
           xp: prev.xp + deltaXp,
           streak,
           lastStudyDate,
+          lastActive: prev.lastActive?.id === lessonId ? null : prev.lastActive,
         });
       },
       gradeVocab: (cardId, grade) => {

@@ -101,7 +101,7 @@ export function transferSchema(today: string) {
   const savedWord = z.strictObject({
     pt: z.string().min(1).max(160),
     en: z.string().min(1).max(200),
-    level: z.enum(["A1", "A2", "B1", "B2", "C1"]),
+    level: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
   });
   const snapshot = z.strictObject({
     completed: capped(z.record(key(LESSON_ID), lesson), MAX_LESSONS),
@@ -111,7 +111,7 @@ export function transferSchema(today: string) {
     cards: capped(z.record(key(CARD_ID), card), MAX_CARDS),
     // Optional: old senders omit the field, old receivers reject it (ADR 0019).
     savedWords: capped(z.record(key(CARD_ID), savedWord), MAX_SAVED_WORDS).optional(),
-    floor: z.enum(["A1", "A2", "B1", "B2", "C1"]),
+    floor: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
     // Older snapshots have no floorUpdatedAt; null means "never on record" (#15).
     floorUpdatedAt: observedTime.nullable().optional(),
     // #280 (ADR 0043): personal weekly goal, 0..7 sessions; absent on old senders.

@@ -464,7 +464,8 @@ test("schema: bounds, dates, ids, enums", () => {
   assert.ok(!ok(lesson({ quizScore: 5, quizTotal: 4 })), "quizScore <= quizTotal");
   assert.ok(!ok(lesson({ quizTotal: S.MAX_QUIZ + 1, quizScore: 0 })));
   // Enums, shape, ids.
-  assert.ok(!ok({ ...base, floor: "C2" }));
+  assert.ok(ok({ ...base, floor: "C2" }), "C2 floor accepted (#364)");
+  assert.ok(!ok({ ...base, floor: "D1" }), "invalid level rejected");
   assert.ok(!ok({ ...base, extra: 1 }));
   assert.ok(!ok(card({ extra: 1 })));
   assert.ok(!schema.safeParse({ v: 2, snapshot: base }).success);
@@ -476,7 +477,8 @@ test("schema: bounds, dates, ids, enums", () => {
   // savedWords (#80, ADR 0019): optional, card-id keys, bounded strict values.
   const sw = { pt: "Bom dia", en: "Good morning", level: "A1" };
   assert.ok(ok({ ...base, savedWords: { "chat:bom dia": sw } }), "savedWords accepted");
-  assert.ok(!ok({ ...base, savedWords: { "chat:bom dia": { ...sw, level: "C2" } } }));
+  assert.ok(ok({ ...base, savedWords: { "chat:bom dia": { ...sw, level: "C2" } } }), "C2 savedWord level accepted (#364)");
+  assert.ok(!ok({ ...base, savedWords: { "chat:bom dia": { ...sw, level: "D1" } } }), "invalid savedWord level rejected");
   assert.ok(!ok({ ...base, savedWords: { "chat:bom dia": { ...sw, pt: "" } } }));
   assert.ok(!ok({ ...base, savedWords: { "chat:bom dia": { ...sw, extra: 1 } } }), "strictObject");
   assert.ok(!ok({ ...base, savedWords: { "no-colon": sw } }), "savedWords keys are card ids");

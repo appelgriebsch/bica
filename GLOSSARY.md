@@ -34,6 +34,15 @@ Profile tab: Streak, Progress by Level, the start Level ("Treat me as") and Phra
 
 Seen in: `src/components/app-shell.tsx`, `src/routes/me.tsx`
 
+## Daily reminder
+
+The notification setting on You (#311, ADR 0047): a daily nudge at a chosen
+local time when the day is still empty. Delivered by Web Push via the hourly
+cron; the same-day catch-up window is bounded (ADR 0052). The You label shows
+the expected delivery window as an estimate, never a guarantee.
+
+Seen in: `src/components/daily-reminder.tsx`, `src/lib/reminder.ts`, `src/lib/push-cron.ts`
+
 ## Progress by Level
 
 The You table of finished items per Level (A1–C2) and area: Lessons, Gramática, Rádio and Uma página, each cell `done/total` (#229, ADR 0033). Finished means the item's id is stored as completed — any quiz score counts, no pass mark, a replay counts once. Derived at render time by `progressByLevel`; nothing new is stored. Conversas and Verbos are not counted (Conversas stores no completion record). Today's Levels line reads its Lessons and Gramática counts from the same helper.

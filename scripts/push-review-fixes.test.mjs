@@ -230,7 +230,7 @@ test("#316 review: subscribe accepts only the exact official Helium autopush hos
   assert.equal(lookalikeDb.calls.length, 0);
 });
 
-test("#339: queryDue handles UTC rollover and creation-day boundaries", async () => {
+test("#339/#380: queryDue handles UTC rollover and the 60-minute catch-up window", async () => {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(read("migrations/0005-push-subscriptions.sql"));
   sqlite.exec(read("migrations/0006-push-time-zone.sql"));
@@ -275,18 +275,26 @@ test("#339: queryDue handles UTC rollover and creation-day boundaries", async ()
     insert("created-later", "23:30", "2026-12-21T12:00:00Z");
     insert("same-day", "16:00", "2026-12-20T15:00:00Z");
 
+    // Cron at 2026-12-20 23:00 UTC. The same-day 16:00 occurrence is 7 h
+    // before the cron — outside the 60-minute window (ADR 0052). Nothing due.
     const before = await modules.store.queryDue(db, "23:00", "2026-12-21", 100);
     assert.deepEqual(
       before.map((subscription) => subscription.id),
-      ["same-day"],
+      [],
     );
 
+    // Cron at 2026-12-21 00:00 UTC. The 23:30 occurrence is 30 min before
+    // the cron — inside the window. The 16:00 occurrence is 8 h before — out.
+    // created-later appears here because all rows are inserted before any
+    // query; in production the row would not exist at this cron instant.
     const after = await modules.store.queryDue(db, "00:00", "2026-12-22", 100);
     assert.deepEqual(
       after.map((subscription) => subscription.id),
-      ["same-day", "midnight"],
+      ["midnight", "created-later"],
     );
 
+    // Cron at 2026-12-20 17:00 UTC. The 16:00 occurrence is exactly 60 min
+    // before the cron — the inclusive boundary still catches up (ADR 0048).
     const catchUp = await modules.store.queryDue(db, "17:00", "2026-12-21", 100);
     assert.deepEqual(
       catchUp.map((subscription) => subscription.id),

@@ -128,7 +128,7 @@ export async function queryDue(
          WHERE enabled = 1
            AND (last_sent_date IS NULL OR last_sent_date < ?2)
        )
-       WHERE date(occurrence_utc) >= date(created_at)
+       WHERE datetime(occurrence_utc) >= datetime(date(?2,'-1 day') || ' ' || ?1, '-60 minutes')
        ORDER BY last_sent_date, reminder_utc, created_at, id
        LIMIT ?3`,
     )

@@ -83,14 +83,13 @@ export function localTimeToUtc(time: string, now = new Date()): string {
 
 /**
  * First hourly cron instant at or after `now` when the reminder becomes due.
- * Mirrors the server occurrence semantics: the most recent occurrence of the
- * reminder at or before the cron instant must fall on or after the UTC creation
- * day (here, the UTC day of `now`). Same-day catch-up is allowed.
+ * Mirrors the server occurrence semantics (ADR 0052): the most recent
+ * occurrence of the reminder at or before the cron instant must be at most
+ * 60 minutes (inclusive) before that cron instant.
  */
 export function expectedPushDelivery(time: string, now = new Date()): Date {
   const reminderUtc = localTimeToUtc(time, now);
   const [rh, rm] = reminderUtc.split(":").map(Number);
-  const nowDay = now.toISOString().slice(0, 10);
   const cron = new Date(now);
   cron.setUTCMinutes(0, 0, 0);
   if (cron.getTime() < now.getTime()) cron.setUTCHours(cron.getUTCHours() + 1);
@@ -100,7 +99,7 @@ export function expectedPushDelivery(time: string, now = new Date()): Date {
     if (occurrence.getTime() > cron.getTime()) {
       occurrence.setUTCDate(occurrence.getUTCDate() - 1);
     }
-    if (occurrence.toISOString().slice(0, 10) >= nowDay) return cron;
+    if (occurrence.getTime() >= cron.getTime() - 60 * 60 * 1000) return cron;
     cron.setUTCHours(cron.getUTCHours() + 1);
   }
   return cron;

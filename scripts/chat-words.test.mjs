@@ -78,7 +78,8 @@ test("schema: savedWords optional (old envelopes pass), bounded values, over-cap
   const ok = (snap) => schema.safeParse({ v: 1, snapshot: snap }).success;
   assert.ok(ok(light()), "no savedWords field (old sender)");
   assert.ok(ok(light({ [id]: word })), "savedWords present");
-  assert.ok(!ok(light({ [id]: { ...word, level: "C2" } })), "bad level rejected");
+  assert.ok(ok(light({ [id]: { ...word, level: "C2" } })), "C2 level accepted (#364)");
+  assert.ok(!ok(light({ [id]: { ...word, level: "D1" } })), "bad level rejected");
   assert.ok(!ok(light({ [id]: { ...word, pt: "" } })), "empty pt rejected");
   assert.ok(!ok(light({ [id]: { ...word, pt: "x".repeat(161) } })), "pt over 160 rejected");
   assert.ok(!ok(light({ [id]: { ...word, en: "x".repeat(201) } })), "en over 200 rejected");

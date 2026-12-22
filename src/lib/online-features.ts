@@ -25,15 +25,6 @@ export const ONLINE_FEATURES = {
       pt: "Esta ligação abre o GitHub e precisa de internet.",
     },
   },
-  // No UI and no /api/rtc route yet (src/lib/multiplayer/p2p.ts): registered so it gets marked once it ships.
-  multiplayer: {
-    id: "multiplayer",
-    name: { en: "Multiplayer", pt: "Multijogador" },
-    reason: {
-      en: "Playing together needs internet.",
-      pt: "Jogar em conjunto precisa de internet.",
-    },
-  },
 } satisfies Record<string, OnlineFeature>;
 
 export type OnlineFeatureId = keyof typeof ONLINE_FEATURES;

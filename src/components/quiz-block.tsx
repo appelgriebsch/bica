@@ -7,7 +7,7 @@ import { useSpeakPlayback } from "@/components/use-speak-playback";
 import { Button } from "@/components/ui/button";
 import type { QuizQuestion } from "@/data/types";
 import { QUIZ_RATE } from "@/lib/tts";
-import { answersMatch, cn } from "@/lib/utils";
+import { accentMismatch, answersMatch, cn } from "@/lib/utils";
 
 const focusable =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -66,6 +66,8 @@ export function QuizBlock({
   if (!question) return null;
 
   const ok = isTyped ? answersMatch(typed, question.accept ?? []) : picked === question.answer;
+  const accentHint =
+    isTyped && ok ? accentMismatch(typed, question.accept ?? []) : null;
 
   function lockChoice(i: number) {
     if (picked !== null || isTyped) return;
@@ -234,6 +236,11 @@ export function QuizBlock({
           >
             {ok ? "That's it." : "Not quite."}
           </p>
+          {accentHint && (
+            <p className="mt-1 text-sm text-accent">
+              Watch the accent: <Pt className="font-medium">{accentHint}</Pt>
+            </p>
+          )}
           <p className="mt-1 text-sm text-muted">
             {question.explainSegments ? (
               <LangText segments={question.explainSegments} />

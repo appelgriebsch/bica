@@ -122,7 +122,7 @@ test("online state: events, HEAD probe, debounce, request-failure flip", async (
 
 test("registry is complete and every gated control uses a registered feature", () => {
   const reg = features.ONLINE_FEATURES;
-  for (const id of ["conversas", "multiplayer"]) assert.ok(reg[id], id);
+  for (const id of ["conversas", "github"]) assert.ok(reg[id], id);
   // #33: no sign-in or sync, so neither is an online feature any more.
   for (const id of ["signIn", "sync"]) assert.equal(reg[id], undefined, id);
   for (const [key, f] of Object.entries(reg)) {

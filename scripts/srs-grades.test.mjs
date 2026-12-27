@@ -71,6 +71,29 @@ test("again resets and counts a lapse; hard keeps ease and grows ×1.2", () => {
   assert.equal(knew.interval, 30);
 });
 
+test("#383: hard always grows the interval, even from 0, 1, 2 (monotonic)", () => {
+  // A new card (interval 0) graded "hard" must not stay at interval 1 forever.
+  let card;
+  card = gradeCard(card, "hard", TODAY);
+  assert.equal(card.interval, 1, "first hard on a new card gives interval 1");
+  const first = card.interval;
+  card = gradeCard(card, "hard", TODAY);
+  assert.ok(card.interval > first, `hard must grow: ${first} → ${card.interval}`);
+  const second = card.interval;
+  card = gradeCard(card, "hard", TODAY);
+  assert.ok(card.interval > second, `hard must keep growing: ${second} → ${card.interval}`);
+
+  // Explicit low-interval cards must also grow.
+  for (const start of [0, 1, 2]) {
+    const base = { interval: start, ease: 0, due: TODAY, reps: 0, lapses: 0 };
+    const next = gradeCard(base, "hard", TODAY);
+    assert.ok(
+      next.interval > start,
+      `hard on interval ${start} must grow, got ${next.interval}`,
+    );
+  }
+});
+
 test("pre-#254 cards migrate without loss and keep grading", () => {
   // a card written by the old binary grader: ease 5 (the old cap), interval 30
   const old = { interval: 30, ease: 5, due: addDays(TODAY, 30), reps: 9, lapses: 2 };

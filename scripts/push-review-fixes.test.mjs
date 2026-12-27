@@ -331,6 +331,32 @@ test("#339: cron marks the occurrence local day for late catch-up", async () => 
   assert.deepEqual(update.params, ["2026-12-22", "late"]);
 });
 
+test("#383: occurrenceToIso parses D1 datetime formats defensively", async () => {
+  // The SQL query computes occurrence_utc as "YYYY-MM-DD HH:MM" (space
+  // separator, no seconds). The parser must also tolerate "T" separators
+  // and explicit seconds, and reject garbage with a clear error.
+  const cases = [
+    { input: "2026-12-21 23:30", expected: "2026-12-21T23:30:00.000Z" },
+    { input: "2026-12-21 23:30:45", expected: "2026-12-21T23:30:45.000Z" },
+    { input: "2026-12-21T23:30", expected: "2026-12-21T23:30:00.000Z" },
+    { input: "2026-12-21T23:30:45", expected: "2026-12-21T23:30:45.000Z" },
+  ];
+  for (const { input, expected } of cases) {
+    const db = fakeD1([
+      { ...row("fmt", "UTC"), occurrence_utc: input },
+    ]);
+    const result = await modules.store.queryDue(db, "23:30", "2026-12-22", 100);
+    assert.equal(result[0]?.occurrenceUtc, expected, `input: ${input}`);
+  }
+
+  // Garbage input must throw, not silently produce Invalid Date.
+  const db = fakeD1([{ ...row("bad", "UTC"), occurrence_utc: "not-a-date" }]);
+  await assert.rejects(
+    () => modules.store.queryDue(db, "23:30", "2026-12-22", 100),
+    /invalid occurrence_utc/,
+  );
+});
+
 test("#316 review: cron refuses an unapproved endpoint already stored in D1", async () => {
   const db = fakeD1([{ ...row("bad"), endpoint: "https://example.com/push" }]);
   const attempted = [];

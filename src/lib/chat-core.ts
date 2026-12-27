@@ -16,6 +16,8 @@ import {
 } from "@/lib/chat-limit";
 
 export const MAX_TOTAL_CHARS = 8000;
+/** #383: surfaced in the Conversas composer so the learner sees remaining capacity. */
+export const MAX_CHAT_MESSAGES = 16;
 export const CHAT_TIMEOUT_MS = 20_000;
 /** Mistral global endpoint (ADR 0006); the plain var MISTRAL_API_BASE overrides it. */
 export const CHAT_API_BASE = "https://api.mistral.ai/v1";
@@ -78,7 +80,7 @@ export const chatInput = z
     scenarioId: z
       .string()
       .refine((id) => speakScenarios.some((s) => s.id === id), "Unknown scene."),
-    messages: z.array(messageSchema).max(16),
+    messages: z.array(messageSchema).max(MAX_CHAT_MESSAGES),
     /** Turnstile token: the first turn, and when the server asks again. */
     turnstileToken: z.string().min(1).max(2048).optional(),
   })
@@ -116,7 +118,7 @@ export const reviewInput = z
     scenarioId: z
       .string()
       .refine((id) => speakScenarios.some((s) => s.id === id), "Unknown scene."),
-    messages: z.array(messageSchema).max(16),
+    messages: z.array(messageSchema).max(MAX_CHAT_MESSAGES),
     /** Turnstile token: the first turn, and when the server asks again. */
     turnstileToken: z.string().min(1).max(2048).optional(),
   })

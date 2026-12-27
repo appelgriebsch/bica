@@ -1362,7 +1362,9 @@ test("#383: Conversas composer surfaces remaining capacity (source level)", () =
   assert.match(speak, /MAX_TOTAL_CHARS/);
   // A status role announces remaining capacity near the limit.
   assert.match(speak, /role="status"/);
-  assert.match(speak, /turnsLeft/);
+  // sendsLeft accounts for 2 messages per send (user + assistant reply).
+  assert.match(speak, /sendsLeft/);
+  assert.match(speak, /Math\.floor\(\(MAX_CHAT_MESSAGES \+ 1 - turns\.length\) \/ 2\)/);
   assert.match(speak, /charsLeft/);
   // The constant is exported from chat-core and used in the schema.
   const core = readFileSync(join(root, "src/lib/chat-core.ts"), "utf8");

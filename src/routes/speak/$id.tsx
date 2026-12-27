@@ -133,11 +133,13 @@ function SpeakScene() {
   const noLearnerLine = !turns.some((t) => t.role === "user");
   const finishBusy = busy || review.status === "loading";
   // #383: surface remaining conversation capacity so the learner never hits
-  // an opaque server-side limit error mid-scene.
-  const turnsLeft = Math.max(0, MAX_CHAT_MESSAGES - turns.length);
+  // an opaque server-side limit error mid-scene. Each send adds 2 messages
+  // (user line + partner reply); the server validates turns.length + 1 at
+  // send time, so sends left = floor((MAX + 1 - turns.length) / 2).
+  const sendsLeft = Math.max(0, Math.floor((MAX_CHAT_MESSAGES + 1 - turns.length) / 2));
   const charsUsed = turns.reduce((n, t) => n + t.content.length, 0);
   const charsLeft = Math.max(0, MAX_TOTAL_CHARS - charsUsed);
-  const showCapacity = turns.length >= MAX_CHAT_MESSAGES - 4 || charsLeft < 2000;
+  const showCapacity = sendsLeft <= 2 || charsLeft < 2000;
 
   async function onSend() {
     const text = draft.trim();
@@ -487,9 +489,9 @@ function SpeakScene() {
         )}
         {showCapacity && (
           <p className="mt-2 w-full text-xs text-subtle" role="status">
-            {turnsLeft <= 2
-              ? `About ${turnsLeft} more ${turnsLeft === 1 ? "reply" : "replies"} in this scene. Finish to see your corrections.`
-              : `${turnsLeft} replies left · ${Math.ceil(charsLeft / 1000)}k characters`}
+            {sendsLeft <= 1
+              ? `About ${sendsLeft} more ${sendsLeft === 1 ? "reply" : "replies"} in this scene. Finish to see your corrections.`
+              : `${sendsLeft} replies left · ${Math.ceil(charsLeft / 1000)}k characters`}
           </p>
         )}
       </div>

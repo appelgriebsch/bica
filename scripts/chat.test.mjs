@@ -1354,3 +1354,20 @@ test("#132: corrections panel UI states + a11y (source level)", () => {
   assert.match(speak, /!turns\.some\(\(t\) => t\.role === "user"\)/);
   assert.match(speak, /"aria-disabled": true/);
 });
+
+test("#383: Conversas composer surfaces remaining capacity (source level)", () => {
+  const speak = readFileSync(join(root, "src/routes/speak/$id.tsx"), "utf8");
+  // The counter imports the server-side limits so client and server agree.
+  assert.match(speak, /MAX_CHAT_MESSAGES/);
+  assert.match(speak, /MAX_TOTAL_CHARS/);
+  // A status role announces remaining capacity near the limit.
+  assert.match(speak, /role="status"/);
+  // sendsLeft accounts for 2 messages per send (user + assistant reply).
+  assert.match(speak, /sendsLeft/);
+  assert.match(speak, /Math\.floor\(\(MAX_CHAT_MESSAGES \+ 1 - turns\.length\) \/ 2\)/);
+  assert.match(speak, /charsLeft/);
+  // The constant is exported from chat-core and used in the schema.
+  const core = readFileSync(join(root, "src/lib/chat-core.ts"), "utf8");
+  assert.match(core, /export const MAX_CHAT_MESSAGES = 16/);
+  assert.match(core, /\.max\(MAX_CHAT_MESSAGES\)/);
+});

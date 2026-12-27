@@ -50,7 +50,10 @@ export function gradeCard(card: SrsCard | undefined, grade: Grade, today: string
   }
   if (grade === "hard") {
     // #254: hard keeps the ease but grows the interval only mildly (×1.2).
-    const interval = Math.min(MAX_INTERVAL, Math.max(1, Math.round((cur.interval || 1) * 1.2)));
+    // #383: guarantee monotonic growth — ×1.2 alone rounds back to the same
+    // value at intervals 0, 1, 2, trapping the card at daily reviews forever.
+    const grown = Math.round((cur.interval || 1) * 1.2);
+    const interval = Math.min(MAX_INTERVAL, Math.max(cur.interval + 1, grown, 1));
     return {
       interval,
       ease: cur.ease,

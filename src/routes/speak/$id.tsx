@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
 import { speakScenarios } from "@/data/curriculum";
 import { chatCardId, clampSelection, glossOf, needsGlossCaveat } from "@/lib/chat-words";
-import type { Correction } from "@/lib/chat-core";
+import { MAX_CHAT_MESSAGES, MAX_TOTAL_CHARS, type Correction } from "@/lib/chat-core";
 import { reviewScene, sendChat } from "@/lib/chat-server";
 import { chatErrorMessage } from "@/lib/chat-messages";
 import { announce, useOnline } from "@/lib/online";
@@ -132,6 +132,14 @@ function SpeakScene() {
   // attribute once a line exists so OnlineOnly can still set it while offline.
   const noLearnerLine = !turns.some((t) => t.role === "user");
   const finishBusy = busy || review.status === "loading";
+  // #383: surface remaining conversation capacity so the learner never hits
+  // an opaque server-side limit error mid-scene. Each send adds 2 messages
+  // (user line + partner reply); the server validates turns.length + 1 at
+  // send time, so sends left = floor((MAX + 1 - turns.length) / 2).
+  const sendsLeft = Math.max(0, Math.floor((MAX_CHAT_MESSAGES + 1 - turns.length) / 2));
+  const charsUsed = turns.reduce((n, t) => n + t.content.length, 0);
+  const charsLeft = Math.max(0, MAX_TOTAL_CHARS - charsUsed);
+  const showCapacity = sendsLeft <= 2 || charsLeft < 2000;
 
   async function onSend() {
     const text = draft.trim();
@@ -478,6 +486,13 @@ function SpeakScene() {
         </form>
         {speechSupport === "unsupported" && noLearnerLine && (
           <p className="mt-2 w-full text-sm text-muted">{NO_SPEECH_NOTE}</p>
+        )}
+        {showCapacity && (
+          <p className="mt-2 w-full text-xs text-subtle" role="status">
+            {sendsLeft <= 1
+              ? `About ${sendsLeft} more ${sendsLeft === 1 ? "reply" : "replies"} in this scene. Finish to see your corrections.`
+              : `${sendsLeft} replies left · ${Math.ceil(charsLeft / 1000)}k characters`}
+          </p>
         )}
       </div>
     </DetailScreen>

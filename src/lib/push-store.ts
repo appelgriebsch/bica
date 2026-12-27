@@ -42,8 +42,13 @@ const SUBSCRIPTION_COLUMNS =
   "id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date";
 
 function occurrenceToIso(value: string): string {
-  const iso = value.replace(" ", "T");
-  return new Date(iso.length === 16 ? `${iso}:00Z` : `${iso}Z`).toISOString();
+  // D1/SQLite returns "YYYY-MM-DD HH:MM" or "YYYY-MM-DD HH:MM:SS".
+  // Parse defensively with a regex instead of assuming exact string
+  // lengths — a format change must fail loudly, not silently (#383).
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(value);
+  if (!m) throw new Error(`invalid occurrence_utc: ${value}`);
+  const [, y, mo, d, h, mi, s] = m;
+  return new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +(s ?? "0"))).toISOString();
 }
 
 function fromRow(row: PushSubscriptionRow): PushSubscription {

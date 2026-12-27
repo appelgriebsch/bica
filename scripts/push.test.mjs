@@ -487,6 +487,57 @@ test("#316: the in-memory fallback limits repeated subscriptions", async () => {
   assert.equal(db.calls.length, 6);
 });
 
+function unsubscribeRequest(headers = {}) {
+  return new Request("https://bica.test/api/push/subscribe", {
+    method: "DELETE",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify({ endpointHash: VALID_HASH }),
+  });
+}
+
+test("#383: unsubscribe uses the CHAT_RATE binding and returns a safe 429", async () => {
+  const { api } = await loadModules();
+  const db = fakeD1();
+  const keys = [];
+  const response = await api.handlePushUnsubscribe(
+    unsubscribeRequest({
+      "cf-connecting-ip": "203.0.113.10",
+      "x-forwarded-for": "198.51.100.99",
+    }),
+    {
+      DB: db,
+      CHAT_RATE: {
+        limit: async ({ key }) => {
+          keys.push(key);
+          return { success: false };
+        },
+      },
+    },
+    1000,
+  );
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+  assert.deepEqual(await response.json(), { error: "rate_limited" });
+  assert.deepEqual(keys, ["push:unsubscribe:203.0.113.10"]);
+  assert.equal(db.calls.length, 0);
+});
+
+test("#383: the in-memory fallback limits repeated unsubscribes", async () => {
+  const { api } = await loadModules();
+  const db = fakeD1();
+  const statuses = [];
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    const response = await api.handlePushUnsubscribe(
+      unsubscribeRequest({ "cf-connecting-ip": "198.51.100.88" }),
+      { DB: db },
+      1000,
+    );
+    statuses.push(response.status);
+  }
+  assert.deepEqual(statuses, [200, 200, 200, 200, 200, 200, 429]);
+  assert.equal(db.calls.length, 6);
+});
+
 test("#316: cron deletes 410 rows, marks successes and continues after failures", async () => {
   const { cron } = await loadModules();
   const row = (id) => ({

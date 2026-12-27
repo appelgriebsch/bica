@@ -31,6 +31,7 @@ export type PushEnv = {
 
 const INVALID_JSON = Symbol("invalid_json");
 const memorySubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
+const memoryUnsubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -93,6 +94,12 @@ async function subscribeAllowed(request: Request, env: PushEnv, now: number): Pr
   return limit(key, now);
 }
 
+async function unsubscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
+  const key = `push:unsubscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memoryUnsubscribeLimit;
+  return limit(key, now);
+}
+
 export async function handlePushConfig(env: PushEnv): Promise<Response> {
   if (!env.VAPID_PUBLIC_KEY) return json({ error: "push_unavailable" }, 503);
   return json({ publicKey: env.VAPID_PUBLIC_KEY });
@@ -147,7 +154,11 @@ export async function handlePushSubscribe(
   }
 }
 
-export async function handlePushUnsubscribe(request: Request, env: PushEnv): Promise<Response> {
+export async function handlePushUnsubscribe(
+  request: Request,
+  env: PushEnv,
+  now = Date.now(),
+): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
   const body = await readJson(request);
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
@@ -156,6 +167,9 @@ export async function handlePushUnsubscribe(request: Request, env: PushEnv): Pro
   const endpointHash = (body as { endpointHash?: unknown }).endpointHash;
   if (!validEndpointHash(endpointHash)) return json({ error: "invalid_subscription" }, 400);
   try {
+    if (!(await unsubscribeAllowed(request, env, now))) {
+      return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+    }
     await deleteSubscription(env.DB, endpointHash);
     return json({ ok: true });
   } catch {

@@ -100,20 +100,24 @@ printed, logged, or written into this document — names only.
 
 ## Phase 4 — Enable the new cron
 
-- [ ] Approval obtained. Only now, after the old cron is confirmed disabled.
-- [ ] Cron `0 * * * *` enabled on `bica`.
+- [x] Approval obtained. Only now, after the old cron is confirmed disabled.
+- [x] Cron `0 * * * *` enabled on `bica` (owner, ~2026-12-29 22:10 UTC, at the
+  end of the old cron's propagation window).
 - [ ] The next hourly run observed: exactly one sender — one
-  `push_cron_complete` log on `bica`, none on `bica-production`.
+  `push_cron_complete` log on `bica`, none on `bica-production` (23:00 UTC
+  boundary check, pending).
 
 ## Phase 5 — Monitoring and repository changes
 
 - [ ] Monitoring and alert targets moved to `bica` (log alert: three
-  consecutive hourly runs with `failed > 0`).
-- [ ] `PRODUCTION_RENAME_SHA` recorded in `scripts/resolve-redeploy.sh`
-  (replaces the zero placeholder; activates the T2 artifact barrier).
-- [ ] Rename-barrier test in `scripts/cloudflare-config.test.mjs` updated for
-  the recorded SHA.
-- [ ] `docs/cloudflare-workers.md` rename-barrier note updated.
+  consecutive hourly runs with `failed > 0`). Owner action, pending.
+- [x] `PRODUCTION_RENAME_SHA` recorded in `scripts/resolve-redeploy.sh`
+  (replaces the zero placeholder; activates the T2 artifact barrier):
+  `d501b8d44009228fdb4247495816e0d36859f238` (2026-12-29, PR #404).
+- [x] Rename-barrier test in `scripts/cloudflare-config.test.mjs` updated for
+  the recorded SHA (red-green: failed on the placeholder, passes now; the
+  zero-SHA skip path is still covered by a variant).
+- [x] `docs/cloudflare-workers.md` rename-barrier note updated.
 
 ## Phase 6 — Soak
 
@@ -140,5 +144,5 @@ printed, logged, or written into this document — names only.
 | Phase 1 | 2026-12-29 ~21:51–21:58 | Done | Production deployment of run 52617010790 rejected; digest `b9de79f9…0a66` verified; `bica` version `8e8bad0b-f8ba-46ef-a53a-2b43af410647`; five secret names + bindings confirmed |
 | Phase 2 | 2026-12-29 ~21:55 | In progress | Old cron trigger removed ~21:55 UTC; `bica` has no custom domain and no cron triggers (confirmed ~21:58 UTC); propagation window until ~22:10 UTC, final log check at 23:00 UTC boundary |
 | Phase 3 | 2026-12-29 ~22:00–22:02 | Done | Domain reassigned to `bica` with override; health sha flipped `8c0f7ca…` → `d501b8d…` (version `ad28c580`); GET / 200 + security headers + correct asset MIME; chat + review gates 403; push config returns VAPID key |
-| Phase 4 | TBD | TBD | TBD |
-| Phase 5 | TBD | TBD | TBD |
+| Phase 4 | 2026-12-29 ~22:10 | In progress | Cron `0 * * * *` enabled on `bica` ~22:10 UTC; 23:00 UTC log check (exactly one sender) pending |
+| Phase 5 | 2026-12-29 ~22:15 | In progress | Rename SHA recorded in `resolve-redeploy.sh`; barrier test updated (red-green verified); `cloudflare-workers.md` updated; monitoring move pending (owner) |

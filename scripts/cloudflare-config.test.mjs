@@ -1521,7 +1521,7 @@ esac
 );
 
 test(
-  "#394: resolve-redeploy.sh skips the rename barrier on the placeholder and enforces it with a recorded SHA",
+  "#395: resolve-redeploy.sh enforces the recorded rename barrier and skips it on the zero SHA",
   { skip: spawnSync("bash", ["-c", "command -v jq >/dev/null"]).status !== 0 },
   () => {
     const dir = mkdtempSync(join(tmpdir(), "redeploy-rename-"));
@@ -1544,8 +1544,9 @@ esac
     );
     chmodSync(gh, 0o755);
     const sha = "a".repeat(40);
-    const renameSha = "d".repeat(40);
     const placeholder = "0".repeat(40);
+    // #395: the production cutover recorded the PR #399 merge on main.
+    const recordedSha = "d501b8d44009228fdb4247495816e0d36859f238";
     const baseRun = {
       path: ".github/workflows/deploy.yml",
       head_branch: "main",
@@ -1553,19 +1554,22 @@ esac
     };
     const one = (name, expired = false) => ({ artifacts: [{ name, expired }] });
 
-    // Build a script variant with a recorded (non-placeholder) rename SHA so
-    // the barrier is active. The committed script keeps the placeholder.
+    // The committed script records the production rename SHA, so the barrier
+    // is active. A zero-SHA variant proves the skip path still works.
     const src = readFileSync(join(root, "scripts/resolve-redeploy.sh"), "utf8");
     assert.match(src, /PRODUCTION_RENAME_SHA/);
     assert.match(src, /BICA_CONFIG_MIGRATION/);
-    assert.ok(src.includes(`PRODUCTION_RENAME_SHA="${placeholder}"`), "placeholder in committed script");
-    const activeSrc = src.replace(
-      `PRODUCTION_RENAME_SHA="${placeholder}"`,
-      `PRODUCTION_RENAME_SHA="${renameSha}"`,
+    assert.ok(
+      src.includes(`PRODUCTION_RENAME_SHA="${recordedSha}"`),
+      "recorded rename SHA in committed script",
     );
-    assert.notEqual(activeSrc, src, "variant differs from committed script");
-    const activeScript = join(dir, "resolve-redeploy-active.sh");
-    writeFileSync(activeScript, activeSrc);
+    const skippedSrc = src.replace(
+      `PRODUCTION_RENAME_SHA="${recordedSha}"`,
+      `PRODUCTION_RENAME_SHA="${placeholder}"`,
+    );
+    assert.notEqual(skippedSrc, src, "variant differs from committed script");
+    const skippedScript = join(dir, "resolve-redeploy-skipped.sh");
+    writeFileSync(skippedScript, skippedSrc);
 
     const run = (scriptPath, id, files = {}, extraEnv = {}) => {
       writeFileSync(log, "");
@@ -1606,26 +1610,28 @@ esac
       const onMain = { status: "identical" };
       const committed = join(root, "scripts/resolve-redeploy.sh");
 
-      // Placeholder: the barrier is skipped. The rename compare endpoint is
-      // never called, so the stub does not need STUB_RENAME_COMPARE.
-      const skipped = run(committed, "42", { run: baseRun, artifacts: good, compare: onMain });
+      // Zero-SHA variant: the barrier is skipped. The rename compare endpoint
+      // is never called, so the stub does not need STUB_RENAME_COMPARE.
+      const skipped = run(skippedScript, "42", { run: baseRun, artifacts: good, compare: onMain });
       assert.equal(skipped.status, 0, skipped.stdout + skipped.stderr);
       assert.match(skipped.output, /^mode=redeploy$/m);
       assert.doesNotMatch(skipped.calls, /compare\/a{40}\.\.\.0{40}/);
 
-      // Active barrier, pre-rename artifact ("behind"): refused.
+      // Committed script: barrier active with the recorded SHA. Pre-rename
+      // artifact ("behind"): refused, and the compare targets the recorded SHA.
       const before = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
       );
       assert.equal(before.status, 1, before.stdout + before.stderr);
       assert.match(before.stdout + before.stderr, /::error::/);
       assert.match(before.stdout + before.stderr, /rename/i);
+      assert.match(before.calls, new RegExp(`compare/${sha}\\.\\.\\.${recordedSha}`));
 
       // Active barrier, diverged: also refused.
       const diverged = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "diverged" } },
       );
@@ -1634,7 +1640,7 @@ esac
 
       // Active barrier, post-rename ("identical"): allowed.
       const after = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "identical" } },
       );
@@ -1643,7 +1649,7 @@ esac
 
       // Active barrier, post-rename ("ahead"): allowed.
       const ahead = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "ahead" } },
       );
@@ -1652,7 +1658,7 @@ esac
 
       // Active barrier, pre-rename with a valid migration SHA: allowed.
       const migrated = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
         { BICA_CONFIG_MIGRATION: "c".repeat(40) },
@@ -1662,7 +1668,7 @@ esac
 
       // Active barrier, pre-rename with an invalid migration SHA: refused.
       const badMigration = run(
-        activeScript,
+        committed,
         "42",
         { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
         { BICA_CONFIG_MIGRATION: "not-a-sha" },

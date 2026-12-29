@@ -1,0 +1,121 @@
+# Production cutover #395: `bica-production` → `bica`
+
+Ref: #395, ADR 0055, EPIC #392. Blue-green migration of the production Worker
+to `bica`. The hostname `bica.appelgriebsch.org` does not change, so browser
+progress, Push subscriptions, Turnstile, and analytics keep their origin.
+
+**Window:** just after 00:00 UTC. `ChatBudget` counters reset at 00:00 UTC, so
+the fresh Durable Object namespace on `bica` starts clean and no cross-Worker
+transfer is needed.
+
+**Approval rule:** explicit approval immediately before every production
+config change, domain reassignment, and cron change. Secret values are never
+printed, logged, or written into this document — names only.
+
+## Prerequisites
+
+- [ ] PR #399 (ADRs 0054/0055, #393 canary, #394 explicit names + redeploy
+  barrier) merged to `main`.
+- [ ] Rename SHA recorded below: the `main` commit that introduced the explicit
+  Worker names (the PR #399 merge). It becomes `PRODUCTION_RENAME_SHA` in
+  `scripts/resolve-redeploy.sh`.
+  - Rename SHA: `TBD`
+- [ ] Known-good artifact identified: the `bica-worker-<sha>` artifact of the
+  first green Deploy build on `main` after the merge.
+  - Artifact SHA: `TBD` — Deploy run id: `TBD`
+- [ ] Operator machine has the production token (Account Workers Scripts Edit,
+  Zone Read on `appelgriebsch.org`, Account D1 Edit) and the production
+  `wrangler` from the lockfile.
+- [ ] Expected failure noted: the first post-merge Deploy run's production job
+  targets `bica` while `bica.appelgriebsch.org` is still attached to
+  `bica-production`; the domain attach conflicts. The build artifact is
+  unaffected. Do not retry that run.
+
+## Phase 1 — Prepare `bica` (no domain, no cron, no workers.dev)
+
+- [ ] Approval obtained.
+- [ ] Download the known-good artifact, inject the production D1 id with
+  `node scripts/push-d1-provision.mjs --env production`, and strip `routes`
+  and `[env.production.triggers]` from a **local copy** of `wrangler.toml`
+  (the committed config is unchanged). Deploy that copy:
+  `wrangler deploy --env production --config <local-copy>`.
+  - Result: `bica` exists with the known-good code, **no** custom domain,
+    **no** cron, `workers_dev = false`. The top-level `[[migrations]]`
+    (`v1-chat-budget`) creates the fresh `ChatBudget` namespace.
+- [ ] Bindings verified on `bica`: D1 `bica-push-production` (`DB`), rate-limit
+  namespace `1302` (`CHAT_RATE`), `CF_VERSION_METADATA`, `ASSETS`,
+  `CHAT_BUDGET` (fresh namespace).
+- [ ] Secrets set on `bica` with the same values as `bica-production` (names
+  only, values never printed): `MISTRAL_API_KEY`, `TURNSTILE_SECRET_KEY`,
+  `CHAT_SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`.
+- [ ] Secret **names** verified (`wrangler secret list --env production` or the
+  dashboard); no values appear in logs, tickets, or this document.
+
+## Phase 2 — Disable the old cron
+
+- [ ] Approval obtained.
+- [ ] Cron trigger removed from `bica-production` (dashboard or wrangler).
+- [ ] Propagation observed (can take up to 15 minutes): no further hourly
+  `push_cron_complete` logs on `bica-production`.
+
+## Phase 3 — Reassign the domain
+
+- [ ] Approval obtained.
+- [ ] `bica.appelgriebsch.org` reassigned to `bica` with
+  `override_existing_origin: true`.
+- [ ] Health checks on `https://bica.appelgriebsch.org` (unchanged hostname):
+  - [ ] `bash scripts/smoke-health.sh https://bica.appelgriebsch.org production <artifact-sha>`
+    passes (stage, sha).
+  - [ ] `GET /` returns 200; assets load with correct MIME types; security
+    headers present.
+  - [ ] Conversas gate: a no-token chat probe answers 403
+    `challenge_required` (proves `TURNSTILE_SECRET_KEY` and
+    `CHAT_SESSION_SECRET` landed).
+  - [ ] `GET /api/push/config` returns the production VAPID public key.
+- [ ] If any check fails: roll the domain back to `bica-production`
+  (rollback path below) and stop.
+
+## Phase 4 — Enable the new cron
+
+- [ ] Approval obtained. Only now, after the old cron is confirmed disabled.
+- [ ] Cron `0 * * * *` enabled on `bica`.
+- [ ] The next hourly run observed: exactly one sender — one
+  `push_cron_complete` log on `bica`, none on `bica-production`.
+
+## Phase 5 — Monitoring and repository changes
+
+- [ ] Monitoring and alert targets moved to `bica` (log alert: three
+  consecutive hourly runs with `failed > 0`).
+- [ ] `PRODUCTION_RENAME_SHA` recorded in `scripts/resolve-redeploy.sh`
+  (replaces the zero placeholder; activates the T2 artifact barrier).
+- [ ] Rename-barrier test in `scripts/cloudflare-config.test.mjs` updated for
+  the recorded SHA.
+- [ ] `docs/cloudflare-workers.md` rename-barrier note updated.
+
+## Phase 6 — Soak
+
+- [ ] `bica-production` remains disabled with settings and history intact for
+  seven days. Deletion needs separate explicit approval.
+- [ ] During the soak, rollback = move the domain and cron back to
+  `bica-production`. After the soak, pre-rename artifacts need a reviewed
+  config migration (`config_migration_sha` workflow input) or a roll-forward
+  release.
+
+## Rollback path
+
+1. Reassign `bica.appelgriebsch.org` back to `bica-production`
+   (`override_existing_origin: true`).
+2. Re-enable the cron on `bica-production`; disable it on `bica`.
+3. Verify `bash scripts/smoke-health.sh https://bica.appelgriebsch.org production <old-sha>`.
+4. Keep `bica` intact for diagnosis; do not delete anything.
+
+## Execution log
+
+| Step | Time (UTC) | Result | Evidence |
+| --- | --- | --- | --- |
+| Prerequisites | TBD | TBD | TBD |
+| Phase 1 | TBD | TBD | TBD |
+| Phase 2 | TBD | TBD | TBD |
+| Phase 3 | TBD | TBD | TBD |
+| Phase 4 | TBD | TBD | TBD |
+| Phase 5 | TBD | TBD | TBD |

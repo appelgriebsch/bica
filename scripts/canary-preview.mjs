@@ -6,13 +6,16 @@
 // or their data. Secret values are never read, logged, or printed; only secret
 // names are verified.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { STAGING_MARKER, findDatabase, injectId } from "./push-d1-provision.mjs";
 
 export const CANARY_WORKER_NAME = "bica-canary";
 export const CANARY_PREVIEW_NAME = "staging";
 export const CANARY_CONFIG = "wrangler.canary.toml";
+export const CANARY_CI_CONFIG = "wrangler.canary.ci.toml";
+export const CANARY_D1_NAME = "bica-push-staging";
 
 export const CANARY_SECRET_NAMES = [
   "TURNSTILE_SECRET_KEY",
@@ -132,8 +135,8 @@ export function cleanupCommands({ workerName, previewName }) {
     }
   }
   return [
-    `wrangler preview delete --name ${previewName} --config ${CANARY_CONFIG}`,
-    `wrangler delete --name ${workerName} --config ${CANARY_CONFIG}`,
+    ["preview", "delete", "--name", previewName, "--env", "production", "--config", CANARY_CI_CONFIG],
+    ["delete", "--name", workerName, "--config", CANARY_CI_CONFIG],
   ];
 }
 
@@ -153,12 +156,21 @@ function wrangler(args, env = process.env) {
   );
 }
 
+export function provisionCanaryConfig(env = process.env) {
+  for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
+    if (!env[key]?.trim()) throw new Error(`${key} is empty`);
+  }
+  const id = findDatabase(wrangler(["d1", "list", "--json"], env), CANARY_D1_NAME);
+  if (!id) throw new Error(`D1 ${CANARY_D1_NAME} not found; run push-d1-provision.mjs --env staging first`);
+  const toml = readFileSync(resolve(CANARY_CONFIG), "utf8");
+  writeFileSync(resolve(CANARY_CI_CONFIG), injectId(toml, "production", STAGING_MARKER, id));
+  return id;
+}
+
 export function runCleanup({ workerName, previewName }, env = process.env) {
   const commands = cleanupCommands({ workerName, previewName });
-  for (const command of commands) {
-    const parts = command.split(" ");
-    const args = parts.slice(1);
-    console.log(`[canary] cleanup: ${command}`);
+  for (const args of commands) {
+    console.log(`[canary] cleanup: wrangler ${args.join(" ")}`);
     try {
       wrangler(args, env);
     } catch (error) {
@@ -186,8 +198,12 @@ function main() {
 
   let exitCode = 0;
   try {
+    console.log(`[canary] resolving D1 id for ${CANARY_D1_NAME}`);
+    const d1Id = provisionCanaryConfig(env);
+    console.log(`[canary] wrote ${CANARY_CI_CONFIG} with D1 id ${d1Id}`);
+
     console.log(`[canary] deploying ${CANARY_WORKER_NAME} (disposable)`);
-    wrangler(["deploy", "--env", "production", "--config", CANARY_CONFIG]);
+    wrangler(["deploy", "--env", "production", "--config", CANARY_CI_CONFIG]);
 
     console.log(`[canary] creating Preview named ${CANARY_PREVIEW_NAME}`);
     const previewOut = wrangler([
@@ -198,7 +214,7 @@ function main() {
       CANARY_PREVIEW_NAME,
       "--json",
       "--config",
-      CANARY_CONFIG,
+      CANARY_CI_CONFIG,
     ]);
     const preview = parsePreviewJson(previewOut);
     console.log(`[canary] preview URL: ${preview.url}`);

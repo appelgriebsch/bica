@@ -245,11 +245,12 @@ There is no Vercel fallback (#17): a DNS flip back to another platform is not a 
 `scripts/canary-preview.mjs` orchestrates the walking skeleton:
 
 1. Validates `wrangler.canary.toml` (inert top level, explicit names, non-production resources only).
-2. Deploys the disposable canary Worker `bica-canary`.
-3. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.toml`.
-4. Parses the Preview JSON output for the URL and deployment identity used by smoke checks. All three fields (`preview_url`, `preview_id`, `deployment_id`) are required; missing fields fail closed.
-5. Lists the secret names to verify (names only, never values) and the token permissions required and excluded.
-6. Removes the Preview and the canary Worker in a `finally` block when the script exits, so canary resources never linger.
+2. Resolves the `${BICA_STAGING_PUSH_D1_ID}` marker by looking up the `bica-push-staging` D1 database id, then writes `wrangler.canary.ci.toml` (git-ignored). The staging D1 must already exist (provisioned by `push-d1-provision.mjs --env staging` or a prior deploy).
+3. Deploys the disposable canary Worker `bica-canary` using `wrangler.canary.ci.toml`.
+4. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.ci.toml`.
+5. Parses the Preview JSON output for the URL and deployment identity used by smoke checks. All three fields (`preview_url`, `preview_id`, `deployment_id`) are required; missing fields fail closed.
+6. Lists the secret names to verify (names only, never values) and the token permissions required and excluded.
+7. Removes the Preview and the canary Worker in a `finally` block when the script exits, so canary resources never linger. The Preview deletion passes `--env production` so wrangler resolves the parent worker as `bica-canary`, not the inert top-level `bica-inert`.
 
 The canary never touches `bica-production`, `bica-staging`, or their data. The token gate is a hard go/no-go: if the least-privilege boundary cannot be expressed, the EPIC stops and the current Workers remain. Never test the boundary by attempting a production deploy.
 

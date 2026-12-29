@@ -9,6 +9,7 @@ import {
   TOKEN_PERMISSIONS,
   cleanupCommands,
   parsePreviewJson,
+  provisionCanaryConfig,
   validateCanaryConfig,
 } from "./canary-preview.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -136,18 +137,26 @@ test("#393: parsePreviewJson only accepts workers.dev preview URLs", () => {
 test("#393: cleanupCommands returns preview then worker deletion", () => {
   const commands = cleanupCommands({ workerName: "bica-canary", previewName: "staging" });
   assert.equal(commands.length, 2);
-  assert.match(commands[0], /preview.*delete|delete.*preview/i);
-  assert.match(commands[0], /staging/);
-  assert.match(commands[1], /delete/i);
-  assert.match(commands[1], /bica-canary/);
+  // Preview deletion targets the canary worker via --env production, not the inert top level.
+  assert.deepEqual(commands[0], [
+    "preview", "delete", "--name", "staging", "--env", "production", "--config", "wrangler.canary.ci.toml",
+  ]);
+  assert.deepEqual(commands[1], [
+    "delete", "--name", "bica-canary", "--config", "wrangler.canary.ci.toml",
+  ]);
 });
 
 test("#393: cleanupCommands never targets production resources", () => {
   const commands = cleanupCommands({ workerName: "bica-canary", previewName: "staging" });
-  const all = commands.join(" ");
+  const all = commands.flat().join(" ");
   assert.doesNotMatch(all, /bica-production/);
   assert.doesNotMatch(all, /bica-staging/);
-  assert.doesNotMatch(all, /--env production\b/);
+  // --env production is required to resolve the canary worker name from the config,
+  // but the worker name itself must not be a production worker.
+  assert.doesNotMatch(all, /--name bica-production/);
+  assert.doesNotMatch(all, /--name bica-staging/);
+  // Match exactly "--name bica" followed by a space or end of string, not "bica-canary".
+  assert.doesNotMatch(all, /--name bica(\s|$)/);
 });
 
 test("#393: cleanupCommands rejects names with shell metacharacters", () => {
@@ -166,6 +175,20 @@ test("#393: cleanupCommands rejects names with shell metacharacters", () => {
       JSON.stringify(bad),
     );
   }
+});
+
+test("#393: cleanup preview delete uses --env production to resolve the canary worker", () => {
+  const commands = cleanupCommands({ workerName: "bica-canary", previewName: "staging" });
+  const previewDelete = commands[0];
+  // Without --env production, wrangler resolves the parent worker from the
+  // top-level name (bica-inert), not from [env.production] (bica-canary).
+  const envAt = previewDelete.indexOf("--env");
+  assert.ok(envAt >= 0, "preview delete must pass --env");
+  assert.equal(previewDelete[envAt + 1], "production");
+});
+
+test("#393: provisionCanaryConfig is exported for D1 id resolution", () => {
+  assert.equal(typeof provisionCanaryConfig, "function");
 });
 
 test("#393: CANARY_SECRET_NAMES lists names only, never values", () => {

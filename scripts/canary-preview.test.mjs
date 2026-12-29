@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -10,6 +11,7 @@ import {
   cleanupCommands,
   parsePreviewJson,
   provisionCanaryConfig,
+  runSmokeChecks,
   validateCanaryConfig,
 } from "./canary-preview.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -287,4 +289,104 @@ test("#393: TOKEN_PERMISSIONS documents least-privilege scopes", () => {
   const excluded = TOKEN_EXCLUDED_PERMISSIONS.join(" ").toLowerCase();
   assert.match(excluded, /dns/);
   assert.match(excluded, /ssl/);
+});
+
+test("#393: runSmokeChecks passes against a healthy preview stub", async () => {
+  const server = createServer((req, res) => {
+    if (req.url === "/api/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: true, stage: "staging", sha: "a".repeat(40), version: "v1" }));
+      return;
+    }
+    res.writeHead(200, {
+      "strict-transport-security": "max-age=31536000",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-content-type-options": "nosniff",
+      "permissions-policy": "camera=(self)",
+      "cross-origin-opener-policy": "same-origin",
+      "x-robots-tag": "noindex",
+    });
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await runSmokeChecks(url, { attempts: 2, pauseMs: 0 });
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test("#393: runSmokeChecks fails when health reports wrong stage", async () => {
+  const server = createServer((req, res) => {
+    if (req.url === "/api/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: true, stage: "production", sha: "a".repeat(40) }));
+      return;
+    }
+    res.writeHead(200);
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await assert.rejects(
+      () => runSmokeChecks(url, { attempts: 2, pauseMs: 0 }),
+      /health check failed/,
+    );
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test("#393: runSmokeChecks fails when X-Robots-Tag noindex is missing", async () => {
+  const server = createServer((req, res) => {
+    if (req.url === "/api/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: true, stage: "staging", sha: "a".repeat(40), version: "v1" }));
+      return;
+    }
+    res.writeHead(200, {
+      "strict-transport-security": "max-age=31536000",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-content-type-options": "nosniff",
+      "permissions-policy": "camera=(self)",
+      "cross-origin-opener-policy": "same-origin",
+    });
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await assert.rejects(
+      () => runSmokeChecks(url, { attempts: 2, pauseMs: 0 }),
+      /X-Robots-Tag/,
+    );
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test("#393: runSmokeChecks fails when security headers are missing", async () => {
+  const server = createServer((req, res) => {
+    if (req.url === "/api/health") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: true, stage: "staging", sha: "a".repeat(40), version: "v1" }));
+      return;
+    }
+    res.writeHead(200, { "x-robots-tag": "noindex" });
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await assert.rejects(
+      () => runSmokeChecks(url, { attempts: 2, pauseMs: 0 }),
+      /security headers missing/,
+    );
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
 });

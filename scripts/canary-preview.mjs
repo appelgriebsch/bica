@@ -239,7 +239,65 @@ export function runCleanup({ workerName, previewName }, env = process.env) {
   }
 }
 
-function main() {
+const SECURITY_HEADERS = [
+  "strict-transport-security",
+  "x-frame-options",
+  "referrer-policy",
+  "x-content-type-options",
+  "permissions-policy",
+  "cross-origin-opener-policy",
+];
+
+export async function runSmokeChecks(url, { attempts = 12, pauseMs = 5000 } = {}) {
+  // Health check: the preview must report stage=staging. SHA and version are
+  // reported but not asserted here — the canary proves the topology, not a
+  // specific build. The real staging deploy asserts SHA and version.
+  let health = null;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(10000) });
+      const body = await res.json();
+      if (body?.ok === true && body?.stage === "staging") {
+        health = body;
+        break;
+      }
+      console.log(`[canary] health attempt ${i}: not ready (ok=${body?.ok} stage=${body?.stage})`);
+    } catch (error) {
+      console.log(`[canary] health attempt ${i}: ${error instanceof Error ? error.message : error}`);
+    }
+    if (i < attempts) await new Promise((r) => setTimeout(r, pauseMs));
+  }
+  if (!health) throw new Error(`health check failed after ${attempts} attempts at ${url}/api/health`);
+  console.log(`[canary] health OK: stage=${health.stage} sha=${health.sha} version=${health.version}`);
+
+  // Security headers and X-Robots-Tag: noindex on the preview URL.
+  // workers.dev Preview URLs include X-Robots-Tag: noindex automatically.
+  let headers = null;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(`${url}/`, { method: "HEAD", signal: AbortSignal.timeout(10000) });
+      headers = res.headers;
+      const missing = SECURITY_HEADERS.filter((h) => !headers.get(h));
+      if (missing.length === 0) break;
+      console.log(`[canary] headers attempt ${i}: missing ${missing.join(", ")}`);
+      headers = null;
+    } catch (error) {
+      console.log(`[canary] headers attempt ${i}: ${error instanceof Error ? error.message : error}`);
+    }
+    if (i < attempts) await new Promise((r) => setTimeout(r, pauseMs));
+  }
+  if (!headers) throw new Error(`security headers missing after ${attempts} attempts at ${url}`);
+  for (const h of SECURITY_HEADERS) {
+    console.log(`[canary] header OK: ${h}=${headers.get(h)}`);
+  }
+  const robots = headers.get("x-robots-tag");
+  if (!robots?.includes("noindex")) {
+    throw new Error(`X-Robots-Tag: noindex missing on preview URL (got: ${JSON.stringify(robots)})`);
+  }
+  console.log(`[canary] header OK: x-robots-tag=${robots}`);
+}
+
+async function main() {
   const env = process.env;
   for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
     if (!env[key]?.trim()) {
@@ -291,8 +349,9 @@ function main() {
     console.log("[canary] token permissions that must be absent:");
     for (const permission of TOKEN_EXCLUDED_PERMISSIONS) console.log(`[canary]   - ${permission}`);
 
-    console.log("[canary] next: run smoke checks against the preview URL above.");
-    console.log("[canary] cleanup runs automatically when this script exits.");
+    console.log(`[canary] running smoke checks against ${preview.url}`);
+    await runSmokeChecks(preview.url);
+    console.log("[canary] all smoke checks passed");
   } catch (error) {
     console.error(`[canary] failed: ${error instanceof Error ? error.message : error}`);
     exitCode = 1;
@@ -304,5 +363,8 @@ function main() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  main();
+  main().catch((error) => {
+    console.error(`[canary] unexpected: ${error instanceof Error ? error.message : error}`);
+    process.exit(1);
+  });
 }

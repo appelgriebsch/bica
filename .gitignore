@@ -6,6 +6,7 @@ node_modules/
 .output/
 .wrangler/
 wrangler.ci.toml
+wrangler.canary.ci.toml
 .nitro/
 .dev.vars
 scene-regen-out/

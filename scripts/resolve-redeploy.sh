@@ -8,10 +8,10 @@ set -euo pipefail
 # wrangler.toml (top-level name "bica", implicit "bica-production"). Refuse to
 # redeploy them unless a reviewed config migration is supplied via
 # BICA_CONFIG_MIGRATION. The rename SHA is recorded at the production cutover
-# (#395); until then the zero SHA placeholder skips the barrier entirely (the
-# compare API call against an unknown SHA would fail and set -e would exit).
+# (#395); until then the zero SHA skips the barrier entirely (the compare API
+# call against an unknown SHA would fail and set -e would exit). Only this
+# one constant changes at cutover — do not add a second placeholder variable.
 PRODUCTION_RENAME_SHA="0000000000000000000000000000000000000000"
-PRODUCTION_RENAME_PLACEHOLDER="0000000000000000000000000000000000000000"
 
 if ! [[ "${ARTIFACT_RUN_ID:-}" =~ ^[0-9]{1,20}$ ]]; then
   echo "::error::artifact_run_id must match ^[0-9]{1,20}$"
@@ -46,7 +46,7 @@ if [ "$status" != "identical" ] && [ "$status" != "ahead" ]; then
   exit 1
 fi
 
-if [ "$PRODUCTION_RENAME_SHA" != "$PRODUCTION_RENAME_PLACEHOLDER" ]; then
+if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; then
   rename_status=$(gh api "repos/$REPOSITORY/compare/${sha}...${PRODUCTION_RENAME_SHA}" | jq -r .status)
   if [ "$rename_status" = "behind" ] || [ "$rename_status" = "diverged" ]; then
     if [ -z "${BICA_CONFIG_MIGRATION:-}" ]; then

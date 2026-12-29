@@ -1002,6 +1002,7 @@ test("#56 W-1: no dependency install scripts run (bunfig ignoreScripts, empty tr
 
 test("#52: artifact_run_id is an env var and never interpolated into a script", () => {
   assert.match(job("build"), /ARTIFACT_RUN_ID: \$\{\{ inputs\.artifact_run_id \}\}/);
+  assert.match(job("build"), /BICA_CONFIG_MIGRATION: \$\{\{ inputs\.config_migration_sha \}\}/);
   assert.match(job("build"), /bash scripts\/resolve-redeploy\.sh/);
   assert.match(
     readFileSync(join(root, "scripts/resolve-redeploy.sh"), "utf8"),
@@ -1011,7 +1012,10 @@ test("#52: artifact_run_id is an env var and never interpolated into a script", 
   for (const block of runs) assert.doesNotMatch(block.split(/\n {6}\S/)[0], /\$\{\{ inputs\./);
   for (const line of deploy.split("\n")) {
     if (!line.includes("${{ inputs.")) continue;
-    assert.ok(/run-name:/.test(line) || /ARTIFACT_RUN_ID:/.test(line), line);
+    assert.ok(
+      /run-name:/.test(line) || /ARTIFACT_RUN_ID:/.test(line) || /BICA_CONFIG_MIGRATION:/.test(line),
+      line,
+    );
   }
 });
 

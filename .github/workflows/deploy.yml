@@ -5,7 +5,7 @@ name: Deploy
 # the same bytes. workflow_run always runs this file from the default branch.
 # Secrets are GitHub environment secrets (staging / production), never repo-level.
 
-run-name: "${{ github.event.workflow_run.head_sha || github.sha }}${{ inputs.artifact_run_id && format(' artifact_run_id={0}', inputs.artifact_run_id) || '' }}"
+run-name: "${{ github.event.workflow_run.head_sha || github.sha }}${{ inputs.artifact_run_id && format(' artifact_run_id={0}', inputs.artifact_run_id) || '' }}${{ inputs.config_migration_sha && format(' config_migration={0}', inputs.config_migration_sha) || '' }}"
 
 on:
   workflow_run:
@@ -16,6 +16,10 @@ on:
     inputs:
       artifact_run_id:
         description: "Run id of an earlier Deploy run whose artifact to redeploy (rollback). Empty: build the current main."
+        required: false
+        type: string
+      config_migration_sha:
+        description: "Reviewed config migration SHA (40 hex). Required to redeploy a pre-rename artifact after the production Worker rename (#394, ADR 0055). Empty: no override."
         required: false
         type: string
 
@@ -62,6 +66,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
+          BICA_CONFIG_MIGRATION: ${{ inputs.config_migration_sha }}
           EVENT_NAME: ${{ github.event_name }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           DISPATCH_SHA: ${{ github.sha }}

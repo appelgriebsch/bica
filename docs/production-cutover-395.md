@@ -14,15 +14,19 @@ printed, logged, or written into this document — names only.
 
 ## Prerequisites
 
-- [ ] PR #399 (ADRs 0054/0055, #393 canary, #394 explicit names + redeploy
-  barrier) merged to `main`.
-- [ ] Rename SHA recorded below: the `main` commit that introduced the explicit
+- [x] PR #399 (ADRs 0054/0055, #393 canary, #394 explicit names + redeploy
+  barrier) merged to `main` (2026-12-29T21:21:36Z).
+- [x] Rename SHA recorded below: the `main` commit that introduced the explicit
   Worker names (the PR #399 merge). It becomes `PRODUCTION_RENAME_SHA` in
   `scripts/resolve-redeploy.sh`.
-  - Rename SHA: `TBD`
-- [ ] Known-good artifact identified: the `bica-worker-<sha>` artifact of the
+  - Rename SHA: `d501b8d44009228fdb4247495816e0d36859f238`
+- [x] Known-good artifact identified: the `bica-worker-<sha>` artifact of the
   first green Deploy build on `main` after the merge.
-  - Artifact SHA: `TBD` — Deploy run id: `TBD`
+  - Artifact SHA: `d501b8d44009228fdb4247495816e0d36859f238` — Deploy run id: `52617010790`
+- [x] Timing deviation approved by the repository owner: the cutover starts
+  on 2026-12-29 evening UTC instead of just after 00:00 UTC. The fresh
+  `ChatBudget` namespace starts at zero counters either way; the daily budget
+  simply refreshes at cutover time instead of midnight.
 - [ ] Operator machine has the production token (Account Workers Scripts Edit,
   Zone Read on `appelgriebsch.org`, Account D1 Edit) and the production
   `wrangler` from the lockfile.

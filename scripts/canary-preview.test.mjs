@@ -83,6 +83,35 @@ test("#393: validateCanaryConfig rejects a top level that could deploy", () => {
   }
 });
 
+test("#393: validateCanaryConfig rejects invalid previews blocks", () => {
+  const cases = [
+    ["missing previews block", canary.replace(/\[env\.production\.previews\.[^\]]*\][\s\S]*?$/m, "")],
+    ["previews production D1", canary.replace("[[env.production.previews.d1_databases]]\nbinding = \"DB\"\ndatabase_name = \"bica-push-staging\"", "[[env.production.previews.d1_databases]]\nbinding = \"DB\"\ndatabase_name = \"bica-push-production\"")],
+    ["previews production rate limit", canary.replace("[[env.production.previews.ratelimits]]\nname = \"CHAT_RATE\"\nnamespace_id = \"1301\"", "[[env.production.previews.ratelimits]]\nname = \"CHAT_RATE\"\nnamespace_id = \"1302\"")],
+    ["previews production stage", canary.replace("[env.production.previews.vars]\nBICA_STAGE = \"staging\"", "[env.production.previews.vars]\nBICA_STAGE = \"production\"")],
+    ["previews with Durable Objects", canary.replace("[env.production.previews.version_metadata]", "[[env.production.previews.durable_objects.bindings]]\nname = \"CHAT_BUDGET\"\nclass_name = \"ChatBudget\"\n\n[env.production.previews.version_metadata]")],
+  ];
+  for (const [label, toml] of cases) {
+    const result = validateCanaryConfig(toml);
+    assert.equal(result.ok, false, `${label} should fail`);
+    assert.ok(result.errors.length > 0, `${label} should report errors`);
+  }
+});
+
+test("#393: canary config has a previews block with non-production bindings", () => {
+  const previewsAt = canary.indexOf("[env.production.previews.");
+  assert.ok(previewsAt >= 0, "previews block exists");
+  const previews = canary.slice(previewsAt);
+  assert.match(previews, /BICA_STAGE = "staging"/);
+  assert.match(previews, /database_name = "bica-push-staging"/);
+  assert.match(previews, /namespace_id = "1301"/);
+  assert.match(previews, /\[env\.production\.previews\.version_metadata\]/);
+  assert.doesNotMatch(previews, /bica-push-production/);
+  assert.doesNotMatch(previews, /namespace_id = "1302"/);
+  assert.doesNotMatch(previews, /BICA_STAGE = "production"/);
+  assert.doesNotMatch(previews, /durable_objects/);
+});
+
 test("#393: parsePreviewJson extracts the URL and deployment identity", () => {
   const json = JSON.stringify({
     preview_id: "abc123",

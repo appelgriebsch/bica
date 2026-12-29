@@ -242,10 +242,12 @@ There is no Vercel fallback (#17): a DNS flip back to another platform is not a 
 
 `wrangler.canary.toml` proves the target Worker and Preview topology on disposable, non-production resources before any production change. It uses the target inert top-level name `bica-inert` and a disposable canary Worker `bica-canary` in `[env.production]` that stands in for `bica`. Every binding points at staging (non-production) resources: `bica-push-staging` D1, rate-limit namespace `1301`, `BICA_STAGE=staging`. The top level has no routes, D1, cron, `BICA_STAGE`, or `PUBLIC_HOSTNAME`, so an accidental top-level deploy fails closed at `/api/health`.
 
+The `[env.production.previews]` block configures the Preview separately from the parent Worker. Wrangler requires this block before `wrangler preview` will create a Preview. It carries the Preview's own vars (`BICA_STAGE=staging`, `TURNSTILE_HOSTNAMES` and `PUBLIC_HOSTNAME` set to the Preview host `staging-bica-canary…`), the staging D1 binding, the staging rate-limit namespace, and version metadata. Durable Objects are deliberately absent: Cloudflare automatically provisions an isolated DO namespace per Preview.
+
 `scripts/canary-preview.mjs` orchestrates the walking skeleton:
 
 1. Validates `wrangler.canary.toml` (inert top level, explicit names, non-production resources only).
-2. Resolves the `${BICA_STAGING_PUSH_D1_ID}` marker by looking up the `bica-push-staging` D1 database id, then writes `wrangler.canary.ci.toml` (git-ignored). The staging D1 must already exist (provisioned by `push-d1-provision.mjs --env staging` or a prior deploy).
+2. Resolves the `${BICA_STAGING_PUSH_D1_ID}` marker (which appears in both the worker and previews D1 blocks) by looking up the `bica-push-staging` D1 database id, then writes `wrangler.canary.ci.toml` (git-ignored). The staging D1 must already exist (provisioned by `push-d1-provision.mjs --env staging` or a prior deploy).
 3. Deploys the disposable canary Worker `bica-canary` using `wrangler.canary.ci.toml`.
 4. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.ci.toml`.
 5. Parses the Preview JSON output for the URL and deployment identity used by smoke checks. All three fields (`preview_url`, `preview_id`, `deployment_id`) are required; missing fields fail closed.

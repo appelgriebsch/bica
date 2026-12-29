@@ -85,16 +85,25 @@ test("deploy scripts always target the staging environment", () => {
   assert.doesNotMatch(deploy, /pull_request/);
 });
 
-test("root wrangler config: top level inert, staging and production envs", () => {
-  assert.match(wrangler, /name = "bica"/);
+test("#394: root wrangler config has three explicit Worker names and an inert top level", () => {
+  // ADR 0055: top level is the inert bica-inert, staging is bica-staging,
+  // production is bica. An accidental top-level deploy cannot target either
+  // active Worker.
+  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]")).replace(/^#.*$/gm, "");
+  assert.match(top, /^name = "bica-inert"$/m);
+  const staging = wrangler.slice(
+    wrangler.indexOf("[env.staging]"),
+    wrangler.indexOf("[env.production]"),
+  );
+  assert.match(staging, /^\[env\.staging\]\nname = "bica-staging"$/m);
+  const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
+  assert.match(prod, /^\[env\.production\]\nname = "bica"$/m);
   assert.match(wrangler, /compatibility_date = "2026-10-05"/);
   assert.match(wrangler, /nodejs_compat/);
-  assert.match(wrangler, /workers_dev = false/);
-  assert.match(wrangler, /\[env\.staging\]/);
-  assert.match(wrangler, /workers_dev = true/);
-  assert.match(wrangler, /BICA_STAGE = "staging"/);
+  assert.match(top, /workers_dev = false/);
+  assert.match(staging, /workers_dev = true/);
+  assert.match(staging, /BICA_STAGE = "staging"/);
   // routes only inside [env.production]
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]")).replace(/^#.*$/gm, "");
   assert.doesNotMatch(top, /routes?\s*=|BICA_STAGE/);
   assert.equal(wrangler.match(/routes?\s*=/g).length, 1);
   assert.match(wrangler, /\.output\/server\/staging-entry\.mjs/);
@@ -140,7 +149,7 @@ test("#52: release build, then staging smoke, then production", () => {
     /retention-days: 30/,
     /name: Deploy bica-staging/,
     /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA" "\$version"/,
-    /name: Deploy bica-production/,
+    /name: Deploy bica$/m,
     /bash scripts\/smoke-health\.sh "\$url" production "\$SHA"/,
   ].map(at);
   assert.ok(
@@ -603,11 +612,11 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
     "Deploy bica-staging",
     "Provision push D1 and apply its migration",
     "Record live version",
-    "Deploy bica-production",
+    "Deploy bica",
   ]);
   for (const [jobName, stepName] of [
     ["staging", "Deploy bica-staging"],
-    ["production", "Deploy bica-production"],
+    ["production", "Deploy bica"],
   ]) {
     const env = step(jobName, stepName).match(/\n {8}env:\n((?: {10}\S.*\n)+)/)[1];
     const keys = [...env.matchAll(/^ {10}([A-Z0-9_]+):/gm)].map((m) => m[1]);
@@ -781,7 +790,7 @@ const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
 
 test("#8/#311: production has its custom domain, chat bindings and push D1, but no auth", () => {
   assert.ok(wrangler.indexOf("[env.production]") > wrangler.indexOf("[env.staging]"));
-  assert.match(prod, /^\[env\.production\]\nworkers_dev = false\n/);
+  assert.match(prod, /^\[env\.production\]\nname = "bica"\nworkers_dev = false\n/);
   assert.match(
     prod,
     /^routes = \[\{ pattern = "bica\.appelgriebsch\.org", custom_domain = true \}\]$/m,
@@ -1414,6 +1423,7 @@ case "\${2:-}" in
   repos/o/r/actions/runs/*/artifacts) cat "\${STUB_ARTIFACTS}" ;;
   repos/o/r/actions/runs/*) cat "\${STUB_RUN}" ;;
   repos/o/r/compare/*...main) cat "\${STUB_COMPARE}" ;;
+  repos/o/r/compare/*) if [ -n "\${STUB_RENAME_COMPARE:-}" ]; then cat "\${STUB_RENAME_COMPARE}"; else echo '{"status":"ahead"}'; fi ;;
   *) exit 1 ;;
 esac
 `,
@@ -1500,6 +1510,125 @@ esac
         assert.match(r.output, new RegExp(`^artifact=bica-worker-${sha}$`, "m"));
         assert.match(r.output, /^run_id=42$/m);
       }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "#394: resolve-redeploy.sh refuses pre-rename artifacts unless a config migration is supplied",
+  { skip: spawnSync("bash", ["-c", "command -v jq >/dev/null"]).status !== 0 },
+  () => {
+    const dir = mkdtempSync(join(tmpdir(), "redeploy-rename-"));
+    const log = join(dir, "calls");
+    const outFile = join(dir, "github_output");
+    const gh = join(dir, "gh");
+    writeFileSync(
+      gh,
+      `#!/bin/sh
+printf '%s\\n' "$*" >> ${JSON.stringify(log)}
+[ "\${1:-}" = api ] || exit 1
+case "\${2:-}" in
+  repos/o/r/actions/runs/*/artifacts) cat "\${STUB_ARTIFACTS}" ;;
+  repos/o/r/actions/runs/*) cat "\${STUB_RUN}" ;;
+  repos/o/r/compare/*...main) cat "\${STUB_COMPARE}" ;;
+  repos/o/r/compare/*) cat "\${STUB_RENAME_COMPARE}" ;;
+  *) exit 1 ;;
+esac
+`,
+    );
+    chmodSync(gh, 0o755);
+    const sha = "a".repeat(40);
+    const baseRun = {
+      path: ".github/workflows/deploy.yml",
+      head_branch: "main",
+      repository: { full_name: "o/r" },
+    };
+    const one = (name, expired = false) => ({ artifacts: [{ name, expired }] });
+    const run = (id, files = {}, extraEnv = {}) => {
+      writeFileSync(log, "");
+      writeFileSync(outFile, "");
+      const paths = {};
+      for (const [key, value] of Object.entries(files)) {
+        const p = join(dir, `${key}.json`);
+        writeFileSync(p, JSON.stringify(value));
+        paths[key] = p;
+      }
+      const r = spawnSync("bash", ["scripts/resolve-redeploy.sh"], {
+        cwd: root,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          ARTIFACT_RUN_ID: id,
+          REPOSITORY: "o/r",
+          GITHUB_OUTPUT: outFile,
+          GH_TOKEN: "test",
+          STUB_RUN: paths.run ?? "",
+          STUB_ARTIFACTS: paths.artifacts ?? "",
+          STUB_COMPARE: paths.compare ?? "",
+          STUB_RENAME_COMPARE: paths.renameCompare ?? "",
+          ...extraEnv,
+        },
+      });
+      return {
+        status: r.status,
+        stdout: r.stdout ?? "",
+        stderr: r.stderr ?? "",
+        output: readFileSync(outFile, "utf8"),
+        calls: readFileSync(log, "utf8"),
+      };
+    };
+    try {
+      const src = readFileSync(join(root, "scripts/resolve-redeploy.sh"), "utf8");
+      assert.match(src, /PRODUCTION_RENAME_SHA/);
+      assert.match(src, /BICA_CONFIG_MIGRATION/);
+      const good = one(`bica-worker-${sha}`);
+      // Artifact SHA is on main's history (identical) for all cases below.
+      const onMain = { status: "identical" };
+
+      // Pre-rename artifact (compare vs rename SHA says "behind"): refused.
+      const before = run(
+        "42",
+        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
+      );
+      assert.equal(before.status, 1, before.stdout + before.stderr);
+      assert.match(before.stdout + before.stderr, /::error::/);
+      assert.match(before.stdout + before.stderr, /rename/i);
+
+      // Diverged from the rename SHA: also refused.
+      const diverged = run(
+        "42",
+        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "diverged" } },
+      );
+      assert.equal(diverged.status, 1, diverged.stdout + diverged.stderr);
+      assert.match(diverged.stdout + diverged.stderr, /::error::/);
+
+      // Post-rename artifact (compare vs rename SHA says "identical"): allowed.
+      const after = run(
+        "42",
+        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "identical" } },
+      );
+      assert.equal(after.status, 0, after.stdout + after.stderr);
+      assert.match(after.output, /^mode=redeploy$/m);
+
+      // Post-rename artifact ("ahead" of the rename SHA): allowed.
+      const ahead = run(
+        "42",
+        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "ahead" } },
+      );
+      assert.equal(ahead.status, 0, ahead.stdout + ahead.stderr);
+      assert.match(ahead.output, /^mode=redeploy$/m);
+
+      // Pre-rename artifact with a reviewed config migration supplied: allowed.
+      const migrated = run(
+        "42",
+        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
+        { BICA_CONFIG_MIGRATION: "c".repeat(40) },
+      );
+      assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
+      assert.match(migrated.output, /^mode=redeploy$/m);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

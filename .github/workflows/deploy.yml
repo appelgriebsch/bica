@@ -546,7 +546,7 @@ jobs:
             jq -r 'sort_by(.created_on) | last | .versions[0].version_id // empty'
           ) || true
           echo "previous=${previous:-}" >> "$GITHUB_OUTPUT"
-      - name: Deploy bica-production
+      - name: Deploy bica
         id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -141,19 +141,23 @@ export function cleanupCommands({ workerName, previewName }) {
 }
 
 function wrangler(args, env = process.env) {
-  if (env.WRANGLER) {
-    const [command, ...prefix] = env.WRANGLER.split(" ");
-    return execFileSync(command, [...prefix, ...args], {
+  const run = (command, cmdArgs) =>
+    execFileSync(command, cmdArgs, {
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
       env,
     });
+  try {
+    if (env.WRANGLER) {
+      const [command, ...prefix] = env.WRANGLER.split(" ");
+      return run(command, [...prefix, ...args]);
+    }
+    return run(process.execPath, [resolve("node_modules/wrangler/bin/wrangler.js"), ...args]);
+  } catch (error) {
+    const stderr = error.stderr?.toString().trim();
+    const detail = stderr ? `\n${stderr}` : "";
+    throw new Error(`wrangler ${args.join(" ")} failed: ${error.message}${detail}`);
   }
-  return execFileSync(
-    process.execPath,
-    [resolve("node_modules/wrangler/bin/wrangler.js"), ...args],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], env },
-  );
 }
 
 export function provisionCanaryConfig(env = process.env) {
@@ -210,6 +214,8 @@ function main() {
       "preview",
       "--env",
       "production",
+      "--worker-name",
+      CANARY_WORKER_NAME,
       "--name",
       CANARY_PREVIEW_NAME,
       "--json",

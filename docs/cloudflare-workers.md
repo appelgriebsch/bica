@@ -247,11 +247,13 @@ There is no Vercel fallback (#17): a DNS flip back to another platform is not a 
 1. Validates `wrangler.canary.toml` (inert top level, explicit names, non-production resources only).
 2. Deploys the disposable canary Worker `bica-canary`.
 3. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.toml`.
-4. Parses the Preview JSON output for the URL and deployment identity used by smoke checks.
+4. Parses the Preview JSON output for the URL and deployment identity used by smoke checks. All three fields (`preview_url`, `preview_id`, `deployment_id`) are required; missing fields fail closed.
 5. Lists the secret names to verify (names only, never values) and the token permissions required and excluded.
-6. Prints the cleanup commands. Canary resources are removed after evidence is captured.
+6. Removes the Preview and the canary Worker in a `finally` block when the script exits, so canary resources never linger.
 
 The canary never touches `bica-production`, `bica-staging`, or their data. The token gate is a hard go/no-go: if the least-privilege boundary cannot be expressed, the EPIC stops and the current Workers remain. Never test the boundary by attempting a production deploy.
+
+The canary proves topology only. `TURNSTILE_HOSTNAMES` and `PUBLIC_HOSTNAME` in `wrangler.canary.toml` name the canary Worker host, not the Preview host (`staging-bica-canary…`). Chat-gate smoke tests against the Preview would fail Turnstile hostname verification; run health and header smokes only.
 
 Run it with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exported:
 

@@ -36,6 +36,7 @@ export const TOKEN_EXCLUDED_PERMISSIONS = [
 ];
 
 const PREVIEW_URL = /^https:\/\/[a-z0-9][a-z0-9.-]*\.workers\.dev$/;
+const SAFE_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 
 export function parsePreviewJson(output) {
   let parsed;
@@ -48,11 +49,15 @@ export function parsePreviewJson(output) {
   if (typeof url !== "string" || !PREVIEW_URL.test(url)) {
     throw new Error(`preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}`);
   }
-  return {
-    url,
-    previewId: typeof parsed.preview_id === "string" ? parsed.preview_id : "",
-    deploymentId: typeof parsed.deployment_id === "string" ? parsed.deployment_id : "",
-  };
+  const previewId = parsed?.preview_id;
+  if (typeof previewId !== "string" || !previewId.trim()) {
+    throw new Error(`preview_id missing or empty: ${JSON.stringify(previewId)}`);
+  }
+  const deploymentId = parsed?.deployment_id;
+  if (typeof deploymentId !== "string" || !deploymentId.trim()) {
+    throw new Error(`deployment_id missing or empty: ${JSON.stringify(deploymentId)}`);
+  }
+  return { url, previewId, deploymentId };
 }
 
 export function validateCanaryConfig(toml) {
@@ -122,6 +127,9 @@ export function cleanupCommands({ workerName, previewName }) {
     if (value === "bica-production" || value === "bica-staging" || value === "bica") {
       throw new Error(`refusing to clean up production resource: ${label}=${value}`);
     }
+    if (typeof value !== "string" || !SAFE_NAME.test(value)) {
+      throw new Error(`invalid ${label}: ${JSON.stringify(value)} (expected ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$)`);
+    }
   }
   return [
     `wrangler preview delete --name ${previewName} --config ${CANARY_CONFIG}`,
@@ -145,6 +153,20 @@ function wrangler(args, env = process.env) {
   );
 }
 
+export function runCleanup({ workerName, previewName }, env = process.env) {
+  const commands = cleanupCommands({ workerName, previewName });
+  for (const command of commands) {
+    const parts = command.split(" ");
+    const args = parts.slice(1);
+    console.log(`[canary] cleanup: ${command}`);
+    try {
+      wrangler(args, env);
+    } catch (error) {
+      console.error(`[canary] cleanup step failed (continuing): ${error instanceof Error ? error.message : error}`);
+    }
+  }
+}
+
 function main() {
   const env = process.env;
   for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
@@ -162,11 +184,7 @@ function main() {
   }
   console.log("[canary] config valid: inert top level, explicit names, non-production resources");
 
-  const cleanup = cleanupCommands({
-    workerName: CANARY_WORKER_NAME,
-    previewName: CANARY_PREVIEW_NAME,
-  });
-
+  let exitCode = 0;
   try {
     console.log(`[canary] deploying ${CANARY_WORKER_NAME} (disposable)`);
     wrangler(["deploy", "--env", "production", "--config", CANARY_CONFIG]);
@@ -195,14 +213,16 @@ function main() {
     console.log("[canary] token permissions that must be absent:");
     for (const permission of TOKEN_EXCLUDED_PERMISSIONS) console.log(`[canary]   - ${permission}`);
 
-    console.log("[canary] next: run smoke checks against the preview URL, then clean up:");
-    for (const command of cleanup) console.log(`[canary]   ${command}`);
+    console.log("[canary] next: run smoke checks against the preview URL above.");
+    console.log("[canary] cleanup runs automatically when this script exits.");
   } catch (error) {
     console.error(`[canary] failed: ${error instanceof Error ? error.message : error}`);
-    console.error("[canary] cleaning up:");
-    for (const command of cleanup) console.error(`[canary]   ${command}`);
-    process.exit(1);
+    exitCode = 1;
+  } finally {
+    console.log("[canary] removing canary resources:");
+    runCleanup({ workerName: CANARY_WORKER_NAME, previewName: CANARY_PREVIEW_NAME }, env);
   }
+  process.exit(exitCode);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

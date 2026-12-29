@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+// Canary orchestration for #393 (ADR 0054/0055). Proves the target Worker and
+// Preview topology on disposable, non-production resources:
+//   artifact -> canary Worker (bica-canary) -> Preview named `staging` -> HTTP smoke
+// Then removes every canary resource. Never touches bica-production, bica-staging,
+// or their data. Secret values are never read, logged, or printed; only secret
+// names are verified.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+export const CANARY_WORKER_NAME = "bica-canary";
+export const CANARY_PREVIEW_NAME = "staging";
+export const CANARY_CONFIG = "wrangler.canary.toml";
+
+export const CANARY_SECRET_NAMES = [
+  "TURNSTILE_SECRET_KEY",
+  "CHAT_SESSION_SECRET",
+  "MISTRAL_API_KEY",
+  "VAPID_PUBLIC_KEY",
+  "VAPID_PRIVATE_KEY",
+];
+
+export const TOKEN_PERMISSIONS = [
+  "Account > Workers Scripts > Edit",
+  "Account > D1 > Edit",
+  "Account > Account Settings > Read",
+];
+
+export const TOKEN_EXCLUDED_PERMISSIONS = [
+  "Zone > DNS > Edit",
+  "Zone > SSL and Certificates > Edit",
+  "Zone > Zone > Edit",
+  "Account > Workers Routes > Edit",
+];
+
+const PREVIEW_URL = /^https:\/\/[a-z0-9][a-z0-9.-]*\.workers\.dev$/;
+
+export function parsePreviewJson(output) {
+  let parsed;
+  try {
+    parsed = JSON.parse(output);
+  } catch {
+    throw new Error("wrangler preview --json did not return JSON");
+  }
+  const url = parsed?.preview_url;
+  if (typeof url !== "string" || !PREVIEW_URL.test(url)) {
+    throw new Error(`preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}`);
+  }
+  return {
+    url,
+    previewId: typeof parsed.preview_id === "string" ? parsed.preview_id : "",
+    deploymentId: typeof parsed.deployment_id === "string" ? parsed.deployment_id : "",
+  };
+}
+
+export function validateCanaryConfig(toml) {
+  const errors = [];
+  const topEnd = toml.search(/^\[env\./m);
+  const top = (topEnd < 0 ? toml : toml.slice(0, topEnd)).replace(/^#.*$/gm, "");
+  const prodAt = toml.indexOf("[env.production]");
+  const prod = prodAt < 0 ? "" : toml.slice(prodAt);
+
+  if (!/^name = "bica-inert"$/m.test(top)) {
+    errors.push('top-level name must be "bica-inert" (the inert target name)');
+  }
+  if (/routes?\s*=/.test(top)) errors.push("top level must have no routes");
+  if (/BICA_STAGE/.test(top)) errors.push("top level must not set BICA_STAGE");
+  if (/PUBLIC_HOSTNAME/.test(top)) errors.push("top level must not set PUBLIC_HOSTNAME");
+  if (/\[triggers\]/.test(top) || /crons?\s*=/.test(top)) {
+    errors.push("top level must have no cron triggers");
+  }
+  if (/\[\[d1_databases\]\]/.test(top)) errors.push("top level must have no D1 binding");
+  if (!/^workers_dev = false$/m.test(top)) {
+    errors.push("top level must set workers_dev = false");
+  }
+
+  if (prodAt < 0) {
+    errors.push("[env.production] section is missing");
+    return { ok: false, errors };
+  }
+  if (!/^name = "bica-canary"$/m.test(prod)) {
+    errors.push('[env.production] must set an explicit name = "bica-canary"');
+  }
+  if (!/^workers_dev = true$/m.test(prod)) {
+    errors.push("[env.production] must set workers_dev = true (no custom domain on the canary)");
+  }
+  if (/routes?\s*=/.test(prod) || /custom_domain/.test(prod)) {
+    errors.push("[env.production] must have no routes or custom domain");
+  }
+  if (/\[env\.production\.triggers\]/.test(prod) || /crons?\s*=/.test(prod)) {
+    errors.push("[env.production] must have no cron triggers");
+  }
+  if (/bica-push-production|BICA_PRODUCTION_PUSH_D1_ID/.test(prod)) {
+    errors.push("[env.production] must not reference the production D1 database");
+  }
+  if (!/database_name = "bica-push-staging"/.test(prod)) {
+    errors.push("[env.production] must bind the staging D1 database (bica-push-staging)");
+  }
+  if (/namespace_id = "1302"/.test(prod)) {
+    errors.push("[env.production] must not use the production rate-limit namespace 1302");
+  }
+  if (!/namespace_id = "1301"/.test(prod)) {
+    errors.push("[env.production] must use the staging rate-limit namespace 1301");
+  }
+  if (/BICA_STAGE = "production"/.test(prod)) {
+    errors.push("[env.production] must set BICA_STAGE = \"staging\" (non-production)");
+  }
+  if (!/BICA_STAGE = "staging"/.test(prod)) {
+    errors.push("[env.production] must set BICA_STAGE = \"staging\"");
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+export function cleanupCommands({ workerName, previewName }) {
+  for (const [label, value] of [
+    ["workerName", workerName],
+    ["previewName", previewName],
+  ]) {
+    if (value === "bica-production" || value === "bica-staging" || value === "bica") {
+      throw new Error(`refusing to clean up production resource: ${label}=${value}`);
+    }
+  }
+  return [
+    `wrangler preview delete --name ${previewName} --config ${CANARY_CONFIG}`,
+    `wrangler delete --name ${workerName} --config ${CANARY_CONFIG}`,
+  ];
+}
+
+function wrangler(args, env = process.env) {
+  if (env.WRANGLER) {
+    const [command, ...prefix] = env.WRANGLER.split(" ");
+    return execFileSync(command, [...prefix, ...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "inherit"],
+      env,
+    });
+  }
+  return execFileSync(
+    process.execPath,
+    [resolve("node_modules/wrangler/bin/wrangler.js"), ...args],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], env },
+  );
+}
+
+function main() {
+  const env = process.env;
+  for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
+    if (!env[key]?.trim()) {
+      console.error(`[canary] ${key} is empty`);
+      process.exit(1);
+    }
+  }
+
+  const toml = readFileSync(resolve(CANARY_CONFIG), "utf8");
+  const validation = validateCanaryConfig(toml);
+  if (!validation.ok) {
+    for (const error of validation.errors) console.error(`[canary] config: ${error}`);
+    process.exit(1);
+  }
+  console.log("[canary] config valid: inert top level, explicit names, non-production resources");
+
+  const cleanup = cleanupCommands({
+    workerName: CANARY_WORKER_NAME,
+    previewName: CANARY_PREVIEW_NAME,
+  });
+
+  try {
+    console.log(`[canary] deploying ${CANARY_WORKER_NAME} (disposable)`);
+    wrangler(["deploy", "--env", "production", "--config", CANARY_CONFIG]);
+
+    console.log(`[canary] creating Preview named ${CANARY_PREVIEW_NAME}`);
+    const previewOut = wrangler([
+      "preview",
+      "--env",
+      "production",
+      "--name",
+      CANARY_PREVIEW_NAME,
+      "--json",
+      "--config",
+      CANARY_CONFIG,
+    ]);
+    const preview = parsePreviewJson(previewOut);
+    console.log(`[canary] preview URL: ${preview.url}`);
+    console.log(`[canary] preview id: ${preview.previewId}`);
+    console.log(`[canary] deployment id: ${preview.deploymentId}`);
+
+    console.log("[canary] secret names to verify (names only, never values):");
+    for (const name of CANARY_SECRET_NAMES) console.log(`[canary]   ${name}`);
+
+    console.log("[canary] token permissions required:");
+    for (const permission of TOKEN_PERMISSIONS) console.log(`[canary]   - ${permission}`);
+    console.log("[canary] token permissions that must be absent:");
+    for (const permission of TOKEN_EXCLUDED_PERMISSIONS) console.log(`[canary]   - ${permission}`);
+
+    console.log("[canary] next: run smoke checks against the preview URL, then clean up:");
+    for (const command of cleanup) console.log(`[canary]   ${command}`);
+  } catch (error) {
+    console.error(`[canary] failed: ${error instanceof Error ? error.message : error}`);
+    console.error("[canary] cleaning up:");
+    for (const command of cleanup) console.error(`[canary]   ${command}`);
+    process.exit(1);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main();
+}

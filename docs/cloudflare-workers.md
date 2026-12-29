@@ -238,6 +238,37 @@ The redeploy is a new `wrangler deploy` of that run's `.output` **and that commi
 
 There is no Vercel fallback (#17): a DNS flip back to another platform is not a supported path.
 
+## Canary: prove the target topology (#393, ADR 0054/0055)
+
+`wrangler.canary.toml` proves the target Worker and Preview topology on disposable, non-production resources before any production change. It uses the target inert top-level name `bica-inert` and a disposable canary Worker `bica-canary` in `[env.production]` that stands in for `bica`. Every binding points at staging (non-production) resources: `bica-push-staging` D1, rate-limit namespace `1301`, `BICA_STAGE=staging`. The top level has no routes, D1, cron, `BICA_STAGE`, or `PUBLIC_HOSTNAME`, so an accidental top-level deploy fails closed at `/api/health`.
+
+`scripts/canary-preview.mjs` orchestrates the walking skeleton:
+
+1. Validates `wrangler.canary.toml` (inert top level, explicit names, non-production resources only).
+2. Deploys the disposable canary Worker `bica-canary`.
+3. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.toml`.
+4. Parses the Preview JSON output for the URL and deployment identity used by smoke checks.
+5. Lists the secret names to verify (names only, never values) and the token permissions required and excluded.
+6. Prints the cleanup commands. Canary resources are removed after evidence is captured.
+
+The canary never touches `bica-production`, `bica-staging`, or their data. The token gate is a hard go/no-go: if the least-privilege boundary cannot be expressed, the EPIC stops and the current Workers remain. Never test the boundary by attempting a production deploy.
+
+Run it with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exported:
+
+```sh
+node scripts/canary-preview.mjs
+```
+
+### Canary token scopes
+
+The canary token must have only:
+
+- Account › **Workers Scripts › Edit** (deploy the canary Worker, create and delete the Preview, manage Preview secrets).
+- Account › **D1 › Edit** (apply migrations to `bica-push-staging`).
+- Account › **Account Settings › Read** (wrangler account lookup).
+
+It must **not** have Zone DNS Edit, SSL and Certificates, Zone Edit, or Workers Routes Edit. The canary and its Preview use only `workers.dev` URLs, so no zone-level permissions are needed.
+
 ## Deferred
 
 Prod deploy-on-push and redirects onto or off `*.workers.dev` are out of scope. No production progress database; only the anonymous push table from ADR 0047. No `_redirects`.

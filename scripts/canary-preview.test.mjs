@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  CANARY_SECRET_NAMES,
+  TOKEN_EXCLUDED_PERMISSIONS,
+  TOKEN_PERMISSIONS,
+  cleanupCommands,
+  parsePreviewJson,
+  validateCanaryConfig,
+} from "./canary-preview.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const canary = readFileSync(join(root, "wrangler.canary.toml"), "utf8");
+
+test("#393: canary config has the target inert top-level name and no top-level resources", () => {
+  assert.match(canary, /^name = "bica-inert"$/m);
+  const top = canary.slice(0, canary.indexOf("[env.production]")).replace(/^#.*$/gm, "");
+  assert.doesNotMatch(top, /routes?\s*=/);
+  assert.doesNotMatch(top, /BICA_STAGE/);
+  assert.doesNotMatch(top, /PUBLIC_HOSTNAME/);
+  assert.doesNotMatch(top, /\[triggers\]/);
+  assert.doesNotMatch(top, /\[\[d1_databases\]\]/);
+  assert.doesNotMatch(top, /crons?\s*=/);
+  assert.match(canary, /^workers_dev = false$/m);
+});
+
+test("#393: canary [env.production] names a disposable Worker with explicit name", () => {
+  const prod = canary.slice(canary.indexOf("[env.production]"));
+  assert.match(prod, /^name = "bica-canary"$/m);
+  assert.match(prod, /^workers_dev = true$/m);
+  assert.doesNotMatch(prod, /routes?\s*=/);
+  assert.doesNotMatch(prod, /custom_domain/);
+  assert.doesNotMatch(prod, /\[env\.production\.triggers\]/);
+  assert.doesNotMatch(prod, /crons?\s*=/);
+});
+
+test("#393: canary bindings point only at non-production resources", () => {
+  const prod = canary.slice(canary.indexOf("[env.production]"));
+  assert.match(prod, /database_name = "bica-push-staging"/);
+  assert.match(prod, /\$\{BICA_STAGING_PUSH_D1_ID\}/);
+  assert.doesNotMatch(prod, /bica-push-production/);
+  assert.doesNotMatch(prod, /BICA_PRODUCTION_PUSH_D1_ID/);
+  assert.match(prod, /namespace_id = "1301"/);
+  assert.doesNotMatch(prod, /namespace_id = "1302"/);
+  assert.match(prod, /BICA_STAGE = "staging"/);
+  assert.doesNotMatch(prod, /BICA_STAGE = "production"/);
+});
+
+test("#393: canary config keeps the ChatBudget migration and DO binding", () => {
+  assert.match(canary, /\[\[migrations\]\]\ntag = "v1-chat-budget"\nnew_sqlite_classes = \["ChatBudget"\]/);
+  assert.match(
+    canary,
+    /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(canary, /\[env\.production\.version_metadata\]\nbinding = "CF_VERSION_METADATA"/);
+});
+
+test("#393: validateCanaryConfig accepts the committed canary config", () => {
+  const result = validateCanaryConfig(canary);
+  assert.deepEqual(result, { ok: true, errors: [] });
+});
+
+test("#393: validateCanaryConfig rejects a top level that could deploy", () => {
+  const cases = [
+    ["top-level routes", canary.replace('name = "bica-inert"', 'name = "bica-inert"\nroutes = ["x.example.com/*"]')],
+    ["top-level BICA_STAGE", canary.replace('name = "bica-inert"', 'name = "bica-inert"\nBICA_STAGE = "production"')],
+    ["top-level cron", canary.replace('name = "bica-inert"', 'name = "bica-inert"\n[triggers]\ncrons = ["0 * * * *"]')],
+    ["wrong top-level name", canary.replace('name = "bica-inert"', 'name = "bica"')],
+    ["production D1", canary.replace("bica-push-staging", "bica-push-production")],
+    ["production rate limit", canary.replace('namespace_id = "1301"', 'namespace_id = "1302"')],
+    ["production stage", canary.replace('BICA_STAGE = "staging"', 'BICA_STAGE = "production"')],
+    ["custom domain", canary.replace("workers_dev = true", 'workers_dev = false\nroutes = [{ pattern = "bica.appelgriebsch.org", custom_domain = true }]')],
+    ["missing explicit name", canary.replace('name = "bica-canary"\n', "")],
+    ["cron on canary", canary.replace("[env.production.version_metadata]", "[env.production.triggers]\ncrons = [\"0 * * * *\"]\n\n[env.production.version_metadata]")],
+  ];
+  for (const [label, toml] of cases) {
+    const result = validateCanaryConfig(toml);
+    assert.equal(result.ok, false, `${label} should fail`);
+    assert.ok(result.errors.length > 0, `${label} should report errors`);
+  }
+});
+
+test("#393: parsePreviewJson extracts the URL and deployment identity", () => {
+  const json = JSON.stringify({
+    preview_id: "abc123",
+    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
+    deployment_id: "deploy-456",
+  });
+  const result = parsePreviewJson(json);
+  assert.equal(result.url, "https://staging-bica-canary.appelgriebsch.workers.dev");
+  assert.equal(result.previewId, "abc123");
+  assert.equal(result.deploymentId, "deploy-456");
+});
+
+test("#393: parsePreviewJson fails closed on missing fields", () => {
+  for (const bad of [
+    "{}",
+    '{"preview_url": ""}',
+    '{"preview_url": "not-a-url"}',
+    "not json at all",
+    '{"preview_url": "https://evil.example.com"}',
+  ]) {
+    assert.throws(() => parsePreviewJson(bad), /preview/i, bad);
+  }
+});
+
+test("#393: parsePreviewJson only accepts workers.dev preview URLs", () => {
+  const json = JSON.stringify({
+    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
+  });
+  const result = parsePreviewJson(json);
+  assert.match(result.url, /^https:\/\/[a-z0-9][a-z0-9.-]*\.workers\.dev$/);
+  assert.throws(
+    () => parsePreviewJson(JSON.stringify({ preview_url: "https://bica.appelgriebsch.org" })),
+    /workers\.dev/,
+  );
+});
+
+test("#393: cleanupCommands returns preview then worker deletion", () => {
+  const commands = cleanupCommands({ workerName: "bica-canary", previewName: "staging" });
+  assert.equal(commands.length, 2);
+  assert.match(commands[0], /preview.*delete|delete.*preview/i);
+  assert.match(commands[0], /staging/);
+  assert.match(commands[1], /delete/i);
+  assert.match(commands[1], /bica-canary/);
+});
+
+test("#393: cleanupCommands never targets production resources", () => {
+  const commands = cleanupCommands({ workerName: "bica-canary", previewName: "staging" });
+  const all = commands.join(" ");
+  assert.doesNotMatch(all, /bica-production/);
+  assert.doesNotMatch(all, /bica-staging/);
+  assert.doesNotMatch(all, /--env production\b/);
+});
+
+test("#393: CANARY_SECRET_NAMES lists names only, never values", () => {
+  assert.ok(CANARY_SECRET_NAMES.length > 0);
+  for (const name of CANARY_SECRET_NAMES) {
+    assert.match(name, /^[A-Z0-9_]+$/);
+  }
+  assert.ok(CANARY_SECRET_NAMES.includes("TURNSTILE_SECRET_KEY"));
+  assert.ok(CANARY_SECRET_NAMES.includes("CHAT_SESSION_SECRET"));
+  assert.ok(CANARY_SECRET_NAMES.includes("MISTRAL_API_KEY"));
+});
+
+test("#393: TOKEN_PERMISSIONS documents least-privilege scopes", () => {
+  assert.ok(TOKEN_PERMISSIONS.length > 0);
+  const all = TOKEN_PERMISSIONS.join(" ").toLowerCase();
+  assert.match(all, /workers/);
+  assert.match(all, /d1/);
+  assert.doesNotMatch(all, /dns/);
+  assert.doesNotMatch(all, /ssl/);
+  assert.doesNotMatch(all, /zone.*edit/);
+  assert.ok(TOKEN_EXCLUDED_PERMISSIONS.length > 0);
+  const excluded = TOKEN_EXCLUDED_PERMISSIONS.join(" ").toLowerCase();
+  assert.match(excluded, /dns/);
+  assert.match(excluded, /ssl/);
+});

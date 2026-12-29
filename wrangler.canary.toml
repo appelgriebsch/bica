@@ -5,18 +5,19 @@
 # under it with `wrangler preview --env production --name staging --json`.
 # Every binding points at staging (non-production) resources. Never deploy
 # this config against a production resource.
+#
+# Note: the [assets] block is deliberately absent. The wrangler preview
+# command (open beta) uploads asset files through the module API and the
+# Cloudflare API rejects _headers without a content type (code 10021).
+# The canary proves the Worker/Preview topology, token gate, and health
+# endpoint — all worker code paths that do not need static assets.
+# Static asset serving on Previews is tracked as a follow-up.
 name = "bica-inert"
 main = ".output/server/staging-entry.mjs"
 compatibility_date = "2026-10-05"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 no_bundle = true
-
-[assets]
-binding = "ASSETS"
-directory = ".output/public"
-html_handling = "none"
-not_found_handling = "none"
 
 [observability]
 enabled = true
@@ -32,13 +33,6 @@ class_name = "ChatBudget"
 [[rules]]
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
-
-# The Preview deployment API uploads _headers as a module and requires it
-# to have content type text/plain. Without this rule wrangler uploads it
-# without a content type and the API rejects it (code 10021).
-[[rules]]
-type = "Text"
-globs = ["**/_headers"]
 
 [env.production]
 name = "bica-canary"

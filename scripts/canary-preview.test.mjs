@@ -124,6 +124,26 @@ test("#393: parsePreviewJson extracts the URL and deployment identity", () => {
   assert.equal(result.deploymentId, "deploy-456");
 });
 
+test("#393: parsePreviewJson extracts JSON from mixed wrangler output", () => {
+  const mixed = `Attaching additional modules:
+┌──────────────────────────────────────────────┬──────┬─────────────┐
+│ Name                                         │ Type │ Size        │
+├──────────────────────────────────────────────┼──────┼─────────────┤
+│ index.mjs                                    │ esm  │ 29.40 KiB   │
+└──────────────────────────────────────────────┴──────┴─────────────┘
+🌀 Building list of assets...
+✨ Read 87 files from the assets directory
+${JSON.stringify({
+    preview_id: "abc123",
+    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
+    deployment_id: "deploy-456",
+  })}`;
+  const result = parsePreviewJson(mixed);
+  assert.equal(result.url, "https://staging-bica-canary.appelgriebsch.workers.dev");
+  assert.equal(result.previewId, "abc123");
+  assert.equal(result.deploymentId, "deploy-456");
+});
+
 test("#393: parsePreviewJson fails closed on missing fields", () => {
   for (const bad of [
     "{}",

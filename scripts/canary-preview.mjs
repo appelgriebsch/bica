@@ -42,9 +42,14 @@ const PREVIEW_URL = /^https:\/\/[a-z0-9][a-z0-9.-]*\.workers\.dev$/;
 const SAFE_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 
 export function parsePreviewJson(output) {
+  // wrangler prints status messages (module tables, asset upload logs) to
+  // stdout alongside the --json output. Find the JSON object, which starts
+  // at a line beginning with { and continues to the end of the output.
+  const at = output.search(/^\{/m);
+  if (at < 0) throw new Error("wrangler preview --json did not return JSON");
   let parsed;
   try {
-    parsed = JSON.parse(output);
+    parsed = JSON.parse(output.slice(at));
   } catch {
     throw new Error("wrangler preview --json did not return JSON");
   }

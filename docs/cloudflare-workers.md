@@ -6,9 +6,9 @@ Bica’s staging host is a **Cloudflare Worker**, not Cloudflare Pages.
 
 |                      |                                                        |
 | -------------------- | ------------------------------------------------------ |
-| Worker name          | `bica`                                                 |
+| Top-level name       | `bica-inert` (inert; no routes, D1, cron, or stage)    |
 | Wrangler environment | `staging`                                              |
-| Script name          | `bica-staging` (Wrangler appends the environment name) |
+| Script name          | `bica-staging` (explicit `name` in `[env.staging]`)    |
 | Public URL           | `https://bica-staging.<account-subdomain>.workers.dev` |
 | Stage binding        | `BICA_STAGE=staging`                                   |
 
@@ -127,7 +127,7 @@ Settings → Rules → Rulesets → New branch ruleset: target the default branc
 
 `bun run build` / `build:cf` is Nitro preset `cloudflare-module` (module syntax, `nodejs_compat`) plus precache and the Worker entry. Dev stays on `0.0.0.0:8080` with Nitro off. There is no Vercel build (#17).
 
-There is no `deploy` script. Top-level `wrangler deploy` (no `--env`) is not wired. The top-level Wrangler config sets `workers_dev = false`, has no routes, push D1 or cron, and does not set `BICA_STAGE` or `PUBLIC_HOSTNAME`, so an accidental publish has no public hostname or push scheduler and health fails closed.
+There is no `deploy` script. Top-level `wrangler deploy` (no `--env`) is not wired. The top-level Wrangler config names the inert Worker `bica-inert` (#394, ADR 0055), sets `workers_dev = false`, has no routes, push D1 or cron, and does not set `BICA_STAGE` or `PUBLIC_HOSTNAME`, so an accidental publish targets neither active Worker and health fails closed.
 
 Nitro may write `.output/server/wrangler.json` and warn that `main` / `assets` in that generated file are overridden. Deploy with `--config wrangler.toml` so `[env.staging]` from the root file is the config that ships. Do not let a generated file replace the root config. Local dev of the built worker is `wrangler dev -c wrangler.local.toml` from the repo root; that local-only file adds the local D1 binding and cron. Plain `wrangler dev` fails: the generated file has an `env.staging` block.
 
@@ -145,7 +145,7 @@ Nitro may write `.output/server/wrangler.json` and warn that `main` / `assets` i
 
 ## Production (#8)
 
-[ADR 0003](adr/0003-production-workers.md). `[env.production]` in `wrangler.toml`: script `bica-production`, `workers_dev = false`, custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`, `PUBLIC_HOSTNAME=bica.appelgriebsch.org`, `TURNSTILE_HOSTNAMES=bica.appelgriebsch.org`, plus
+[ADR 0003](adr/0003-production-workers.md), [ADR 0055](adr/0055-production-worker-bica.md). `[env.production]` in `wrangler.toml`: explicit `name = "bica"` (#394; was implicit `bica-production`), `workers_dev = false`, custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`, `PUBLIC_HOSTNAME=bica.appelgriebsch.org`, `TURNSTILE_HOSTNAMES=bica.appelgriebsch.org`, plus
 
 ```toml
 [[env.production.ratelimits]]
@@ -227,6 +227,8 @@ bunx wrangler rollback --env production [version-id] --message "..."
 
 The redeploy is a new `wrangler deploy` of that run's `.output` **and that commit's `wrangler.toml`**, so its `[env.*.vars]`, routes/`workers_dev`, `compatibility_date`, ratelimit and DO bindings and `[[migrations]]` come back too. Only Worker secrets stay as they are now. Before redeploying, compare `git diff <sha> main -- wrangler.toml`. Never redeploy across a DO migration (an older config missing a newer migration tag can fail or misbehave); fix forward instead.
 
+**Rename barrier (#394, ADR 0055).** `scripts/resolve-redeploy.sh` records `PRODUCTION_RENAME_SHA`, the commit that introduced the explicit Worker names (`bica-inert` top level, `bica-staging`, `bica`). An artifact whose SHA compares `behind` or `diverged` against that SHA carries the old names in its `wrangler.toml` and is refused. Supply the `config_migration_sha` workflow input (a reviewed 40-hex SHA) to override the barrier after a reviewed config migration. The SHA is recorded at the production cutover (#395); until then the zero SHA keeps the barrier inert.
+
 (c) Staging drill: deploy A, deploy B, redeploy A via (b) and reject production, check staging `/api/health` sha is A, then redeploy B.
 
 | step          | run id                       |
@@ -237,42 +239,6 @@ The redeploy is a new `wrangler deploy` of that run's `.output` **and that commi
 | re-deploy B   | TBD (filled after the drill) |
 
 There is no Vercel fallback (#17): a DNS flip back to another platform is not a supported path.
-
-## Canary: prove the target topology (#393, ADR 0054/0055)
-
-`wrangler.canary.toml` proves the target Worker and Preview topology on disposable, non-production resources before any production change. It uses the target inert top-level name `bica-inert` and a disposable canary Worker `bica-canary` in `[env.production]` that stands in for `bica`. Every binding points at staging (non-production) resources: `bica-push-staging` D1, rate-limit namespace `1301`, `BICA_STAGE=staging`. The top level has no routes, D1, cron, `BICA_STAGE`, or `PUBLIC_HOSTNAME`, so an accidental top-level deploy fails closed at `/api/health`.
-
-The `[env.production.previews]` block configures the Preview separately from the parent Worker. Wrangler requires this block before `wrangler preview` will create a Preview. It carries the Preview's own vars (`BICA_STAGE=staging`, `TURNSTILE_HOSTNAMES` and `PUBLIC_HOSTNAME` set to the Preview host `staging-bica-canary…`), the staging D1 binding, the staging rate-limit namespace, and version metadata. Durable Objects are deliberately absent: Cloudflare automatically provisions an isolated DO namespace per Preview.
-
-`scripts/canary-preview.mjs` orchestrates the walking skeleton:
-
-1. Validates `wrangler.canary.toml` (inert top level, explicit names, non-production resources only).
-2. Resolves the `${BICA_STAGING_PUSH_D1_ID}` marker (which appears in both the worker and previews D1 blocks) by looking up the `bica-push-staging` D1 database id, then writes `wrangler.canary.ci.toml` (git-ignored). The staging D1 must already exist (provisioned by `push-d1-provision.mjs --env staging` or a prior deploy).
-3. Deploys the disposable canary Worker `bica-canary` using `wrangler.canary.ci.toml`.
-4. Creates a Preview named `staging` under it with `wrangler preview --env production --name staging --json --config wrangler.canary.ci.toml`.
-5. Parses the Preview JSON output for the URL and deployment identity used by smoke checks. All three fields (`preview_url`, `preview_id`, `deployment_id`) are required; missing fields fail closed.
-6. Lists the secret names to verify (names only, never values) and the token permissions required and excluded.
-7. Removes the Preview and the canary Worker in a `finally` block when the script exits, so canary resources never linger. The Preview deletion passes `--env production` so wrangler resolves the parent worker as `bica-canary`, not the inert top-level `bica-inert`.
-
-The canary never touches `bica-production`, `bica-staging`, or their data. The token gate is a hard go/no-go: if the least-privilege boundary cannot be expressed, the EPIC stops and the current Workers remain. Never test the boundary by attempting a production deploy.
-
-The canary proves topology only. `TURNSTILE_HOSTNAMES` and `PUBLIC_HOSTNAME` in `wrangler.canary.toml` name the canary Worker host, not the Preview host (`staging-bica-canary…`). Chat-gate smoke tests against the Preview would fail Turnstile hostname verification; run health and header smokes only.
-
-Run it with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exported:
-
-```sh
-node scripts/canary-preview.mjs
-```
-
-### Canary token scopes
-
-The canary token must have only:
-
-- Account › **Workers Scripts › Edit** (deploy the canary Worker, create and delete the Preview, manage Preview secrets).
-- Account › **D1 › Edit** (apply migrations to `bica-push-staging`).
-- Account › **Account Settings › Read** (wrangler account lookup).
-
-It must **not** have Zone DNS Edit, SSL and Certificates, Zone Edit, or Workers Routes Edit. The canary and its Preview use only `workers.dev` URLs, so no zone-level permissions are needed.
 
 ## Deferred
 

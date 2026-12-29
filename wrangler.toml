@@ -1,8 +1,9 @@
-# Staging and production Workers (#8). The top level has no public route,
-# push D1, cron or BICA_STAGE, so a publish without --env fails closed at
-# /api/health. Local push development uses wrangler.local.toml. Deploys only
+# Staging and production Workers (#8, #394, ADR 0055). The top level is the
+# inert bica-inert: no public route, push D1, cron or BICA_STAGE, so a publish
+# without --env fails closed at /api/health and cannot target either active
+# Worker. Local push development uses wrangler.local.toml. Deploys only
 # through .github/workflows/deploy.yml (build once, then approval-gated production).
-name = "bica"
+name = "bica-inert"
 main = ".output/server/staging-entry.mjs"
 compatibility_date = "2026-10-05"
 compatibility_flags = ["nodejs_compat"]
@@ -41,6 +42,7 @@ type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
 
 [env.staging]
+name = "bica-staging"
 workers_dev = true
 
 [env.staging.vars]
@@ -83,8 +85,10 @@ class_name = "ChatBudget"
 [env.staging.version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# Production (#8): custom domain only, no workers.dev, no auth.
+# Production (#8, #394, ADR 0055): explicit name bica (was implicit
+# bica-production), custom domain only, no workers.dev, no auth.
 [env.production]
+name = "bica"
 workers_dev = false
 routes = [{ pattern = "bica.appelgriebsch.org", custom_domain = true }]
 

@@ -6,9 +6,9 @@ Bica’s staging host is a **Cloudflare Worker**, not Cloudflare Pages.
 
 |                      |                                                        |
 | -------------------- | ------------------------------------------------------ |
-| Worker name          | `bica`                                                 |
+| Top-level name       | `bica-inert` (inert; no routes, D1, cron, or stage)    |
 | Wrangler environment | `staging`                                              |
-| Script name          | `bica-staging` (Wrangler appends the environment name) |
+| Script name          | `bica-staging` (explicit `name` in `[env.staging]`)    |
 | Public URL           | `https://bica-staging.<account-subdomain>.workers.dev` |
 | Stage binding        | `BICA_STAGE=staging`                                   |
 
@@ -127,7 +127,7 @@ Settings → Rules → Rulesets → New branch ruleset: target the default branc
 
 `bun run build` / `build:cf` is Nitro preset `cloudflare-module` (module syntax, `nodejs_compat`) plus precache and the Worker entry. Dev stays on `0.0.0.0:8080` with Nitro off. There is no Vercel build (#17).
 
-There is no `deploy` script. Top-level `wrangler deploy` (no `--env`) is not wired. The top-level Wrangler config sets `workers_dev = false`, has no routes, push D1 or cron, and does not set `BICA_STAGE` or `PUBLIC_HOSTNAME`, so an accidental publish has no public hostname or push scheduler and health fails closed.
+There is no `deploy` script. Top-level `wrangler deploy` (no `--env`) is not wired. The top-level Wrangler config names the inert Worker `bica-inert` (#394, ADR 0055), sets `workers_dev = false`, has no routes, push D1 or cron, and does not set `BICA_STAGE` or `PUBLIC_HOSTNAME`, so an accidental publish targets neither active Worker and health fails closed.
 
 Nitro may write `.output/server/wrangler.json` and warn that `main` / `assets` in that generated file are overridden. Deploy with `--config wrangler.toml` so `[env.staging]` from the root file is the config that ships. Do not let a generated file replace the root config. Local dev of the built worker is `wrangler dev -c wrangler.local.toml` from the repo root; that local-only file adds the local D1 binding and cron. Plain `wrangler dev` fails: the generated file has an `env.staging` block.
 
@@ -145,7 +145,7 @@ Nitro may write `.output/server/wrangler.json` and warn that `main` / `assets` i
 
 ## Production (#8)
 
-[ADR 0003](adr/0003-production-workers.md). `[env.production]` in `wrangler.toml`: script `bica-production`, `workers_dev = false`, custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`, `PUBLIC_HOSTNAME=bica.appelgriebsch.org`, `TURNSTILE_HOSTNAMES=bica.appelgriebsch.org`, plus
+[ADR 0003](adr/0003-production-workers.md), [ADR 0055](adr/0055-production-worker-bica.md). `[env.production]` in `wrangler.toml`: explicit `name = "bica"` (#394; was implicit `bica-production`), `workers_dev = false`, custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`, `PUBLIC_HOSTNAME=bica.appelgriebsch.org`, `TURNSTILE_HOSTNAMES=bica.appelgriebsch.org`, plus
 
 ```toml
 [[env.production.ratelimits]]
@@ -226,6 +226,8 @@ bunx wrangler rollback --env production [version-id] --message "..."
 (b) Redeploy a known-good artifact (kept 30 days). Actions → Deploy → Run workflow, branch `main`, `artifact_run_id` = the run id of the last good Deploy run. `artifact_run_id` must be a Deploy run that built the artifact (a release run), not an earlier redeploy run; artifacts expire after 30 days. That redeploys those bytes to staging, then waits for production approval. Reject the approval to stop at staging.
 
 The redeploy is a new `wrangler deploy` of that run's `.output` **and that commit's `wrangler.toml`**, so its `[env.*.vars]`, routes/`workers_dev`, `compatibility_date`, ratelimit and DO bindings and `[[migrations]]` come back too. Only Worker secrets stay as they are now. Before redeploying, compare `git diff <sha> main -- wrangler.toml`. Never redeploy across a DO migration (an older config missing a newer migration tag can fail or misbehave); fix forward instead.
+
+**Rename barrier (#394, ADR 0055).** `scripts/resolve-redeploy.sh` records `PRODUCTION_RENAME_SHA`, the commit that introduced the explicit Worker names (`bica-inert` top level, `bica-staging`, `bica`). An artifact whose SHA compares `behind` or `diverged` against that SHA carries the old names in its `wrangler.toml` and is refused. Supply the `config_migration_sha` workflow input (a reviewed 40-hex SHA) to override the barrier after a reviewed config migration. The SHA is recorded at the production cutover (#395); until then the zero SHA keeps the barrier inert.
 
 (c) Staging drill: deploy A, deploy B, redeploy A via (b) and reject production, check staging `/api/health` sha is A, then redeploy B.
 

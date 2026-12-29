@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 # Redeploy resolution for Deploy. Env: ARTIFACT_RUN_ID, REPOSITORY, GITHUB_OUTPUT, GH_TOKEN.
+# Optional: BICA_CONFIG_MIGRATION=<reviewed-migration-sha> overrides the rename barrier.
 set -euo pipefail
+
+# ADR 0055 / #394: production Worker rename barrier. Artifacts built from
+# commits before PRODUCTION_RENAME_SHA carry the old Worker names in their
+# wrangler.toml (top-level name "bica", implicit "bica-production"). Refuse to
+# redeploy them unless a reviewed config migration is supplied via
+# BICA_CONFIG_MIGRATION. The rename SHA is recorded at the production cutover
+# (#395); until then the zero SHA skips the barrier entirely (the compare API
+# call against an unknown SHA would fail and set -e would exit). Only this
+# one constant changes at cutover — do not add a second placeholder variable.
+PRODUCTION_RENAME_SHA="0000000000000000000000000000000000000000"
 
 if ! [[ "${ARTIFACT_RUN_ID:-}" =~ ^[0-9]{1,20}$ ]]; then
   echo "::error::artifact_run_id must match ^[0-9]{1,20}$"
@@ -33,6 +44,21 @@ status=$(gh api "repos/$REPOSITORY/compare/${sha}...main" | jq -r .status)
 if [ "$status" != "identical" ] && [ "$status" != "ahead" ]; then
   echo "::error::$sha is not on main's history (compare status=$status)"
   exit 1
+fi
+
+if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; then
+  rename_status=$(gh api "repos/$REPOSITORY/compare/${sha}...${PRODUCTION_RENAME_SHA}" | jq -r .status)
+  if [ "$rename_status" = "behind" ] || [ "$rename_status" = "diverged" ]; then
+    if [ -z "${BICA_CONFIG_MIGRATION:-}" ]; then
+      echo "::error::$sha predates the production Worker rename ($PRODUCTION_RENAME_SHA) and carries the old Worker names. Refusing to redeploy. Supply BICA_CONFIG_MIGRATION=<reviewed-migration-sha> to override."
+      exit 1
+    fi
+    if ! [[ "$BICA_CONFIG_MIGRATION" =~ ^[0-9a-f]{40}$ ]]; then
+      echo "::error::BICA_CONFIG_MIGRATION must match ^[0-9a-f]{40}$, got $BICA_CONFIG_MIGRATION"
+      exit 1
+    fi
+    echo "config migration override: $BICA_CONFIG_MIGRATION"
+  fi
 fi
 
 {

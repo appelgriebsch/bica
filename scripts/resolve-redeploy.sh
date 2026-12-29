@@ -3,15 +3,16 @@
 # Optional: BICA_CONFIG_MIGRATION=<reviewed-migration-sha> overrides the rename barrier.
 set -euo pipefail
 
-# ADR 0055 / #394: production Worker rename barrier. Artifacts built from
+# ADR 0055 / #394/#395: production Worker rename barrier. Artifacts built from
 # commits before PRODUCTION_RENAME_SHA carry the old Worker names in their
 # wrangler.toml (top-level name "bica", implicit "bica-production"). Refuse to
 # redeploy them unless a reviewed config migration is supplied via
-# BICA_CONFIG_MIGRATION. The rename SHA is recorded at the production cutover
-# (#395); until then the zero SHA skips the barrier entirely (the compare API
-# call against an unknown SHA would fail and set -e would exit). Only this
-# one constant changes at cutover — do not add a second placeholder variable.
-PRODUCTION_RENAME_SHA="0000000000000000000000000000000000000000"
+# BICA_CONFIG_MIGRATION. The SHA was recorded at the production cutover
+# (#395, 2026-12-29): the PR #399 merge that introduced the explicit names.
+# The zero SHA skips the barrier entirely (the compare API call against an
+# unknown SHA would fail and set -e would exit). Only this one constant
+# changes at cutover — do not add a second placeholder variable.
+PRODUCTION_RENAME_SHA="d501b8d44009228fdb4247495816e0d36859f238"
 
 if ! [[ "${ARTIFACT_RUN_ID:-}" =~ ^[0-9]{1,20}$ ]]; then
   echo "::error::artifact_run_id must match ^[0-9]{1,20}$"

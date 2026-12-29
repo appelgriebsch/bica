@@ -33,6 +33,13 @@ class_name = "ChatBudget"
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
 
+# The Preview deployment API uploads _headers as a module and requires it
+# to have content type text/plain. Without this rule wrangler uploads it
+# without a content type and the API rejects it (code 10021).
+[[rules]]
+type = "Text"
+globs = ["**/_headers"]
+
 [env.production]
 name = "bica-canary"
 workers_dev = true

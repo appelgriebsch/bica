@@ -114,9 +114,17 @@ test("#393: canary config has a previews block with non-production bindings", ()
 
 test("#393: parsePreviewJson extracts the URL and deployment identity", () => {
   const json = JSON.stringify({
-    preview_id: "abc123",
-    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
-    deployment_id: "deploy-456",
+    preview: {
+      id: "abc123",
+      slug: "staging",
+      name: "staging",
+      urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"],
+    },
+    deployment: {
+      id: "deploy-456",
+      number: 1,
+      urls: ["https://deploy-456-bica-canary.appelgriebsch.workers.dev"],
+    },
   });
   const result = parsePreviewJson(json);
   assert.equal(result.url, "https://staging-bica-canary.appelgriebsch.workers.dev");
@@ -134,9 +142,12 @@ test("#393: parsePreviewJson extracts JSON from mixed wrangler output", () => {
 🌀 Building list of assets...
 ✨ Read 87 files from the assets directory
 ${JSON.stringify({
-    preview_id: "abc123",
-    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
-    deployment_id: "deploy-456",
+    preview: {
+      id: "abc123",
+      slug: "staging",
+      urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"],
+    },
+    deployment: { id: "deploy-456", number: 1 },
   })}`;
   const result = parsePreviewJson(mixed);
   assert.equal(result.url, "https://staging-bica-canary.appelgriebsch.workers.dev");
@@ -145,28 +156,43 @@ ${JSON.stringify({
 });
 
 test("#393: parsePreviewJson fails closed on missing fields", () => {
+  const valid = {
+    preview: {
+      id: "abc123",
+      urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"],
+    },
+    deployment: { id: "deploy-456" },
+  };
   for (const bad of [
     "{}",
-    '{"preview_url": ""}',
-    '{"preview_url": "not-a-url"}',
+    '{"preview": {}}',
+    '{"preview": {"urls": []}}',
+    '{"preview": {"urls": ["not-a-url"]}}',
     "not json at all",
-    '{"preview_url": "https://evil.example.com"}',
-    // Missing preview_id and deployment_id must also fail (#393 review)
-    '{"preview_url": "https://staging-bica-canary.appelgriebsch.workers.dev"}',
-    '{"preview_url": "https://staging-bica-canary.appelgriebsch.workers.dev", "preview_id": "abc"}',
-    '{"preview_url": "https://staging-bica-canary.appelgriebsch.workers.dev", "deployment_id": "dep"}',
-    '{"preview_url": "https://staging-bica-canary.appelgriebsch.workers.dev", "preview_id": "", "deployment_id": "dep"}',
-    '{"preview_url": "https://staging-bica-canary.appelgriebsch.workers.dev", "preview_id": "abc", "deployment_id": ""}',
+    JSON.stringify({ preview: { urls: ["https://evil.example.com"] }, deployment: { id: "x" } }),
+    // Missing preview.id
+    JSON.stringify({ preview: { urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"] }, deployment: { id: "x" } }),
+    // Missing deployment.id
+    JSON.stringify({ preview: { id: "abc", urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"] }, deployment: {} }),
+    // Empty preview.id
+    JSON.stringify({ preview: { id: "", urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"] }, deployment: { id: "x" } }),
+    // Empty deployment.id
+    JSON.stringify({ preview: { id: "abc", urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"] }, deployment: { id: "" } }),
   ]) {
-    assert.throws(() => parsePreviewJson(bad), /preview|deployment/i, bad);
+    assert.throws(() => parsePreviewJson(bad), /preview|deployment|URL|JSON/i, bad);
   }
+  // Verify the valid case passes (sanity check on the test fixture itself)
+  const result = parsePreviewJson(JSON.stringify(valid));
+  assert.equal(result.previewId, "abc123");
 });
 
 test("#393: parsePreviewJson only accepts workers.dev preview URLs", () => {
   const json = JSON.stringify({
-    preview_id: "abc123",
-    preview_url: "https://staging-bica-canary.appelgriebsch.workers.dev",
-    deployment_id: "deploy-456",
+    preview: {
+      id: "abc123",
+      urls: ["https://staging-bica-canary.appelgriebsch.workers.dev"],
+    },
+    deployment: { id: "deploy-456" },
   });
   const result = parsePreviewJson(json);
   assert.match(result.url, /^https:\/\/[a-z0-9][a-z0-9.-]*\.workers\.dev$/);
@@ -174,9 +200,8 @@ test("#393: parsePreviewJson only accepts workers.dev preview URLs", () => {
     () =>
       parsePreviewJson(
         JSON.stringify({
-          preview_id: "abc123",
-          preview_url: "https://bica.appelgriebsch.org",
-          deployment_id: "deploy-456",
+          preview: { id: "abc123", urls: ["https://bica.appelgriebsch.org"] },
+          deployment: { id: "deploy-456" },
         }),
       ),
     /workers\.dev/,

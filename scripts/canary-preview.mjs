@@ -53,21 +53,22 @@ export function parsePreviewJson(output) {
   } catch {
     throw new Error("wrangler preview --json did not return JSON");
   }
-  console.error(`[canary] preview JSON: ${JSON.stringify(parsed, null, 2)}`);
-  const url = parsed?.preview_url;
+  // Actual wrangler preview JSON schema (verified against wrangler 4.150.0):
+  //   { preview: { id, slug, name, urls: [preview-url], ... },
+  //     deployment: { id, number, urls: [deployment-url], env: {...}, ... } }
+  const preview = parsed?.preview;
+  const deployment = parsed?.deployment;
+  const url = Array.isArray(preview?.urls) ? preview.urls[0] : undefined;
   if (typeof url !== "string" || !PREVIEW_URL.test(url)) {
-    const keys = parsed && typeof parsed === "object" ? Object.keys(parsed).join(", ") : "none";
-    throw new Error(
-      `preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}. Available fields: ${keys}`,
-    );
+    throw new Error(`preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}`);
   }
-  const previewId = parsed?.preview_id;
+  const previewId = preview?.id;
   if (typeof previewId !== "string" || !previewId.trim()) {
-    throw new Error(`preview_id missing or empty: ${JSON.stringify(previewId)}`);
+    throw new Error(`preview.id missing or empty: ${JSON.stringify(previewId)}`);
   }
-  const deploymentId = parsed?.deployment_id;
+  const deploymentId = deployment?.id;
   if (typeof deploymentId !== "string" || !deploymentId.trim()) {
-    throw new Error(`deployment_id missing or empty: ${JSON.stringify(deploymentId)}`);
+    throw new Error(`deployment.id missing or empty: ${JSON.stringify(deploymentId)}`);
   }
   return { url, previewId, deploymentId };
 }

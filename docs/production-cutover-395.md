@@ -76,23 +76,27 @@ printed, logged, or written into this document — names only.
 
 ## Phase 3 — Reassign the domain
 
-- [ ] Approval obtained.
-- [ ] `bica.appelgriebsch.org` reassigned to `bica` with
-  `override_existing_origin: true`.
-- [ ] Health checks on `https://bica.appelgriebsch.org` (unchanged hostname),
-  run from the agent sandbox against the live hostname:
-  - [ ] `bash scripts/smoke-health.sh https://bica.appelgriebsch.org production d501b8d44009228fdb4247495816e0d36859f238`
-    passes (stage, sha). Pre-cutover baseline (2026-12-29 21:58 UTC):
-    `{"ok":true,"stage":"production","sha":"8c0f7ca8250dbcc1ef705cbc70bb3d80e59afa6a","version":"fee9242a-3849-4a07-a8a8-46aee48fa35d"}`
-    — after the move the sha must be `d501b8d…`.
-  - [ ] `GET /` returns 200; assets load with correct MIME types; security
-    headers present.
-  - [ ] `node scripts/chat-smoke.mjs probe https://bica.appelgriebsch.org`
-    answers 403 `challenge_required` (proves `TURNSTILE_SECRET_KEY` and
-    `CHAT_SESSION_SECRET` landed); same for `review-probe`.
-  - [ ] `GET /api/push/config` returns the production VAPID public key.
-- [ ] If any check fails: roll the domain back to `bica-production`
-  (rollback path below) and stop.
+- [x] Approval obtained (owner, 2026-12-29 ~22:00 UTC).
+- [x] `bica.appelgriebsch.org` reassigned to `bica` with
+  `override_existing_origin: true` (owner, ~2026-12-29 22:00 UTC).
+- [x] Health checks on `https://bica.appelgriebsch.org` (unchanged hostname),
+  run from the agent sandbox against the live hostname (2026-12-29 22:01–22:02
+  UTC) — all passed:
+  - [x] `bash scripts/smoke-health.sh https://bica.appelgriebsch.org production d501b8d44009228fdb4247495816e0d36859f238`
+    passed on the first attempt:
+    `{"ok":true,"stage":"production","sha":"d501b8d44009228fdb4247495816e0d36859f238","version":"ad28c580-53f7-4eb6-a841-18ee1f265400"}`.
+    Pre-cutover baseline (2026-12-29 21:58 UTC) was sha `8c0f7ca…` on
+    `bica-production`; the hostname now serves `bica`.
+  - [x] `GET /` returns 200; assets load with correct MIME types
+    (`text/javascript`, `text/css`); security headers present (CSP enforced
+    with nonce, HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`,
+    `Referrer-Policy`, `Permissions-Policy`).
+  - [x] `node scripts/chat-smoke.mjs probe https://bica.appelgriebsch.org`
+    answered 403 `challenge_required`; `review-probe` same — proves
+    `TURNSTILE_SECRET_KEY` and `CHAT_SESSION_SECRET` landed on `bica`.
+  - [x] `GET /api/push/config` returned the production VAPID public key
+    (`BJC2Zh_CvLsa6OpQ7EAapjB8BPSCXd3nxNH97KmjfpjcMBsaMGnUtDWgGmewWE-NasZW91qNftZHM1dS8T7cWLU`).
+- [x] Rollback not needed: no check failed.
 
 ## Phase 4 — Enable the new cron
 
@@ -135,6 +139,6 @@ printed, logged, or written into this document — names only.
 | Prerequisites | 2026-12-29 21:21–21:24 | Done | PR #399 merge `d501b8d`; CI success; Deploy run 52617010790 build+staging success; artifact `bica-worker-d501b8d…` |
 | Phase 1 | 2026-12-29 ~21:51–21:58 | Done | Production deployment of run 52617010790 rejected; digest `b9de79f9…0a66` verified; `bica` version `8e8bad0b-f8ba-46ef-a53a-2b43af410647`; five secret names + bindings confirmed |
 | Phase 2 | 2026-12-29 ~21:55 | In progress | Old cron trigger removed ~21:55 UTC; `bica` has no custom domain and no cron triggers (confirmed ~21:58 UTC); propagation window until ~22:10 UTC, final log check at 23:00 UTC boundary |
-| Phase 3 | TBD | TBD | TBD |
+| Phase 3 | 2026-12-29 ~22:00–22:02 | Done | Domain reassigned to `bica` with override; health sha flipped `8c0f7ca…` → `d501b8d…` (version `ad28c580`); GET / 200 + security headers + correct asset MIME; chat + review gates 403; push config returns VAPID key |
 | Phase 4 | TBD | TBD | TBD |
 | Phase 5 | TBD | TBD | TBD |

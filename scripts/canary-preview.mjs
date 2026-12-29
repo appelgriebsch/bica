@@ -5,7 +5,7 @@
 // Then removes every canary resource. Never touches bica-production, bica-staging,
 // or their data. Secret values are never read, logged, or printed; only secret
 // names are verified.
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -141,23 +141,25 @@ export function cleanupCommands({ workerName, previewName }) {
 }
 
 function wrangler(args, env = process.env) {
-  const run = (command, cmdArgs) =>
-    execFileSync(command, cmdArgs, {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      env,
-    });
-  try {
-    if (env.WRANGLER) {
-      const [command, ...prefix] = env.WRANGLER.split(" ");
-      return run(command, [...prefix, ...args]);
-    }
-    return run(process.execPath, [resolve("node_modules/wrangler/bin/wrangler.js"), ...args]);
-  } catch (error) {
-    const stderr = error.stderr?.toString().trim();
-    const detail = stderr ? `\n${stderr}` : "";
-    throw new Error(`wrangler ${args.join(" ")} failed: ${error.message}${detail}`);
+  const command = env.WRANGLER
+    ? env.WRANGLER.split(" ")
+    : [process.execPath, resolve("node_modules/wrangler/bin/wrangler.js")];
+  const [bin, ...prefix] = command;
+  const result = spawnSync(bin, [...prefix, ...args], {
+    encoding: "utf8",
+    env,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const out = (result.stdout ?? "").trim();
+    const err = (result.stderr ?? "").trim();
+    const detail = [out, err].filter(Boolean).join("\n");
+    throw new Error(
+      `wrangler ${args.join(" ")} exited ${result.status}${detail ? `:\n${detail}` : ""}`,
+    );
   }
+  return result.stdout;
 }
 
 export function provisionCanaryConfig(env = process.env) {

@@ -53,9 +53,13 @@ export function parsePreviewJson(output) {
   } catch {
     throw new Error("wrangler preview --json did not return JSON");
   }
+  console.error(`[canary] preview JSON: ${JSON.stringify(parsed, null, 2)}`);
   const url = parsed?.preview_url;
   if (typeof url !== "string" || !PREVIEW_URL.test(url)) {
-    throw new Error(`preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}`);
+    const keys = parsed && typeof parsed === "object" ? Object.keys(parsed).join(", ") : "none";
+    throw new Error(
+      `preview URL missing or not a workers.dev URL: ${JSON.stringify(url)}. Available fields: ${keys}`,
+    );
   }
   const previewId = parsed?.preview_id;
   if (typeof previewId !== "string" || !previewId.trim()) {

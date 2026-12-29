@@ -27,18 +27,19 @@ printed, logged, or written into this document — names only.
   on 2026-12-29 evening UTC instead of just after 00:00 UTC. The fresh
   `ChatBudget` namespace starts at zero counters either way; the daily budget
   simply refreshes at cutover time instead of midnight.
-- [ ] Operator machine has the production token (Account Workers Scripts Edit,
+- [x] Operator machine has the production token (Account Workers Scripts Edit,
   Zone Read on `appelgriebsch.org`, Account D1 Edit) and the production
   `wrangler` from the lockfile.
-- [ ] Expected failure noted: the first post-merge Deploy run's production job
+- [x] Expected failure noted: the first post-merge Deploy run's production job
   targets `bica` while `bica.appelgriebsch.org` is still attached to
   `bica-production`; the domain attach conflicts. The build artifact is
-  unaffected. Do not retry that run.
+  unaffected. Do not retry that run. (Actual: the waiting production
+  deployment of run 52617010790 was **rejected** unapproved, 2026-12-29.)
 
 ## Phase 1 — Prepare `bica` (no domain, no cron, no workers.dev)
 
-- [ ] Approval obtained.
-- [ ] Download the known-good artifact, inject the production D1 id with
+- [x] Approval obtained (2026-12-29 ~21:51 UTC).
+- [x] Download the known-good artifact, inject the production D1 id with
   `node scripts/push-d1-provision.mjs --env production`, and strip `routes`
   and `[env.production.triggers]` from a **local copy** of `wrangler.toml`
   (the committed config is unchanged). Deploy that copy:
@@ -46,14 +47,18 @@ printed, logged, or written into this document — names only.
   - Result: `bica` exists with the known-good code, **no** custom domain,
     **no** cron, `workers_dev = false`. The top-level `[[migrations]]`
     (`v1-chat-budget`) creates the fresh `ChatBudget` namespace.
-- [ ] Bindings verified on `bica`: D1 `bica-push-production` (`DB`), rate-limit
+  - Done 2026-12-29: artifact digest verified
+    (`b9de79f9fd683336ab375fc9ec8e87ecf333da10631d7bbf4549d12c0e660a66`),
+    deployed version id `8e8bad0b-f8ba-46ef-a53a-2b43af410647`.
+- [x] Bindings verified on `bica`: D1 `bica-push-production` (`DB`), rate-limit
   namespace `1302` (`CHAT_RATE`), `CF_VERSION_METADATA`, `ASSETS`,
-  `CHAT_BUDGET` (fresh namespace).
-- [ ] Secrets set on `bica` with the same values as `bica-production` (names
+  `CHAT_BUDGET` (fresh namespace). (Confirmed by the owner, 2026-12-29.)
+- [x] Secrets set on `bica` with the same values as `bica-production` (names
   only, values never printed): `MISTRAL_API_KEY`, `TURNSTILE_SECRET_KEY`,
   `CHAT_SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`.
-- [ ] Secret **names** verified (`wrangler secret list --env production` or the
-  dashboard); no values appear in logs, tickets, or this document.
+- [x] Secret **names** verified (`wrangler secret list --env production` or the
+  dashboard); no values appear in logs, tickets, or this document. (Exactly
+  the five names above reported, 2026-12-29.)
 
 ## Phase 2 — Disable the old cron
 
@@ -117,8 +122,8 @@ printed, logged, or written into this document — names only.
 
 | Step | Time (UTC) | Result | Evidence |
 | --- | --- | --- | --- |
-| Prerequisites | TBD | TBD | TBD |
-| Phase 1 | TBD | TBD | TBD |
+| Prerequisites | 2026-12-29 21:21–21:24 | Done | PR #399 merge `d501b8d`; CI success; Deploy run 52617010790 build+staging success; artifact `bica-worker-d501b8d…` |
+| Phase 1 | 2026-12-29 ~21:51–21:58 | Done | Production deployment of run 52617010790 rejected; digest `b9de79f9…0a66` verified; `bica` version `8e8bad0b-f8ba-46ef-a53a-2b43af410647`; five secret names + bindings confirmed |
 | Phase 2 | TBD | TBD | TBD |
 | Phase 3 | TBD | TBD | TBD |
 | Phase 4 | TBD | TBD | TBD |

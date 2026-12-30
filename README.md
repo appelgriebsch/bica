@@ -48,6 +48,8 @@ bun run build:cf
 - `staging`: workers.dev, `BICA_STAGE=staging`.
 - `production`: custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`.
 
+During the #396 parallel operation, persistent `bica-staging` remains active. `[env.production.previews]` also defines a dedicated Preview named `staging` at `https://staging-bica.appelgriebsch.workers.dev`, using the staging database and rate-limit namespace without Preview routes or cron. See [docs/cloudflare-workers.md](docs/cloudflare-workers.md#dedicated-staging-preview-396-adr-0054).
+
 The top level is inert: without `--env` there is no route and no stage, so `/api/health` (`src/routes/api/health.ts`) answers 503.
 
 ### Deploy

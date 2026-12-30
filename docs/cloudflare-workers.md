@@ -14,6 +14,8 @@ Bica’s staging host is a **Cloudflare Worker**, not Cloudflare Pages.
 
 Account id comes from `wrangler login` or `CLOUDFLARE_ACCOUNT_ID`. It is not committed. The workers.dev name embeds this account's subdomain. Moving to a different Cloudflare account means changing `PUBLIC_HOSTNAME` and `TURNSTILE_HOSTNAMES` together (same host in `[env.*.vars]`).
 
+During the #396 parallel operation, the persistent `bica-staging` Worker remains active. A second staging surface runs as the dedicated Preview named `staging` under `bica`, at `https://staging-bica.appelgriebsch.workers.dev`. See [Dedicated staging Preview](#dedicated-staging-preview-396-adr-0054).
+
 ## Health
 
 `GET /api/health`
@@ -37,10 +39,10 @@ Set Worker secrets with `wrangler secret put <NAME> --env staging` (never in `wr
 | `CHAT_SESSION_SECRET`                           | Worker secret                        | Conversas (#35): HMAC key of the `bica_chat` session cookie. Must be at least 32 bytes; generate it with `openssl rand -base64 32`. Missing or shorter → chat is unavailable (fails closed). |
 | `VAPID_PUBLIC_KEY`                              | Worker secret | Web Push (#311): public VAPID key returned by `GET /api/push/config`. Generate a pair with `bunx web-push generate-vapid-keys --json`; never commit it. |
 | `VAPID_PRIVATE_KEY`                             | Worker secret | Web Push (#311): private VAPID key used only by the cron sender. Missing either key makes push unavailable. |
-| `VAPID_SUBJECT`                                 | Optional plain var | Web Push (#311): VAPID subject. Default `https://bica.appelgriebsch.org`; set the staging URL on staging if desired. |
+| `VAPID_SUBJECT`                                 | Optional plain var | Web Push (#311): VAPID subject. Default `https://bica.appelgriebsch.org`; the dedicated Preview sets `https://staging-bica.appelgriebsch.workers.dev`. |
 | `TURNSTILE_SITE_KEY`                            | Committed, public (`src/lib/turnstile-keys.mjs`) | Conversas (#35): the staging widget key `0x4AAAAAAFWlhnYXXvgEtMvS`, baked into the client by `build:cf`. Dev and other builds use Cloudflare's test site key. Nothing to set. |
-| `TURNSTILE_HOSTNAMES`                           | Plain var, `[env.staging.vars]` (committed) | Conversas (#35): comma-separated hostnames siteverify may report. Staging: `bica-staging.appelgriebsch.workers.dev` only, never localhost. Empty → every token fails. |
-| `PUBLIC_HOSTNAME`                               | Plain var, `[env.staging.vars]` and `[env.production.vars]` | og:image host only (#51; the PWA manifest is the static `public/manifest.webmanifest`, pinned id `/`). Staging: `bica-staging.appelgriebsch.workers.dev`. Production: `bica.appelgriebsch.org`. Unset at the top level, so local preview falls back to the request host. |
+| `TURNSTILE_HOSTNAMES`                           | Plain var, `[env.staging.vars]`, `[env.production.vars]` and `[env.production.previews.vars]` (committed) | Conversas (#35): comma-separated hostnames siteverify may report. Persistent staging: `bica-staging.appelgriebsch.workers.dev`. Dedicated Preview: `staging-bica.appelgriebsch.workers.dev`. Production: `bica.appelgriebsch.org`. Never localhost. Empty → every token fails. |
+| `PUBLIC_HOSTNAME`                               | Plain var, `[env.staging.vars]`, `[env.production.vars]` and `[env.production.previews.vars]` | og:image host only (#51; the PWA manifest is the static `public/manifest.webmanifest`, pinned id `/`). Persistent staging: `bica-staging.appelgriebsch.workers.dev`. Dedicated Preview: `staging-bica.appelgriebsch.workers.dev`. Production: `bica.appelgriebsch.org`. Unset at the top level, so local preview falls back to the request host. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environment secrets (`staging` and `production`, #50), never repository secrets | Required. `wrangler deploy` in the Deploy workflow. Token scopes: below. |
 
 `BICA_STAGE` and `PUBLIC_HOSTNAME` are plain vars in `[env.*.vars]`, read at runtime (Worker binding, then `process.env`). The build does not take a public host, so one `build:cf` artifact serves both stages. `BICA_BUILD_SHA`, when set, is stamped into that artifact (`__BICA_BUILD_SHA_FULL__`); otherwise the build uses git HEAD, then `GITHUB_SHA`, then `dev`. `VITE_STUN_URLS`, if set, is still build-time. There is no grok.me publish path (#17).
@@ -88,7 +90,56 @@ The API requires JSON, an allowed browser push-service HTTPS endpoint without cr
 
 Cron revalidates every stored endpoint, reads at most 100 candidates, sends with concurrency 5 and a 10 s timeout per delivery, deletes a subscription after a 410 response or an invalid endpoint, and continues after other failures. Each run emits one structured `push_cron_complete` log with sent, deleted, failed, skipped, remaining-batch and bounded error-category fields. Failures use `console.error`; successes use `console.info`. Configure a Cloudflare log alert for three consecutive hourly runs with `failed > 0`. Logs never contain endpoints, encryption keys or VAPID secrets.
 
-### API token scopes
+## Dedicated staging Preview (#396, ADR 0054)
+
+The dedicated Preview runs in parallel with `bica-staging`; it does not replace or reconfigure that Worker. `[env.production]` sets `preview_urls = true`. `[env.production.previews.vars]` sets `BICA_STAGE=staging`, CSP enforcement, the Preview VAPID subject, and `staging-bica.appelgriebsch.workers.dev` as both the public and Turnstile hostname.
+
+The Preview binds only the existing staging resources: D1 database `bica-push-staging`, rate-limit namespace `1301`, `CHAT_BUDGET`, and `CF_VERSION_METADATA`. Its Durable Object namespace is isolated from persistent staging and production. The top-level assets and `v1-chat-budget` migration remain in place. The Preview has no production routes and no cron triggers.
+
+### Provision and deploy
+
+Get explicit approval before the staging configuration change, deployment, and paid Conversas verification. Add `staging-bica.appelgriebsch.workers.dev` to the existing Turnstile widget's hostname list before testing chat.
+
+Copy these existing staging secret values into a git-ignored `.preview-secrets.env` file, without printing or committing them:
+
+- `TURNSTILE_SECRET_KEY`
+- `CHAT_SESSION_SECRET`
+- `MISTRAL_API_KEY`
+- `VAPID_PUBLIC_KEY`
+- `VAPID_PRIVATE_KEY`
+
+Restrict the file to its owner, export its path and the Cloudflare credentials, then run the Preview deployment:
+
+```sh
+chmod 600 .preview-secrets.env
+export BICA_PREVIEW_SECRETS_FILE="$PWD/.preview-secrets.env"
+export CLOUDFLARE_API_TOKEN
+export CLOUDFLARE_ACCOUNT_ID
+bun run deploy:staging:preview
+rm -f .preview-secrets.env
+```
+
+The command stops before the build when the secrets variable or file is missing. Provisioning requires the existing `bica-push-staging` database and refuses to create a replacement. It writes two git-ignored files: `wrangler.preview.ci.toml` for the Preview upload and `wrangler.preview-migrations.ci.toml` for the migration. Both receive the same staging database ID; the production database ID is not queried or replaced.
+
+The command applies the additive migrations once through the top-level `PREVIEW_DB` binding in the separate migration config, then runs `wrangler preview --env production --worker-name bica --name staging --json` with the secrets file. Use the JSON output's `preview.urls[0]` and `deployment.id` for verification, not log scraping. Persistent staging and production are not deployment targets of this command.
+
+### Verify parallel operation
+
+Run the checks sequentially because persistent staging and the Preview share the staging rate-limit namespace and D1 database:
+
+1. Check `/api/health` for `stage=staging`, the deployed SHA, and the version identity returned by the Preview JSON.
+2. Load `/` and its JavaScript and CSS assets. Check the security headers, enforced CSP, and `X-Robots-Tag: noindex` on the Preview URL.
+3. Run `node scripts/chat-smoke.mjs probe https://staging-bica.appelgriebsch.workers.dev` and require the anonymous `403 challenge_required` response.
+4. Complete one real Conversas turn after the Turnstile hostname and secrets are in place.
+5. Confirm that `bica-staging` still serves its original hostname and hourly cron. Do not create Push subscriptions on the Preview; compare the shared D1 subscription rows before and after verification.
+
+To roll back during parallel operation, delete only the Preview and leave persistent staging and all D1 rows intact:
+
+```sh
+wrangler preview delete --env production --worker-name bica --name staging --config wrangler.preview.ci.toml
+```
+
+## API token scopes
 
 Create the token from the **Edit Cloudflare Workers** template, scoped to the one account, then make sure it has:
 
@@ -106,10 +157,11 @@ The repo pins Node 22 (≥ 22.23.4, `.nvmrc`, `engines` `>=22.23.4 <23`). Check 
 
 Only these paths publish:
 
-- locally, staging: `bun run deploy:staging` (`build:cf`, push D1 provisioning and migration, then `wrangler deploy --env staging --config wrangler.ci.toml`), with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exported
+- locally, persistent staging: `bun run deploy:staging` (`build:cf`, push D1 provisioning and migration, then `wrangler deploy --env staging --config wrangler.ci.toml`), with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exported
+- locally, dedicated staging Preview: `bun run deploy:staging:preview`, with the same credentials and `BICA_PREVIEW_SECRETS_FILE` pointing to the git-ignored staging secrets file (see above)
 - GitHub Actions: `.github/workflows/deploy.yml` (workflow name `Deploy`)
 
-`.github/workflows/ci.yml` (job **`CI`**, the required check) runs on every pull request to `main` and every push to `main`, on the Node version in `.nvmrc` (22.23.4, `node scripts/node-check.mjs --exact`) with Bun from `package.json`. It runs `bun install --frozen-lockfile`, `bun audit --prod --audit-level=high`, a non-blocking full `bun audit`, typecheck, lint, `bun run test`, `bun run deps:check`, `bun run licenses:check`, `bun run build`, `bun run build:cf`, the built-output tests on the Worker bundle (`BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test`), then `bunx wrangler deploy --dry-run --env staging --config wrangler.toml` (bundling, bindings and assets; no token). It has no secrets and `contents: read`. Concurrency is one group per PR number, or per commit SHA on main, with cancel-in-progress only for pull_request, so a newer push cancels an older run of the same PR and every main push gets its own CI run (which starts Deploy via `workflow_run`). CI also runs `bunx wrangler deploy --dry-run --env production` (no token).
+`.github/workflows/ci.yml` (job **`CI`**, the required check) runs on every pull request to `main` and every push to `main`, on the Node version in `.nvmrc` (22.23.4, `node scripts/node-check.mjs --exact`) with Bun from `package.json`. It runs `bun install --frozen-lockfile`, `bun audit --prod --audit-level=high`, a non-blocking full `bun audit`, typecheck, lint, `bun run test`, `bun run deps:check`, `bun run licenses:check`, `bun run build`, `bun run build:cf`, the built-output tests on the Worker bundle (`BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test`), then `bunx wrangler deploy --dry-run --env staging --config wrangler.toml` (bundling, bindings and assets; no token). It has no secrets and `contents: read`. Concurrency is one group per PR number, or per commit SHA on main, with cancel-in-progress only for pull_request, so a newer push cancels an older run of the same PR and every main push gets its own CI run (which starts Deploy via `workflow_run`). CI also runs `bunx wrangler deploy --dry-run --env production` (no token). These are persistent-environment dry-runs only; CI does not claim an unsupported `wrangler preview` dry-run.
 
 `deploy.yml` runs when `CI` completes on `main` (`workflow_run`), and only if that run concluded `success`, was a `push` (not a pull request), and came from `main` of this repository (not a fork). A manual `workflow_dispatch` is accepted only from `main`. `workflow_run` always uses this file from the default branch, so a pull request cannot change the deploy or see its secrets. A failed deploy does not turn the required `CI` check red. There is no `push` or `pull_request` trigger. `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are GitHub **environment** secrets on `staging` and `production` (#50), never repository secrets, and are passed only to steps that call wrangler.
 

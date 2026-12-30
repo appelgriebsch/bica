@@ -63,7 +63,7 @@ test("#17: default build is the Cloudflare Nitro build", () => {
   assert.doesNotMatch(readFileSync(join(root, "scripts/build-output.mjs"), "utf8"), /vercel/i);
 });
 
-test("deploy scripts always target the staging environment", () => {
+test("the persistent staging deploy script keeps its existing target", () => {
   assert.match(
     pkg.scripts["deploy:staging"],
     /wrangler deploy --env staging --config wrangler\.ci\.toml$/,
@@ -179,7 +179,8 @@ test("#311: D1 is limited to the anonymous push subscription table", () => {
   assert.equal(wrangler.match(/\[\[d1_databases\]\]/g)?.length ?? 0, 0);
   assert.equal(wrangler.match(/\[\[env\.staging\.d1_databases\]\]/g)?.length, 1);
   assert.equal(wrangler.match(/\[\[env\.production\.d1_databases\]\]/g)?.length, 1);
-  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 2);
+  assert.equal(wrangler.match(/\[\[env\.production\.previews\.d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 3);
   assert.match(wrangler, /BICA_STAGING_PUSH_D1_ID/);
   assert.match(wrangler, /BICA_PRODUCTION_PUSH_D1_ID/);
   assert.match(deploy, /push-d1-provision\.mjs --env staging/);
@@ -770,7 +771,7 @@ test("#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never l
   );
   assert.match(vars, /^TURNSTILE_HOSTNAMES = "bica-staging\.appelgriebsch\.workers\.dev"$/m);
   assert.doesNotMatch(wrangler, /TURNSTILE_HOSTNAMES = "[^"]*(localhost|127\.0\.0\.1|,)/);
-  assert.equal(wrangler.match(/TURNSTILE_HOSTNAMES/g).length, 2); // staging + production, not top level
+  assert.equal(wrangler.match(/TURNSTILE_HOSTNAMES/g).length, 3); // staging + production + Preview, not top level
   // never a secret in the repo
   const r = spawnSync(
     "git",
@@ -1305,7 +1306,7 @@ test("#55: staging and production both set CSP_ENFORCE", () => {
   };
   assert.match(block("staging"), /^CSP_ENFORCE = "1"$/m);
   assert.match(block("production"), /^CSP_ENFORCE = "1"$/m);
-  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 2);
+  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 3);
 });
 
 test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no public host", () => {

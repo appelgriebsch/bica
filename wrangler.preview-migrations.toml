@@ -1,0 +1,5 @@
+[[d1_databases]]
+binding = "PREVIEW_DB"
+database_name = "bica-push-staging"
+database_id = "${BICA_STAGING_PUSH_D1_ID}"
+migrations_dir = "migrations"

@@ -234,3 +234,88 @@ test("#396: shared migrations are additive and run once before the Preview uploa
   assert.equal(command.match(/d1 migrations apply/g).length, 1);
   assert.ok(command.indexOf("d1 migrations apply") < command.indexOf("wrangler preview"));
 });
+
+const deploy = read(".github/workflows/deploy.yml");
+const ci = read(".github/workflows/ci.yml");
+
+function job(name) {
+  const start = deploy.search(new RegExp(`^  ${name}:$`, "m"));
+  assert.ok(start >= 0, name);
+  const from = start + 1;
+  const rel = deploy.slice(from).search(/^ {2}\S/m);
+  return deploy.slice(start, rel < 0 ? undefined : from + rel);
+}
+
+function step(jobName, stepName) {
+  const text = job(jobName);
+  const marker = `- name: ${stepName}\n`;
+  const start = text.indexOf(marker);
+  assert.ok(start >= 0, `${jobName} / ${stepName}`);
+  const rest = text.slice(start + marker.length);
+  const rel = rest.search(/\n {6}- /);
+  return text.slice(start, rel < 0 ? undefined : start + marker.length + rel);
+}
+
+test("#397: the Deploy staging job uploads the Preview with wrangler preview --json", () => {
+  const staging = job("staging");
+  assert.match(staging, /wrangler\.js" preview --env production --worker-name bica --name staging --json/);
+  assert.doesNotMatch(staging, /wrangler\.js" deploy --env staging/);
+  assert.doesNotMatch(staging, /wrangler deploy --env staging/);
+});
+
+test("#397: the Deploy staging job provisions through the Preview path", () => {
+  const staging = job("staging");
+  assert.match(staging, /push-d1-provision\.mjs --preview/);
+  assert.match(staging, /d1 migrations apply PREVIEW_DB --remote --config wrangler\.preview-migrations\.ci\.toml/);
+  assert.doesNotMatch(staging, /push-d1-provision\.mjs --env staging/);
+  assert.doesNotMatch(staging, /d1 migrations apply bica-push-staging --remote --env staging/);
+});
+
+test("#397: Preview URL and deployment identity come from JSON output, not log scraping", () => {
+  const staging = job("staging");
+  assert.match(staging, /deploy\.json/);
+  assert.match(staging, /jq -r '\.preview\.urls\[0\]/);
+  assert.match(staging, /jq -r '\.deployment\.id'/);
+  assert.doesNotMatch(staging, /grep -oE 'https:\/\/bica-staging/);
+  assert.doesNotMatch(staging, /Current Version ID: /);
+});
+
+test("#397: the staging environment URL is the Preview hostname", () => {
+  const staging = job("staging");
+  assert.match(staging, /url: https:\/\/staging-bica\.appelgriebsch\.workers\.dev/);
+  assert.doesNotMatch(staging, /url: https:\/\/bica-staging\.appelgriebsch\.workers\.dev/);
+});
+
+test("#397: the security-header smoke checks X-Robots-Tag noindex on the Preview", () => {
+  const st = step("staging", "Smoke security headers");
+  assert.match(st, /x-robots-tag/i);
+  assert.match(st, /noindex/i);
+});
+
+test("#397: the Deploy staging job writes a Preview secrets file from environment secrets", () => {
+  const staging = job("staging");
+  assert.match(staging, /preview-secrets\.env/);
+  assert.match(staging, /--secrets-file/);
+  for (const name of [
+    "TURNSTILE_SECRET_KEY",
+    "CHAT_SESSION_SECRET",
+    "MISTRAL_API_KEY",
+    "VAPID_PUBLIC_KEY",
+    "VAPID_PRIVATE_KEY",
+  ]) {
+    assert.match(staging, new RegExp(`secrets\\.${name}`), name);
+  }
+});
+
+test("#397: CI does not claim an unsupported Preview dry-run", () => {
+  assert.doesNotMatch(ci, /wrangler deploy --dry-run --env staging/);
+  assert.doesNotMatch(ci, /wrangler preview [^\n]*--dry-run/);
+  assert.match(ci, /wrangler deploy --dry-run --env production/);
+});
+
+test("#397: deploy:staging is the Preview deploy command", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const command = pkg.scripts["deploy:staging"];
+  assert.match(command, /wrangler preview --env production --worker-name bica --name staging --json/);
+  assert.doesNotMatch(command, /wrangler deploy --env staging/);
+});

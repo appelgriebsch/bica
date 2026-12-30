@@ -61,5 +61,5 @@ jobs:
       # The built-output tests against the Worker bundle just built.
       - run: BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test
       # Bundling, bindings and assets; needs no Cloudflare token.
-      - run: bunx wrangler deploy --dry-run --env staging --config wrangler.toml
+      # Staging is a Preview (#397): CI validates it through the config tests.
       - run: bunx wrangler deploy --dry-run --env production --config wrangler.toml

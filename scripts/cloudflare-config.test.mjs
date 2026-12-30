@@ -63,11 +63,12 @@ test("#17: default build is the Cloudflare Nitro build", () => {
   assert.doesNotMatch(readFileSync(join(root, "scripts/build-output.mjs"), "utf8"), /vercel/i);
 });
 
-test("the persistent staging deploy script keeps its existing target", () => {
+test("#397: the staging deploy script targets the Preview", () => {
   assert.match(
     pkg.scripts["deploy:staging"],
-    /wrangler deploy --env staging --config wrangler\.ci\.toml$/,
+    /wrangler preview --env production --worker-name bica --name staging --json/,
   );
+  assert.doesNotMatch(pkg.scripts["deploy:staging"], /wrangler deploy --env staging/);
   assert.equal(pkg.scripts.deploy, undefined);
   assert.match(
     deploy,
@@ -79,8 +80,8 @@ test("the persistent staging deploy script keeps its existing target", () => {
   assert.match(deploy, /actions\/checkout@[0-9a-f]{40}/);
   assert.match(deploy, /actions\/setup-node@[0-9a-f]{40}/);
   assert.doesNotMatch(deploy, /uses:\s*actions\/(?:checkout|setup-node)@v4\b/);
-  assert.match(deploy, /wrangler\.ci\.toml/);
-  assert.match(readFileSync(join(root, ".gitignore"), "utf8"), /^wrangler\.ci\.toml$/m);
+  assert.match(deploy, /wrangler\.preview\.ci\.toml/);
+  assert.match(readFileSync(join(root, ".gitignore"), "utf8"), /^wrangler\.preview\.ci\.toml$/m);
   assert.doesNotMatch(deploy, /cloudflare\/wrangler-action/);
   assert.doesNotMatch(deploy, /pull_request/);
 });
@@ -147,7 +148,7 @@ test("#52: release build, then staging smoke, then production", () => {
     /run: bun install --frozen-lockfile$/m,
     /run: bun run build:cf/,
     /retention-days: 30/,
-    /name: Deploy bica-staging/,
+    /name: Deploy staging Preview/,
     /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA" "\$version"/,
     /name: Deploy bica$/m,
     /bash scripts\/smoke-health\.sh "\$url" production "\$SHA"/,
@@ -157,10 +158,7 @@ test("#52: release build, then staging smoke, then production", () => {
     String(order),
   );
   assert.doesNotMatch(deploy, /DATABASE_URL/);
-  assert.equal(
-    pkg.scripts["deploy:staging"],
-    "bun run build:cf && node scripts/push-d1-provision.mjs --env staging && wrangler d1 migrations apply bica-push-staging --remote --env staging --config wrangler.ci.toml && wrangler deploy --env staging --config wrangler.ci.toml",
-  );
+  assert.match(pkg.scripts["deploy:staging"], /wrangler preview --env production --worker-name bica --name staging --json/);
   assert.match(smokeHealth, /test "\$\(jq -r \.stage <<<"\$body"\)" = "\$stage"/);
 });
 
@@ -183,12 +181,12 @@ test("#311: D1 is limited to the anonymous push subscription table", () => {
   assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 3);
   assert.match(wrangler, /BICA_STAGING_PUSH_D1_ID/);
   assert.match(wrangler, /BICA_PRODUCTION_PUSH_D1_ID/);
-  assert.match(deploy, /push-d1-provision\.mjs --env staging/);
+  assert.match(deploy, /push-d1-provision\.mjs --preview/);
   assert.match(deploy, /push-d1-provision\.mjs --env production/);
-  assert.match(deploy, /d1 migrations apply bica-push-staging/);
+  assert.match(deploy, /d1 migrations apply PREVIEW_DB/);
   assert.match(deploy, /d1 migrations apply bica-push-production/);
   assert.doesNotMatch(deploy, /ci-d1-provision/);
-  assert.match(pkg.scripts["deploy:staging"], /d1 migrations apply bica-push-staging/);
+  assert.match(pkg.scripts["deploy:staging"], /d1 migrations apply PREVIEW_DB/);
   assert.doesNotMatch(pkg.scripts["deploy:staging"], /ci-d1-provision/);
   assert.doesNotMatch(ci, /\bd1\b/i);
   const migration = readFileSync(join(root, "migrations/0005-push-subscriptions.sql"), "utf8");
@@ -359,7 +357,7 @@ test(
       encoding: "utf8",
     }).stdout.trim();
     assert.ok(realCurl, "curl");
-    const host = "https://bica-staging.test-acct.workers.dev";
+    const host = "https://staging-bica.test-acct.workers.dev";
 
     const runCase = async (label, { mode, status, payload, code, hits: wantHits, match }) => {
       let hits = 0;
@@ -400,7 +398,13 @@ exec '${realCurl}' "\${args[@]}"
 `;
       writeFileSync(join(dir, "curl"), shim);
       chmodSync(join(dir, "curl"), 0o755);
-      writeFileSync(join(dir, "deploy.log"), `https://bica-staging.test-acct.workers.dev\n`);
+      writeFileSync(
+        join(dir, "deploy.json"),
+        JSON.stringify({
+          preview: { urls: [`${host}`] },
+          deployment: { id: "test-deployment-id" },
+        }),
+      );
       // execFile, not spawnSync: a sync child blocks this event loop, so the stub never answers.
       const result = await new Promise((resolve) => {
         execFile(
@@ -521,7 +525,6 @@ test("CI: PRs and pushes to main, job CI, no secrets, cancels superseded PR runs
     /run: bun run build$/m,
     /run: bun run build:cf$/m,
     /run: BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test$/m,
-    /run: bunx wrangler deploy --dry-run --env staging --config wrangler\.toml$/m,
     /run: bunx wrangler deploy --dry-run --env production --config wrangler\.toml$/m,
   ].map(at);
   assert.ok(
@@ -600,23 +603,33 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
       .slice(1);
     for (const st of steps.filter((s) => /secrets\./.test(s))) {
       names.push(st.match(/name: (.*)/)?.[1]);
+      if (st.includes("Write Preview secrets file")) {
+        for (const ref of st.match(/secrets\.[A-Z_]+/g)) {
+          assert.match(
+            ref,
+            /^secrets\.(TURNSTILE_SECRET_KEY|CHAT_SESSION_SECRET|MISTRAL_API_KEY|VAPID_PUBLIC_KEY|VAPID_PRIVATE_KEY)$/,
+          );
+        }
+        continue;
+      }
       assert.match(st, /wrangler\.js"/);
       assert.match(st, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_API_TOKEN \}\}/);
       assert.match(st, /CLOUDFLARE_ACCOUNT_ID: \$\{\{ secrets\.CLOUDFLARE_ACCOUNT_ID \}\}/);
-      for (const ref of st.match(/secrets\.\w+/g)) {
+      for (const ref of st.match(/secrets\.[A-Z_]+/g)) {
         assert.match(ref, /^secrets\.CLOUDFLARE_(API_TOKEN|ACCOUNT_ID)$/);
       }
     }
   }
   assert.deepEqual(names, [
     "Provision push D1 and apply its migration",
-    "Deploy bica-staging",
+    "Write Preview secrets file",
+    "Deploy staging Preview",
     "Provision push D1 and apply its migration",
     "Record live version",
     "Deploy bica",
   ]);
   for (const [jobName, stepName] of [
-    ["staging", "Deploy bica-staging"],
+    ["staging", "Deploy staging Preview"],
     ["production", "Deploy bica"],
   ]) {
     const env = step(jobName, stepName).match(/\n {8}env:\n((?: {10}\S.*\n)+)/)[1];
@@ -624,9 +637,6 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
     assert.deepEqual(keys, ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]);
   }
   assert.doesNotMatch(deploy, /^ {4}env:/m);
-  const secretLines = deploy.split("\n").filter((l) => l.includes("secrets."));
-  assert.ok(secretLines.length > 0);
-  for (const line of secretLines) assert.match(line, /^ {10}CLOUDFLARE_/, line);
 });
 
 test("health check curl has a per-request timeout", () => {
@@ -753,7 +763,7 @@ test("#35: the site key is committed (staging for build:cf, test key otherwise);
     viteConfig,
     /"import\.meta\.env\.TURNSTILE_SITE_KEY": JSON\.stringify\(siteKeyForBuild\(process\.env\)\)/,
   );
-  assert.doesNotMatch(deploy, /TURNSTILE/);
+  assert.doesNotMatch(deploy, /vars\.TURNSTILE/);
   // ADR 0011 allows exactly one Actions variable: the public Web Analytics token.
   const varsRefs = deploy.match(/vars\.[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
   assert.deepEqual(
@@ -850,7 +860,9 @@ test("#52: environments are staging, production, and none on build", () => {
   assert.match(job("staging"), /environment:\n {6}name: staging\n/);
   assert.match(job("production"), /environment:\n {6}name: production\n/);
   assert.doesNotMatch(job("build"), /environment:/);
-  assert.doesNotMatch(job("staging"), /--env production/);
+  // #397: staging uses --env production only for the Preview config block,
+  // never for a production deploy.
+  assert.doesNotMatch(job("staging"), /wrangler\.js" deploy --env production/);
   assert.doesNotMatch(deploy, /: write\b|id-token/);
   assert.equal(deploy.match(/^\s*permissions:/gm).length, 4);
 });
@@ -870,7 +882,8 @@ test("#52: build:cf only in the release build, with BICA_BUILD_SHA", () => {
 test("#52: tip of main is checked before each deploy and before remote changes", () => {
   for (const name of ["staging", "production"]) {
     const text = job(name);
-    const at = text.indexOf('wrangler.js" deploy --env');
+    const deployCmd = name === "staging" ? 'wrangler.js" preview --env' : 'wrangler.js" deploy --env';
+    const at = text.indexOf(deployCmd);
     assert.ok(at > 0, name);
     assert.ok(
       text.indexOf("git fetch --no-tags origin main") <
@@ -1036,9 +1049,9 @@ test("#73: version_metadata bound per env; staging smoke fails without the deplo
       new RegExp(`\\[env\\.${env}\\.version_metadata\\]\\nbinding = "CF_VERSION_METADATA"`),
     );
   }
-  // The staging deploy log carries the version id and the smoke step fails closed.
-  assert.match(job("staging"), /Current Version ID: /);
-  assert.match(job("staging"), /test -n "\$version" \|\|/);
+  // #397: the Preview JSON output carries the deployment id and the smoke step fails closed.
+  assert.match(job("staging"), /jq -r '\.deployment\.id'/);
+  assert.match(job("staging"), /test -n "\$version" && \[ "\$version" != "null" \]/);
   // The script takes the expected version as an optional 4th argument.
   assert.match(smokeHealth, /version=\$\{4:-\}/);
   assert.match(smokeHealth, /jq -r \.version/);
@@ -1327,11 +1340,9 @@ test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no pub
   assert.doesNotMatch(deploy + ci, /VITE_PUBLIC_HOSTNAME/);
   assert.doesNotMatch(deploy, /PUBLIC_HOSTNAME/);
   assert.match(deploy, /BICA_BUILD_SHA: \$\{\{ steps\.resolve\.outputs\.sha \}\}/);
-  // Only the workers.dev URL greps; #73 also greps the Current Version ID.
-  const smokeUrl = [...deploy.matchAll(/grep -oE '(https:[^']+)'/g)].map((m) => m[1]);
-  assert.ok(smokeUrl.length >= 1);
-  assert.equal(new Set(smokeUrl).size, 1);
-  assert.match(`https://${pub("staging")}`, new RegExp(`^${smokeUrl[0]}$`));
+  // #397: the staging URL comes from the Preview JSON output, not log grep.
+  assert.doesNotMatch(deploy, /grep -oE 'https:/);
+  assert.match(job("staging"), /jq -r '\.preview\.urls\[0\]/);
   assert.match(
     job("production"),
     new RegExp(`url=https://${pub("production").replace(/\./g, "\\.")}\n`),

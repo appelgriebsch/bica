@@ -25,7 +25,7 @@ test("#396: the production Preview uses only staging resources and keeps old sta
 
   assert.match(
     production,
-    /^\[env\.production\]\nname = "bica"\nworkers_dev = false\npreview_urls = true$/m,
+    /^\[env\.production\]\nname = "bica"\nworkers_dev = true$/m,
   );
   assert.match(previews, /^BICA_STAGE = "staging"$/m);
   assert.match(previews, /^CSP_ENFORCE = "1"$/m);

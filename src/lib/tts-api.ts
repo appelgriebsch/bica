@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  checkTtsLimit,
+  clientIp,
+  ipKey,
+  ttsLimiter,
+  type TtsLimitEnv,
+} from "@/lib/chat-limit";
 
 export const TTS_API_BASE = "https://api.mistral.ai/v1";
 export const TTS_MODEL = "voxtral-mini-tts-3-1";
@@ -9,17 +16,16 @@ export const ttsInput = z.object({
   text: z.string().trim().min(1).max(500),
 });
 
-export type TtsEnv = {
+export type TtsEnv = TtsLimitEnv & {
   MISTRAL_API_KEY?: string;
   MISTRAL_API_BASE?: string;
-  TTS_DAILY_GLOBAL?: string;
-  TTS_DAILY_PER_IP?: string;
 };
 
 export type TtsHandlerOptions = {
   now?: number;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  limiter?: ReturnType<typeof ttsLimiter>;
 };
 
 function json(body: unknown, status: number, headers: Record<string, string> = {}): Response {
@@ -78,6 +84,24 @@ export async function handleTtsRequest(
 
   const apiBase = env.MISTRAL_API_BASE ?? TTS_API_BASE;
   if (!mistralApiBaseOk(apiBase)) return json({ error: "tts_unavailable" }, 503);
+
+  try {
+    const key = ipKey(clientIp((name) => request.headers.get(name)));
+    const verdict = await checkTtsLimit(
+      key,
+      options.now ?? Date.now(),
+      options.limiter ?? ttsLimiter(env),
+    );
+    if (!verdict.ok) {
+      return json(
+        { error: "rate_limited", scope: verdict.scope },
+        429,
+        { "retry-after": String(verdict.retryAfter) },
+      );
+    }
+  } catch {
+    return json({ error: "tts_unavailable" }, 503);
+  }
 
   const fetchImpl = options.fetch ?? fetch;
   const timeoutMs = options.timeoutMs ?? TTS_TIMEOUT_MS;

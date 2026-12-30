@@ -136,7 +136,7 @@ test("budget: per-IP daily cap → ip_day with seconds to UTC midnight; other IP
     retryAfter: TO_MIDNIGHT,
   });
   assert.deepEqual(await m.takeBudget(s, "b", T0 + 3, daily), { ok: true });
-  assert.equal(await s.get("global"), 3); // the refusal didn't count
+  assert.equal(await s.get("chat:global"), 3); // the refusal didn't count
 });
 
 test("budget: global daily cap → global_day; refusals use no per-IP turns", async () => {
@@ -148,8 +148,8 @@ test("budget: global daily cap → global_day; refusals use no per-IP turns", as
     scope: "global_day",
     retryAfter: TO_MIDNIGHT - 1,
   });
-  assert.equal(await s.get("ip:d"), undefined);
-  assert.equal(await s.get("global"), 5);
+  assert.equal(await s.get("chat:ip:d"), undefined);
+  assert.equal(await s.get("chat:global"), 5);
 });
 
 test("budget: day rollover at 00:00 UTC resets both caps and drops old keys", async () => {
@@ -157,9 +157,9 @@ test("budget: day rollover at 00:00 UTC resets both caps and drops old keys", as
   for (const ip of ["a", "a", "b", "b", "c"]) await m.takeBudget(s, ip, T0, daily);
   assert.equal((await m.takeBudget(s, "a", MIDNIGHT - 1, daily)).ok, false);
   assert.deepEqual(await m.takeBudget(s, "a", MIDNIGHT, daily), { ok: true });
-  assert.equal(await s.get("global"), 1);
-  assert.equal(await s.get("ip:b"), undefined);
-  assert.equal(await s.get("day"), MIDNIGHT);
+  assert.equal(await s.get("chat:global"), 1);
+  assert.equal(await s.get("chat:ip:b"), undefined);
+  assert.equal(await s.get("chat:day"), MIDNIGHT);
   assert.equal(m.secondsToMidnight(MIDNIGHT - 1), 1);
   assert.equal(m.secondsToMidnight(MIDNIGHT), 86_400);
   assert.deepEqual(m.DEFAULT_DAILY, { global: 2000, perIp: 60 });
@@ -190,7 +190,7 @@ test("ChatBudget DO: the global cap holds under 60 concurrent turns (serialized 
     Array.from({ length: 60 }, (_, i) => doObj.take(`ip${i % 30}`, T0, { global: 25, perIp: 60 })),
   );
   assert.equal(results.filter((r) => r.ok).length, 25);
-  assert.equal(storage.map.get("global"), 25);
+  assert.equal(storage.map.get("chat:global"), 25);
   // and per IP: 20 concurrent turns from one address, cap 4
   const one = new Budget({ storage: slowStorage() });
   const mine = await Promise.all(

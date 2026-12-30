@@ -22,7 +22,8 @@ const bundle = await build({
       resolveId: (id) => (id === "tts-api-test-entry" ? "\0tts-api-test-entry" : null),
       load: (id) =>
         id === "\0tts-api-test-entry"
-          ? `export * as api from "@/lib/tts-api";`
+          ? `export * as api from "@/lib/tts-api";
+             export * as budget from "@/lib/chat-budget.mjs";`
           : null,
     },
   ],
@@ -30,7 +31,7 @@ const bundle = await build({
 });
 const file = join(tmp, "entry.mjs");
 writeFileSync(file, bundle.output[0].code);
-const { api } = await import(pathToFileURL(file).href);
+const { api, budget } = await import(pathToFileURL(file).href);
 
 const T0 = Date.UTC(2026, 11, 29, 12, 0, 0);
 const keyEnv = { MISTRAL_API_KEY: "test-key" };
@@ -119,4 +120,106 @@ test("TTS route: exposes POST and rejects other methods", () => {
   assert.match(route, /createFileRoute\("\/api\/tts"\)/);
   assert.match(route, /POST:.*handleTtsRequest/);
   assert.match(route, /ANY:.*methodNotAllowed\("POST"\)/);
+});
+
+function isolatedBudget() {
+  const storage = budget.memoryStorage();
+  const Budget = budget.makeChatBudget(
+    class {
+      constructor(ctx) {
+        this.ctx = ctx;
+      }
+    },
+  );
+  const instance = new Budget({ storage });
+  return {
+    storage,
+    namespace: {
+      idFromName: () => "global",
+      get: () => instance,
+    },
+  };
+}
+
+test("TTS endpoint: per-IP daily cap returns 429 with retry-after and no upstream call", async () => {
+  const { storage, namespace } = isolatedBudget();
+  const calls = [];
+  const env = {
+    ...keyEnv,
+    TTS_DAILY_GLOBAL: "100",
+    TTS_DAILY_PER_IP: "1",
+    CHAT_BUDGET: namespace,
+  };
+  const options = {
+    now: T0,
+    fetch: async () => (calls.push("upstream"), audioResponse()),
+  };
+  const first = await api.handleTtsRequest(
+    request({ text: "Bom dia" }, { "cf-connecting-ip": "203.0.113.50" }),
+    env,
+    options,
+  );
+  const second = await api.handleTtsRequest(
+    request({ text: "Boa noite" }, { "cf-connecting-ip": "203.0.113.50" }),
+    env,
+    options,
+  );
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 429);
+  assert.ok(Number(second.headers.get("retry-after")) > 0);
+  assert.equal((await second.json()).scope, "ip_day");
+  assert.equal(calls.length, 1);
+  assert.equal(await storage.get("tts:global"), 1);
+  assert.equal(await storage.get("chat:global"), undefined);
+});
+
+test("TTS endpoint: global daily cap returns 429 for another IP", async () => {
+  const { namespace } = isolatedBudget();
+  const calls = [];
+  const env = {
+    ...keyEnv,
+    TTS_DAILY_GLOBAL: "1",
+    TTS_DAILY_PER_IP: "200",
+    CHAT_BUDGET: namespace,
+  };
+  const options = {
+    now: T0,
+    fetch: async () => (calls.push("upstream"), audioResponse()),
+  };
+  const first = await api.handleTtsRequest(
+    request({ text: "Bom dia" }, { "cf-connecting-ip": "203.0.113.51" }),
+    env,
+    options,
+  );
+  const second = await api.handleTtsRequest(
+    request({ text: "Boa noite" }, { "cf-connecting-ip": "203.0.113.52" }),
+    env,
+    options,
+  );
+  assert.equal(first.status, 200);
+  assert.equal(second.status, 429);
+  assert.equal((await second.json()).scope, "global_day");
+  assert.equal(calls.length, 1);
+});
+
+test("TTS endpoint: the 31st request in one minute is burst-limited", async () => {
+  const { namespace } = isolatedBudget();
+  const calls = [];
+  const env = { ...keyEnv, CHAT_BUDGET: namespace };
+  const options = {
+    now: T0,
+    fetch: async () => (calls.push("upstream"), audioResponse()),
+  };
+  let last;
+  for (let index = 0; index < 31; index += 1) {
+    last = await api.handleTtsRequest(
+      request({ text: `Olá ${index}` }, { "cf-connecting-ip": "203.0.113.53" }),
+      env,
+      options,
+    );
+  }
+  assert.equal(last.status, 429);
+  assert.equal((await last.json()).scope, "burst");
+  assert.equal(last.headers.get("retry-after"), "60");
+  assert.equal(calls.length, 30);
 });

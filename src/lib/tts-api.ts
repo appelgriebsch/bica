@@ -11,6 +11,7 @@ export const TTS_API_BASE = "https://api.mistral.ai/v1";
 export const TTS_MODEL = "voxtral-mini-tts-3-1";
 export const TTS_VOICE_ID = "voice_480";
 export const TTS_TIMEOUT_MS = 15_000;
+export const TTS_MAX_BODY_BYTES = 16_384;
 
 export const ttsInput = z.object({
   text: z.string().trim().min(1).max(500),
@@ -37,6 +38,45 @@ function json(body: unknown, status: number, headers: Record<string, string> = {
       ...headers,
     },
   });
+}
+
+const INVALID_JSON = Symbol("invalid_json");
+
+async function readJson(request: Request): Promise<unknown | typeof INVALID_JSON> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > TTS_MAX_BODY_BYTES) return INVALID_JSON;
+  if (!request.body) return INVALID_JSON;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      size += value.byteLength;
+      if (size > TTS_MAX_BODY_BYTES) {
+        await reader.cancel();
+        return INVALID_JSON;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return INVALID_JSON;
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return INVALID_JSON;
+  }
 }
 
 function mistralApiBaseOk(apiBase: string): boolean {
@@ -73,12 +113,8 @@ export async function handleTtsRequest(
   const apiKey = env.MISTRAL_API_KEY;
   if (!apiKey) return json({ error: "tts_unavailable" }, 503);
 
-  let input: unknown;
-  try {
-    input = await request.json();
-  } catch {
-    return json({ error: "invalid_input" }, 400);
-  }
+  const input = await readJson(request);
+  if (input === INVALID_JSON) return json({ error: "invalid_input" }, 400);
   const parsed = ttsInput.safeParse(input);
   if (!parsed.success) return json({ error: "invalid_input" }, 400);
 

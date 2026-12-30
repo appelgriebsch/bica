@@ -98,6 +98,30 @@ test("TTS endpoint: rejects empty, whitespace-only, over-long, and malformed inp
   }
 });
 
+test("TTS endpoint: rejects oversized declared and chunked bodies before upstream", async () => {
+  const payload = JSON.stringify({ text: "Bom dia", padding: "x".repeat(20_000) });
+  const chunked = new Request("https://bica.test/api/tts", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(payload));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+  for (const incoming of [request(payload), chunked]) {
+    let calls = 0;
+    const response = await api.handleTtsRequest(incoming, keyEnv, {
+      now: T0,
+      fetch: async () => (calls += 1, audioResponse()),
+    });
+    assert.equal(response.status, 400);
+    assert.equal(calls, 0);
+  }
+});
+
 test("TTS endpoint: maps upstream and malformed upstream responses to 502", async () => {
   for (const upstream of [
     async () => new Response("no", { status: 500 }),

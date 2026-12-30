@@ -42,8 +42,9 @@ in Public Preview with no GA stability guarantee.
 
 - **Default off.** Users enable «Online voice» on the You page. Stored as
   `ttsEngine: "local" | "cloud"` in progress-store (pattern: `theme`).
-- **Server route** `POST /api/tts`: validates input (zod, trim, 1–500 chars),
-  reads `MISTRAL_API_KEY` (fail closed if absent), calls Mistral
+- **Server route** `POST /api/tts`: validates input (zod, trim, 1–500 chars)
+  and caps the JSON body at 16 KiB, reads `MISTRAL_API_KEY` (fail closed if
+  absent), calls Mistral
   `/v1/audio/speech` with `voice_id: "voice_480"`, `response_format: "mp3"`,
   15s timeout. Returns audio binary. Upstream failure → 502.
 - **Rate limiting**: reuses the existing `ChatBudget` Durable Object with a

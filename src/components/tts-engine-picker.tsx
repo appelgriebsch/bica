@@ -29,7 +29,7 @@ export function TtsEnginePicker({ label = "Voice", labelId }: { label?: string; 
               aria-pressed={on}
               onClick={() => setTtsEngine(value)}
               className={cn(
-                "flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-sm font-medium transition-colors duration-[var(--motion-quick)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[390px]:w-auto",
+                "flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-[var(--radius-md)] px-4 text-center text-sm font-medium transition-colors duration-[var(--motion-quick)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[390px]:w-auto min-[390px]:flex-1",
                 on
                   ? "bg-accent text-accent-fg"
                   : "bg-surface text-fg shadow-[var(--shadow-border)] hover:shadow-[var(--shadow-border-hover)]",

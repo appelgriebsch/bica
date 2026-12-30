@@ -28,10 +28,36 @@ async function clearPrefix(storage, prefix) {
   await storage.deleteAll();
 }
 
+async function migrateLegacyChat(storage) {
+  if (typeof storage.list !== "function" || typeof storage.delete !== "function") return;
+  if ((await storage.get("chat:day")) !== undefined) return;
+  const legacyDay = await storage.get("day");
+  if (legacyDay === undefined) return;
+  const legacyGlobal = await storage.get("global");
+  if (legacyGlobal !== undefined && (await storage.get("chat:global")) === undefined) {
+    await storage.put("chat:global", legacyGlobal);
+  }
+  const listed = await storage.list({ prefix: "ip:" });
+  const entries =
+    listed && typeof listed.entries === "function"
+      ? [...listed.entries()]
+      : Object.entries(listed ?? {});
+  for (const [key, value] of entries) {
+    if ((await storage.get(`chat:${key}`)) === undefined) {
+      await storage.put(`chat:${key}`, value);
+    }
+  }
+  await storage.put("chat:day", legacyDay);
+  for (const key of ["global", "day", ...entries.map(([key]) => key)]) {
+    await storage.delete(key);
+  }
+}
+
 /**
  * Takes one turn for `ip` if both budgets have room. The caller serializes calls.
  */
 export async function takeBudget(storage, ip, now, limits, prefix = "chat:") {
+  if (prefix === "chat:") await migrateLegacyChat(storage);
   const day = dayStart(now);
   const dayKey = `${prefix}day`;
   const globalKey = `${prefix}global`;

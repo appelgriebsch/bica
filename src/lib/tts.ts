@@ -4,8 +4,8 @@ import { useProgress } from "@/lib/progress-store";
 import { speakCloud, stopCloudSpeaking } from "@/lib/tts-cloud";
 
 /**
- * On-device speech only (Web Speech API), strictly European Portuguese.
- * A pt-BR or bare "pt" voice is never used: no pt-PT voice means text only.
+ * Speech routing with opt-in cloud audio and the existing on-device fallback.
+ * Local voices are strictly pt-PT: a pt-BR or bare "pt" voice is never used.
  */
 
 export type PtVoiceStatus = "ready" | "loading" | "none";

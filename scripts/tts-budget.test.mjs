@@ -78,6 +78,22 @@ test("TTS budget: UTC rollover clears only the prefix being taken", async () => 
   assert.equal(await storage.get("tts:day"), MIDNIGHT);
 });
 
+test("TTS budget: the first prefixed chat take preserves legacy daily counters", async () => {
+  const storage = budget.memoryStorage();
+  const day = budget.dayStart(T0);
+  await storage.put("day", day);
+  await storage.put("global", 1);
+  await storage.put("ip:a", 1);
+  const limits = { global: 2, perIp: 1 };
+  assert.equal((await budget.takeBudget(storage, "a", T0, limits)).scope, "ip_day");
+  assert.equal(await storage.get("chat:global"), 1);
+  assert.equal(await storage.get("chat:ip:a"), 1);
+  assert.equal(await storage.get("chat:ip:b"), undefined);
+  assert.deepEqual(await budget.takeBudget(storage, "b", T0, limits), { ok: true });
+  assert.equal(await storage.get("chat:ip:b"), 1);
+  assert.equal((await budget.takeBudget(storage, "c", T0, limits)).scope, "global_day");
+});
+
 test("TTS limits: defaults, environment overrides, and invalid values", () => {
   assert.deepEqual(limit.ttsLimitsFromEnv({}), {
     perMinute: 30,

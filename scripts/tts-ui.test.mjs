@@ -18,6 +18,8 @@ test("TTS picker: offers local and online voices with accessible touch targets",
   assert.match(source, /aria-pressed/);
   assert.match(source, /min-h-11/);
   assert.match(source, /min-\[390px\]:flex-row/);
+  assert.match(source, /min-w-0/);
+  assert.match(source, /min-\[390px\]:flex-1/);
   assert.match(source, /focus-visible:outline-accent/);
 });
 

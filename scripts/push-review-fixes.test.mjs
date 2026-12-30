@@ -528,7 +528,8 @@ test("#316 review: the final tip guard precedes every remote deploy mutation", (
     const guard = job.indexOf("Refuse a stale release before remote changes");
     const provision = job.indexOf("scripts/push-d1-provision.mjs");
     const migrate = job.indexOf("d1 migrations apply");
-    const publish = job.indexOf('wrangler.js" deploy');
+    const publishCmd = environment === "staging" ? 'wrangler.js" preview' : 'wrangler.js" deploy';
+    const publish = job.indexOf(publishCmd);
     assert.ok(install >= 0 && install < guard, environment);
     assert.ok(guard < provision && provision < migrate && migrate < publish, environment);
     if (environment === "production") {

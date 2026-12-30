@@ -62,12 +62,12 @@ test("#312: the service worker shows a notification for a push event", () => {
 
 test("#312: deploy provisions the push D1 and applies its migration before deploy", () => {
   const deploy = read(".github/workflows/deploy.yml");
-  assert.match(deploy, /scripts\/push-d1-provision\.mjs --env staging/);
+  assert.match(deploy, /scripts\/push-d1-provision\.mjs --preview/);
   assert.match(deploy, /scripts\/push-d1-provision\.mjs --env production/);
-  assert.match(deploy, /d1 migrations apply bica-push-staging/);
+  assert.match(deploy, /d1 migrations apply PREVIEW_DB/);
   assert.match(deploy, /d1 migrations apply bica-push-production/);
   assert.match(deploy, /tar -czf .* \.output wrangler\.toml migrations/);
-  assert.match(read(".gitignore"), /^wrangler\.ci\.toml$/m);
+  assert.match(read(".gitignore"), /^wrangler\.preview\.ci\.toml$/m);
 });
 
 test("#312: D1 provisioning reuses a named database and injects only its environment marker", async () => {

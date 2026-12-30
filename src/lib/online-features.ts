@@ -17,6 +17,14 @@ export const ONLINE_FEATURES = {
     },
     alternative: { to: "/review", label: { en: "Practise Palavras", pt: "Praticar Palavras" } },
   },
+  cloudTts: {
+    id: "cloudTts",
+    name: { en: "Online voice", pt: "Voz online" },
+    reason: {
+      en: "Online voice needs internet. Falls back to on-device voice when offline.",
+      pt: "A voz online precisa de internet. Sem ligação, usa a voz do dispositivo.",
+    },
+  },
   github: {
     id: "github",
     name: { en: "GitHub", pt: "GitHub" },

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
 import { StartLevelPicker } from "@/components/start-level";
 import { ThemePicker } from "@/components/theme-picker";
+import { TtsEnginePicker } from "@/components/tts-engine-picker";
 import { DailyReminder } from "@/components/daily-reminder";
 import { InstallHint } from "@/components/pwa";
 import { ProgressByLevel } from "@/components/progress-by-level";
@@ -127,6 +128,14 @@ function MePage() {
         <ThemePicker label="Theme" labelId="theme-picker-label" />
         <p className="mt-2 text-sm text-subtle">
           Light, dark, or match this device. Saved on this device only.
+        </p>
+      </section>
+
+      <section className="mt-8">
+        <TtsEnginePicker label="Voice" labelId="tts-engine-picker-label" />
+        <p className="mt-2 text-sm text-subtle">
+          Online voice is optional and sends the selected text to Mistral for speech. Spoken
+          answers are still recognised on this device.
         </p>
       </section>
 

@@ -1,8 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
-import { announce } from "@/lib/online";
+import { announce, useOnline } from "@/lib/online";
+import { useProgress } from "@/lib/progress-store";
 import { SLOW_RATE, speakPt, stopSpeaking, usePtVoiceStatus } from "@/lib/tts";
+import { getCloudTtsLoading, subscribeCloudTtsLoading } from "@/lib/tts-cloud";
 
 /**
  * The one playback state model for every play/snail pair (#120): the active
@@ -15,7 +17,15 @@ export function useSpeakPlayback(text: string, rate: number) {
   const [playing, setPlaying] = useState<"normal" | "slow" | null>(null);
   const turn = useRef(0);
   const status = usePtVoiceStatus();
-  const none = status === "none";
+  const engine = useProgress((s) => s.ttsEngine);
+  const online = useOnline();
+  const cloudAvailable = engine === "cloud" && online;
+  const cloudLoading = useSyncExternalStore(
+    subscribeCloudTtsLoading,
+    getCloudTtsLoading,
+    () => false,
+  );
+  const none = status === "none" && !cloudAvailable;
   const loading = status === "loading";
 
   function reset() {
@@ -43,5 +53,5 @@ export function useSpeakPlayback(text: string, rate: number) {
     });
   }
 
-  return { playing, activate, reset, none, loading };
+  return { playing, activate, reset, none, loading, cloudLoading, cloudAvailable };
 }

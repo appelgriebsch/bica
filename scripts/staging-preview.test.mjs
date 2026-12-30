@@ -12,12 +12,8 @@ const tmp = mkdtempSync(join(tmpdir(), "bica-staging-preview-"));
 
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
-test("#396: the production Preview uses only staging resources and keeps old staging unchanged", () => {
+test("#396/#398: the production Preview uses only staging resources; old staging is retired", () => {
   const wrangler = read("wrangler.toml");
-  const staging = wrangler.slice(
-    wrangler.indexOf("[env.staging]"),
-    wrangler.indexOf("[env.production]"),
-  );
   const production = wrangler.slice(wrangler.indexOf("[env.production]"));
   const previewsAt = production.indexOf("[env.production.previews.vars]");
   assert.ok(previewsAt >= 0);
@@ -61,11 +57,10 @@ test("#396: the production Preview uses only staging resources and keeps old sta
   );
   assert.match(wrangler, /\[assets\]\nbinding = "ASSETS"\ndirectory = "\.output\/public"/);
 
-  assert.match(staging, /^\[env\.staging\]\nname = "bica-staging"\nworkers_dev = true$/m);
-  assert.match(staging, /^PUBLIC_HOSTNAME = "bica-staging\.appelgriebsch\.workers\.dev"$/m);
-  assert.match(staging, /^TURNSTILE_HOSTNAMES = "bica-staging\.appelgriebsch\.workers\.dev"$/m);
-  assert.match(staging, /\[env\.staging\.triggers\]\ncrons = \["0 \* \* \* \*"\]/);
-  assert.doesNotMatch(staging, /preview_urls|previews/);
+  // #398: the old persistent bica-staging Worker and its [env.staging] block
+  // are retired. Staging exists only as the dedicated Preview.
+  assert.doesNotMatch(wrangler, /\[env\.staging\]/);
+  assert.doesNotMatch(wrangler, /bica-staging\.appelgriebsch\.workers\.dev/);
 });
 
 test("#396: the migration config targets only the shared staging database", () => {
@@ -114,10 +109,6 @@ test("#396: the Preview deploy command migrates once before upload and requires 
 test("#396: D1 injection changes only the requested binding block", async () => {
   const { injectId, STAGING_MARKER, PRODUCTION_MARKER } = await import("./push-d1-provision.mjs");
   const source = [
-    "[[env.staging.d1_databases]]",
-    'binding = "DB"',
-    `database_id = "${STAGING_MARKER}"`,
-    "",
     "[[env.production.d1_databases]]",
     'binding = "DB"',
     `database_id = "${PRODUCTION_MARKER}"`,
@@ -129,7 +120,6 @@ test("#396: D1 injection changes only the requested binding block", async () => 
   ].join("\n");
   const preview = injectId(source, "production.previews", STAGING_MARKER, STAGING_ID);
   assert.equal(preview.match(new RegExp(STAGING_ID, "g")).length, 1);
-  assert.ok(preview.includes(`database_id = "${STAGING_MARKER}"`));
   assert.ok(preview.includes(`database_id = "${PRODUCTION_MARKER}"`));
 
   const migration = injectId(
@@ -155,9 +145,6 @@ test("#396: Preview provisioning writes matching staging deploy and migration co
   writeFileSync(
     input,
     [
-      "[[env.staging.d1_databases]]",
-      `database_id = "${STAGING_MARKER}"`,
-      "",
       "[[env.production.d1_databases]]",
       `database_id = "${PRODUCTION_MARKER}"`,
       "",
@@ -188,7 +175,6 @@ test("#396: Preview provisioning writes matching staging deploy and migration co
   );
   const preview = readFileSync(output, "utf8");
   assert.equal(preview.match(new RegExp(STAGING_ID, "g")).length, 1);
-  assert.ok(preview.includes(`database_id = "${STAGING_MARKER}"`));
   assert.ok(preview.includes(`database_id = "${PRODUCTION_MARKER}"`));
   const migration = readFileSync(migrationsOutput, "utf8");
   assert.match(migration, new RegExp(`database_id = "${STAGING_ID}"`));
@@ -314,7 +300,6 @@ test("#397: the Deploy staging job writes a Preview secrets file from environmen
 });
 
 test("#397: the Preview secrets file is deleted after the deploy step", () => {
-  const staging = job("staging");
   const deployStep = step("staging", "Deploy staging Preview");
   assert.match(deployStep, /rm -f "\$RUNNER_TEMP\/preview-secrets\.env"/);
 });

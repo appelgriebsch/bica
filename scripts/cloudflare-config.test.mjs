@@ -86,24 +86,21 @@ test("#397: the staging deploy script targets the Preview", () => {
   assert.doesNotMatch(deploy, /pull_request/);
 });
 
-test("#394: root wrangler config has three explicit Worker names and an inert top level", () => {
-  // ADR 0055: top level is the inert bica-inert, staging is bica-staging,
-  // production is bica. An accidental top-level deploy cannot target either
-  // active Worker.
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]")).replace(/^#.*$/gm, "");
+test("#394/#398: root wrangler config has explicit Worker names and an inert top level", () => {
+  // ADR 0055: top level is the inert bica-inert, production is bica. Since
+  // #398 the old [env.staging] (bica-staging) is retired; staging is the
+  // dedicated Preview under [env.production.previews] (ADR 0054). An
+  // accidental top-level deploy cannot target the active Worker.
+  const top = wrangler.slice(0, wrangler.indexOf("[env.production]")).replace(/^#.*$/gm, "");
   assert.match(top, /^name = "bica-inert"$/m);
-  const staging = wrangler.slice(
-    wrangler.indexOf("[env.staging]"),
-    wrangler.indexOf("[env.production]"),
-  );
-  assert.match(staging, /^\[env\.staging\]\nname = "bica-staging"$/m);
+  assert.doesNotMatch(wrangler, /\[env\.staging\]/);
   const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
   assert.match(prod, /^\[env\.production\]\nname = "bica"$/m);
   assert.match(wrangler, /compatibility_date = "2026-10-05"/);
   assert.match(wrangler, /nodejs_compat/);
   assert.match(top, /workers_dev = false/);
-  assert.match(staging, /workers_dev = true/);
-  assert.match(staging, /BICA_STAGE = "staging"/);
+  assert.match(prod, /workers_dev = true/);
+  assert.match(wrangler, /\[env\.production\.previews\.vars\]\nBICA_STAGE = "staging"/);
   // routes only inside [env.production]
   assert.doesNotMatch(top, /routes?\s*=|BICA_STAGE/);
   assert.equal(wrangler.match(/routes?\s*=/g).length, 1);
@@ -175,10 +172,10 @@ test("ADR 0011: the release build bakes the Web Analytics token from an Actions 
 
 test("#311: D1 is limited to the anonymous push subscription table", () => {
   assert.equal(wrangler.match(/\[\[d1_databases\]\]/g)?.length ?? 0, 0);
-  assert.equal(wrangler.match(/\[\[env\.staging\.d1_databases\]\]/g)?.length, 1);
+  assert.equal(wrangler.match(/\[\[env\.staging\.d1_databases\]\]/g)?.length ?? 0, 0);
   assert.equal(wrangler.match(/\[\[env\.production\.d1_databases\]\]/g)?.length, 1);
   assert.equal(wrangler.match(/\[\[env\.production\.previews\.d1_databases\]\]/g)?.length, 1);
-  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 3);
+  assert.equal(wrangler.match(/^binding = "DB"$/gm)?.length, 2);
   assert.match(wrangler, /BICA_STAGING_PUSH_D1_ID/);
   assert.match(wrangler, /BICA_PRODUCTION_PUSH_D1_ID/);
   assert.match(deploy, /push-d1-provision\.mjs --preview/);
@@ -706,17 +703,17 @@ test("manual-run guard takes the newest CI check run, and a pending one blocks",
   assert.equal(jq([]), "missing");
 });
 
-test("#35: CHAT_RATE and the ChatBudget DO binding for staging, one sqlite migration", () => {
-  const staging = wrangler.slice(wrangler.indexOf("[env.staging]"));
+test("#35: CHAT_RATE and the ChatBudget DO binding for staging Preview, one sqlite migration", () => {
+  const previews = wrangler.slice(wrangler.indexOf("[env.production.previews.vars]"));
   assert.match(
-    staging,
-    /\[\[env\.staging\.ratelimits\]\]\nname = "CHAT_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 6, period = 60 \}/,
+    previews,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "CHAT_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 6, period = 60 \}/,
   );
   assert.match(
-    staging,
-    /\[\[env\.staging\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+    previews,
+    /\[\[env\.production\.previews\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
   );
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]"));
+  const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.match(
     top,
     /\[\[durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
@@ -788,14 +785,14 @@ test("#35: the site key is committed (staging for build:cf, test key otherwise);
   assert.match(step, /frame-src https:\/\/challenges\\\.cloudflare\\\.com/);
 });
 
-test("#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never localhost", () => {
+test("#35: TURNSTILE_HOSTNAMES for the staging Preview is the workers.dev host only, never localhost", () => {
   const vars = wrangler.slice(
-    wrangler.indexOf("[env.staging.vars]"),
-    wrangler.indexOf("[[env.staging.ratelimits]]"),
+    wrangler.indexOf("[env.production.previews.vars]"),
+    wrangler.indexOf("[[env.production.previews.d1_databases]]"),
   );
-  assert.match(vars, /^TURNSTILE_HOSTNAMES = "bica-staging\.appelgriebsch\.workers\.dev"$/m);
+  assert.match(vars, /^TURNSTILE_HOSTNAMES = "staging-bica\.appelgriebsch\.workers\.dev"$/m);
   assert.doesNotMatch(wrangler, /TURNSTILE_HOSTNAMES = "[^"]*(localhost|127\.0\.0\.1|,)/);
-  assert.equal(wrangler.match(/TURNSTILE_HOSTNAMES/g).length, 3); // staging + production + Preview, not top level
+  assert.equal(wrangler.match(/TURNSTILE_HOSTNAMES/g).length, 2); // production + Preview, not top level
   // never a secret in the repo
   const r = spawnSync(
     "git",
@@ -814,7 +811,6 @@ test("#35: TURNSTILE_HOSTNAMES for staging is the workers.dev host only, never l
 const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
 
 test("#8/#311: production has its custom domain, chat bindings and push D1, but no auth", () => {
-  assert.ok(wrangler.indexOf("[env.production]") > wrangler.indexOf("[env.staging]"));
   assert.match(prod, /^\[env\.production\]\nname = "bica"\nworkers_dev = true\n/);
   assert.match(
     prod,
@@ -827,7 +823,7 @@ test("#8/#311: production has its custom domain, chat bindings and push D1, but 
   );
   assert.ok(rate);
   const stagingNs = wrangler.match(
-    /\[\[env\.staging\.ratelimits\]\]\nname = "CHAT_RATE"\nnamespace_id = "(\d+)"/,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "CHAT_RATE"\nnamespace_id = "(\d+)"/,
   )[1];
   assert.notEqual(rate[1], stagingNs);
   assert.match(
@@ -1057,8 +1053,8 @@ test("#52/#60: both jobs smoke health for their stage and the expected sha", () 
 test("#73: version_metadata bound per env; staging smoke fails without the deployed version id", () => {
   // Bindings are not inherited, so the top level stays without it (local dev
   // reports "dev") and each env binds CF_VERSION_METADATA itself.
-  assert.doesNotMatch(wrangler.slice(0, wrangler.indexOf("[env.staging]")), /version_metadata/);
-  for (const env of ["staging", "production"]) {
+  assert.doesNotMatch(wrangler.slice(0, wrangler.indexOf("[env.production]")), /version_metadata/);
+  for (const env of ["production", "production.previews"]) {
     assert.match(
       wrangler,
       new RegExp(`\\[env\\.${env}\\.version_metadata\\]\\nbinding = "CF_VERSION_METADATA"`),
@@ -1328,16 +1324,16 @@ test("prod smoke retries health and GET / ~60 s, tolerates DNS lag, then fails l
   assert.doesNotMatch(step, /secrets\.|TOKEN/);
 });
 
-test("#55: staging and production both set CSP_ENFORCE", () => {
+test("#55: staging Preview and production both set CSP_ENFORCE", () => {
   const block = (env) => {
     const start = wrangler.indexOf(`[env.${env}.vars]`);
     const rest = wrangler.slice(start + 1);
     const next = rest.search(/\n\[/);
     return wrangler.slice(start, next === -1 ? undefined : start + 1 + next);
   };
-  assert.match(block("staging"), /^CSP_ENFORCE = "1"$/m);
+  assert.match(block("production.previews"), /^CSP_ENFORCE = "1"$/m);
   assert.match(block("production"), /^CSP_ENFORCE = "1"$/m);
-  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 3);
+  assert.equal(wrangler.match(/^CSP_ENFORCE = "1"$/gm).length, 2);
 });
 
 test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no public host", () => {
@@ -1349,11 +1345,11 @@ test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no pub
   };
   const pub = (env) => block(env).match(/PUBLIC_HOSTNAME = "([^"]+)"/)[1];
   const tsHost = (env) => block(env).match(/TURNSTILE_HOSTNAMES = "([^"]+)"/)[1];
-  assert.equal(pub("staging"), "bica-staging.appelgriebsch.workers.dev");
+  assert.equal(pub("production.previews"), "staging-bica.appelgriebsch.workers.dev");
   assert.equal(pub("production"), "bica.appelgriebsch.org");
-  assert.equal(pub("staging"), tsHost("staging"));
+  assert.equal(pub("production.previews"), tsHost("production.previews"));
   assert.equal(pub("production"), tsHost("production"));
-  assert.doesNotMatch(wrangler.slice(0, wrangler.indexOf("[env.staging]")), /PUBLIC_HOSTNAME/);
+  assert.doesNotMatch(wrangler.slice(0, wrangler.indexOf("[env.production]")), /PUBLIC_HOSTNAME/);
   // Removed build-time var. This assertion is the only place that name remains.
   assert.doesNotMatch(deploy + ci, /VITE_PUBLIC_HOSTNAME/);
   assert.doesNotMatch(deploy, /PUBLIC_HOSTNAME/);
@@ -1379,7 +1375,7 @@ test("#61: CI build:cf sets PUBLIC_HOSTNAME in a step env, nowhere else in ci.ym
   );
   assert.ok(step, "step-level env directly under build:cf");
   assert.ok(
-    ["bica.appelgriebsch.org", "bica-staging.appelgriebsch.workers.dev"].includes(step[1]),
+    ["bica.appelgriebsch.org", "staging-bica.appelgriebsch.workers.dev"].includes(step[1]),
     step[1],
   );
   assert.equal(ci.match(/PUBLIC_HOSTNAME/g).length, 1);

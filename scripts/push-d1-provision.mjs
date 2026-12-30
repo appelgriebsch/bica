@@ -100,10 +100,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const outputAt = args.indexOf("--output");
   const migrationsInputAt = args.indexOf("--migrations-input");
   const migrationsOutputAt = args.indexOf("--migrations-output");
-  const envName = envAt >= 0 ? args[envAt + 1] : "staging";
+  const envName = envAt >= 0 ? args[envAt + 1] : undefined;
   const preview = args.includes("--preview");
   try {
-    if (preview && envName !== "staging") {
+    if (!preview && envName === undefined) {
+      throw new Error("specify --env production or --preview");
+    }
+    if (preview && envName !== undefined && envName !== "staging") {
       throw new Error("--preview only uses the staging D1 database");
     }
     const options = {

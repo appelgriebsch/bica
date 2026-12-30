@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,15 +34,16 @@ test("#312: migration creates only the anonymous push subscription table", () =>
   assert.doesNotMatch(sql, /user_id|progress|lesson|account/i);
 });
 
-test("#312: local, staging and production bind D1 and the hourly cron", () => {
+test("#312/#398: local, production and the staging Preview bind D1; only production and local have cron", () => {
   const wrangler = read("wrangler.toml");
   const local = read("wrangler.local.toml");
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]"));
+  const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.doesNotMatch(top, /\[\[d1_databases\]\]|^\[triggers\]$/m);
   assert.match(local, /\[\[d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-local"\ndatabase_id = "local"\nmigrations_dir = "migrations"/);
-  assert.match(wrangler, /\[\[env\.staging\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-staging"\ndatabase_id = "\$\{BICA_STAGING_PUSH_D1_ID\}"\nmigrations_dir = "migrations"/);
+  assert.doesNotMatch(wrangler, /\[\[env\.staging\.d1_databases\]\]/);
+  assert.match(wrangler, /\[\[env\.production\.previews\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-staging"\ndatabase_id = "\$\{BICA_STAGING_PUSH_D1_ID\}"\nmigrations_dir = "migrations"/);
   assert.match(wrangler, /\[\[env\.production\.d1_databases\]\]\nbinding = "DB"\ndatabase_name = "bica-push-production"\ndatabase_id = "\$\{BICA_PRODUCTION_PUSH_D1_ID\}"\nmigrations_dir = "migrations"/);
-  assert.equal(wrangler.match(/crons = \["0 \* \* \* \*"\]/g)?.length, 2);
+  assert.equal(wrangler.match(/crons = \["0 \* \* \* \*"\]/g)?.length, 1);
   assert.equal(local.match(/crons = \["0 \* \* \* \*"\]/g)?.length, 1);
 });
 
@@ -82,7 +84,7 @@ test("#312: D1 provisioning reuses a named database and injects only its environ
   assert.throws(() => findDatabase("not json", "bica-push-staging"), /did not return a list/);
 
   const source = [
-    "[[env.staging.d1_databases]]",
+    "[[env.production.previews.d1_databases]]",
     'binding = "DB"',
     `database_id = "${STAGING_MARKER}"`,
     "",
@@ -93,16 +95,34 @@ test("#312: D1 provisioning reuses a named database and injects only its environ
   ].join("\n");
   const output = injectId(
     source,
-    "staging",
+    "production.previews",
     STAGING_MARKER,
     "11111111-1111-4111-8111-111111111111",
   );
   assert.match(output, /database_id = "11111111-1111-4111-8111-111111111111"/);
   assert.ok(output.includes(`database_id = "${PRODUCTION_MARKER}"`));
   assert.throws(
-    () => injectId(source, "staging", STAGING_MARKER, "not-a-uuid"),
+    () => injectId(source, "production.previews", STAGING_MARKER, "not-a-uuid"),
     /not a D1 uuid/,
   );
+});
+
+test("#398: the provisioning CLI requires an explicit environment or --preview", () => {
+  const run = (args) =>
+    spawnSync(process.execPath, ["scripts/push-d1-provision.mjs", ...args], {
+      cwd: root,
+      encoding: "utf8",
+      env: {},
+    });
+  const noFlags = run([]);
+  assert.equal(noFlags.status, 1);
+  assert.match(noFlags.stderr, /specify --env production or --preview/);
+  // --preview without --env still takes the Preview path: it gets past the
+  // argument guard and fails later on the missing Cloudflare credentials.
+  const preview = run(["--preview"]);
+  assert.equal(preview.status, 1);
+  assert.match(preview.stderr, /CLOUDFLARE_API_TOKEN is empty/);
+  assert.doesNotMatch(preview.stderr, /specify --env production or --preview/);
 });
 
 const tmp = mkdtempSync(join(root, ".push-test-"));

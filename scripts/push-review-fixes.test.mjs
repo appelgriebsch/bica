@@ -541,7 +541,7 @@ test("#316 review: the final tip guard precedes every remote deploy mutation", (
 
 test("#316 review: the deploy config has no top-level push D1 or cron", () => {
   const wrangler = read("wrangler.toml");
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]"));
+  const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.doesNotMatch(top, /\[\[d1_databases\]\]/);
   assert.doesNotMatch(top, /^\[triggers\]$/m);
   assert.ok(existsSync(join(root, "wrangler.local.toml")), "local-only Wrangler config exists");

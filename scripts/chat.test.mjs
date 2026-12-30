@@ -250,7 +250,7 @@ test("limits: CHAT_DAILY_GLOBAL / CHAT_DAILY_PER_IP override, bad values ignored
   assert.match(
     toml,
     new RegExp(
-      `\\[\\[env\\.staging\\.ratelimits\\]\\]\\nname = "CHAT_RATE"\\nnamespace_id = "\\d+"\\nsimple = \\{ limit = ${m.DEFAULT_LIMITS.perMinute}, period = 60 \\}`,
+      `\\[\\[env\\.production\\.previews\\.ratelimits\\]\\]\\nname = "CHAT_RATE"\\nnamespace_id = "\\d+"\\nsimple = \\{ limit = ${m.DEFAULT_LIMITS.perMinute}, period = 60 \\}`,
     ),
   );
 });
@@ -260,7 +260,7 @@ test("limits: CHAT_DAILY_GLOBAL / CHAT_DAILY_PER_IP override, bad values ignored
 const SECRET = m.TURNSTILE_TEST_KEYS.secretAlwaysPasses;
 const SESSION = "test-session-secret-0123456789abcdef"; // 32+ bytes
 const IP = "203.0.113.7";
-const HOST = "bica-staging.appelgriebsch.workers.dev";
+const HOST = "staging-bica.appelgriebsch.workers.dev";
 const HOSTS = new Set([HOST]);
 const verifyOk = async () => Response.json({ success: true, action: "chat", hostname: HOST });
 const verifyNo = async () =>
@@ -332,7 +332,7 @@ test("verifyTurnstile: empty and oversize tokens and an empty allowlist never re
 test("verifyTurnstile: requires success === true, action 'chat' and an allowed hostname", async () => {
   const v = (body, init) => m.verifyTurnstile("tok", "sec", undefined, HOSTS, answer(body, init));
   assert.equal(await v(passed), true);
-  assert.equal(await v({ ...passed, hostname: "BICA-STAGING.appelgriebsch.workers.dev" }), true);
+  assert.equal(await v({ ...passed, hostname: "STAGING-BICA.appelgriebsch.workers.dev" }), true);
   assert.equal(await v({ ...passed, success: false, "error-codes": ["invalid-input-response"] }), false);
   assert.equal(await v({ ...passed, success: "true" }), false);
   assert.equal(await v({ ...passed, action: "login" }), false); // wrong action

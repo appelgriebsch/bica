@@ -275,7 +275,6 @@ test("#397: Preview URL and deployment identity come from JSON output, not log s
   const staging = job("staging");
   assert.match(staging, /deploy\.json/);
   assert.match(staging, /jq -r '\.preview\.urls\[0\]/);
-  assert.match(staging, /jq -r '\.deployment\.id'/);
   assert.doesNotMatch(staging, /grep -oE 'https:\/\/bica-staging/);
   assert.doesNotMatch(staging, /Current Version ID: /);
 });
@@ -305,6 +304,12 @@ test("#397: the Deploy staging job writes a Preview secrets file from environmen
   ]) {
     assert.match(staging, new RegExp(`secrets\\.${name}`), name);
   }
+});
+
+test("#397: the Preview secrets file is deleted after the deploy step", () => {
+  const staging = job("staging");
+  const deployStep = step("staging", "Deploy staging Preview");
+  assert.match(deployStep, /rm -f "\$RUNNER_TEMP\/preview-secrets\.env"/);
 });
 
 test("#397: CI does not claim an unsupported Preview dry-run", () => {

@@ -316,18 +316,24 @@ jobs:
           if [ ! -f "$config" ]; then config=wrangler.toml; fi
           node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" preview --env production --worker-name bica --name staging --json --config "$config" --secrets-file "$RUNNER_TEMP/preview-secrets.env" > "$RUNNER_TEMP/deploy.json"
           echo "uploaded=true" >> "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/preview-secrets.env"
       - name: Smoke /api/health
         env:
           SHA: ${{ needs.build.outputs.sha }}
         run: |
           url=$(jq -r '.preview.urls[0]' "$RUNNER_TEMP/deploy.json")
           test -n "$url" && [ "$url" != "null" ] || { echo "::error::no preview URL in the deploy JSON output"; exit 1; }
-          # #73: the deployment id from the Preview JSON output. A same-sha
-          # redeploy or rollback gets a fresh id, so the smoke proves the new
-          # deployment is live.
-          version=$(jq -r '.deployment.id' "$RUNNER_TEMP/deploy.json")
-          test -n "$version" && [ "$version" != "null" ] || { echo "::error::no deployment id in the deploy JSON output"; exit 1; }
-          bash scripts/smoke-health.sh "$url" staging "$SHA" "$version"
+          # #397: the Preview JSON deployment id is not asserted against
+          # CF_VERSION_METADATA.id — the two identifiers come from different
+          # systems (API response vs runtime injection) and may differ. The
+          # sha check proves the correct code is live; the version check below
+          # proves CF_VERSION_METADATA is bound (a missing binding reports
+          # "dev").
+          bash scripts/smoke-health.sh "$url" staging "$SHA"
+          body=$(curl --fail-with-body -sS --max-time 10 "$url/api/health")
+          version=$(jq -r '.version' <<<"$body")
+          test "$version" != "dev" || { echo "::error::CF_VERSION_METADATA is not bound (version is dev)"; exit 1; }
+          echo "version metadata ok: $version"
       # #28: HTML carries the security headers and a nonce CSP. Enforced on staging and production (#55).
       # workers.dev keeps serving the previous version for a few seconds after
       # `wrangler deploy` returns (run 38550854181 probed 0.4 s later and got the

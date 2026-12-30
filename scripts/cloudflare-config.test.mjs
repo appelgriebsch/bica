@@ -149,7 +149,7 @@ test("#52: release build, then staging smoke, then production", () => {
     /run: bun run build:cf/,
     /retention-days: 30/,
     /name: Deploy staging Preview/,
-    /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA" "\$version"/,
+    /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA"\n/,
     /name: Deploy bica$/m,
     /bash scripts\/smoke-health\.sh "\$url" production "\$SHA"/,
   ].map(at);
@@ -1034,8 +1034,9 @@ test("#52: artifact_run_id is an env var and never interpolated into a script", 
 });
 
 test("#52/#60: both jobs smoke health for their stage and the expected sha", () => {
-  // #73: staging also passes the deployed version id; production stays at 3 args.
-  assert.match(job("staging"), /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA" "\$version"/);
+  // #397: both jobs call smoke-health.sh with 3 args. The staging Preview
+  // proves CF_VERSION_METADATA separately (non-dev version check).
+  assert.match(job("staging"), /bash scripts\/smoke-health\.sh "\$url" staging "\$SHA"\n/);
   assert.match(job("production"), /bash scripts\/smoke-health\.sh "\$url" production "\$SHA"\n/);
 });
 
@@ -1049,9 +1050,12 @@ test("#73: version_metadata bound per env; staging smoke fails without the deplo
       new RegExp(`\\[env\\.${env}\\.version_metadata\\]\\nbinding = "CF_VERSION_METADATA"`),
     );
   }
-  // #397: the Preview JSON output carries the deployment id and the smoke step fails closed.
-  assert.match(job("staging"), /jq -r '\.deployment\.id'/);
-  assert.match(job("staging"), /test -n "\$version" && \[ "\$version" != "null" \]/);
+  // #397: the Preview smoke proves CF_VERSION_METADATA is bound by asserting
+  // the health endpoint reports a non-dev version. The deployment id from the
+  // Preview JSON is not asserted against CF_VERSION_METADATA.id (different
+  // systems, may differ).
+  assert.match(job("staging"), /test "\$version" != "dev"/);
+  assert.match(job("staging"), /CF_VERSION_METADATA is not bound/);
   // The script takes the expected version as an optional 4th argument.
   assert.match(smokeHealth, /version=\$\{4:-\}/);
   assert.match(smokeHealth, /jq -r \.version/);

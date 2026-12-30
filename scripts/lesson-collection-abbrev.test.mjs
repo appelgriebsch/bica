@@ -1,9 +1,8 @@
 /** Verification test: vocab items must not abbreviate collections as
  * `<first> … <last>` (e.g. "segunda-feira … domingo", "janeiro … dezembro").
  * Such patterns hide the items in between from the learner. Fill-in-the-blank
- * uses of "…" (e.g. "sou de…", "onde fica…?") are legitimate and allowed.
- * This test FAILS on the current data — see a1-horas line 648 and a1-dias
- * lines 716-717 in src/data/a1.ts. Run with `bun run test`. */
+ * uses of "…" (e.g. "sou de…", "onde fica…?", "às … horas") are legitimate
+ * and allowlisted. Run with `bun run test`. */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -41,6 +40,22 @@ const { lessons } = await load("src/data/curriculum.ts");
  *  "sou de…", "onde fica…?", "mais… do que"). */
 const COLLECTION_ABBREV = /\S+ \u2026 \S+/;
 
+/** Legitimate fill-in-the-blank patterns where " … " is a variable slot the
+ *  learner fills in, not a collection abbreviation that hides items. These are
+ *  allowlisted so the regex above does not flag them. */
+const FILL_IN_THE_BLANK_ALLOWLIST = new Set([
+  "às … horas",
+  "at … o'clock",
+  "more … than",
+]);
+
+/** Returns true when the text abbreviates a collection as `<first> … <last>`,
+ *  hiding the items in between. Fill-in-the-blank templates are excluded. */
+function isCollectionAbbrev(text) {
+  if (FILL_IN_THE_BLANK_ALLOWLIST.has(text)) return false;
+  return COLLECTION_ABBREV.test(text);
+}
+
 function collectVocabItems(lesson) {
   return lesson.sections
     .filter((s) => s.type === "vocab")
@@ -53,11 +68,11 @@ test("a1-horas: vocab items do not abbreviate the week as 'segunda … domingo'"
   const items = collectVocabItems(lesson);
   for (const item of items) {
     assert.ok(
-      !COLLECTION_ABBREV.test(item.pt),
+      !isCollectionAbbrev(item.pt),
       `a1-horas vocab pt "${item.pt}" abbreviates a collection with " … " — list all items instead`,
     );
     assert.ok(
-      !COLLECTION_ABBREV.test(item.en),
+      !isCollectionAbbrev(item.en),
       `a1-horas vocab en "${item.en}" abbreviates a collection with " … " — list all items instead`,
     );
   }
@@ -69,11 +84,11 @@ test("a1-dias: vocab items do not abbreviate collections (weekdays, months)", ()
   const items = collectVocabItems(lesson);
   for (const item of items) {
     assert.ok(
-      !COLLECTION_ABBREV.test(item.pt),
+      !isCollectionAbbrev(item.pt),
       `a1-dias vocab pt "${item.pt}" abbreviates a collection with " … " — list all items instead`,
     );
     assert.ok(
-      !COLLECTION_ABBREV.test(item.en),
+      !isCollectionAbbrev(item.en),
       `a1-dias vocab en "${item.en}" abbreviates a collection with " … " — list all items instead`,
     );
   }
@@ -84,11 +99,11 @@ test("all lessons: no vocab item uses the '<first> … <last>' collection abbrev
     const items = collectVocabItems(lesson);
     for (const item of items) {
       assert.ok(
-        !COLLECTION_ABBREV.test(item.pt),
+        !isCollectionAbbrev(item.pt),
         `${lesson.id} vocab pt "${item.pt}" abbreviates a collection — list all items instead`,
       );
       assert.ok(
-        !COLLECTION_ABBREV.test(item.en),
+        !isCollectionAbbrev(item.en),
         `${lesson.id} vocab en "${item.en}" abbreviates a collection — list all items instead`,
       );
     }

@@ -27,7 +27,7 @@ export async function readCapped(request, max = MAX_BODY_BYTES) {
     if (done) break;
     size += value.byteLength;
     if (size > max) {
-      await reader.cancel().catch(() => {});
+      reader.cancel().catch(() => {});
       return null;
     }
     chunks.push(value);

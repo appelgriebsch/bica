@@ -38,7 +38,7 @@ Bica installs with npm (`package-lock.json`, `npm ci`, `npm audit --omit=dev`, `
 - Example (#65): fast-uri 3.1.8 via `@hookform/resolvers` → `ajv` (optional peer) had 4 advisories (2 moderate, 2 low; fixed in 3.1.9). The full `bun audit` reported them, and so did `npm audit --omit=dev`; `bun audit --prod` reported none. That chain was removed in #69.
 - The package counts (Bun 284 checked vs npm 257 prod packages) don't make Bun's production scope wider for findings.
 
-**Licences.** `license-checker-rseidelsohn` output is identical on a Bun-installed `node_modules`.
+**Licences.** The license gate uses Bun's built-in `bun pm licenses --prod --json` inventory (scripts/licenses-check.mjs), not a separate checker package. The former `license-checker-rseidelsohn` dependency was removed because its chain pulled vulnerable glob/minimatch/semver versions and its newer majors require Node 24.
 
 **deps-check.**
 

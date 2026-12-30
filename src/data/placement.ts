@@ -214,8 +214,8 @@ export const placementBands: PlacementBand[] = [
           "I will arrive and then start",
         ],
         answer: 0,
-        explain: "Mal + present tense = as soon as.",
-        explainSegments: [{ text: "Mal", lang: "pt-PT" }, { text: " + present tense = as soon as." }],
+        explain: "Mal + pretérito perfeito = as soon as.",
+        explainSegments: [{ text: "Mal", lang: "pt-PT" }, { text: " + pretérito perfeito = as soon as." }],
       },
       {
         id: "c1-q2",

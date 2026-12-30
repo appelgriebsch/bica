@@ -166,11 +166,11 @@ async function offlineFallback(req) {
     // with chunks from this same cache.
     const shell = await caches.match(SHELL, { cacheName: CACHE });
     if (shell) {
-      // Extensionless file: hosts may label it octet-stream, so force HTML.
-      return new Response(shell.body, {
-        status: 200,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      // Preserve the cached security headers (CSP, frame options, etc.) and
+      // force HTML: extensionless files may be labelled octet-stream by hosts.
+      const headers = new Headers(shell.headers);
+      headers.set("content-type", "text/html; charset=utf-8");
+      return new Response(shell.body, { status: 200, headers });
     }
     return new Response("Bica is offline.", {
       status: 503,

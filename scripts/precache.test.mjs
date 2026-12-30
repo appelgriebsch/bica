@@ -158,9 +158,11 @@ async function cliFixture() {
   await mkdir(join(serverEntry, ".."), { recursive: true });
   await writeFile(join(pub, "assets/app.js"), "app");
   await writeFile(join(pub, "sw.js"), 'const VERSION = "dev";\nconst PRECACHE = [];\n');
+  await writeFile(join(pub, "_headers"), "/*\n  x-frame-options: DENY\n/_shell\n  content-type: text/html; charset=utf-8\n  cache-control: no-cache\n");
+  const shell = '<!doctype html><html><head><script>globalThis.boot=true;</script><script src="/assets/app.js"></script></head><body></body></html>';
   await writeFile(
     serverEntry,
-    "export default { fetch() { return new Response('<html>shell</html>', { status: 200 }); } };\n",
+    `export default { fetch() { return new Response(${JSON.stringify(shell)}, { status: 200 }); } };\n`,
   );
   return cwd;
 }

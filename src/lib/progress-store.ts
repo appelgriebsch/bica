@@ -66,6 +66,7 @@ export type ProgressSnapshot = {
   /** #329: theme preference, device-only; absent on old snapshots = "system". */
   theme?: ThemePreference;
   ttsEngine?: TtsEngine;
+  ttsEngineExplicit?: boolean;
   /** #328: true once the onboarding flow completed or was skipped; absent on old snapshots = false. */
   onboarded?: boolean;
   /** #328: the learner's persona from onboarding; absent on old snapshots = null. */
@@ -87,6 +88,7 @@ export type ProgressState = {
   /** #329: theme preference (light / dark / system), device-only. */
   theme: ThemePreference;
   ttsEngine: TtsEngine;
+  ttsEngineExplicit: boolean;
   /** #328: true once the onboarding flow completed or was skipped. */
   onboarded: boolean;
   /** #328: the learner's persona (resident / traveller / social), null before onboarding. */
@@ -197,7 +199,18 @@ export function mergeProgress(
       local.theme && local.theme !== "system"
         ? local.theme
         : (remote.theme ?? local.theme ?? "system"),
-    ttsEngine: local.ttsEngine ?? remote.ttsEngine ?? "local",
+    ttsEngine: (() => {
+      const localExplicit = local.ttsEngineExplicit === true || local.ttsEngine === "cloud";
+      const remoteExplicit = remote.ttsEngineExplicit === true || remote.ttsEngine === "cloud";
+      if (localExplicit) return local.ttsEngine ?? "local";
+      if (remoteExplicit) return remote.ttsEngine ?? "local";
+      return local.ttsEngine ?? remote.ttsEngine ?? "local";
+    })(),
+    ttsEngineExplicit: (() => {
+      const localExplicit = local.ttsEngineExplicit === true || local.ttsEngine === "cloud";
+      const remoteExplicit = remote.ttsEngineExplicit === true || remote.ttsEngine === "cloud";
+      return localExplicit || remoteExplicit;
+    })(),
     // #328: onboarding is one-way — once either device has onboarded, the flag stays true.
     onboarded: Boolean(local.onboarded || remote.onboarded),
     // #328: a persona set on this device wins; otherwise adopt the other device's.
@@ -227,6 +240,7 @@ export const useProgress = create<ProgressState>()(
       weeklyGoal: null,
       theme: "system",
       ttsEngine: "local",
+      ttsEngineExplicit: false,
       onboarded: false,
       persona: null,
       lastActive: null,
@@ -250,7 +264,7 @@ export const useProgress = create<ProgressState>()(
       },
       setTtsEngine: (engine) => {
         if (!isTtsEngine(engine)) return;
-        set({ ttsEngine: engine });
+        set({ ttsEngine: engine, ttsEngineExplicit: true });
       },
       setOnboarded: () => set({ onboarded: true }),
       setPersona: (persona) => {
@@ -345,6 +359,7 @@ export const useProgress = create<ProgressState>()(
           weeklyGoal: s.weeklyGoal,
           theme: s.theme,
           ttsEngine: s.ttsEngine,
+          ttsEngineExplicit: s.ttsEngineExplicit,
           onboarded: s.onboarded,
           persona: s.persona,
           lastActive: s.lastActive,
@@ -365,6 +380,7 @@ export const useProgress = create<ProgressState>()(
         weeklyGoal: s.weeklyGoal,
         theme: s.theme,
         ttsEngine: s.ttsEngine,
+        ttsEngineExplicit: s.ttsEngineExplicit,
         onboarded: s.onboarded,
         persona: s.persona,
         lastActive: s.lastActive,

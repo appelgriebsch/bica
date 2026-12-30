@@ -6,6 +6,7 @@ import {
   memoryBurst,
   type RateLimitBinding,
 } from "@/lib/chat-limit";
+import { readCapped } from "@/lib/csp-report.mjs";
 import { endpointHash, validEndpoint } from "@/lib/push-shared";
 import {
   dayKeyInTimeZone,
@@ -30,6 +31,8 @@ export type PushEnv = {
 };
 
 const INVALID_JSON = Symbol("invalid_json");
+const TOO_LARGE = Symbol("too_large");
+export const PUSH_MAX_BODY_BYTES = 16_384;
 const memorySubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
 const memoryUnsubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
 
@@ -44,11 +47,17 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   });
 }
 
-async function readJson(request: Request): Promise<unknown | typeof INVALID_JSON> {
+async function readJson(
+  request: Request,
+): Promise<unknown | typeof INVALID_JSON | typeof TOO_LARGE> {
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
   if (contentType !== "application/json") return INVALID_JSON;
+  const declared = Number(request.headers.get("content-length"));
+  if (declared > PUSH_MAX_BODY_BYTES) return TOO_LARGE;
+  const text = await readCapped(request, PUSH_MAX_BODY_BYTES);
+  if (text === null) return TOO_LARGE;
   try {
-    return await request.json();
+    return JSON.parse(text);
   } catch {
     return INVALID_JSON;
   }
@@ -112,6 +121,7 @@ export async function handlePushSubscribe(
 ): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
   const body = await readJson(request);
+  if (body === TOO_LARGE) return json({ error: "payload_too_large" }, 413);
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_subscription" }, 400);
   }
@@ -161,6 +171,7 @@ export async function handlePushUnsubscribe(
 ): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
   const body = await readJson(request);
+  if (body === TOO_LARGE) return json({ error: "payload_too_large" }, 413);
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_subscription" }, 400);
   }
@@ -184,6 +195,7 @@ export async function handlePushStudied(
 ): Promise<Response> {
   if (!env.DB) return json({ error: "push_unavailable" }, 503);
   const body = await readJson(request);
+  if (body === TOO_LARGE) return json({ error: "payload_too_large" }, 413);
   if (body === INVALID_JSON || !body || typeof body !== "object" || Array.isArray(body)) {
     return json({ error: "invalid_study_report" }, 400);
   }

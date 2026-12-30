@@ -4,6 +4,7 @@
  * either miss as a 500. This wraps the response: an undecodable body is a
  * 400, an unknown id is a 404. A real server fault stays 500.
  */
+import { readCapped } from "../../src/lib/csp-report.mjs";
 import {
   isUndecodablePayloadError,
   isUnknownServerFnError,
@@ -13,6 +14,8 @@ interface ServerFnErrorsEvent {
   url: URL;
   req: Request;
 }
+
+const MAX_BODY_BYTES = 64 * 1024;
 
 const jsonError = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), {
@@ -25,12 +28,13 @@ export default async function serverFnErrorsMiddleware(
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
   if (!event.url.pathname.includes("/_serverFn/")) return next();
-  // Not JSON at all: answer before TanStack parses it (its error text varies by runtime).
-  // ponytail: this parses the body a second time (TanStack parses it again);
-  // fine for small server-fn payloads, and the only stable way to get a 400.
   if (event.req.method === "POST" && event.req.headers.get("content-type")?.includes("json")) {
+    const declared = Number(event.req.headers.get("content-length"));
+    if (declared > MAX_BODY_BYTES) return jsonError(413, "payload_too_large");
+    const text = await readCapped(event.req.clone(), MAX_BODY_BYTES);
+    if (text === null) return jsonError(413, "payload_too_large");
     try {
-      JSON.parse(await event.req.clone().text());
+      JSON.parse(text);
     } catch {
       return jsonError(400, "invalid_input");
     }

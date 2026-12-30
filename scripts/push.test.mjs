@@ -633,3 +633,55 @@ test("#316: API failures never return internal error details", async () => {
     assert.doesNotMatch(body, /private|database details|secret/i);
   }
 });
+
+function oversizedRequest(url, method, payload, declaredLength) {
+  return new Request(url, {
+    method,
+    headers: { "content-type": "application/json", "content-length": String(declaredLength) },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(payload));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+}
+
+test("push subscribe rejects declared and chunked oversized bodies before limits or writes", async () => {
+  const { api } = await loadModules();
+  const payload = JSON.stringify({
+    endpoint: "https://fcm.googleapis.com/fcm/send/subscription/123",
+    keys: { p256dh: VALID_P256DH, auth: VALID_AUTH },
+    reminderUtc: "08:00",
+    timeZone: "UTC",
+    padding: "x".repeat(20_000),
+  });
+  for (const declaredLength of [payload.length, 10]) {
+    const db = fakeD1();
+    let limits = 0;
+    const response = await api.handlePushSubscribe(
+      oversizedRequest("https://bica.test/api/push/subscribe", "POST", payload, declaredLength),
+      { DB: db, CHAT_RATE: { limit: async () => (limits += 1, { success: true }) } },
+      1000,
+    );
+    assert.equal(response.status, 413);
+    assert.equal(limits, 0);
+    assert.equal(db.calls.length, 0);
+  }
+});
+
+test("push unsubscribe and studied reject oversized bodies before database work", async () => {
+  const { api } = await loadModules();
+  const cases = [
+    [api.handlePushUnsubscribe, "https://bica.test/api/push/subscribe", "DELETE", { endpointHash: VALID_HASH }],
+    [api.handlePushStudied, "https://bica.test/api/push/studied", "POST", { endpointHash: VALID_HASH, studyDate: "2026-12-19" }],
+  ];
+  for (const [handler, url, method, value] of cases) {
+    const payload = JSON.stringify({ ...value, padding: "x".repeat(20_000) });
+    const db = fakeD1();
+    const response = await handler(oversizedRequest(url, method, payload, 10), { DB: db }, new Date("2026-12-20T01:00:00Z"));
+    assert.equal(response.status, 413);
+    assert.equal(db.calls.length, 0);
+  }
+});

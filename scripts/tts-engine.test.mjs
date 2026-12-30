@@ -58,7 +58,7 @@ function snap(over = {}) {
 }
 
 beforeEach(() => {
-  useProgress.getState().setTtsEngine("local");
+  useProgress.setState({ ttsEngine: "local", ttsEngineExplicit: false });
 });
 
 test("TTS engine: validator accepts only local and cloud", () => {
@@ -74,21 +74,34 @@ test("TTS engine: preference defaults to local and persists explicit choices", (
   assert.equal(useProgress.getState().ttsEngine, "cloud");
   assert.equal(useProgress.getState().snapshot().ttsEngine, "cloud");
   assert.equal(JSON.parse(disk.get(PROGRESS_KEY)).state.ttsEngine, "cloud");
+  assert.equal(JSON.parse(disk.get(PROGRESS_KEY)).state.ttsEngineExplicit, true);
   useProgress.getState().setTtsEngine("invalid");
   assert.equal(useProgress.getState().ttsEngine, "cloud");
 });
 
-test("TTS engine: merge keeps the local explicit choice and adopts a remote choice when absent", () => {
-  assert.equal(mergeProgress(snap({ ttsEngine: "local" }), snap({ ttsEngine: "cloud" })).ttsEngine, "local");
+test("TTS engine: merge keeps an explicit choice and adopts a remote choice when local is default", () => {
+  assert.equal(mergeProgress(snap({ ttsEngine: "local", ttsEngineExplicit: true }), snap({ ttsEngine: "cloud", ttsEngineExplicit: true })).ttsEngine, "local");
   assert.equal(mergeProgress(snap({ ttsEngine: "cloud" }), snap({ ttsEngine: "local" })).ttsEngine, "cloud");
   assert.equal(mergeProgress(snap(), snap({ ttsEngine: "cloud" })).ttsEngine, "cloud");
   assert.equal(mergeProgress(snap(), snap()).ttsEngine, "local");
+});
+
+test("TTS engine: a real default-local snapshot adopts remote cloud but explicit local wins", () => {
+  const local = useProgress.getState().snapshot();
+  const remote = { ...local, ttsEngine: "cloud", ttsEngineExplicit: true };
+  assert.equal(local.ttsEngine, "local");
+  assert.equal(mergeProgress(local, remote).ttsEngine, "cloud");
+  useProgress.getState().setTtsEngine("local");
+  const explicit = useProgress.getState().snapshot();
+  assert.equal(mergeProgress(explicit, remote).ttsEngine, "local");
 });
 
 test("TTS engine: transfer schema accepts the preference and rejects invalid values", () => {
   const schema = transferSchema("2026-12-29");
   assert.equal(schema.safeParse({ v: 1, snapshot: snap({ ttsEngine: "cloud" }) }).success, true);
   assert.equal(schema.safeParse({ v: 1, snapshot: snap({ ttsEngine: "invalid" }) }).success, false);
+  assert.equal(schema.safeParse({ v: 1, snapshot: snap({ ttsEngineExplicit: true }) }).success, true);
+  assert.equal(schema.safeParse({ v: 1, snapshot: snap({ ttsEngineExplicit: "yes" }) }).success, false);
   const { ttsEngine: _omit, ...oldSnapshot } = snap({ ttsEngine: "cloud" });
   assert.equal(schema.safeParse({ v: 1, snapshot: oldSnapshot }).success, true);
 });

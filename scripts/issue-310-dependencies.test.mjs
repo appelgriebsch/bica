@@ -51,7 +51,7 @@ test("#310 warning: Seroval is at least 1.6.11", () => {
 
 test("#310 warning: the BOM names the current stack base and records the Seroval fix", () => {
   const bom = read("THIRD-PARTY.md");
-  assert.match(bom, /Review of the stack at `b536430c3f140b36ce0a5246ade4d5709e4f0e66`/);
+  assert.match(bom, /Review of the stack at `6e2240d74e048d29516ce1168958962189b65953`/);
   assert.doesNotMatch(bom, /Review of `main` at `188691f`/);
   const row = bom.split("\n").find((line) => line.startsWith("| seroval "));
   assert.ok(row, "seroval has a BOM row");
@@ -60,44 +60,31 @@ test("#310 warning: the BOM names the current stack base and records the Seroval
   assert.match(row, /GHSA-9wx9-5pv9-3349/);
 });
 
-test("#310 review: the BOM records open transitive advisories", () => {
-  const rows = new Map(
-    read("THIRD-PARTY.md")
-      .split("## Assets")[0]
-      .split("\n")
-      .filter((line) => line.startsWith("| "))
-      .map((line) => [line.split("|")[1].trim(), line]),
-  );
-  const expected = {
-    "@tanstack/react-start": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
-    "@tanstack/router-plugin": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
-    "@vitejs/plugin-react": ["semver@6.3.1", "GHSA-rfgr-cjwv-66j6"],
-    "license-checker-rseidelsohn": [
-      "glob@10.5.0",
-      "GHSA-3g3m-2fjr-6pw4",
-      "GHSA-c6wh-w8c3-cv3g",
-      "minimatch@9.0.9",
-      "GHSA-g3hv-75wg-m249",
-      "GHSA-c859-jr93-m5j4",
-      "semver@7.8.5",
-      "semver@6.3.1",
-      "GHSA-rfgr-cjwv-66j6",
-    ],
-    "typescript-eslint": [
-      "minimatch@10.2.6",
-      "GHSA-g3hv-75wg-m249",
-      "GHSA-c859-jr93-m5j4",
-      "semver@7.8.5",
-      "GHSA-rfgr-cjwv-66j6",
-    ],
-    wrangler: ["semver@7.8.5", "GHSA-rfgr-cjwv-66j6"],
-  };
-  for (const [name, notes] of Object.entries(expected)) {
-    const row = rows.get(name);
-    assert.ok(row, `${name} has a BOM row`);
-    assert.doesNotMatch(row, /none found/, `${name} does not claim a clean audit`);
-    for (const note of notes) assert.ok(row.includes(note), `${name} records ${note}`);
+test("#310 review: the BOM records dependency remediation without stale vulnerable pins", () => {
+  const bom = read("THIRD-PARTY.md");
+  assert.doesNotMatch(bom, /^\| license-checker-rseidelsohn\s/m);
+  for (const stale of [
+    "semver@6.3.1",
+    "semver@7.8.5",
+    "minimatch@10.2.6",
+    "minimatch@9.0.9",
+    "glob@10.5.0",
+  ]) {
+    assert.ok(!bom.includes(stale), `${stale} remains in the BOM`);
   }
+});
+
+test("review warning: vulnerable dependency chains are removed or patched", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.devDependencies["license-checker-rseidelsohn"], undefined);
+  assert.ok(versionAtLeast(lockedVersion("typescript-eslint"), "8.79.0"));
+  const versions = Object.entries(lock.packages)
+    .filter(([key]) => packageName(key) === "semver")
+    .map(([, entry]) => entry[0].slice(entry[0].lastIndexOf("@") + 1));
+  assert.ok(versions.includes("6.3.2"), versions.join(", "));
+  assert.ok(versions.includes("7.8.6"), versions.join(", "));
+  assert.ok(!versions.includes("6.3.1"), versions.join(", "));
+  assert.ok(!versions.includes("7.8.5"), versions.join(", "));
 });
 
 test("review warning: nf3 uses the patched 0.4.5 bundle", () => {

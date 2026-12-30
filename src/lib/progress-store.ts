@@ -5,6 +5,7 @@ import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { reportStudied, retryStudyReport } from "@/lib/reminder";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
 import { isThemePreference, type ThemePreference } from "@/lib/theme";
+import { isTtsEngine, type TtsEngine } from "@/lib/tts-engine";
 import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
 
@@ -64,6 +65,7 @@ export type ProgressSnapshot = {
   weeklyGoal?: number | null;
   /** #329: theme preference, device-only; absent on old snapshots = "system". */
   theme?: ThemePreference;
+  ttsEngine?: TtsEngine;
   /** #328: true once the onboarding flow completed or was skipped; absent on old snapshots = false. */
   onboarded?: boolean;
   /** #328: the learner's persona from onboarding; absent on old snapshots = null. */
@@ -84,6 +86,7 @@ export type ProgressState = {
   weeklyGoal: number | null;
   /** #329: theme preference (light / dark / system), device-only. */
   theme: ThemePreference;
+  ttsEngine: TtsEngine;
   /** #328: true once the onboarding flow completed or was skipped. */
   onboarded: boolean;
   /** #328: the learner's persona (resident / traveller / social), null before onboarding. */
@@ -100,6 +103,7 @@ export type ProgressState = {
   setWeeklyGoal: (goal: number | null) => void;
   /** #329: set the theme preference; invalid values are ignored. */
   setTheme: (theme: ThemePreference) => void;
+  setTtsEngine: (engine: TtsEngine) => void;
   /** #328: mark onboarding as complete (or skipped). */
   setOnboarded: () => void;
   /** #328: set the learner's persona; invalid values are ignored. */
@@ -193,6 +197,7 @@ export function mergeProgress(
       local.theme && local.theme !== "system"
         ? local.theme
         : (remote.theme ?? local.theme ?? "system"),
+    ttsEngine: local.ttsEngine ?? remote.ttsEngine ?? "local",
     // #328: onboarding is one-way — once either device has onboarded, the flag stays true.
     onboarded: Boolean(local.onboarded || remote.onboarded),
     // #328: a persona set on this device wins; otherwise adopt the other device's.
@@ -221,6 +226,7 @@ export const useProgress = create<ProgressState>()(
       floorUpdatedAt: null,
       weeklyGoal: null,
       theme: "system",
+      ttsEngine: "local",
       onboarded: false,
       persona: null,
       lastActive: null,
@@ -241,6 +247,10 @@ export const useProgress = create<ProgressState>()(
       setTheme: (theme) => {
         if (!isThemePreference(theme)) return;
         set({ theme });
+      },
+      setTtsEngine: (engine) => {
+        if (!isTtsEngine(engine)) return;
+        set({ ttsEngine: engine });
       },
       setOnboarded: () => set({ onboarded: true }),
       setPersona: (persona) => {
@@ -334,6 +344,7 @@ export const useProgress = create<ProgressState>()(
           floorUpdatedAt: s.floorUpdatedAt,
           weeklyGoal: s.weeklyGoal,
           theme: s.theme,
+          ttsEngine: s.ttsEngine,
           onboarded: s.onboarded,
           persona: s.persona,
           lastActive: s.lastActive,
@@ -353,6 +364,7 @@ export const useProgress = create<ProgressState>()(
         savedWords: s.savedWords,
         weeklyGoal: s.weeklyGoal,
         theme: s.theme,
+        ttsEngine: s.ttsEngine,
         onboarded: s.onboarded,
         persona: s.persona,
         lastActive: s.lastActive,

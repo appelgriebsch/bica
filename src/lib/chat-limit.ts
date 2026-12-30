@@ -28,6 +28,12 @@ export const DEFAULT_LIMITS: Limits = {
   dailyPerIp: DEFAULT_DAILY.perIp,
 };
 
+export const DEFAULT_TTS_LIMITS: Limits = {
+  perMinute: 30,
+  dailyGlobal: 10_000,
+  dailyPerIp: 200,
+};
+
 const positive = (v: string | undefined, d: number) => (v && /^[1-9]\d*$/.test(v) ? Number(v) : d);
 
 /** CHAT_DAILY_GLOBAL and CHAT_DAILY_PER_IP (Worker vars) override the defaults. */
@@ -36,6 +42,16 @@ export function limitsFromEnv(env: Record<string, string | undefined> = process.
     ...DEFAULT_LIMITS,
     dailyGlobal: positive(env.CHAT_DAILY_GLOBAL, DEFAULT_LIMITS.dailyGlobal),
     dailyPerIp: positive(env.CHAT_DAILY_PER_IP, DEFAULT_LIMITS.dailyPerIp),
+  };
+}
+
+export function ttsLimitsFromEnv(
+  env: { TTS_DAILY_GLOBAL?: string; TTS_DAILY_PER_IP?: string } = process.env,
+): Limits {
+  return {
+    ...DEFAULT_TTS_LIMITS,
+    dailyGlobal: positive(env.TTS_DAILY_GLOBAL, DEFAULT_TTS_LIMITS.dailyGlobal),
+    dailyPerIp: positive(env.TTS_DAILY_PER_IP, DEFAULT_TTS_LIMITS.dailyPerIp),
   };
 }
 
@@ -77,7 +93,12 @@ export function clientIp(get: (name: string) => string | null | undefined): stri
 /** True when the burst limit lets this key through. */
 export type Burst = (key: string, now: number) => Promise<boolean>;
 /** Takes a daily turn for this key, or says which day cap refused it. */
-export type Budget = (key: string, now: number, l: DailyLimits) => Promise<BudgetVerdict>;
+export type Budget = (
+  key: string,
+  now: number,
+  l: DailyLimits,
+  prefix?: string,
+) => Promise<BudgetVerdict>;
 
 /** The Cloudflare Rate Limiting binding. */
 export type RateLimitBinding = { limit(o: { key: string }): Promise<{ success: boolean }> };
@@ -111,13 +132,17 @@ export function memoryBurst(perMinute: number): Burst {
 /** The Durable Object namespace binding (RPC stub). */
 export type BudgetNamespace = {
   idFromName(name: string): unknown;
-  get(id: unknown): { take(ip: string, now: number, l: DailyLimits): Promise<BudgetVerdict> };
+  get(id: unknown): {
+    take(ip: string, now: number, l: DailyLimits, prefix?: string): Promise<BudgetVerdict>;
+  };
 };
 /** Every request goes to the one global ChatBudget instance. */
 export const bindingBudget =
   (ns: BudgetNamespace): Budget =>
-  (key, now, l) =>
-    ns.get(ns.idFromName("global")).take(key, now, l);
+  (key, now, l, prefix) => {
+    const target = ns.get(ns.idFromName("global"));
+    return prefix === undefined ? target.take(key, now, l) : target.take(key, now, l, prefix);
+  };
 
 /** The same counters per isolate (no DO binding: local / tests). */
 export function memoryBudget(): Budget {
@@ -127,7 +152,8 @@ export function memoryBudget(): Budget {
     },
   );
   const b = new Local();
-  return (key, now, l) => b.take(key, now, l);
+  return (key, now, l, prefix) =>
+    prefix === undefined ? b.take(key, now, l) : b.take(key, now, l, prefix);
 }
 
 export async function checkChatLimit(
@@ -137,6 +163,21 @@ export async function checkChatLimit(
 ): Promise<Verdict> {
   if (!(await burst(key, now))) return { ok: false, retryAfter: 60, scope: "burst" };
   const r = await budget(key, now, { global: limits.dailyGlobal, perIp: limits.dailyPerIp });
+  return r.ok ? { ok: true } : { ok: false, retryAfter: r.retryAfter, scope: r.scope };
+}
+
+export async function checkTtsLimit(
+  key: string,
+  now: number,
+  { burst, budget, limits }: { burst: Burst; budget: Budget; limits: Limits },
+): Promise<Verdict> {
+  if (!(await burst(key, now))) return { ok: false, retryAfter: 60, scope: "burst" };
+  const r = await budget(
+    key,
+    now,
+    { global: limits.dailyGlobal, perIp: limits.dailyPerIp },
+    "tts:",
+  );
   return r.ok ? { ok: true } : { ok: false, retryAfter: r.retryAfter, scope: r.scope };
 }
 
@@ -152,5 +193,26 @@ export function chatLimiter(vars: Record<string, string | undefined> = process.e
     burst: env?.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memory.burst,
     budget: env?.CHAT_BUDGET ? bindingBudget(env.CHAT_BUDGET) : memory.budget,
     limits: limitsFromEnv(vars),
+  };
+}
+
+export type TtsLimitEnv = {
+  TTS_DAILY_GLOBAL?: string;
+  TTS_DAILY_PER_IP?: string;
+  CHAT_BUDGET?: BudgetNamespace;
+};
+
+let ttsMemory: { burst: Burst; budget: Budget } | undefined;
+
+export function ttsLimiter(vars: TtsLimitEnv = process.env as TtsLimitEnv) {
+  ttsMemory ??= {
+    burst: memoryBurst(DEFAULT_TTS_LIMITS.perMinute),
+    budget: memoryBudget(),
+  };
+  const binding = vars.CHAT_BUDGET ?? g.__env__?.CHAT_BUDGET;
+  return {
+    burst: ttsMemory.burst,
+    budget: binding ? bindingBudget(binding) : ttsMemory.budget,
+    limits: ttsLimitsFromEnv(vars),
   };
 }

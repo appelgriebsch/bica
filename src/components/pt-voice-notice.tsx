@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { voiceInstallHint } from "@/components/pt-voice-hint";
+import { useOnline } from "@/lib/online";
+import { useProgress } from "@/lib/progress-store";
 import { usePtVoiceStatus } from "@/lib/tts";
 
 export const NO_VOICE_NOTE = "No European Portuguese voice on this device. Text only.";
 
 export function PtVoiceNotice() {
   const status = usePtVoiceStatus();
+  const engine = useProgress((s) => s.ttsEngine);
+  const online = useOnline();
   const [hint, setHint] = useState("");
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
@@ -16,7 +20,7 @@ export function PtVoiceNotice() {
       ),
     );
   }, []);
-  if (status !== "none" || dismissed) return null;
+  if (status !== "none" || dismissed || (engine === "cloud" && online)) return null;
   return (
     <div
       role="status"

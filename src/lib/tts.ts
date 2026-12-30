@@ -1,9 +1,11 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { isOnline, subscribeOnline } from "@/lib/online";
+import { useProgress } from "@/lib/progress-store";
+import { speakCloud, stopCloudSpeaking } from "@/lib/tts-cloud";
 
 /**
- * On-device speech only (Web Speech API), strictly European Portuguese.
- * A pt-BR or bare "pt" voice is never used: no pt-PT voice means text only.
+ * Speech routing with opt-in cloud audio and the existing on-device fallback.
+ * Local voices are strictly pt-PT: a pt-BR or bare "pt" voice is never used.
  */
 
 export type PtVoiceStatus = "ready" | "loading" | "none";
@@ -31,6 +33,7 @@ let timedOut = false;
 let failed = false;
 let loading: Promise<SpeechSynthesisVoice | null> | null = null;
 let currentResolve: (() => void) | null = null;
+let cloudController: AbortController | null = null;
 const listeners = new Set<() => void>();
 
 function synth(): SpeechSynthesis | undefined {
@@ -107,7 +110,7 @@ export function usePtVoiceStatus(): PtVoiceStatus {
 }
 
 /** Speaks `text` with the pt-PT voice; resolves when it ends, errors or is stopped. No voice: resolves at once. */
-export async function speakPt(text: string, rate = SPEAK_RATE): Promise<void> {
+async function speakLocalPt(text: string, rate = SPEAK_RATE): Promise<void> {
   const trimmed = text.trim();
   const s = synth();
   if (!trimmed || !s) return;
@@ -143,11 +146,29 @@ export async function speakPt(text: string, rate = SPEAK_RATE): Promise<void> {
   });
 }
 
+export async function speakPt(text: string, rate = SPEAK_RATE): Promise<void> {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  if (cloudController) stopSpeaking();
+  if ((useProgress.getState().ttsEngine ?? "local") === "cloud" && isOnline()) {
+    stopSpeaking();
+    const controller = new AbortController();
+    cloudController = controller;
+    const cloudOk = await speakCloud(trimmed, rate, controller.signal);
+    if (cloudController === controller) cloudController = null;
+    if (cloudOk || controller.signal.aborted) return;
+  }
+  await speakLocalPt(trimmed, rate);
+}
+
 export function stopSpeaking() {
   synth()?.cancel();
   const r = currentResolve;
   currentResolve = null;
   r?.();
+  cloudController?.abort();
+  cloudController = null;
+  stopCloudSpeaking();
 }
 
 /** Test hook: forget the loaded voice so a new mocked speechSynthesis is read. */
@@ -158,4 +179,7 @@ export function resetPtVoiceForTests() {
   failed = false;
   loading = null;
   currentResolve = null;
+  cloudController?.abort();
+  cloudController = null;
+  stopCloudSpeaking();
 }

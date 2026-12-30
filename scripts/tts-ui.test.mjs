@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = (path) => readFileSync(join(root, path), "utf8");
+
+test("TTS picker: offers local and online voices with accessible touch targets", () => {
+  const path = join(root, "src/components/tts-engine-picker.tsx");
+  assert.ok(existsSync(path), "TtsEnginePicker exists");
+  const source = read("src/components/tts-engine-picker.tsx");
+  assert.match(source, /On-device voice \(works offline\)/);
+  assert.match(source, /Online voice \(higher quality\)/);
+  assert.match(source, /useProgress/);
+  assert.match(source, /setTtsEngine/);
+  assert.match(source, /aria-pressed/);
+  assert.match(source, /min-h-11/);
+  assert.match(source, /min-\[390px\]:flex-row/);
+  assert.match(source, /min-w-0/);
+  assert.match(source, /min-\[390px\]:flex-1/);
+  assert.match(source, /focus-visible:outline-accent/);
+});
+
+test("TTS picker: explains the missing local fallback when cloud is selected", () => {
+  const source = read("src/components/tts-engine-picker.tsx");
+  assert.match(source, /Online voice needs internet\. No on-device voice on this device as fallback\./);
+  assert.match(source, /usePtVoiceStatus/);
+  assert.match(source, /status === "none"/);
+});
+
+test("You page: places the voice picker after the theme picker", () => {
+  const source = read("src/routes/me.tsx");
+  assert.match(source, /TtsEnginePicker/);
+  assert.ok(source.indexOf("<ThemePicker") < source.indexOf("<TtsEnginePicker"));
+});
+
+test("online registry: describes cloud TTS and its local fallback", () => {
+  const source = read("src/lib/online-features.ts");
+  assert.match(source, /cloudTts/);
+  assert.match(source, /Online voice/);
+  assert.match(source, /Online voice needs internet\. Falls back to on-device voice when offline\./);
+});
+
+test("speech controls: expose a distinct cloud fetch loading state", () => {
+  const hook = read("src/components/use-speak-playback.ts");
+  const button = read("src/components/speak-button.tsx");
+  assert.match(hook, /cloudLoading/);
+  assert.match(hook, /getCloudTtsLoading/);
+  assert.match(hook, /useProgress/);
+  assert.match(hook, /useOnline/);
+  assert.match(button, /cloudLoading/);
+  assert.match(button, /LoaderCircle/);
+});
+
+test("speech controls: cloud selection remains usable without a local pt-PT voice", () => {
+  const hook = read("src/components/use-speak-playback.ts");
+  assert.match(hook, /cloudAvailable/);
+  assert.match(hook, /status === "none" && !cloudAvailable/);
+});

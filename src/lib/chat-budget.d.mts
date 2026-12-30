@@ -5,6 +5,8 @@ export type BudgetStorage = {
   get(key: string): Promise<unknown>;
   put(key: string, value: unknown): Promise<void>;
   deleteAll(): Promise<void>;
+  list?(options?: { prefix?: string }): Promise<Map<string, unknown> | Record<string, unknown>>;
+  delete?(key: string): Promise<void>;
 };
 export const DAY_MS: number;
 export const DEFAULT_DAILY: Readonly<DailyLimits>;
@@ -15,6 +17,7 @@ export function takeBudget(
   ip: string,
   now: number,
   limits: DailyLimits,
+  prefix?: string,
 ): Promise<BudgetVerdict>;
 export function memoryStorage(): BudgetStorage;
 export function makeChatBudget<
@@ -23,5 +26,5 @@ export function makeChatBudget<
   Base: B,
 ): B &
   (new (...args: never[]) => {
-    take(ip: string, now: number, limits: DailyLimits): Promise<BudgetVerdict>;
+    take(ip: string, now: number, limits: DailyLimits, prefix?: string): Promise<BudgetVerdict>;
   });

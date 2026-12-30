@@ -98,3 +98,12 @@ official controls are the regional endpoint plus a console-signed DPA/ZDR.
 - Cost ceiling at the existing daily caps stays ≈ $1/day on the global endpoint (+10% only if the EU endpoint is selected via `MISTRAL_API_BASE`).
 - Revisit if: Mistral retires `mistral-small-latest`, EU endpoint proves
   unreliable in staging, or roleplay quality needs a larger model.
+
+## Addendum 2026-12-29 — Mistral 5 Nano default (#385, ADR 0053)
+
+The default `CHAT_MODEL` is now `mistral-5-nano` for both `chatTurn` and
+`reviewTurn`. `MISTRAL_MODEL` remains the rollback override, and
+`MISTRAL_API_BASE` retains the Mistral-host allowlist. The expected worst-case
+cost at the existing caps falls from about $1/day to about $0.55/day on the
+global endpoint. The model is Public Preview, so the override and the preview
+risk remain explicit operational concerns.

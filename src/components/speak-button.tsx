@@ -1,4 +1,4 @@
-import { Loader2, Snail, Square, Volume2 } from "lucide-react";
+import { Loader2, LoaderCircle, Snail, Square, Volume2 } from "lucide-react";
 import { useId } from "react";
 import { Pt } from "@/components/pt";
 import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
@@ -27,7 +27,7 @@ export function SpeakButton({
   layout?: "inline" | "footer";
   tone?: "default" | "onAccent";
 }) {
-  const { playing, activate, none, loading } = useSpeakPlayback(text, rate);
+  const { playing, activate, none, loading, cloudLoading } = useSpeakPlayback(text, rate);
   const id = useId();
   const playLabelId = `${id}-play`;
   const slowLabelId = `${id}-slow`;
@@ -88,7 +88,9 @@ export function SpeakButton({
             {`. ${NO_VOICE_NOTE}`}
           </span>
         )}
-        {loading ? (
+        {cloudLoading && playActive ? (
+          <LoaderCircle className="animate-spin text-accent" data-loading="cloud" />
+        ) : loading && !cloudLoading ? (
           <Loader2 className="animate-spin" />
         ) : playActive ? (
           <Square className="fill-current" />
@@ -122,7 +124,11 @@ export function SpeakButton({
               {`. ${NO_VOICE_NOTE}`}
             </span>
           )}
-          <Snail />
+          {cloudLoading && slowActive ? (
+            <LoaderCircle className="animate-spin text-accent" data-loading="cloud" />
+          ) : (
+            <Snail />
+          )}
           {slowActive ? "Stop" : "Slower"}
         </Button>
       ) : (
@@ -153,7 +159,11 @@ export function SpeakButton({
               {`. ${NO_VOICE_NOTE}`}
             </span>
           )}
-          <Snail />
+          {cloudLoading && slowActive ? (
+            <LoaderCircle className="animate-spin text-accent" data-loading="cloud" />
+          ) : (
+            <Snail />
+          )}
         </Button>
       )}
     </span>

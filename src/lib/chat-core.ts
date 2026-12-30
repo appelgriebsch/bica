@@ -22,7 +22,7 @@ export const CHAT_TIMEOUT_MS = 20_000;
 /** Mistral global endpoint (ADR 0006); the plain var MISTRAL_API_BASE overrides it. */
 export const CHAT_API_BASE = "https://api.mistral.ai/v1";
 /** ADR 0006; the plain var MISTRAL_MODEL overrides it. */
-export const CHAT_MODEL = "mistral-small-latest";
+export const CHAT_MODEL = "mistral-5-nano";
 
 /**
  * #134 (ADR 0021): one system-prompt line that pins the partner to the scene's

@@ -7,7 +7,7 @@ Production: <https://bica.appelgriebsch.org>
 ## Offline PWA and text-to-speech
 
 - Service worker `public/sw.js`, precached by `scripts/precache.mjs`; install and update UI in `src/components/pwa.tsx`; static headers in `public/_headers`.
-- Text-to-speech runs in the browser (`src/lib/tts.ts`).
+- Text-to-speech uses the on-device browser voice by default (`src/lib/tts.ts`). The optional Online voice on You uses the server-side `/api/tts` route and falls back to the on-device voice when offline or unavailable (`src/lib/tts-cloud.ts`, ADR 0053).
 - Which features work offline and which need a connection: `src/lib/online-features.ts`.
 
 ## Progress stays on your device

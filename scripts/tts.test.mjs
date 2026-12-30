@@ -22,7 +22,28 @@ writeFileSync(
   `export const isOnline = () => globalThis.navigator?.onLine !== false;
    export const subscribeOnline = (fn) => globalThis.__onlineSubs.push(fn);`,
 );
-writeFileSync(join(tmp, "tts.mjs"), out.replace('"@/lib/online"', '"./online-stub.mjs"'));
+globalThis.__ttsEngine = "local";
+globalThis.__cloudCalls = [];
+globalThis.__cloudResult = true;
+globalThis.__cloudImpl = null;
+globalThis.__cloudStops = 0;
+writeFileSync(
+  join(tmp, "progress-store-stub.mjs"),
+  `export const useProgress = { getState: () => ({ ttsEngine: globalThis.__ttsEngine }) };`,
+);
+writeFileSync(
+  join(tmp, "tts-cloud-stub.mjs"),
+  `export const speakCloud = (...args) => {
+     globalThis.__cloudCalls.push(args);
+     return globalThis.__cloudImpl ? globalThis.__cloudImpl(...args) : Promise.resolve(globalThis.__cloudResult);
+   };
+   export const stopCloudSpeaking = () => { globalThis.__cloudStops += 1; };`,
+);
+const compiled = out
+  .replace('"@/lib/online"', '"./online-stub.mjs"')
+  .replace('"@/lib/progress-store"', '"./progress-store-stub.mjs"')
+  .replace('"@/lib/tts-cloud"', '"./tts-cloud-stub.mjs"');
+writeFileSync(join(tmp, "tts.mjs"), compiled);
 const tts = await import(pathToFileURL(join(tmp, "tts.mjs")).href);
 
 function voice(lang, name = lang, localService = true) {
@@ -67,7 +88,15 @@ globalThis.SpeechSynthesisUtterance = class {
   }
 };
 
-beforeEach(() => tts.resetPtVoiceForTests());
+beforeEach(() => {
+  tts.resetPtVoiceForTests();
+  globalThis.__ttsEngine = "local";
+  globalThis.__cloudCalls = [];
+  globalThis.__cloudResult = true;
+  globalThis.__cloudImpl = null;
+  globalThis.__cloudStops = 0;
+  setNavigator({ onLine: true });
+});
 
 test("[pt-BR] only: no voice, never speaks", async () => {
   const s = mockSynth([voice("pt-BR")]);
@@ -242,4 +271,58 @@ test("offline slow replay: a local pt-PT voice still speaks at SLOW_RATE with on
   } finally {
     delete globalThis.navigator;
   }
+});
+
+test("cloud engine online: speakPt uses cloud audio instead of the local voice", async () => {
+  globalThis.__ttsEngine = "cloud";
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  await tts.speakPt("Olá", 0.5);
+  assert.equal(globalThis.__cloudCalls.length, 1);
+  assert.equal(globalThis.__cloudCalls[0][0], "Olá");
+  assert.equal(globalThis.__cloudCalls[0][1], 0.5);
+  assert.ok(globalThis.__cloudCalls[0][2] instanceof AbortSignal);
+  assert.equal(s.spoken.length, 0);
+});
+
+test("cloud engine offline: speakPt keeps the local Web Speech path", async () => {
+  globalThis.__ttsEngine = "cloud";
+  setNavigator({ onLine: false });
+  const s = mockSynth([voice("pt-PT", "Joana", true)]);
+  await tts.speakPt("Olá");
+  assert.equal(globalThis.__cloudCalls.length, 0);
+  assert.equal(s.spoken.length, 1);
+});
+
+test("cloud engine failure: speakPt silently falls back to the local voice", async () => {
+  globalThis.__ttsEngine = "cloud";
+  globalThis.__cloudResult = false;
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  await tts.speakPt("Olá");
+  assert.equal(globalThis.__cloudCalls.length, 1);
+  assert.equal(s.spoken.length, 1);
+});
+
+test("local engine: speakPt never calls the cloud endpoint", async () => {
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  await tts.speakPt("Olá");
+  assert.equal(globalThis.__cloudCalls.length, 0);
+  assert.equal(s.spoken.length, 1);
+});
+
+test("stopSpeaking: aborts cloud playback without starting a local fallback", async () => {
+  globalThis.__ttsEngine = "cloud";
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  let resolveCloud;
+  globalThis.__cloudImpl = (text, rate, signal) =>
+    new Promise((resolve) => {
+      resolveCloud = resolve;
+      globalThis.__cloudSignal = signal;
+    });
+  const pending = tts.speakPt("Olá");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  tts.stopSpeaking();
+  assert.equal(globalThis.__cloudSignal.aborted, true);
+  resolveCloud(false);
+  await pending;
+  assert.equal(s.spoken.length, 0);
 });

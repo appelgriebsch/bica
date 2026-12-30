@@ -119,9 +119,11 @@ bun run dev >>/tmp/app-startup.log 2>&1 &
 - Stack: React 19, TypeScript, Vite 8, TanStack Start/Router/Query/Table,
   Tailwind v4, Radix primitives, zustand, zod, lucide, sonner, cmdk, vaul,
   recharts. Pages are file routes under `src/routes/`.
-- **AI features:** the only AI call is the Conversas chat, server-side against
-  **Mistral AI** (`MISTRAL_API_KEY`, ADR 0006). Keep AI calls user-initiated
-  and capped; don't mock responses or use another provider.
+- **AI features:** Conversas chat and the opt-in Online voice (`POST /api/tts`)
+  call **Mistral AI** server-side (`MISTRAL_API_KEY`, ADR 0006 and ADR 0053).
+  Online voice is default-off, capped, and falls back to on-device speech.
+  Speech recognition stays on-device; never add cloud STT. Keep AI calls
+  user-initiated and capped; don't mock responses or use another provider.
 - No other server database — see *Project rules*.
 
 ## Verification loop & quality bar

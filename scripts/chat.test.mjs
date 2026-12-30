@@ -136,7 +136,7 @@ test("budget: per-IP daily cap → ip_day with seconds to UTC midnight; other IP
     retryAfter: TO_MIDNIGHT,
   });
   assert.deepEqual(await m.takeBudget(s, "b", T0 + 3, daily), { ok: true });
-  assert.equal(await s.get("global"), 3); // the refusal didn't count
+  assert.equal(await s.get("chat:global"), 3); // the refusal didn't count
 });
 
 test("budget: global daily cap → global_day; refusals use no per-IP turns", async () => {
@@ -148,8 +148,8 @@ test("budget: global daily cap → global_day; refusals use no per-IP turns", as
     scope: "global_day",
     retryAfter: TO_MIDNIGHT - 1,
   });
-  assert.equal(await s.get("ip:d"), undefined);
-  assert.equal(await s.get("global"), 5);
+  assert.equal(await s.get("chat:ip:d"), undefined);
+  assert.equal(await s.get("chat:global"), 5);
 });
 
 test("budget: day rollover at 00:00 UTC resets both caps and drops old keys", async () => {
@@ -157,9 +157,9 @@ test("budget: day rollover at 00:00 UTC resets both caps and drops old keys", as
   for (const ip of ["a", "a", "b", "b", "c"]) await m.takeBudget(s, ip, T0, daily);
   assert.equal((await m.takeBudget(s, "a", MIDNIGHT - 1, daily)).ok, false);
   assert.deepEqual(await m.takeBudget(s, "a", MIDNIGHT, daily), { ok: true });
-  assert.equal(await s.get("global"), 1);
-  assert.equal(await s.get("ip:b"), undefined);
-  assert.equal(await s.get("day"), MIDNIGHT);
+  assert.equal(await s.get("chat:global"), 1);
+  assert.equal(await s.get("chat:ip:b"), undefined);
+  assert.equal(await s.get("chat:day"), MIDNIGHT);
   assert.equal(m.secondsToMidnight(MIDNIGHT - 1), 1);
   assert.equal(m.secondsToMidnight(MIDNIGHT), 86_400);
   assert.deepEqual(m.DEFAULT_DAILY, { global: 2000, perIp: 60 });
@@ -190,7 +190,7 @@ test("ChatBudget DO: the global cap holds under 60 concurrent turns (serialized 
     Array.from({ length: 60 }, (_, i) => doObj.take(`ip${i % 30}`, T0, { global: 25, perIp: 60 })),
   );
   assert.equal(results.filter((r) => r.ok).length, 25);
-  assert.equal(storage.map.get("global"), 25);
+  assert.equal(storage.map.get("chat:global"), 25);
   // and per IP: 20 concurrent turns from one address, cap 4
   const one = new Budget({ storage: slowStorage() });
   const mine = await Promise.all(
@@ -803,7 +803,7 @@ test("chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw",
   assert.deepEqual(good, { ok: true, text: "Olá! \n(Hi!)" });
 });
 
-test("chatTurn: Mistral request shape — global endpoint, mistral-small-latest, Bearer key, caps", async () => {
+test("chatTurn: Mistral request shape — global endpoint, mistral-5-nano, Bearer key, caps", async () => {
   const seen = [];
   const spy = async (url, init) => (
     seen.push({ url: String(url), init }),
@@ -816,13 +816,13 @@ test("chatTurn: Mistral request shape — global endpoint, mistral-small-latest,
   assert.equal(seen[0].init.method, "POST");
   assert.equal(seen[0].init.headers.Authorization, "Bearer k");
   const body = JSON.parse(seen[0].init.body);
-  assert.equal(body.model, "mistral-small-latest");
+  assert.equal(body.model, "mistral-5-nano");
   assert.equal(body.max_tokens, 280);
   assert.equal(body.temperature, 0.7);
   assert.equal(body.messages[0].role, "system");
   assert.equal(body.messages.at(-1).role, "user");
   assert.equal(m.CHAT_API_BASE, "https://api.mistral.ai/v1");
-  assert.equal(m.CHAT_MODEL, "mistral-small-latest");
+  assert.equal(m.CHAT_MODEL, "mistral-5-nano");
   // apiBase / model params override (a trailing slash is stripped)
   const r2 = await turn(spy, { apiBase: "https://api.eu.mistral.ai/v1/", model: "mistral-large-latest" });
   assert.deepEqual(r2, { ok: true, text: "Olá!" });
@@ -1108,7 +1108,7 @@ test("reviewTurn (#131): JSON-mode request (temp 0.2, max_tokens 600, transcript
   assert.equal(seen.length, 1);
   assert.equal(seen[0].url, MISTRAL);
   const b = seen[0].body;
-  assert.equal(b.model, "mistral-small-latest");
+  assert.equal(b.model, "mistral-5-nano");
   assert.deepEqual(b.response_format, { type: "json_object" });
   assert.equal(b.temperature, 0.2);
   assert.equal(b.max_tokens, 600);

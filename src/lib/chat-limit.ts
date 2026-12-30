@@ -89,8 +89,18 @@ export const bindingBurst =
 /** Per-minute fixed window, per isolate. */
 export function memoryBurst(perMinute: number): Burst {
   const hits = new Map<string, { at: number; n: number }>();
+  let lastWindow = -1;
   return async (key, now) => {
     const at = Math.floor(now / 60_000) * 60_000;
+    if (at !== lastWindow) {
+      // New minute: drop entries older than the previous window so the map
+      // stays bounded to ~2 minutes of unique keys, not the isolate's lifetime.
+      const cutoff = at - 60_000;
+      for (const [k, v] of hits) {
+        if (v.at < cutoff) hits.delete(k);
+      }
+      lastWindow = at;
+    }
     const h = hits.get(key);
     const n = h?.at === at ? h.n + 1 : 1;
     hits.set(key, { at, n });

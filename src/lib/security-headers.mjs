@@ -62,8 +62,14 @@ export function buildCsp(nonce) {
     // static.cloudflareinsights.com (the analytics beacon injected by the app
     // bundle, ADR 0011).
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE_ORIGIN} ${CF_BEACON_ORIGIN}`,
-    // ponytail: Tailwind/sonner inline styles; tighten if styles get a nonce.
+    // style-src-elem requires the per-request nonce on <style> blocks in
+    // CSP3 browsers, blocking style-block injection. style-src stays as the
+    // fallback for older browsers and covers style attributes (React/sonner
+    // inline styles).
+    // ponytail: style-src-attr 'unsafe-inline' remains for React style props
+    // and sonner positioning; tighten when those move to nonced <style> blocks.
     "style-src 'self' 'unsafe-inline'",
+    `style-src-elem 'self' 'nonce-${nonce}'`,
     "img-src 'self' data: blob:",
     "font-src 'self'",
     // Server fns, /api/*, ping, Turnstile, and the analytics RUM post

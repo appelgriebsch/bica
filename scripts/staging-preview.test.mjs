@@ -274,9 +274,16 @@ test("#397: the Deploy staging job provisions through the Preview path", () => {
 test("#397: Preview URL and deployment identity come from JSON output, not log scraping", () => {
   const staging = job("staging");
   assert.match(staging, /deploy\.json/);
-  assert.match(staging, /jq -r '\.preview\.urls\[0\]/);
+  assert.match(staging, /jq -r '\.preview_urls\[0\]/);
   assert.doesNotMatch(staging, /grep -oE 'https:\/\/bica-staging/);
   assert.doesNotMatch(staging, /Current Version ID: /);
+});
+
+test("#397: wrangler writes the deploy JSON to WRANGLER_OUTPUT_FILE_PATH, not stdout", () => {
+  const st = step("staging", "Deploy staging Preview");
+  assert.match(st, /WRANGLER_OUTPUT_FILE_PATH/);
+  assert.match(st, /rm -f "\$RUNNER_TEMP\/deploy\.json"/);
+  assert.doesNotMatch(st, /> "\$RUNNER_TEMP\/deploy\.json"/);
 });
 
 test("#397: the staging environment URL is the Preview hostname", () => {

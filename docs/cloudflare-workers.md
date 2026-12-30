@@ -30,9 +30,11 @@ Set Worker secrets with `wrangler secret put <NAME> --env staging` (never in `wr
 
 | Name                                            | Where                                | Needed for                                                                                                               |
 | ----------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `MISTRAL_API_KEY`                               | Worker secret                        | Conversas (speak practice chat) on the Mistral global endpoint by default (ADR 0006; `MISTRAL_API_BASE` can pin the EU endpoint). Without it `sendChat` answers "Practice chat is unavailable right now." |
-| `MISTRAL_MODEL`                                 | Optional plain var                   | Conversas chat model. Default `mistral-small-latest` (ADR 0006). |
-| `MISTRAL_API_BASE`                              | Optional plain var                   | Conversas chat endpoint base. Default `https://api.mistral.ai/v1` (global). Set `https://api.eu.mistral.ai/v1` for EU-only processing (same key, +10%). Must be a `mistral.ai`/`*.mistral.ai` host — any other value fails closed ("unavailable") and the key is never sent there (suffix check in `chatTurn`, ADR 0006). |
+| `MISTRAL_API_KEY`                               | Worker secret                        | Conversas and the opt-in Online voice on the Mistral global endpoint by default (ADR 0006 and ADR 0053; `MISTRAL_API_BASE` can pin the EU endpoint). Without it chat and `/api/tts` fail closed. Verify the key has audio API scope before enabling cloud TTS. |
+| `MISTRAL_MODEL`                                 | Optional plain var                   | Conversas chat model. Default `mistral-5-nano` (ADR 0006 addendum and ADR 0053). |
+| `MISTRAL_API_BASE`                              | Optional plain var                   | Conversas and TTS endpoint base. Default `https://api.mistral.ai/v1` (global). Set `https://api.eu.mistral.ai/v1` for EU-only processing (same key, +10%). Must be an HTTPS `mistral.ai`/`*.mistral.ai` host — any other value fails closed and the key is never sent there. |
+| `TTS_DAILY_GLOBAL`                              | Optional plain var                   | Online voice global daily cap. Default 10000 requests; the documented maximum cost is $65/day. |
+| `TTS_DAILY_PER_IP`                              | Optional plain var                   | Online voice per-IP daily cap. Default 200 requests; the documented maximum cost is $1.30/day/IP. |
 | `TURNSTILE_SECRET_KEY`                          | Worker secret                        | Conversas (#35): `siteverify` for the Turnstile token. Without it chat fails closed ("unavailable"). |
 | `CHAT_SESSION_SECRET`                           | Worker secret                        | Conversas (#35): HMAC key of the `bica_chat` session cookie. Must be at least 32 bytes; generate it with `openssl rand -base64 32`. Missing or shorter → chat is unavailable (fails closed). |
 | `VAPID_PUBLIC_KEY`                              | Worker secret | Web Push (#311): public VAPID key returned by `GET /api/push/config`. Generate a pair with `bunx web-push generate-vapid-keys --json`; never commit it. |
@@ -53,7 +55,7 @@ Chat has no identity, so `sendChat` is protected anonymously. Order per turn: ke
 - **Per-IP burst.** The Rate Limiting binding `CHAT_RATE` (6 turns per 60 s), keyed by `CF-Connecting-IP` only (IPv6 truncated to /64; `X-Forwarded-For` and `x-real-ip` are never read, missing → `unknown`) → **429** `retry-after: 60`. Without the binding (local / tests) the same limit runs per isolate in memory.
 - **Daily caps.** The Durable Object `ChatBudget` (binding `CHAT_BUDGET`, one global instance, SQLite-backed, migration tag `v1-chat-budget`) holds a global counter (`CHAT_DAILY_GLOBAL`, default 2000, the hard cost ceiling) and per-IP counters (`CHAT_DAILY_PER_IP`, default 60). Both reset at 00:00 UTC → **429** with `retry-after` to midnight. The DO serializes every take, so the global cap holds under concurrent requests. Without the binding the same logic runs per isolate in memory. Override the defaults with plain vars in `[env.<name>.vars]` (positive integers).
 - The CSP allows exactly one third-party origin for this, `https://challenges.cloudflare.com`, in `script-src`, `frame-src` and `connect-src`.
-- Keeps #13's 20 s chat timeout (`CHAT_TIMEOUT_MS`) and input caps (16 messages, 2000 chars each, 8000 total). The call is a single shot to `https://api.mistral.ai/v1/chat/completions` (model `mistral-small-latest`, `max_tokens` 280, `temperature` 0.7, no retry loop); `!res.ok` maps to "busy" and an empty reply to "try a shorter line" — both fail closed.
+- Keeps #13's 20 s chat timeout (`CHAT_TIMEOUT_MS`) and input caps (16 messages, 2000 chars each, 8000 total). The call is a single shot to `https://api.mistral.ai/v1/chat/completions` (model `mistral-5-nano`, `max_tokens` 280, `temperature` 0.7, no retry loop); `!res.ok` maps to "busy" and an empty reply to "try a shorter line" — both fail closed.
 
 Local dev and tests use Cloudflare's [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) (site key `1x00000000000000000000AA`; put `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`, any `CHAT_SESSION_SECRET` and your own `TURNSTILE_HOSTNAMES` in your shell or the git-ignored `.dev.vars`; never commit real ones). Live chat does not work locally with those test keys: siteverify returns no `action` (and `hostname: "example.com"`), so the strict check answers 403. That is by design — there is no dev bypass. Unit tests mock siteverify.
 
@@ -72,7 +74,15 @@ Nothing to do for the Durable Object: the first `wrangler deploy --env staging` 
 
 Production: see [Production (#8)](#production-8) below.
 
-Without any secrets, staging serves `/api/health`, every app page, the precached offline shell, and text-to-speech (Web Speech runs in the browser). Lessons, review, streak and the level floor are stored in `localStorage` only. Web Push is unavailable without its VAPID keys and D1 binding.
+Without any secrets, staging serves `/api/health`, every app page, the precached offline shell, and on-device text-to-speech (Web Speech runs in the browser). Online voice is unavailable without `MISTRAL_API_KEY` and falls back to the local voice. Lessons, review, streak and the level floor are stored in `localStorage` only. Web Push is unavailable without its VAPID keys and D1 binding.
+
+## Cloud text-to-speech (#385, ADR 0053)
+
+Online voice is opt-in on You and defaults to the on-device Web Speech voice. `POST /api/tts` accepts `{ "text": "..." }`, trims it, and allows 1–500 characters. It returns `audio/mpeg` after calling `POST https://api.mistral.ai/v1/audio/speech` with model `voxtral-mini-tts-3-1`, voice `voice_480` (Gabriela), and `response_format: "mp3"`. The upstream deadline is 15 seconds. Missing `MISTRAL_API_KEY` returns 503, invalid input returns 400, and upstream or response-decoding failures return 502. The browser falls back silently to the local voice when offline or when the cloud request fails. Speech recognition remains on-device; no audio is uploaded for STT.
+
+The route uses `CF-Connecting-IP` only, with IPv6 normalized to /64. Its burst limit is 30 requests per minute per IP in memory, separate from `CHAT_RATE`. Daily counters reuse the existing `ChatBudget` Durable Object with the `tts:` prefix; chat uses `chat:`, so the counters and UTC rollover are isolated. `TTS_DAILY_GLOBAL` defaults to 10000 and `TTS_DAILY_PER_IP` to 200. Refusals return 429 with `retry-after` and never reach Mistral. No new Durable Object class, migration, or rate-limit namespace is needed.
+
+At $13 per million characters and at most 500 characters per request, the accepted cost ceiling is $0.0065/request, **$1.30/day/IP** at 200 requests, and **$65/day** globally at 10,000 requests. The endpoint accepts arbitrary anonymous text; the caps are the mitigation. Both Mistral models are Public Preview. `MISTRAL_MODEL` overrides the chat model, while cloud TTS remains default-off. Verify that `MISTRAL_API_KEY` has audio API scope in the Mistral console before deployment.
 
 ## Push database (#311, ADR 0047)
 
@@ -191,7 +201,7 @@ Without both, anyone with write access could deploy prod from a branch.
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`         | Worker secrets | The production VAPID pair, set with `wrangler secret put <NAME> --env production` before the first push deploy |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environment secrets (`production`, #50), never repository secrets | Prod-only token, below |
 | Deployment branches `main` only + required reviewer Andreas | GitHub `production` environment | Both required (see Deploy) |
-| `CHAT_DAILY_GLOBAL`, `CHAT_DAILY_PER_IP`, `CSP_ENFORCE` | Optional plain vars | Defaults 2000 / 60. Both envs set `CSP_ENFORCE=1`; unset it to fall back to Report-Only. |
+| `CHAT_DAILY_GLOBAL`, `CHAT_DAILY_PER_IP`, `TTS_DAILY_GLOBAL`, `TTS_DAILY_PER_IP`, `CSP_ENFORCE` | Optional plain vars | Chat defaults 2000 / 60; TTS defaults 10000 / 200. Both envs set `CSP_ENFORCE=1`; unset it to fall back to Report-Only. |
 
 `wrangler secret put` against a script that doesn't exist yet creates it, so the secrets can be set before the first deploy.
 

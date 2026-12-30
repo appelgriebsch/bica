@@ -1,13 +1,13 @@
 # Research: Mistral 5 Nano switch + Voxtral Mini TTS 3.1 cloud TTS option
 
 Date: 2026-12-29
-Status: **DECIDED** — see ADR 0053, EPIC #385, sub-tickets #386–#390
+Status: **IMPLEMENTED** — see ADR 0053, EPIC #385, sub-tickets #386–#390
 Sources: docs.mistral.ai (primary), repo source files
 
 ## 1. Chat model switch: `mistral-small-latest` → `mistral-5-nano`
 
-### Current state
-- `src/lib/chat-core.ts:25`: `export const CHAT_MODEL = "mistral-small-latest";`
+### Implemented state
+- `src/lib/chat-core.ts`: `export const CHAT_MODEL = "mistral-5-nano";`
 - Overridable via `MISTRAL_MODEL` plain var (ADR 0006)
 - Used by `chatTurn` (Conversas replies) and `reviewTurn` (end-of-scene corrections)
 - Tests asserting the model: `scripts/chat.test.mjs:819,825,1111`

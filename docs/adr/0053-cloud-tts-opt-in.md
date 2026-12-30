@@ -102,6 +102,18 @@ in Public Preview with no GA stability guarantee.
 - Revisit if: Mistral GA-stabilizes or retires either preview model, Gabriela
   voice quality is disputed by users, or TTS cost exceeds the documented ceiling.
 
+## Implementation
+
+Sub-tickets #386–#390 implement the walking skeleton, isolated `chat:` and
+`tts:` budget counters, the client engine and preference, the You-page picker,
+and the test/documentation suite. The route is `src/routes/api/tts.ts`; the
+client router remains the single `speakPt()` choke point. The local engine is
+still the default, and cloud STT remains rejected.
+
+Before deployment, verify that `MISTRAL_API_KEY` has the Mistral audio API
+scope. This is an operational prerequisite, not a claim verified by the code
+or the test suite.
+
 ## Domain-expert review
 
 Seven domains consulted (2026-12-29): bun, web-frontend, ui-ux-design, security,

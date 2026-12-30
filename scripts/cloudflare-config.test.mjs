@@ -708,8 +708,25 @@ test("#35: CHAT_RATE and the ChatBudget DO binding for staging, one sqlite migra
     "MISTRAL_API_BASE",
     "CHAT_DAILY_GLOBAL",
     "CHAT_DAILY_PER_IP",
+    "TTS_DAILY_GLOBAL",
+    "TTS_DAILY_PER_IP",
   ]) {
     assert.ok(docs.includes(name), name);
+  }
+});
+
+test("#385: the Worker guide documents the TTS route, model, limits, and cost ceiling", () => {
+  const docs = readFileSync(join(root, "docs/cloudflare-workers.md"), "utf8");
+  for (const text of [
+    "/api/tts",
+    "voxtral-mini-tts-3-1",
+    "mistral-5-nano",
+    "TTS_DAILY_GLOBAL",
+    "TTS_DAILY_PER_IP",
+    "$1.30/day/IP",
+    "$65/day",
+  ]) {
+    assert.ok(docs.includes(text), text);
   }
 });
 

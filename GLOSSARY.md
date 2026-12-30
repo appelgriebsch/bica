@@ -187,6 +187,12 @@ Control that plays a sentence or a word aloud. The accessible name is `Play "…
 
 Seen in: `src/components/speak-button.tsx`, `src/lib/tts.ts`, `src/routes/me.tsx`, `src/components/lesson-player.tsx`
 
+## Online voice
+
+The optional cloud speech engine selected on You (#385, ADR 0053). It sends the selected text to Mistral through `/api/tts`, plays the returned audio, and falls back to the on-device voice when offline or when the cloud request fails. It is off by default; speech recognition remains on-device.
+
+Seen in: `src/components/tts-engine-picker.tsx`, `src/lib/tts-cloud.ts`, `src/lib/online-features.ts`, `src/routes/me.tsx`
+
 ## Spoken answer
 
 Answering a Conversas Scene by speaking instead of typing (#83, ADR 0020). The microphone button in the `/speak/$id` composer starts on-device pt-PT speech recognition (Web Speech API, `processLocally = true`); what was understood streams into the composer — visible and editable before sending — and typing stays available the whole time. Devices without on-device pt-PT recognition get a hidden mic plus a one-line note and keep the typed composer.

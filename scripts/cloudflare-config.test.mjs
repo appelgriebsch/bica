@@ -401,9 +401,11 @@ exec '${realCurl}' "\${args[@]}"
       writeFileSync(
         join(dir, "deploy.json"),
         JSON.stringify({
-          preview: { urls: [`${host}`] },
-          deployment: { id: "test-deployment-id" },
-        }),
+          type: "preview",
+          version: 1,
+          preview_urls: [`${host}`],
+          deployment_id: "test-deployment-id",
+        }) + "\n",
       );
       // execFile, not spawnSync: a sync child blocks this event loop, so the stub never answers.
       const result = await new Promise((resolve) => {
@@ -628,13 +630,17 @@ test("#52: Cloudflare secrets only in wrangler steps of staging and production",
     "Record live version",
     "Deploy bica",
   ]);
-  for (const [jobName, stepName] of [
-    ["staging", "Deploy staging Preview"],
-    ["production", "Deploy bica"],
+  for (const [jobName, stepName, expectedKeys] of [
+    [
+      "staging",
+      "Deploy staging Preview",
+      ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "WRANGLER_OUTPUT_FILE_PATH"],
+    ],
+    ["production", "Deploy bica", ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]],
   ]) {
     const env = step(jobName, stepName).match(/\n {8}env:\n((?: {10}\S.*\n)+)/)[1];
     const keys = [...env.matchAll(/^ {10}([A-Z0-9_]+):/gm)].map((m) => m[1]);
-    assert.deepEqual(keys, ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]);
+    assert.deepEqual(keys, expectedKeys);
   }
   assert.doesNotMatch(deploy, /^ {4}env:/m);
 });
@@ -1346,7 +1352,7 @@ test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no pub
   assert.match(deploy, /BICA_BUILD_SHA: \$\{\{ steps\.resolve\.outputs\.sha \}\}/);
   // #397: the staging URL comes from the Preview JSON output, not log grep.
   assert.doesNotMatch(deploy, /grep -oE 'https:/);
-  assert.match(job("staging"), /jq -r '\.preview\.urls\[0\]/);
+  assert.match(job("staging"), /jq -r '\.preview_urls\[0\]/);
   assert.match(
     job("production"),
     new RegExp(`url=https://${pub("production").replace(/\./g, "\\.")}\n`),

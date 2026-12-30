@@ -41,13 +41,6 @@ class_name = "ChatBudget"
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
 
-# #396: wrangler preview uploads _headers as a module (not a static asset).
-# Without a matching rule the API rejects it: "module with name '_headers'
-# must have content type 'text/plain'" (code 10021).
-[[rules]]
-type = "Text"
-globs = ["**/_headers"]
-
 [env.staging]
 name = "bica-staging"
 workers_dev = true

@@ -123,6 +123,8 @@ The command stops before the build when the secrets variable or file is missing.
 
 The command applies the additive migrations once through the top-level `PREVIEW_DB` binding in the separate migration config, then runs `wrangler preview --env production --worker-name bica --name staging --json` with the secrets file. Use the JSON output's `preview.urls[0]` and `deployment.id` for verification, not log scraping. Persistent staging and production are not deployment targets of this command.
 
+`wrangler preview` (open beta) uploads asset files through the module API, which rejects `_headers` without a content type (code 10021). The deploy script strips `.output/public/_headers` before the upload. Static assets on the Preview therefore lack the `_headers` security headers; the Worker middleware still applies them to every dynamic response. Persistent staging and production keep full `_headers` support through regular `wrangler deploy`.
+
 ### Verify parallel operation
 
 Run the checks sequentially because persistent staging and the Preview share the staging rate-limit namespace and D1 database:

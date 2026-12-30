@@ -17,7 +17,7 @@
     "build": "DEPLOY_TARGET=cloudflare vite build && DEPLOY_TARGET=cloudflare node scripts/precache.mjs && node scripts/write-cf-entry.mjs",
     "build:cf": "DEPLOY_TARGET=cloudflare vite build && DEPLOY_TARGET=cloudflare node scripts/precache.mjs && node scripts/write-cf-entry.mjs",
     "deploy:staging": "bun run build:cf && node scripts/push-d1-provision.mjs --env staging && wrangler d1 migrations apply bica-push-staging --remote --env staging --config wrangler.ci.toml && wrangler deploy --env staging --config wrangler.ci.toml",
-    "deploy:staging:preview": "test -n \"${BICA_PREVIEW_SECRETS_FILE:?Set BICA_PREVIEW_SECRETS_FILE to a git-ignored file with the staging secret values}\" && test -f \"$BICA_PREVIEW_SECRETS_FILE\" && bun run build:cf && node scripts/push-d1-provision.mjs --preview && wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.ci.toml && wrangler preview --env production --worker-name bica --name staging --json --config wrangler.preview.ci.toml --secrets-file \"$BICA_PREVIEW_SECRETS_FILE\"",
+    "deploy:staging:preview": "test -n \"${BICA_PREVIEW_SECRETS_FILE:?Set BICA_PREVIEW_SECRETS_FILE to a git-ignored file with the staging secret values}\" && test -f \"$BICA_PREVIEW_SECRETS_FILE\" && bun run build:cf && rm -f .output/public/_headers && node scripts/push-d1-provision.mjs --preview && wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.ci.toml && wrangler preview --env production --worker-name bica --name staging --json --config wrangler.preview.ci.toml --secrets-file \"$BICA_PREVIEW_SECRETS_FILE\"",
     "build:dev": "vite build --mode development",
     "preview": "vite preview --host 0.0.0.0 --port 8080",
     "typecheck": "tsc --noEmit",

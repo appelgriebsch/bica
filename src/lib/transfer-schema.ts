@@ -119,6 +119,7 @@ export function transferSchema(today: string) {
     // #329: theme preference; absent on old senders = "system".
     theme: z.enum(["light", "dark", "system"]).optional(),
     ttsEngine: z.enum(["local", "cloud"]).optional(),
+    ttsEngineExplicit: z.boolean().optional(),
     // #328: onboarding flag; absent on old senders = false.
     onboarded: z.boolean().optional(),
     // #328: learner persona; absent on old senders = null.

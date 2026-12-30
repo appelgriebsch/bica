@@ -111,6 +111,7 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
     "streak",
     "theme", // #329: theme preference, device-only
     "ttsEngine", // #385: voice engine preference, device-only
+    "ttsEngineExplicit", // review: tracks whether the engine was an explicit choice
     "weeklyGoal", // #280 (ADR 0043): personal sessions-per-week goal, device-only
     "xp",
   ]);

@@ -249,6 +249,7 @@ test("transfer invariants: snapshot and persisted keys match; all area ids pass 
     "streak",
     "theme", // #329
     "ttsEngine", // #385
+    "ttsEngineExplicit", // review: explicit-choice tracking
     "weeklyGoal", // #280 (ADR 0043)
     "xp",
   ]);

@@ -7,7 +7,7 @@
 /** The widget action (data-action); the server requires siteverify to echo it. */
 export const TURNSTILE_ACTION = "chat";
 
-/** The staging widget (hostname bica-staging.appelgriebsch.workers.dev). */
+/** The staging widget (hostname staging-bica.appelgriebsch.workers.dev). */
 export const STAGING_TURNSTILE_SITE_KEY = "0x4AAAAAAFWlhnYXXvgEtMvS";
 
 /**
@@ -22,7 +22,8 @@ export const TURNSTILE_TEST_KEYS = Object.freeze({
 
 /**
  * The site key baked into a build: the staging widget for the Worker build
- * (DEPLOY_TARGET=cloudflare, i.e. `build:cf`, which is what staging ships),
+ * (DEPLOY_TARGET=cloudflare, i.e. `build:cf`, which is what the staging
+ * Preview ships),
  * Cloudflare's always-pass test key for dev and every other build.
  */
 export function siteKeyForBuild(env = {}) {

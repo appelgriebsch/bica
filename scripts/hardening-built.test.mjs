@@ -20,7 +20,7 @@ import { CHAT_TURN, REVIEW_SCENE, REVIEW_TURN, SEND_CHAT } from "./chat-smoke.mj
 
 const skip = !process.env.BICA_BUILT && "set BICA_BUILT=1 after bun run build:cf";
 const root = fileURLToPath(new URL("..", import.meta.url));
-const HOST = "bica-staging.appelgriebsch.workers.dev";
+const HOST = "staging-bica.appelgriebsch.workers.dev";
 const PROD_HOST = "bica.appelgriebsch.org";
 // What the TanStack client (seroval) sends for `{ data: undefined }`.
 const NO_DATA = '{"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":2,"s":1}]},"o":0},"f":127,"m":[]}';
@@ -61,7 +61,7 @@ function spawnWorker(port, inspectorPort, dir, extraVars) {
       "--var",
       "CHAT_SESSION_SECRET:built-test-session-secret-0123456789",
       "--var",
-      "TURNSTILE_HOSTNAMES:bica-staging.appelgriebsch.workers.dev",
+      "TURNSTILE_HOSTNAMES:staging-bica.appelgriebsch.workers.dev",
       ...extraVars.flatMap((v) => ["--var", v]),
     ],
     { cwd: root, stdio: ["ignore", "pipe", "pipe"], detached: true },
@@ -330,7 +330,7 @@ test("#62: document share tags survive and stay on this stage's host", { skip },
 test("#51 W-1: the precached shell bakes no public host", { skip }, () => {
   const shell = readFileSync(join(root, buildOutput().publicDir, "_shell"), "utf8");
   assert.equal(shell.includes('property="og:image"'), false);
-  assert.equal(shell.includes("bica-staging.appelgriebsch.workers.dev"), false);
+  assert.equal(shell.includes("staging-bica.appelgriebsch.workers.dev"), false);
   assert.equal(shell.includes("bica.appelgriebsch.org"), false);
 });
 

@@ -249,11 +249,11 @@ Seen in: `src/routes/onboarding.tsx` (persona selector), `src/routes/index.tsx` 
 
 ## Staging
 
-Bica’s non-production release-checking surface. It stays separate from production data and credentials, reports `BICA_STAGE=staging`, and has no automatic cron invocations.
+Bica’s non-production release-checking surface. It stays separate from production data and credentials, reports `BICA_STAGE=staging`, and has no automatic cron invocations. Since #398 it runs as the dedicated `staging` **Worker Preview** under the `bica` **Production Worker**; the old persistent `bica-staging` Worker is retired.
 
-_Avoid_: “preview” as a `BICA_STAGE` value; “staging Worker” after the old Worker is retired.
+_Avoid_: “preview” as a `BICA_STAGE` value; “staging Worker” for the retired persistent Worker.
 
-Seen in: `docs/cloudflare-workers.md` and `.github/workflows/deploy.yml` (planned updates)
+Seen in: `docs/cloudflare-workers.md` and `.github/workflows/deploy.yml`
 
 ## Worker Preview
 
@@ -261,7 +261,7 @@ A Cloudflare branch-test environment under an existing Worker, with its own URL,
 
 _Avoid_: “Preview” for a Worker version URL or the live app preview.
 
-Seen in: `docs/cloudflare-workers.md` (planned update)
+Seen in: `wrangler.toml` (`[env.production.previews]`) and `docs/cloudflare-workers.md`
 
 ## Production Worker
 
@@ -269,4 +269,4 @@ The Cloudflare Worker named `bica` that serves `bica.appelgriebsch.org`. It owns
 
 _Avoid_: “bica-production” for the active Production Worker after cutover.
 
-Seen in: `wrangler.toml` and `docs/cloudflare-workers.md` (planned updates)
+Seen in: `wrangler.toml` and `docs/cloudflare-workers.md`

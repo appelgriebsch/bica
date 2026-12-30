@@ -1,8 +1,12 @@
-# Staging and production Workers (#8, #394, ADR 0055). The top level is the
-# inert bica-inert: no public route, push D1, cron or BICA_STAGE, so a publish
-# without --env fails closed at /api/health and cannot target either active
-# Worker. Local push development uses wrangler.local.toml. Deploys only
-# through .github/workflows/deploy.yml (build once, then approval-gated production).
+# Production Worker and its dedicated staging Preview (#8, #394, #398, ADR 0054,
+# ADR 0055). The top level is the inert bica-inert: no public route, push D1,
+# cron or BICA_STAGE, so a publish without --env fails closed at /api/health and
+# cannot target the active Worker. Local push development uses
+# wrangler.local.toml. Deploys only through .github/workflows/deploy.yml
+# (build once, then approval-gated production). Staging is the dedicated
+# Preview named `staging` under `bica` (the previews block below); the old
+# persistent `bica-staging` Worker and its staging environment block are
+# retired (#398, ADR 0054).
 name = "bica-inert"
 main = ".output/server/staging-entry.mjs"
 compatibility_date = "2026-10-05"
@@ -32,7 +36,7 @@ tag = "v1-chat-budget"
 new_sqlite_classes = ["ChatBudget"]
 
 # Bound at top level too so local `wrangler dev` (the BICA_BUILT tests) runs
-# the real Durable Object; bindings aren't inherited, staging repeats it.
+# the real Durable Object; bindings aren't inherited, each env repeats it.
 [[durable_objects.bindings]]
 name = "CHAT_BUDGET"
 class_name = "ChatBudget"
@@ -40,50 +44,6 @@ class_name = "ChatBudget"
 [[rules]]
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
-
-[env.staging]
-name = "bica-staging"
-workers_dev = true
-
-[env.staging.vars]
-BICA_STAGE = "staging"
-# #35: the only frontend hostname siteverify may report for staging. Never
-# localhost. The public site key is a build-time constant
-# (src/lib/turnstile-keys.mjs); TURNSTILE_SECRET_KEY is a Worker secret.
-TURNSTILE_HOSTNAMES = "bica-staging.appelgriebsch.workers.dev"
-# #51: the og:image host. Read at runtime, not baked into the build (the PWA
-# manifest is a static file, public/manifest.webmanifest, with a pinned id).
-PUBLIC_HOSTNAME = "bica-staging.appelgriebsch.workers.dev"
-# #55: enforce CSP here and in production (below).
-CSP_ENFORCE = "1"
-
-[[env.staging.d1_databases]]
-binding = "DB"
-database_name = "bica-push-staging"
-database_id = "${BICA_STAGING_PUSH_D1_ID}"
-migrations_dir = "migrations"
-
-[env.staging.triggers]
-crons = ["0 * * * *"]
-
-# Chat burst limit (#13, keyed by client IP since #35), across isolates.
-# Cloudflare allows only period = 10 or 60. limit must match
-# DEFAULT_LIMITS.perMinute. Production has its own block below.
-[[env.staging.ratelimits]]
-name = "CHAT_RATE"
-namespace_id = "1301"
-simple = { limit = 6, period = 60 }
-
-# Daily chat budget (#35). Production repeats this block.
-[[env.staging.durable_objects.bindings]]
-name = "CHAT_BUDGET"
-class_name = "ChatBudget"
-
-# #73: the deployed Worker version id. /api/health reports it as `version`, so
-# the staging smoke can prove the new version is live (a same-sha redeploy or
-# rollback looks identical otherwise). Bindings are not inherited: per env.
-[env.staging.version_metadata]
-binding = "CF_VERSION_METADATA"
 
 # Production (#8, #394, ADR 0055): explicit name bica (was implicit
 # bica-production), custom domain plus workers.dev for Preview URLs (#396).
@@ -99,7 +59,7 @@ BICA_STAGE = "production"
 # Only the prod hostname, never localhost. Add it to the Turnstile widget too.
 TURNSTILE_HOSTNAMES = "bica.appelgriebsch.org"
 PUBLIC_HOSTNAME = "bica.appelgriebsch.org"
-# #55: enforce the CSP here too; the staging soak is done.
+# #55: enforce the CSP here and on the staging Preview (below).
 CSP_ENFORCE = "1"
 
 [[env.production.d1_databases]]
@@ -122,10 +82,14 @@ simple = { limit = 6, period = 60 }
 name = "CHAT_BUDGET"
 class_name = "ChatBudget"
 
-# #73: same as staging; the production smoke keeps asserting sha only.
+# #73: the deployed Worker version id. /api/health reports it as `version`.
 [env.production.version_metadata]
 binding = "CF_VERSION_METADATA"
 
+# Dedicated staging Preview (#396, #397, #398, ADR 0054): the only staging
+# surface after the old bica-staging Worker was retired. No routes and no cron
+# triggers; Push delivery does not run on staging. Reuses the staging D1
+# database and rate-limit namespace.
 [env.production.previews.vars]
 BICA_STAGE = "staging"
 TURNSTILE_HOSTNAMES = "staging-bica.appelgriebsch.workers.dev"

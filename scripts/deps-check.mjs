@@ -114,8 +114,18 @@ function lockfile(pkg, lock) {
     }
   }
   for (const [name, pin] of Object.entries(pkg.overrides ?? {})) {
-    if ((lock.overrides ?? {})[name] !== pin) fail(`override ${name} missing from bun.lock`);
-    const keys = entries.filter(([key]) => packageName(key) === name);
+    const locked = (lock.overrides ?? {})[name];
+    const lockedPin = typeof locked === "object" && locked !== null ? locked["."] : locked;
+    if (lockedPin !== pin) fail(`override ${name} missing from bun.lock`);
+    // Versioned override keys (semver@6) match only entries in that major range.
+    const at = name.startsWith("@") ? name.indexOf("@", 1) : name.indexOf("@");
+    const base = at === -1 ? name : name.slice(0, at);
+    const major = at === -1 ? null : name.slice(at + 1);
+    const keys = entries.filter(([key]) => {
+      if (packageName(key) !== base) return false;
+      if (major === null) return true;
+      return versionOf((lock.packages ?? {})[key]?.[0]).split(".")[0] === major;
+    });
     if (!keys.length) fail(`override ${name} not applied (no lock entry)`);
     for (const [key, e] of keys) {
       const got = versionOf(e?.[0]);

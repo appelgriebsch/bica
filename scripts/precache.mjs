@@ -95,7 +95,7 @@ export function injectShellCsp(html) {
 
 /** Add the shell CSP to the /_shell block of the built _headers file. */
 export function injectShellHeaders(headers, csp) {
-  const block = /\/_shell\n((?:  [^\n]+\n)+)/.exec(headers);
+  const block = /\/_shell\n((?: {2}[^\n]+\n)+)/.exec(headers);
   if (!block) throw new Error("[precache] _headers has no /_shell block");
   const addition = `  content-security-policy: ${csp}\n`;
   if (block[1].includes("content-security-policy:")) return headers;

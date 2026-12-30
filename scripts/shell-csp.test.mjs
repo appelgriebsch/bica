@@ -21,7 +21,7 @@ test("shell CSP hashes each inline script and is shared by HTML and headers", ()
   assert.ok(!csp.includes(hash("/assets/app.js")));
   assert.ok(html.includes(`content="${csp}"`));
   const headers = injectShellHeaders("/*\n  x-frame-options: DENY\n/_shell\n  content-type: text/html; charset=utf-8\n  cache-control: no-cache\n", csp);
-  assert.match(headers, /\/_shell\n  content-type: text\/html; charset=utf-8\n  cache-control: no-cache\n  content-security-policy: /);
+  assert.match(headers, /\/_shell\n {2}content-type: text\/html; charset=utf-8\n {2}cache-control: no-cache\n {2}content-security-policy: /);
   assert.ok(headers.includes(csp));
 });
 

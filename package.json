@@ -9,6 +9,8 @@
   "overrides": {
     "cross-spawn": "7.1.1",
     "nf3": "0.4.5",
+    "semver@6": "6.3.2",
+    "semver@7": "7.8.6",
     "undici": "7.30.1",
     "ws": "8.23.0"
   },
@@ -28,7 +30,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "deps:check": "bun scripts/deps-check.mjs",
-    "licenses:check": "license-checker-rseidelsohn --production --summary --onlyAllow \"MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;OFL-1.1;MPL-2.0;0BSD;BlueOak-1.0.0;CC0-1.0;Python-2.0;MIT OR Apache-2.0;CC-BY-4.0;Unlicense\""
+    "licenses:check": "bun scripts/licenses-check.mjs"
   },
   "engines": {
     "node": ">=22.23.4 <23"
@@ -98,12 +100,11 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
-    "license-checker-rseidelsohn": "4.4.2",
     "lightningcss": "^1.28.0",
     "playwright": "^1.62.0",
     "prettier": "^3.4.0",
     "typescript": "^5.7.0",
-    "typescript-eslint": "^8.56.1",
+    "typescript-eslint": "^8.79.0",
     "vite": "8.3.7",
     "wrangler": "^4.149.0"
   }

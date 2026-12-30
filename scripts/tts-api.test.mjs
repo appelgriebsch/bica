@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "rolldown";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const tmp = mkdtempSync(join(root, ".tts-api-test-"));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+const bundle = await build({
+  input: "tts-api-test-entry",
+  cwd: root,
+  write: false,
+  platform: "node",
+  resolve: { alias: { "@": join(root, "src") } },
+  external: ["zod"],
+  plugins: [
+    {
+      name: "tts-api-test-entry",
+      resolveId: (id) => (id === "tts-api-test-entry" ? "\0tts-api-test-entry" : null),
+      load: (id) =>
+        id === "\0tts-api-test-entry"
+          ? `export * as api from "@/lib/tts-api";`
+          : null,
+    },
+  ],
+  output: { format: "esm" },
+});
+const file = join(tmp, "entry.mjs");
+writeFileSync(file, bundle.output[0].code);
+const { api } = await import(pathToFileURL(file).href);
+
+const T0 = Date.UTC(2026, 11, 29, 12, 0, 0);
+const keyEnv = { MISTRAL_API_KEY: "test-key" };
+
+function request(body, headers = {}) {
+  return new Request("https://bica.test/api/tts", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function audioResponse(audioData = "AQIDBA==") {
+  return Response.json({ audio_data: audioData });
+}
+
+test("TTS endpoint: returns Mistral audio as audio/mpeg with the planned request", async () => {
+  const calls = [];
+  const response = await api.handleTtsRequest(request({ text: "  Bom dia  " }), keyEnv, {
+    now: T0,
+    fetch: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return audioResponse();
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "audio/mpeg");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([1, 2, 3, 4]));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.mistral.ai/v1/audio/speech");
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer test-key");
+  assert.equal(calls[0].init.headers["Content-Type"], "application/json");
+  assert.deepEqual(JSON.parse(calls[0].init.body), {
+    model: "voxtral-mini-tts-3-1",
+    input: "Bom dia",
+    voice_id: "voice_480",
+    response_format: "mp3",
+  });
+  assert.ok(calls[0].init.signal instanceof AbortSignal);
+});
+
+test("TTS endpoint: fails closed when MISTRAL_API_KEY is absent", async () => {
+  const response = await api.handleTtsRequest(request({ text: "Bom dia" }), {}, {
+    now: T0,
+    fetch: async () => assert.fail("Mistral must not be called without a key"),
+  });
+  assert.equal(response.status, 503);
+});
+
+test("TTS endpoint: rejects empty, whitespace-only, over-long, and malformed input", async () => {
+  for (const body of [
+    { text: "" },
+    { text: "   " },
+    { text: "x".repeat(501) },
+    { text: 42 },
+    "{not json",
+  ]) {
+    const response = await api.handleTtsRequest(request(body), keyEnv, {
+      now: T0,
+      fetch: async () => assert.fail("Mistral must not be called for invalid input"),
+    });
+    assert.equal(response.status, 400, JSON.stringify(body));
+  }
+});
+
+test("TTS endpoint: maps upstream and malformed upstream responses to 502", async () => {
+  for (const upstream of [
+    async () => new Response("no", { status: 500 }),
+    async () => new Response("not json", { status: 200 }),
+    async () => Response.json({ audio_data: 42 }),
+    async () => {
+      throw new Error("network");
+    },
+  ]) {
+    const response = await api.handleTtsRequest(request({ text: "Bom dia" }), keyEnv, {
+      now: T0,
+      fetch: upstream,
+    });
+    assert.equal(response.status, 502);
+  }
+});
+
+test("TTS route: exposes POST and rejects other methods", () => {
+  const route = readFileSync(join(root, "src/routes/api/tts.ts"), "utf8");
+  assert.match(route, /createFileRoute\("\/api\/tts"\)/);
+  assert.match(route, /POST:.*handleTtsRequest/);
+  assert.match(route, /ANY:.*methodNotAllowed\("POST"\)/);
+});

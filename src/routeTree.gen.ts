@@ -24,6 +24,7 @@ import { Route as VerbsRouteImport } from './routes/verbs'
 import { Route as ApiCspReportRouteImport } from './routes/api/csp-report'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
+import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as CipleIndexRouteImport } from './routes/ciple/index'
 import { Route as CipleB1RouteImport } from './routes/ciple/b1'
 import { Route as CipleB1ListeningRouteImport } from './routes/ciple/b1-listening'
@@ -119,6 +120,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const ApiPingRoute = ApiPingRouteImport.update({
   id: '/api/ping',
   path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTtsRoute = ApiTtsRouteImport.update({
+  id: '/api/tts',
+  path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CipleIndexRoute = CipleIndexRouteImport.update({
@@ -243,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/c1': typeof CipleC1Route
@@ -277,6 +284,7 @@ export interface FileRoutesByTo {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/c1': typeof CipleC1Route
@@ -316,6 +324,7 @@ export interface FileRoutesById {
   '/api/csp-report': typeof ApiCspReportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/ciple/b1': typeof CipleB1Route
   '/ciple/b1-listening': typeof CipleB1ListeningRoute
   '/ciple/c1': typeof CipleC1Route
@@ -356,6 +365,7 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/api/tts'
     | '/ciple/b1'
     | '/ciple/b1-listening'
     | '/ciple/c1'
@@ -390,6 +400,7 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/api/tts'
     | '/ciple/b1'
     | '/ciple/b1-listening'
     | '/ciple/c1'
@@ -428,6 +439,7 @@ export interface FileRouteTypes {
     | '/api/csp-report'
     | '/api/health'
     | '/api/ping'
+    | '/api/tts'
     | '/ciple/b1'
     | '/ciple/b1-listening'
     | '/ciple/c1'
@@ -467,6 +479,7 @@ export interface RootRouteChildren {
   ApiCspReportRoute: typeof ApiCspReportRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiPingRoute: typeof ApiPingRoute
+  ApiTtsRoute: typeof ApiTtsRoute
   LessonIdRoute: typeof LessonIdRoute
   ListenIdRoute: typeof ListenIdRoute
   MeReceiveRoute: typeof MeReceiveRoute
@@ -583,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ping'
       fullPath: '/api/ping'
       preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tts': {
+      id: '/api/tts'
+      path: '/api/tts'
+      fullPath: '/api/tts'
+      preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ciple/': {
@@ -808,6 +828,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCspReportRoute: ApiCspReportRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiPingRoute: ApiPingRoute,
+  ApiTtsRoute: ApiTtsRoute,
   LessonIdRoute: LessonIdRoute,
   ListenIdRoute: ListenIdRoute,
   MeReceiveRoute: MeReceiveRoute,

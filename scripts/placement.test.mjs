@@ -71,6 +71,13 @@ test("bank: valid QuizQuestion shapes; every kind is used", () => {
   assert.deepEqual([...used].sort(), [...KINDS].sort());
 });
 
+test("bank: C1 mal feedback names the tense used in the example", () => {
+  const question = placementBands.find((band) => band.level === "C1").items.find((item) => item.id === "c1-q1");
+  assert.match(question.explain, /pretérito perfeito/i);
+  assert.doesNotMatch(question.explain, /present tense/i);
+  assert.equal(question.explainSegments.map((segment) => segment.text).join(""), question.explain);
+});
+
 test("placement.ts is pure data: no progress-store import", () => {
   const src = readFileSync(join(root, "src/data/placement.ts"), "utf8");
   assert.ok(!src.includes("progress-store"), "bank must not touch the store");

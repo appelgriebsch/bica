@@ -862,6 +862,8 @@ test("chatTurn: a non-Mistral apiBase fails closed and never sends the Bearer ke
     "https://evil.example.com/v1",
     "https://api.mistral.ai.evil.example.com/v1",
     "https://evilmistral.ai/v1",
+    "http://api.mistral.ai/v1",
+    "http://api.eu.mistral.ai/v1",
     "not a url",
     "",
   ]) {

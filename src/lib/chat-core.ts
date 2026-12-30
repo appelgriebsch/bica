@@ -57,8 +57,11 @@ export function messageContentToString(content: unknown): string {
  */
 function mistralApiBaseOk(apiBase: string): boolean {
   try {
-    const host = new URL(apiBase).hostname;
-    return host === "mistral.ai" || host.endsWith(".mistral.ai");
+    const url = new URL(apiBase);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === "mistral.ai" || url.hostname.endsWith(".mistral.ai"))
+    );
   } catch {
     return false;
   }

@@ -13,6 +13,7 @@ import { speakScenarios } from "@/data/curriculum";
 import { chatCardId, clampSelection, glossOf, needsGlossCaveat } from "@/lib/chat-words";
 import { MAX_CHAT_MESSAGES, MAX_TOTAL_CHARS, type Correction } from "@/lib/chat-core";
 import { reviewScene, sendChat } from "@/lib/chat-server";
+import { sendChatLine, type Turn } from "@/lib/chat-send";
 import { chatErrorMessage } from "@/lib/chat-messages";
 import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
@@ -24,7 +25,6 @@ import { OnlineOnly } from "@/components/online-only";
 
 export const Route = createFileRoute("/speak/$id")({ component: SpeakScene });
 
-type Turn = { role: "user" | "assistant"; content: string };
 type ReviewState =
   | { status: "idle" }
   | { status: "loading" }
@@ -144,26 +144,20 @@ function SpeakScene() {
   async function onSend() {
     const text = draft.trim();
     if (!text || busy || !scenario || !online) return;
-    const nextTurns: Turn[] = [...turns, { role: "user", content: text }];
-    setTurns(nextTurns);
     setDraft("");
     setBusy(true);
     setError(null);
-    const send = (turnstileToken?: string) =>
-      sendChat({ data: { scenarioId: scenario.id, messages: nextTurns, turnstileToken } });
     try {
-      // The first line of a conversation always carries a token; later ones
-      // ride the session cookie until the server asks again (403).
-      const first = nextTurns.filter((t) => t.role === "user").length === 1;
-      let res = await send(first ? await token() : undefined);
-      if (!res.ok && res.error === "challenge_required" && !first) res = await send(await token());
-      if (!res.ok) {
-        setError(chatErrorMessage(res));
-        return;
-      }
-      setTurns((t) => [...t, { role: "assistant", content: res.text }]);
-    } catch {
-      setError("Could not send. Try again.");
+      const result = await sendChatLine({
+        text,
+        turns,
+        token,
+        send: ({ messages, turnstileToken }) =>
+          sendChat({ data: { scenarioId: scenario.id, messages, turnstileToken } }),
+      });
+      setTurns(result.turns);
+      setDraft((current) => current || result.draft);
+      setError(result.error);
     } finally {
       // Turnstile tokens are single-use: reset after every chat request.
       turnstile.current?.reset();

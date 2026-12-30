@@ -114,6 +114,8 @@ export function memoryBurst(perMinute: number): Burst {
   return async (key, now) => {
     const at = Math.floor(now / 60_000) * 60_000;
     if (at !== lastWindow) {
+      // New minute: drop entries older than the previous window so the map
+      // stays bounded to ~2 minutes of unique keys, not the isolate's lifetime.
       const cutoff = at - 60_000;
       for (const [k, v] of hits) {
         if (v.at < cutoff) hits.delete(k);

@@ -528,7 +528,8 @@ test("#316 review: the final tip guard precedes every remote deploy mutation", (
     const guard = job.indexOf("Refuse a stale release before remote changes");
     const provision = job.indexOf("scripts/push-d1-provision.mjs");
     const migrate = job.indexOf("d1 migrations apply");
-    const publish = job.indexOf('wrangler.js" deploy');
+    const publishCmd = environment === "staging" ? 'wrangler.js" preview' : 'wrangler.js" deploy';
+    const publish = job.indexOf(publishCmd);
     assert.ok(install >= 0 && install < guard, environment);
     assert.ok(guard < provision && provision < migrate && migrate < publish, environment);
     if (environment === "production") {
@@ -540,7 +541,7 @@ test("#316 review: the final tip guard precedes every remote deploy mutation", (
 
 test("#316 review: the deploy config has no top-level push D1 or cron", () => {
   const wrangler = read("wrangler.toml");
-  const top = wrangler.slice(0, wrangler.indexOf("[env.staging]"));
+  const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.doesNotMatch(top, /\[\[d1_databases\]\]/);
   assert.doesNotMatch(top, /^\[triggers\]$/m);
   assert.ok(existsSync(join(root, "wrangler.local.toml")), "local-only Wrangler config exists");

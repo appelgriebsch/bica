@@ -39,14 +39,13 @@ bun run build
 bun run build:cf
 ```
 
-`.github/workflows/ci.yml` runs these on every PR and push to `main`, then the built-output tests (`BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test`) and `bunx wrangler deploy --dry-run` for both the `staging` and `production` envs. Formatting: Prettier (`.prettierrc`); linting: ESLint (`eslint.config.mjs`).
+`.github/workflows/ci.yml` runs these on every PR and push to `main`, then the built-output tests (`BICA_BUILT=1 DEPLOY_TARGET=cloudflare bun run test`) and `bunx wrangler deploy --dry-run` for the `production` env. Staging is a Preview (#397): CI validates it through the config tests; `wrangler preview` has no dry-run. Formatting: Prettier (`.prettierrc`); linting: ESLint (`eslint.config.mjs`).
 
 ## Hosting on Cloudflare Workers
 
-`wrangler.toml` defines two environments:
+`wrangler.toml` defines the `production` environment (custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`) and a dedicated staging Preview under `[env.production.previews]`.
 
-- `staging`: workers.dev, `BICA_STAGE=staging`.
-- `production`: custom domain `bica.appelgriebsch.org`, `BICA_STAGE=production`.
+Staging is a **Worker Preview** named `staging` under the `bica` production Worker, at `https://staging-bica.appelgriebsch.workers.dev`. It reports `BICA_STAGE=staging`, reuses the staging push database and rate-limit namespace, and has no routes and no cron — staging Push delivery does not run. The old persistent `bica-staging` Worker is retired (#398, ADR 0054). See [docs/cloudflare-workers.md](docs/cloudflare-workers.md#dedicated-staging-preview-396-adr-0054).
 
 The top level is inert: without `--env` there is no route and no stage, so `/api/health` (`src/routes/api/health.ts`) answers 503.
 

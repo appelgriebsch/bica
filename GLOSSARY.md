@@ -252,3 +252,27 @@ Seen in: `src/routes/onboarding.tsx`, `src/routes/index.tsx`, `src/lib/progress-
 The learners Bica serves, in roadmap order. Resident first: people living in or moving to Portugal \u2014 the core persona (D0) \u2014 who need daily-life Portuguese: paperwork, health, housing, school, the building. Then Traveller and Social learner, equally: the Traveller needs trip situations (transport, hotels, the chemist), the Social learner needs scenes to practise talking with people \u2014 family, friends, colleagues. Since #328 the learner picks a persona during Onboarding; the choice is stored as `persona` in progress-store and personalizes the Today screen.
 
 Seen in: `src/routes/onboarding.tsx` (persona selector), `src/routes/index.tsx` (Today personalization), `src/lib/progress-store.ts` (`persona`); roadmap issues and ADRs (D0 persona decisions)
+
+## Staging
+
+Bica’s non-production release-checking surface. It stays separate from production data and credentials, reports `BICA_STAGE=staging`, and has no automatic cron invocations. Since #398 it runs as the dedicated `staging` **Worker Preview** under the `bica` **Production Worker**; the old persistent `bica-staging` Worker is retired.
+
+_Avoid_: “preview” as a `BICA_STAGE` value; “staging Worker” for the retired persistent Worker.
+
+Seen in: `docs/cloudflare-workers.md` and `.github/workflows/deploy.yml`
+
+## Worker Preview
+
+A Cloudflare branch-test environment under an existing Worker, with its own URL, variables, secrets, bindings, and observability. Bica’s dedicated `staging` **Worker Preview** belongs to the `bica` **Production Worker**; it is not a Version URL or the sandbox live preview.
+
+_Avoid_: “Preview” for a Worker version URL or the live app preview.
+
+Seen in: `wrangler.toml` (`[env.production.previews]`) and `docs/cloudflare-workers.md`
+
+## Production Worker
+
+The Cloudflare Worker named `bica` that serves `bica.appelgriebsch.org`. It owns the production credentials, data, cron, and dedicated `staging` **Worker Preview**. The retired `bica-production` Worker is only a temporary rollback target.
+
+_Avoid_: “bica-production” for the active Production Worker after cutover.
+
+Seen in: `wrangler.toml` and `docs/cloudflare-workers.md`

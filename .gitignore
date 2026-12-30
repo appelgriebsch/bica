@@ -6,6 +6,9 @@ node_modules/
 .output/
 .wrangler/
 wrangler.ci.toml
+wrangler.preview.ci.toml
+wrangler.preview-migrations.ci.toml
+.preview-secrets.env
 .nitro/
 .dev.vars
 scene-regen-out/

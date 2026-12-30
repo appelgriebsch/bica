@@ -401,11 +401,19 @@ exec '${realCurl}' "\${args[@]}"
       writeFileSync(
         join(dir, "deploy.json"),
         JSON.stringify({
-          type: "preview",
+          type: "wrangler-session",
           version: 1,
-          preview_urls: [`${host}`],
-          deployment_id: "test-deployment-id",
-        }) + "\n",
+          wrangler_version: "4.149.0",
+          command_line_args: ["preview"],
+        }) +
+          "\n" +
+          JSON.stringify({
+            type: "preview",
+            version: 1,
+            preview_urls: [`${host}`],
+            deployment_id: "test-deployment-id",
+          }) +
+          "\n",
       );
       // execFile, not spawnSync: a sync child blocks this event loop, so the stub never answers.
       const result = await new Promise((resolve) => {
@@ -1352,7 +1360,7 @@ test("#42 W1: PUBLIC_HOSTNAME equals TURNSTILE_HOSTNAMES; the build takes no pub
   assert.match(deploy, /BICA_BUILD_SHA: \$\{\{ steps\.resolve\.outputs\.sha \}\}/);
   // #397: the staging URL comes from the Preview JSON output, not log grep.
   assert.doesNotMatch(deploy, /grep -oE 'https:/);
-  assert.match(job("staging"), /jq -r '\.preview_urls\[0\]/);
+  assert.match(job("staging"), /jq -r 'select\(\.type == "preview"\) \| \.preview_urls\[0\]'/);
   assert.match(
     job("production"),
     new RegExp(`url=https://${pub("production").replace(/\./g, "\\.")}\n`),

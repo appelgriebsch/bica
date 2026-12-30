@@ -274,7 +274,7 @@ test("#397: the Deploy staging job provisions through the Preview path", () => {
 test("#397: Preview URL and deployment identity come from JSON output, not log scraping", () => {
   const staging = job("staging");
   assert.match(staging, /deploy\.json/);
-  assert.match(staging, /jq -r '\.preview_urls\[0\]/);
+  assert.match(staging, /jq -r 'select\(\.type == "preview"\) \| \.preview_urls\[0\]'/);
   assert.doesNotMatch(staging, /grep -oE 'https:\/\/bica-staging/);
   assert.doesNotMatch(staging, /Current Version ID: /);
 });

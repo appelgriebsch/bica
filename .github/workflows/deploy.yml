@@ -311,7 +311,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # #397: wrangler writes structured JSON to this file directly, so
           # stdout warnings (proxy notices, banners) cannot corrupt it. The
-          # file is JSON Lines: one object per line, appended. Delete first.
+          # file is JSON Lines: wrangler appends a "wrangler-session" entry at
+          # command start, then the "preview" entry. Delete first; smoke steps
+          # filter with select(.type == "preview").
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/deploy.json
         run: |
           rm -f "$RUNNER_TEMP/deploy.json"
@@ -326,7 +328,7 @@ jobs:
         env:
           SHA: ${{ needs.build.outputs.sha }}
         run: |
-          url=$(jq -r '.preview_urls[0]' "$RUNNER_TEMP/deploy.json")
+          url=$(jq -r 'select(.type == "preview") | .preview_urls[0]' "$RUNNER_TEMP/deploy.json")
           test -n "$url" && [ "$url" != "null" ] || { echo "::error::no preview URL in the deploy JSON output"; exit 1; }
           # #397: the Preview JSON deployment id is not asserted against
           # CF_VERSION_METADATA.id — the two identifiers come from different
@@ -350,7 +352,7 @@ jobs:
         # Stay above that so a full hang still reaches ::error::.
         timeout-minutes: 10
         run: |
-          url=$(jq -r '.preview_urls[0]' "$RUNNER_TEMP/deploy.json" || true)
+          url=$(jq -r 'select(.type == "preview") | .preview_urls[0]' "$RUNNER_TEMP/deploy.json" || true)
           [ -n "$url" ] && [ "$url" != "null" ] || { echo "::error::No preview URL in deploy.json"; exit 1; }
           check() {
             for path in / /me; do
@@ -391,7 +393,7 @@ jobs:
             echo "Redeploy: skipping chat-gate smoke (artifact may predate this server fn id)."
             exit 0
           fi
-          url=$(jq -r '.preview_urls[0]' "$RUNNER_TEMP/deploy.json" || true)
+          url=$(jq -r 'select(.type == "preview") | .preview_urls[0]' "$RUNNER_TEMP/deploy.json" || true)
           [ -n "$url" ] && [ "$url" != "null" ] || { echo "::error::No preview URL in deploy.json"; exit 1; }
           id=$(node scripts/chat-smoke.mjs id)
           node scripts/chat-smoke.mjs body > /tmp/chat-turn.json
@@ -429,7 +431,7 @@ jobs:
             echo "- digest: \`${DIGEST}\`"
             url=""
             if [ -f "$RUNNER_TEMP/deploy.json" ]; then
-              url=$(jq -r '.preview_urls[0]' "$RUNNER_TEMP/deploy.json" 2>/dev/null || true)
+              url=$(jq -r 'select(.type == "preview") | .preview_urls[0]' "$RUNNER_TEMP/deploy.json" 2>/dev/null || true)
             fi
             echo "- staging: ${url:-unknown}"
             tip_now=""

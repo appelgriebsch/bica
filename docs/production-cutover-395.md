@@ -103,9 +103,10 @@ printed, logged, or written into this document — names only.
 - [x] Approval obtained. Only now, after the old cron is confirmed disabled.
 - [x] Cron `0 * * * *` enabled on `bica` (owner, ~2026-12-29 22:10 UTC, at the
   end of the old cron's propagation window).
-- [ ] The next hourly run observed: exactly one sender — one
-  `push_cron_complete` log on `bica`, none on `bica-production` (23:00 UTC
-  boundary check, pending).
+- [x] The next hourly run observed: exactly one sender — one
+  `push_cron_complete` log on `bica`, none on `bica-production`. Owner
+  confirmed on 2026-12-30 that all traffic (HTTP and cron) is on `bica` and
+  nothing remains on `bica-production`.
 
 ## Phase 5 — Monitoring and repository changes
 
@@ -121,8 +122,12 @@ printed, logged, or written into this document — names only.
 
 ## Phase 6 — Soak
 
-- [ ] `bica-production` remains disabled with settings and history intact for
-  seven days. Deletion needs separate explicit approval.
+- [x] Soak started at the cutover (2026-12-29 ~22:00 UTC); runs until
+  ~2027-01-05 22:00 UTC. `bica-production` remains disabled with settings and
+  history intact. Deletion needs separate explicit approval after the soak.
+- [x] Post-merge deploy verified: PR #404 merged (2026-12-29 22:19 UTC,
+  `853c05b`); Deploy run 52626605024 succeeded (22:22 UTC); live
+  `/api/health` serves `sha 853c05b…` on `bica` (verified 2026-12-30).
 - [ ] During the soak, rollback = move the domain and cron back to
   `bica-production`. After the soak, pre-rename artifacts need a reviewed
   config migration (`config_migration_sha` workflow input) or a roll-forward
@@ -142,7 +147,8 @@ printed, logged, or written into this document — names only.
 | --- | --- | --- | --- |
 | Prerequisites | 2026-12-29 21:21–21:24 | Done | PR #399 merge `d501b8d`; CI success; Deploy run 52617010790 build+staging success; artifact `bica-worker-d501b8d…` |
 | Phase 1 | 2026-12-29 ~21:51–21:58 | Done | Production deployment of run 52617010790 rejected; digest `b9de79f9…0a66` verified; `bica` version `8e8bad0b-f8ba-46ef-a53a-2b43af410647`; five secret names + bindings confirmed |
-| Phase 2 | 2026-12-29 ~21:55 | In progress | Old cron trigger removed ~21:55 UTC; `bica` has no custom domain and no cron triggers (confirmed ~21:58 UTC); propagation window until ~22:10 UTC, final log check at 23:00 UTC boundary |
+| Phase 2 | 2026-12-29 ~21:55 | Done | Old cron trigger removed ~21:55 UTC; `bica` has no custom domain and no cron triggers; propagation confirmed — owner reports no remaining traffic on `bica-production` (2026-12-30) |
 | Phase 3 | 2026-12-29 ~22:00–22:02 | Done | Domain reassigned to `bica` with override; health sha flipped `8c0f7ca…` → `d501b8d…` (version `ad28c580`); GET / 200 + security headers + correct asset MIME; chat + review gates 403; push config returns VAPID key |
-| Phase 4 | 2026-12-29 ~22:10 | In progress | Cron `0 * * * *` enabled on `bica` ~22:10 UTC; 23:00 UTC log check (exactly one sender) pending |
-| Phase 5 | 2026-12-29 ~22:15 | In progress | Rename SHA recorded in `resolve-redeploy.sh`; barrier test updated (red-green verified); `cloudflare-workers.md` updated; monitoring move pending (owner) |
+| Phase 4 | 2026-12-29 ~22:10 | Done | Cron `0 * * * *` enabled on `bica` ~22:10 UTC; owner confirmed 2026-12-30: exactly one sender, all traffic on `bica`, none on `bica-production` |
+| Phase 5 | 2026-12-29 ~22:15–22:22 | Done (repo) | Rename SHA recorded; barrier test updated; `cloudflare-workers.md` updated; merged as PR #404 (`853c05b`); post-merge Deploy run 52626605024 success, live sha `853c05b…`. Monitoring move pending (owner) |
+| Phase 6 | from 2026-12-29 ~22:00 | Soaking | Seven-day soak of `bica-production` until ~2027-01-05 22:00 UTC; deletion needs separate approval |

@@ -45,7 +45,7 @@ export function findDatabase(listJson, name) {
 
 export function injectId(toml, env, marker, id) {
   if (!UUID.test(id ?? "")) throw new Error(`not a D1 uuid: ${JSON.stringify(id)}`);
-  const header = `[[env.${env}.d1_databases]]`;
+  const header = env === null ? "[[d1_databases]]" : `[[env.${env}.d1_databases]]`;
   const blocks = toml.split(/^(?=\[)/m);
   const at = blocks.findIndex((block) => block.startsWith(header));
   if (at < 0) throw new Error(`${header} not found`);
@@ -73,17 +73,47 @@ export function provision(envName, options = {}, env = process.env) {
   return id;
 }
 
+export function provisionPreview(options = {}, env = process.env) {
+  for (const key of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
+    if (!env[key]?.trim()) throw new Error(`${key} is empty`);
+  }
+  const config = ENVIRONMENTS.staging;
+  const id = findDatabase(wrangler(["d1", "list", "--json"], env), config.name);
+  if (!id) {
+    throw new Error(`D1 ${config.name} not found; provision the existing staging database first`);
+  }
+  const input = options.input ?? "wrangler.toml";
+  const output = options.output ?? "wrangler.preview.ci.toml";
+  const migrationsInput = options.migrationsInput ?? "wrangler.preview-migrations.toml";
+  const migrationsOutput = options.migrationsOutput ?? "wrangler.preview-migrations.ci.toml";
+  const preview = injectId(readFileSync(input, "utf8"), "production.previews", config.marker, id);
+  const migrations = injectId(readFileSync(migrationsInput, "utf8"), null, config.marker, id);
+  writeFileSync(output, preview);
+  writeFileSync(migrationsOutput, migrations);
+  return id;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const args = process.argv.slice(2);
   const envAt = args.indexOf("--env");
   const inputAt = args.indexOf("--input");
   const outputAt = args.indexOf("--output");
+  const migrationsInputAt = args.indexOf("--migrations-input");
+  const migrationsOutputAt = args.indexOf("--migrations-output");
   const envName = envAt >= 0 ? args[envAt + 1] : "staging";
+  const preview = args.includes("--preview");
   try {
-    provision(envName, {
+    if (preview && envName !== "staging") {
+      throw new Error("--preview only uses the staging D1 database");
+    }
+    const options = {
       input: inputAt >= 0 ? args[inputAt + 1] : undefined,
       output: outputAt >= 0 ? args[outputAt + 1] : undefined,
-    });
+      migrationsInput: migrationsInputAt >= 0 ? args[migrationsInputAt + 1] : undefined,
+      migrationsOutput: migrationsOutputAt >= 0 ? args[migrationsOutputAt + 1] : undefined,
+    };
+    if (preview) provisionPreview(options);
+    else provision(envName, options);
   } catch (error) {
     console.error(`[push-d1] ${error instanceof Error ? error.message : error}`);
     process.exit(1);

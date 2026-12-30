@@ -217,7 +217,7 @@ test("merge: helper on mergeProgress(local, remote).completed is the per-cell un
   assert.equal(withBoth - withoutShared, 1, "an item finished on both phones counts once");
 });
 
-test("transfer invariants: snapshot keys and persisted keys unchanged; all area ids pass the schema", () => {
+test("transfer invariants: snapshot and persisted keys match; all area ids pass the schema", () => {
   useProgress.setState({
     completed: asRecord([
       lessons[0].id,
@@ -248,6 +248,7 @@ test("transfer invariants: snapshot keys and persisted keys unchanged; all area 
     "savedWords",
     "streak",
     "theme", // #329
+    "ttsEngine", // #385
     "weeklyGoal", // #280 (ADR 0043)
     "xp",
   ]);

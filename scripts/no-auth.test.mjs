@@ -110,6 +110,7 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
     "savedWords", // #80 (ADR 0019): words saved from Conversas persist locally too
     "streak",
     "theme", // #329: theme preference, device-only
+    "ttsEngine", // #385: voice engine preference, device-only
     "weeklyGoal", // #280 (ADR 0043): personal sessions-per-week goal, device-only
     "xp",
   ]);

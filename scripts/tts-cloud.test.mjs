@@ -97,7 +97,7 @@ beforeEach(() => {
   globalThis.fetch = async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 });
 });
 
-test("cloud TTS: fetches speech and plays it at the requested rate without pitch preservation", async () => {
+test("cloud TTS: fetches speech and plays it at the requested rate with pitch preservation", async () => {
   const calls = [];
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
@@ -112,7 +112,7 @@ test("cloud TTS: fetches speech and plays it at the requested rate without pitch
   assert.deepEqual(JSON.parse(calls[0].init.body), { text: "Bom dia" });
   const audio = MockAudio.instances[0];
   assert.equal(audio.playbackRate, 0.5);
-  assert.equal(audio.preservesPitch, false);
+  assert.equal(audio.preservesPitch, true);
   assert.equal(audio.played, true);
 });
 

@@ -115,7 +115,7 @@ export async function speakCloud(
     audio = new Audio(url);
     currentAudio = audio;
     audio.playbackRate = rate;
-    audio.preservesPitch = false;
+    audio.preservesPitch = true;
     const result = await new Promise<boolean>((resolve) => {
       let settled = false;
       const done = (ok: boolean) => {

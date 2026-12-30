@@ -1,6 +1,6 @@
 # 0053. Opt-in cloud TTS via Voxtral Mini TTS 3.1 + chat model switch to Mistral 5 Nano
 
-- **Status**: Accepted
+- **Status**: Accepted. Superseded in part by ADR 0056 (the `preservesPitch = false` decision and its Options Considered row only).
 - **Date**: 2026-12-29
 - **Deciders**: Andreas Gerlach with the user
 - **Supersedes**: none
@@ -56,7 +56,8 @@ in Public Preview with no GA stability guarantee.
   `Audio` element. LRU cache (max 50 entries, keyed by text only,
   `URL.revokeObjectURL()` on evict). `AbortSignal` support for stop.
   `playbackRate` for the slow button with `preservesPitch = false` (matches
-  local TTS pitch-shift behavior per ADR 0013).
+  local TTS pitch-shift behavior per ADR 0013; superseded by ADR 0056:
+  `preservesPitch = true`, the local pitch-shift premise was false).
 - **Routing** in `speakPt()`: cloud + online → try cloud first; cloud failure
   or offline → silent fallback to local Web Speech API. Local path unchanged.
 - **All Speak buttons** use the same engine — single choke point at `speakPt()`.
@@ -88,7 +89,7 @@ in Public Preview with no GA stability guarantee.
 | New `TtsBudget` DO | Clean separation | New DO migration, new rate limit namespace, more infra — rejected per domain-expert review |
 | Always-on cloud TTS | Best quality for everyone | Cost and privacy exposure by default — rejected |
 | Voxtral STT for speech recognition | Better recognition quality | Reverses on-device-only privacy stance (ADR 0020) — rejected |
-| `preservesPitch = true` for slow button | More natural sound | Inconsistent with local TTS pitch shift (ADR 0013) — rejected |
+| `preservesPitch = true` for slow button | More natural sound | Inconsistent with local TTS pitch shift (ADR 0013) — rejected; superseded by ADR 0056 (the premise was false: ADR 0013 documents tempo mapping only, on-device TTS keeps natural pitch) — now accepted |
 | Persistent TTS cache (IndexedDB/Cache API) | Survives reload | Storage management, invalidation, PWA precache interaction — rejected; in-memory LRU sufficient |
 
 ## Consequences

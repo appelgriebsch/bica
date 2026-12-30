@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -104,6 +105,24 @@ test("#312: D1 provisioning reuses a named database and injects only its environ
     () => injectId(source, "production.previews", STAGING_MARKER, "not-a-uuid"),
     /not a D1 uuid/,
   );
+});
+
+test("#398: the provisioning CLI requires an explicit environment or --preview", () => {
+  const run = (args) =>
+    spawnSync(process.execPath, ["scripts/push-d1-provision.mjs", ...args], {
+      cwd: root,
+      encoding: "utf8",
+      env: {},
+    });
+  const noFlags = run([]);
+  assert.equal(noFlags.status, 1);
+  assert.match(noFlags.stderr, /specify --env production or --preview/);
+  // --preview without --env still takes the Preview path: it gets past the
+  // argument guard and fails later on the missing Cloudflare credentials.
+  const preview = run(["--preview"]);
+  assert.equal(preview.status, 1);
+  assert.match(preview.stderr, /CLOUDFLARE_API_TOKEN is empty/);
+  assert.doesNotMatch(preview.stderr, /specify --env production or --preview/);
 });
 
 const tmp = mkdtempSync(join(root, ".push-test-"));

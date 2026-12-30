@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildShellCsp } from "../src/lib/security-headers.mjs";
 import { buildOutput } from "./build-output.mjs";
 
 // No .html: Workers' html_handling (auto-trailing-slash) would redirect it, and a
@@ -65,6 +66,42 @@ export function injectManifest(sw, { urls, version }) {
   return out;
 }
 
+/**
+ * Inject a hash-based CSP into the static shell HTML. Every inline <script>
+ * body is pinned by its SHA-256 hash; external scripts (src=) are covered by
+ * 'self'. The <meta> tag goes immediately after <head> so it precedes every
+ * script. Returns the modified HTML and the CSP value for the _headers file.
+ *
+ * Throws if the shell has no <head> or no inline scripts: shipping an
+ * unprotected shell is worse than failing the build.
+ */
+export function injectShellCsp(html) {
+  const headMatch = /<head[^>]*>/i.exec(html);
+  if (!headMatch) throw new Error("[precache] shell HTML has no <head>; refusing to ship it without CSP");
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
+    ([, attrs]) => !/\bsrc\s*=/i.test(attrs),
+  );
+  if (scripts.length === 0) {
+    throw new Error("[precache] shell HTML has no inline scripts to hash; refusing to ship it without CSP");
+  }
+  const hashes = scripts.map(([, , body]) =>
+    createHash("sha256").update(body).digest("base64"),
+  );
+  const csp = buildShellCsp(hashes);
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${csp}">`;
+  const at = headMatch.index + headMatch[0].length;
+  return { html: html.slice(0, at) + meta + html.slice(at), csp };
+}
+
+/** Add the shell CSP to the /_shell block of the built _headers file. */
+export function injectShellHeaders(headers, csp) {
+  const block = /\/_shell\n((?:  [^\n]+\n)+)/.exec(headers);
+  if (!block) throw new Error("[precache] _headers has no /_shell block");
+  const addition = `  content-security-policy: ${csp}\n`;
+  if (block[1].includes("content-security-policy:")) return headers;
+  return headers.replace(block[0], `/_shell\n${block[1]}${addition}`);
+}
+
 /** Root-only render (no route matched, no loader data) that hydrates any route client-side. */
 async function renderShell() {
   // #51 W-1: stage-neutral. The CLI cleared PUBLIC_HOSTNAME before this runs.
@@ -85,8 +122,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   // rolls with this build's VERSION.
   delete process.env.PUBLIC_HOSTNAME;
   const dir = join(process.cwd(), buildOutput().publicDir);
-  const html = await renderShell();
+  const rawHtml = await renderShell();
+  const { html, csp } = injectShellCsp(rawHtml.toString("utf8"));
   await writeFile(join(dir, SHELL), html);
+  const headersPath = join(dir, "_headers");
+  const headers = await readFile(headersPath, "utf8");
+  await writeFile(headersPath, injectShellHeaders(headers, csp));
   // The template is resolved from this script, not cwd: tests spawn the CLI with a temp cwd.
   const swTemplate = fileURLToPath(new URL("../public/sw.js", import.meta.url));
   const manifest = await collectPrecache(dir, swTemplate);

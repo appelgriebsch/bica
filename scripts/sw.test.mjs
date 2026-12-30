@@ -17,6 +17,7 @@ function loadSw({
   cached = {},
   online = false,
   runtimeSeed = {},
+  cachedHeaders = {},
 } = {}) {
   const code = SOURCE.replace(
     "const PRECACHE = [];",
@@ -29,7 +30,12 @@ function loadSw({
   const caches = {
     match: async (path) =>
       path in cached
-        ? new Response(cached[path], { headers: { "content-type": "application/octet-stream" } })
+        ? new Response(cached[path], {
+            headers: {
+              "content-type": "application/octet-stream",
+              ...(cachedHeaders[path] ?? {}),
+            },
+          })
         : undefined,
     open: async () => ({
       match: async (req) => runtime.get(req.url),
@@ -58,6 +64,7 @@ function loadSw({
     URL,
     Request,
     Response,
+    Headers,
     Promise,
     Set,
     setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
@@ -85,6 +92,18 @@ test("offline navigation to /me gets the shell", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("content-type"), "text/html; charset=utf-8");
   assert.equal(await res.text(), SHELL_HTML);
+});
+
+test("offline navigation preserves cached security headers", async () => {
+  const csp = "default-src 'self'; script-src 'sha256-test'";
+  const sw = loadSw({
+    cached: { "/_shell": SHELL_HTML },
+    cachedHeaders: { "/_shell": { "content-security-policy": csp, "x-frame-options": "DENY" } },
+  });
+  const res = await dispatch(sw, "/me", { mode: "navigate", accept: "text/html" });
+  assert.equal(res.headers.get("content-security-policy"), csp);
+  assert.equal(res.headers.get("x-frame-options"), "DENY");
+  assert.equal(res.headers.get("content-type"), "text/html; charset=utf-8");
 });
 
 test("offline non-navigate fetch of /me with Accept: text/html gets the shell", async () => {

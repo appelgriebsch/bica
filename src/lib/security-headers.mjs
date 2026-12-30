@@ -89,6 +89,39 @@ export function buildCsp(nonce) {
   ].join("; ");
 }
 
+/**
+ * CSP for the static SPA shell ( precached as /_shell and served offline by
+ * the service worker). The shell has no per-request nonce, so every inline
+ * script is pinned by its SHA-256 hash instead. No 'strict-dynamic': the
+ * shell's scripts are static and known at build time.
+ *
+ * @param {string[]} hashes base64-encoded SHA-256 hashes of inline script bodies
+ */
+export function buildShellCsp(hashes) {
+  const scriptSrc = [
+    "script-src 'self'",
+    ...hashes.map((h) => `'sha256-${h}'`),
+    TURNSTILE_ORIGIN,
+    CF_BEACON_ORIGIN,
+  ].join(" ");
+  return [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src 'self' ${TURNSTILE_ORIGIN} ${CF_RUM_ORIGIN}`,
+    `frame-src ${TURNSTILE_ORIGIN}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "media-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+  ].join("; ");
+}
+
 /** The nonce named in a CSP header value, or undefined. */
 export function nonceFromCsp(value) {
   const m = /'nonce-([A-Za-z0-9+/=_-]+)'/.exec(String(value ?? ""));

@@ -791,7 +791,7 @@ const prod = wrangler.slice(wrangler.indexOf("[env.production]"));
 
 test("#8/#311: production has its custom domain, chat bindings and push D1, but no auth", () => {
   assert.ok(wrangler.indexOf("[env.production]") > wrangler.indexOf("[env.staging]"));
-  assert.match(prod, /^\[env\.production\]\nname = "bica"\nworkers_dev = false\n/);
+  assert.match(prod, /^\[env\.production\]\nname = "bica"\nworkers_dev = true\n/);
   assert.match(
     prod,
     /^routes = \[\{ pattern = "bica\.appelgriebsch\.org", custom_domain = true \}\]$/m,

@@ -86,11 +86,12 @@ class_name = "ChatBudget"
 binding = "CF_VERSION_METADATA"
 
 # Production (#8, #394, ADR 0055): explicit name bica (was implicit
-# bica-production), custom domain only, no workers.dev, no auth.
+# bica-production), custom domain plus workers.dev for Preview URLs (#396).
+# workers_dev must be true: wrangler preview derives the Preview URL from the
+# parent worker's workers.dev subdomain. The custom domain remains primary.
 [env.production]
 name = "bica"
-workers_dev = false
-preview_urls = true
+workers_dev = true
 routes = [{ pattern = "bica.appelgriebsch.org", custom_domain = true }]
 
 [env.production.vars]

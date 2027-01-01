@@ -5,6 +5,7 @@ import { useProgress } from "@/lib/progress-store";
 import { usePtVoiceStatus } from "@/lib/tts";
 
 export const NO_VOICE_NOTE = "No European Portuguese voice on this device. Text only.";
+export const PLAYBACK_ERROR_NOTE = "Couldn't play the audio. Try again.";
 
 export function PtVoiceNotice() {
   const status = usePtVoiceStatus();

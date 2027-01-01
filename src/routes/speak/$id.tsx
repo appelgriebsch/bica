@@ -125,13 +125,14 @@ function SpeakScene() {
     );
   }
 
+  const reviewing = review.status === "loading" || review.status === "done";
   // #150: Send is only sendable online, idle and non-empty; otherwise it is a
   // quiet ghost with aria-disabled (never native disabled, so it stays focusable).
-  const canSend = online && !busy && Boolean(draft.trim());
+  const canSend = online && !busy && !reviewing && Boolean(draft.trim());
   // #158 L1: before the first learner line, Finish stays focusable. Omit the
   // attribute once a line exists so OnlineOnly can still set it while offline.
   const noLearnerLine = !turns.some((t) => t.role === "user");
-  const finishBusy = busy || review.status === "loading";
+  const finishBusy = busy || reviewing;
   // #383: surface remaining conversation capacity so the learner never hits
   // an opaque server-side limit error mid-scene. Each send adds 2 messages
   // (user line + partner reply); the server validates turns.length + 1 at
@@ -143,7 +144,7 @@ function SpeakScene() {
 
   async function onSend() {
     const text = draft.trim();
-    if (!text || busy || !scenario || !online) return;
+    if (!text || busy || reviewing || !scenario || !online) return;
     setDraft("");
     setBusy(true);
     setError(null);
@@ -168,7 +169,7 @@ function SpeakScene() {
   // #131 (ADR 0017): "Finish scene" sends the transcript to reviewScene; the
   // gate, burst and daily caps are the same as for a chat turn.
   async function onFinish() {
-    if (!scenario || !online || busy || review.status === "loading") return;
+    if (!scenario || !online || busy || reviewing) return;
     if (!turns.some((t) => t.role === "user")) return;
     setReview({ status: "loading" });
     const sendReview = (turnstileToken?: string) =>
@@ -421,74 +422,76 @@ function SpeakScene() {
         </p>
       )}
 
-      <div className="sticky bottom-0 mt-6 bg-bg py-3">
-        <form
-          className="flex items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onSend();
-          }}
-        >
-          <label className="sr-only" htmlFor="line">
-            Your line
-          </label>
-          <input
-            id="line"
-            lang="pt-PT"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={
-              phase === "preparing"
-                ? "Preparing speech…"
-                : phase === "ready"
-                  ? "Tap the mic to speak"
-                  : listening
-                    ? "A ouvir…"
-                    : "Write in Portuguese…"
-            }
-            maxLength={500}
-            className="h-12 min-h-12 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
-          />
-          <MicButton
-            value={draft}
-            onChange={setDraft}
-            onListeningChange={setListening}
-            onPhaseChange={setPhase}
-            disabled={busy}
-          />
-          <OnlineOnly feature="conversas" placement="badge">
-            <Button
-              type="submit"
-              size="icon-lg"
-              variant={canSend ? "default" : "ghost"}
-              aria-label="Send"
-              aria-disabled={!canSend || undefined}
-              className={cn(
-                !canSend &&
-                  "bg-transparent text-subtle shadow-[var(--shadow-border)] hover:bg-transparent",
-              )}
-              onClick={(e) => {
-                if (online && !busy && !draft.trim()) {
-                  e.preventDefault();
-                  document.getElementById("line")?.focus();
-                }
-              }}
-            >
-              <Send />
-            </Button>
-          </OnlineOnly>
-        </form>
-        {speechSupport === "unsupported" && noLearnerLine && (
-          <p className="mt-2 w-full text-sm text-muted">{NO_SPEECH_NOTE}</p>
-        )}
-        {showCapacity && (
-          <p className="mt-2 w-full text-xs text-subtle" role="status">
-            {sendsLeft <= 1
-              ? `About ${sendsLeft} more ${sendsLeft === 1 ? "reply" : "replies"} in this scene. Finish to see your corrections.`
-              : `${sendsLeft} replies left · ${Math.ceil(charsLeft / 1000)}k characters`}
-          </p>
-        )}
-      </div>
+      {!reviewing && (
+        <div className="sticky bottom-0 mt-6 bg-bg py-3">
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onSend();
+            }}
+          >
+            <label className="sr-only" htmlFor="line">
+              Your line
+            </label>
+            <input
+              id="line"
+              lang="pt-PT"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={
+                phase === "preparing"
+                  ? "Preparing speech…"
+                  : phase === "ready"
+                    ? "Tap the mic to speak"
+                    : listening
+                      ? "A ouvir…"
+                      : "Write in Portuguese…"
+              }
+              maxLength={500}
+              className="h-12 min-h-12 min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-surface px-3 text-base text-fg outline-none ring-accent placeholder:text-subtle focus:ring-2"
+            />
+            <MicButton
+              value={draft}
+              onChange={setDraft}
+              onListeningChange={setListening}
+              onPhaseChange={setPhase}
+              disabled={busy || reviewing}
+            />
+            <OnlineOnly feature="conversas" placement="badge">
+              <Button
+                type="submit"
+                size="icon-lg"
+                variant={canSend ? "default" : "ghost"}
+                aria-label="Send"
+                aria-disabled={!canSend || undefined}
+                className={cn(
+                  !canSend &&
+                    "bg-transparent text-subtle shadow-[var(--shadow-border)] hover:bg-transparent",
+                )}
+                onClick={(e) => {
+                  if (online && !busy && !draft.trim()) {
+                    e.preventDefault();
+                    document.getElementById("line")?.focus();
+                  }
+                }}
+              >
+                <Send />
+              </Button>
+            </OnlineOnly>
+          </form>
+          {speechSupport === "unsupported" && noLearnerLine && (
+            <p className="mt-2 w-full text-sm text-muted">{NO_SPEECH_NOTE}</p>
+          )}
+          {showCapacity && (
+            <p className="mt-2 w-full text-xs text-subtle" role="status">
+              {sendsLeft <= 1
+                ? `About ${sendsLeft} more ${sendsLeft === 1 ? "reply" : "replies"} in this scene. Finish to see your corrections.`
+                : `${sendsLeft} replies left · ${Math.ceil(charsLeft / 1000)}k characters`}
+            </p>
+          )}
+        </div>
+      )}
     </DetailScreen>
   );
 }

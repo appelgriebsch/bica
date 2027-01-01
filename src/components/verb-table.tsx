@@ -1,7 +1,18 @@
 import { Pt } from "@/components/pt";
+import { PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import type { VerbEntry } from "@/data/types";
+import { announce } from "@/lib/online";
 import { SPEAK_RATE, speakPt } from "@/lib/tts";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+
+async function playVerb(text: string) {
+  const result = await speakPt(text, SPEAK_RATE).catch(() => "failed" as const);
+  if (result === "failed") {
+    toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
+    announce(PLAYBACK_ERROR_NOTE);
+  }
+}
 
 export function VerbCard({ verb }: { verb: VerbEntry }) {
   const people = verb.tenses[0]?.forms ?? [];
@@ -38,7 +49,7 @@ export function VerbCard({ verb }: { verb: VerbEntry }) {
               <li key={row.person} className="border-t border-border/70">
                 <button
                   type="button"
-                  onClick={() => void speakPt(spoken, SPEAK_RATE)}
+                  onClick={() => void playVerb(spoken)}
                   className={cn(grid, "min-h-11 w-full py-2 text-left")}
                 >
                   <span className="min-w-0 text-sm text-subtle">

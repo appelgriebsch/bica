@@ -31,6 +31,79 @@ test("a small report is logged and answered 204", async () => {
   assert.match(logged[0][1], /violated-directive/);
 });
 
+test("reports with an unexpected content type or invalid JSON are not logged", async () => {
+  const { logged, handle } = setup();
+  const wrongType = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ "csp-report": { "violated-directive": "script-src" } }),
+    }),
+  );
+  const invalid = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "application/csp-report" },
+      body: '{"csp-report":{"document-uri":"https://bica.test/me"}}\nFAKE LOG ENTRY',
+    }),
+  );
+  assert.equal(wrongType.status, 204);
+  assert.equal(invalid.status, 204);
+  assert.equal(logged.length, 0);
+});
+
+test("report logs are single-line, allowlisted, and strip URL secrets", async () => {
+  const { logged, handle } = setup();
+  const res = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "application/csp-report" },
+      body: JSON.stringify({
+        "csp-report": {
+          "document-uri": "https://user:pass@bica.test/me?code=private#fragment",
+          "blocked-uri": "https://cdn.test/lib.js?token=secret#fragment",
+          "violated-directive": "script-src",
+          "script-sample": "secret",
+          "original-policy": "secret",
+        },
+      }),
+    }),
+  );
+  assert.equal(res.status, 204);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0][1].includes("\n"), false);
+  const parsed = JSON.parse(logged[0][1]);
+  assert.equal(parsed["document-uri"], "https://bica.test/me");
+  assert.equal(parsed["blocked-uri"], "https://cdn.test/lib.js");
+  assert.equal(parsed["violated-directive"], "script-src");
+  assert.equal("script-sample" in parsed, false);
+  assert.equal("original-policy" in parsed, false);
+  assert.doesNotMatch(logged[0][1], /private|secret|user|pass|fragment/);
+});
+
+test("Reporting API violations use the same URL sanitization", async () => {
+  const { logged, handle } = setup();
+  const res = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "application/reports+json" },
+      body: JSON.stringify([
+        {
+          type: "csp-violation",
+          body: {
+            "document-url": "https://bica.test/me?code=private",
+            "effective-directive": "script-src",
+          },
+        },
+      ]),
+    }),
+  );
+  assert.equal(res.status, 204);
+  const parsed = JSON.parse(logged[0][1]);
+  assert.equal(parsed["document-uri"], "https://bica.test/me");
+  assert.equal(parsed["effective-directive"], "script-src");
+});
+
 test("only 20 reports per 60 s window are logged; the window resets", async () => {
   const { logged, handle, advance } = setup();
   for (let i = 0; i < 25; i++) assert.equal((await handle(report())).status, 204);
@@ -155,11 +228,16 @@ test("the window does not reset at exactly WINDOW_MS (`>` not `>=`)", async () =
   assert.equal(logged.length, 21);
 });
 
-test("the log line is cut to 2048 characters", async () => {
+test("the structured log line stays within 2048 characters", async () => {
   const { logged, handle } = setup();
-  const req = new Request(URL_, { method: "POST", body: "y".repeat(3000) });
+  const req = new Request(URL_, {
+    method: "POST",
+    headers: { "content-type": "application/csp-report" },
+    body: JSON.stringify({ "csp-report": { "violated-directive": "y".repeat(3000) } }),
+  });
   assert.equal((await handle(req)).status, 204);
-  assert.equal(logged[0][1], "y".repeat(2048));
+  assert.ok(logged[0][1].length <= 2048);
+  assert.equal(JSON.parse(logged[0][1])["violated-directive"].length <= 256, true);
 });
 
 test("a full window answers 204 without reading the body", async () => {

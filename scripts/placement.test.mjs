@@ -30,7 +30,7 @@ function compile(file) {
 const load = (file, fresh = "") => import(pathToFileURL(compile(file)).href + fresh);
 
 const placement = await load("src/data/placement.ts");
-const { placementBands, recommendLevel, PLACEMENT_PER_BAND, CLEAR_THRESHOLD } = placement;
+const { placementBands, placementQuestions, recommendLevel, PLACEMENT_PER_BAND, CLEAR_THRESHOLD } = placement;
 const { levels } = await load("src/data/curriculum.ts");
 
 const KINDS = new Set(["choice", "truefalse", "listen", "type"]);
@@ -81,6 +81,40 @@ test("bank: C1 mal feedback names the tense used in the example", () => {
 test("placement.ts is pure data: no progress-store import", () => {
   const src = readFileSync(join(root, "src/data/placement.ts"), "utf8");
   assert.ok(!src.includes("progress-store"), "bank must not touch the store");
+});
+
+test("no-voice placement substitutes scored reading questions for every listening item", () => {
+  for (const band of placementBands) {
+    assert.deepEqual(placementQuestions(band, false), band.items);
+    const questions = placementQuestions(band, true);
+    assert.equal(questions.length, PLACEMENT_PER_BAND);
+    for (let index = 0; index < band.items.length; index += 1) {
+      const original = band.items[index];
+      const question = questions[index];
+      if (original.kind !== "listen") {
+        assert.equal(question, original);
+        continue;
+      }
+      assert.equal(question.id, `${original.id}-reading`);
+      assert.equal(question.kind, "choice");
+      assert.match(question.prompt, /^Read:/);
+      assert.ok(question.prompt.includes(original.speak));
+      assert.equal(question.speak, undefined);
+      assert.deepEqual(question.options, original.options);
+      assert.equal(question.answer, original.answer);
+      assert.equal(question.explain, original.explain);
+    }
+  }
+});
+
+test("the Placement check uses reading during voice loading and offers a restart", () => {
+  const route = readFileSync(join(root, "src/routes/placement.tsx"), "utf8");
+  assert.match(route, /const useReading = readingPreferred \|\| noVoice \|\| voiceStatus === "loading"/);
+  assert.match(route, /Reading questions are shown until the check finishes/);
+  assert.match(route, /engine === "cloud" && online/);
+  assert.match(route, /placementQuestions\(band, useReading\)/);
+  assert.match(route, /readingPreferred/);
+  assert.match(route, /Restart band with reading questions/);
 });
 
 test("recommendLevel: all perfect -> C1, all zero -> A1", () => {

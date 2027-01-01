@@ -11,11 +11,13 @@ import {
   CLEAR_THRESHOLD,
   PLACEMENT_PER_BAND,
   placementBands,
+  placementQuestions,
   recommendLevel,
 } from "@/data/placement";
 import type { CefrLevel } from "@/data/types";
-import { announce } from "@/lib/online";
+import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
+import { usePtVoiceStatus } from "@/lib/tts";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/placement")({
@@ -37,8 +39,14 @@ function PlacementPage() {
   const [bandIndex, setBandIndex] = useState(0);
   const [scores, setScores] = useState<Partial<Record<CefrLevel, number>>>({});
   const [showPicker, setShowPicker] = useState(false);
+  const [readingPreferred, setReadingPreferred] = useState(false);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const voiceStatus = usePtVoiceStatus();
+  const engine = useProgress((s) => s.ttsEngine);
+  const online = useOnline();
+  const noVoice = voiceStatus === "none" && !(engine === "cloud" && online);
+  const useReading = readingPreferred || noVoice || voiceStatus === "loading";
 
   const running = bandIndex < placementBands.length;
   const band = placementBands[bandIndex];
@@ -110,13 +118,38 @@ function PlacementPage() {
             {band.level} · Band {bandIndex + 1} of {placementBands.length}
           </p>
           <div className="mt-2">
+            {voiceStatus === "loading" && (
+              <p role="status" className="mb-3 text-sm text-muted">
+                Checking audio availability… Reading questions are shown until the check finishes.
+              </p>
+            )}
             <QuizBlock
-              key={band.level}
-              questions={band.items}
+              key={`${band.level}:${useReading}`}
+              questions={placementQuestions(band, useReading)}
               onFinished={finishBand}
               lastLabel={bandIndex === placementBands.length - 1 ? "See results" : "Next band"}
               autoFocusOnMount={bandIndex > 0}
             />
+            {voiceStatus !== "loading" && !noVoice && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="mt-3 w-full"
+                onClick={() => {
+                  const next = !readingPreferred;
+                  setReadingPreferred(next);
+                  announce(
+                    next
+                      ? "Reading questions. This band restarts."
+                      : "Listening questions. This band restarts.",
+                  );
+                }}
+              >
+                {useReading
+                  ? "Restart band with listening questions"
+                  : "Restart band with reading questions"}
+              </Button>
+            )}
           </div>
         </>
       ) : (

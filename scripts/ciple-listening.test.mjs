@@ -55,17 +55,19 @@ test("the set is labelled as practice", () => {
   assert.match(cipleListeningSet.practiceLabel, /não é o exame oficial/i);
 });
 
-test("the route plays each item twice, gates after A2, and falls back to reading without a voice (#256 AC2/AC4)", () => {
-  // #279: the runner moved to the shared component; the A2 route is a thin wrapper.
+test("the route plays each item twice before revealing its question and cancels stale playback", () => {
   const route = readFileSync(join(root, "src/routes/ciple/listening.tsx"), "utf8");
   assert.match(route, /<CipleListeningPage set=\{cipleListeningSet\} \/>/);
   const src = readFileSync(join(root, "src/components/ciple-listening-page.tsx"), "utf8");
-  assert.match(src, /await speakPt\(item\.text, LISTEN_NATURAL_RATE\);\s*\n\s*if \(playingRef\.current\) await speakPt/);
+  assert.match(src, /useState<"listen" \| "answer">\("listen"\)/);
+  assert.match(src, /playbackGeneration/);
+  assert.match(src, /generation !== playbackGeneration\.current/);
+  assert.match(src, /Show text and question/);
+  assert.match(src, /noVoice \|\| phase === "answer"/);
+  assert.match(src, /setPhase\("answer"\)/);
   assert.match(src, /isLevelComplete\(completed, set\.level\)/);
-  assert.match(src, /noVoice/);
   assert.match(src, /Reading set instead/);
   assert.match(src, /usePtVoiceStatus/);
-  // audio controls must not render without a voice
   assert.match(src, /\{!noVoice && \(/);
 });
 

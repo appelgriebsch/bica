@@ -252,6 +252,20 @@ export const placementBands: PlacementBand[] = [
   },
 ];
 
+export function placementQuestions(band: PlacementBand, useReading: boolean): QuizQuestion[] {
+  if (!useReading) return band.items;
+  return band.items.map((item) => {
+    if (item.kind !== "listen") return item;
+    const { speak, ...question } = item;
+    return {
+      ...question,
+      id: `${item.id}-reading`,
+      kind: "choice",
+      prompt: `Read: “${speak}” What does it mean?`,
+    };
+  });
+}
+
 export function recommendLevel(scores: Record<CefrLevel, number>): CefrLevel {
   const order = levels.map((l) => l.id);
   const cleared = order.filter((lv) => (scores[lv] ?? 0) >= CLEAR_THRESHOLD);

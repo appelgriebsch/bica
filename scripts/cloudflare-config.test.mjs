@@ -540,13 +540,13 @@ test("CI: PRs and pushes to main, job CI, no secrets, cancels superseded PR runs
   );
 });
 
-test("CI audits production dependencies immediately after bun install", () => {
+test("CI audits production and full dependencies immediately after bun install", () => {
   assert.match(ci, /^jobs:\n {2}ci:\n(?: {4}#.*\n)* {4}name: CI$/m);
   assert.match(
     ci,
-    / {6}- run: bun install --frozen-lockfile\n {6}- run: bun audit --prod --audit-level=high\n {6}- name: Full audit \(report only, #65 optional-peer findings\)\n {8}continue-on-error: true\n {8}run: bun audit\n/,
+    / {6}- run: bun install --frozen-lockfile\n {6}- run: bun audit --prod --audit-level=high\n {6}- name: Full audit \(high severity\)\n {8}run: bun audit --audit-level=high\n/,
   );
-  assert.doesNotMatch(ci, /GHSA-fc5q-39xc-vjpf|--ignore/);
+  assert.doesNotMatch(ci, /GHSA-fc5q-39xc-vjpf|--ignore|continue-on-error/);
 });
 
 function assertNodeCheckFollowsSetup(text) {
@@ -1000,11 +1000,8 @@ test("#56 W-2: the lockfile wrangler install and version check fail closed", () 
   }
   assert.doesNotMatch(deploy, /continue-on-error/);
   const coe = [...ci.matchAll(/continue-on-error/g)];
-  assert.equal(coe.length, 1, "ci.yml: only the full-audit report step");
-  assert.match(
-    ci,
-    /- name: Full audit \(report only, #65 optional-peer findings\)\n {8}continue-on-error: true\n {8}run: bun audit\n/,
-  );
+  assert.equal(coe.length, 0, "ci.yml: dependency audits are gating");
+  assert.match(ci, /- name: Full audit \(high severity\)\n {8}run: bun audit --audit-level=high\n/);
 });
 
 test("#56 W-2: the bun.lock wrangler read returns the installed version; the guard rejects empty", () => {
@@ -1563,6 +1560,24 @@ esac
   },
 );
 
+test("redeploy applies the verified config migration before staging and production changes", () => {
+  assert.match(job("build"), /config_migration: \$\{\{ steps\.resolve\.outputs\.config_migration \}\}/);
+  for (const name of ["staging", "production"]) {
+    const text = job(name);
+    const apply = step(name, "Apply reviewed config migration");
+    assert.match(apply, /if: needs\.build\.outputs\.config_migration != ''/);
+    assert.match(apply, /CONFIG_MIGRATION: \$\{\{ needs\.build\.outputs\.config_migration \}\}/);
+    assert.match(apply, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+    assert.match(apply, /gh api "repos\/\$REPOSITORY\/contents\/wrangler\.toml\?ref=\$CONFIG_MIGRATION"/);
+    assert.match(apply, /> "\$RUNNER_TEMP\/release\/worker\/wrangler\.toml"/);
+    const extract = text.indexOf("tar -xzf");
+    const applyAt = text.indexOf("- name: Apply reviewed config migration");
+    const provision = text.indexOf("scripts/push-d1-provision.mjs");
+    assert.ok(extract >= 0 && applyAt > extract, name);
+    assert.ok(provision > applyAt, name);
+  }
+});
+
 test(
   "#395: resolve-redeploy.sh enforces the recorded rename barrier and skips it on the zero SHA",
   { skip: spawnSync("bash", ["-c", "command -v jq >/dev/null"]).status !== 0 },
@@ -1579,7 +1594,14 @@ printf '%s\\n' "$*" >> ${JSON.stringify(log)}
 case "\${2:-}" in
   repos/o/r/actions/runs/*/artifacts) cat "\${STUB_ARTIFACTS}" ;;
   repos/o/r/actions/runs/*) cat "\${STUB_RUN}" ;;
-  repos/o/r/compare/*...main) cat "\${STUB_COMPARE}" ;;
+  repos/o/r/contents/wrangler.toml?ref=*) cat "\${STUB_CONFIG}" ;;
+  repos/o/r/compare/*...main)
+    if [ "\${2:-}" = "repos/o/r/compare/\${ARTIFACT_SHA}...main" ]; then
+      cat "\${STUB_COMPARE}"
+    else
+      cat "\${STUB_MIGRATION_COMPARE}"
+    fi
+    ;;
   repos/o/r/compare/*) cat "\${STUB_RENAME_COMPARE}" ;;
   *) exit 1 ;;
 esac
@@ -1596,6 +1618,10 @@ esac
       repository: { full_name: "o/r" },
     };
     const one = (name, expired = false) => ({ artifacts: [{ name, expired }] });
+    const migration = "c".repeat(40);
+    const config = (text) => ({ content: Buffer.from(text).toString("base64") });
+    const migratedConfig = config('name = "bica-inert"\n[env.production]\nname = "bica"\n');
+    const oldConfig = config('name = "bica"\n[env.production]\nname = "bica-production"\n');
 
     // The committed script records the production rename SHA, so the barrier
     // is active. A zero-SHA variant proves the skip path still works.
@@ -1637,6 +1663,9 @@ esac
           STUB_ARTIFACTS: paths.artifacts ?? "",
           STUB_COMPARE: paths.compare ?? "",
           STUB_RENAME_COMPARE: paths.renameCompare ?? "",
+          STUB_MIGRATION_COMPARE: paths.migrationCompare ?? "",
+          STUB_CONFIG: paths.config ?? "",
+          ARTIFACT_SHA: sha,
           ...extraEnv,
         },
       });
@@ -1699,15 +1728,56 @@ esac
       assert.equal(ahead.status, 0, ahead.stdout + ahead.stderr);
       assert.match(ahead.output, /^mode=redeploy$/m);
 
-      // Active barrier, pre-rename with a valid migration SHA: allowed.
       const migrated = run(
         committed,
         "42",
-        { run: baseRun, artifacts: good, compare: onMain, renameCompare: { status: "behind" } },
-        { BICA_CONFIG_MIGRATION: "c".repeat(40) },
+        {
+          run: baseRun,
+          artifacts: good,
+          compare: onMain,
+          renameCompare: { status: "behind" },
+          migrationCompare: { status: "identical" },
+          config: migratedConfig,
+        },
+        { BICA_CONFIG_MIGRATION: migration },
       );
       assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
       assert.match(migrated.output, /^mode=redeploy$/m);
+      assert.match(migrated.output, new RegExp(`^config_migration=${migration}$`, "m"));
+      assert.match(migrated.calls, new RegExp(`compare/${migration}\\.\\.\\.main`));
+      assert.match(migrated.calls, new RegExp(`contents/wrangler\\.toml\\?ref=${migration}`));
+
+      const unknownMigration = run(
+        committed,
+        "42",
+        {
+          run: baseRun,
+          artifacts: good,
+          compare: onMain,
+          renameCompare: { status: "behind" },
+          migrationCompare: { status: "behind" },
+          config: migratedConfig,
+        },
+        { BICA_CONFIG_MIGRATION: migration },
+      );
+      assert.equal(unknownMigration.status, 1, unknownMigration.stdout + unknownMigration.stderr);
+      assert.match(unknownMigration.stdout + unknownMigration.stderr, /main's history/);
+
+      const wrongConfig = run(
+        committed,
+        "42",
+        {
+          run: baseRun,
+          artifacts: good,
+          compare: onMain,
+          renameCompare: { status: "behind" },
+          migrationCompare: { status: "identical" },
+          config: oldConfig,
+        },
+        { BICA_CONFIG_MIGRATION: migration },
+      );
+      assert.equal(wrongConfig.status, 1, wrongConfig.stdout + wrongConfig.stderr);
+      assert.match(wrongConfig.stdout + wrongConfig.stderr, /explicit Worker names/);
 
       // Active barrier, pre-rename with an invalid migration SHA: refused.
       const badMigration = run(

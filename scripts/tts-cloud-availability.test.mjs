@@ -50,6 +50,7 @@ const components = stub(
 const notice = stub(
   "notice",
   `export const NO_VOICE_NOTE = "No European Portuguese voice on this device. Text only.";
+   export const PLAYBACK_ERROR_NOTE = "Couldn't play the audio. Try again.";
    export const PtVoiceNotice = () => null;`,
 );
 const progress = stub(

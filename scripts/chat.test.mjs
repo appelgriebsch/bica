@@ -21,7 +21,9 @@ const bundle = await build({
   platform: "node",
   resolve: { alias: { "@": join(root, "src") } },
   external: ["zod"],
-  transform: { define: { "import.meta.env.DEV": "false", "import.meta.env.TURNSTILE_SITE_KEY": "\"\"" } },
+  transform: {
+    define: { "import.meta.env.DEV": "false", "import.meta.env.TURNSTILE_SITE_KEY": '""' },
+  },
   plugins: [
     {
       name: "entry",
@@ -322,9 +324,16 @@ test("verifyTurnstile: canonical POST: form-encoded secret, response, remoteip; 
 
 test("verifyTurnstile: empty and oversize tokens and an empty allowlist never reach fetch", async () => {
   for (const t of [undefined, "", "x".repeat(2049)]) {
-    assert.equal(await m.verifyTurnstile(t, "sec", "1.2.3.4", HOSTS, never), false, String(t?.length));
+    assert.equal(
+      await m.verifyTurnstile(t, "sec", "1.2.3.4", HOSTS, never),
+      false,
+      String(t?.length),
+    );
   }
-  assert.equal(await m.verifyTurnstile("x".repeat(2048), "sec", "1.2.3.4", HOSTS, answer(passed)), true);
+  assert.equal(
+    await m.verifyTurnstile("x".repeat(2048), "sec", "1.2.3.4", HOSTS, answer(passed)),
+    true,
+  );
   assert.equal(await m.verifyTurnstile("tok", "sec", "1.2.3.4", new Set(), never), false);
   assert.equal(m.MAX_TOKEN_LENGTH, 2048);
 });
@@ -333,7 +342,10 @@ test("verifyTurnstile: requires success === true, action 'chat' and an allowed h
   const v = (body, init) => m.verifyTurnstile("tok", "sec", undefined, HOSTS, answer(body, init));
   assert.equal(await v(passed), true);
   assert.equal(await v({ ...passed, hostname: "STAGING-BICA.appelgriebsch.workers.dev" }), true);
-  assert.equal(await v({ ...passed, success: false, "error-codes": ["invalid-input-response"] }), false);
+  assert.equal(
+    await v({ ...passed, success: false, "error-codes": ["invalid-input-response"] }),
+    false,
+  );
   assert.equal(await v({ ...passed, success: "true" }), false);
   assert.equal(await v({ ...passed, action: "login" }), false); // wrong action
   assert.equal(await v({ success: true, hostname: HOST }), false); // no action (test keys)
@@ -386,7 +398,10 @@ test("gate: a valid token → a 30-min session covering 10 turns", async () => {
   for (let n = 2; n <= 10; n++) {
     const next = await gate({ cookie, now: T0 + n });
     assert.equal(next.ok, true, `turn ${n}`);
-    assert.deepEqual(await m.readSession(SESSION, next.cookie, T0, IP), { exp: T0 + 30 * 60_000, n });
+    assert.deepEqual(await m.readSession(SESSION, next.cookie, T0, IP), {
+      exp: T0 + 30 * 60_000,
+      n,
+    });
     cookie = next.cookie;
   }
   // the 11th turn needs a fresh token
@@ -530,7 +545,12 @@ test("sendChat: Turnstile replay: the second use of a token gets timeout-or-dupl
   };
   const first = await send({ token: "once", siteverify, ip: "198.51.100.201" });
   assert.equal(first.result.ok, true);
-  const replay = await send({ token: "once", siteverify, ip: "198.51.100.201", bindings: refuseLimiter });
+  const replay = await send({
+    token: "once",
+    siteverify,
+    ip: "198.51.100.201",
+    bindings: refuseLimiter,
+  });
   assert.equal(replay.status, 403);
   assert.deepEqual(replay.result, { ok: false, error: "challenge_required" });
   assert.equal(replay.mistral, 0);
@@ -554,7 +574,11 @@ test("sendChat: empty/oversize token never reaches siteverify; wrong action/host
     assert.deepEqual(r.calls, [m.SITEVERIFY_URL]);
   }
   // an allowlist without the reported host (e.g. unset on a deploy) refuses before fetch
-  const r = await send({ token: "t", env: { ...ENV, TURNSTILE_HOSTNAMES: "" }, bindings: refuseLimiter });
+  const r = await send({
+    token: "t",
+    env: { ...ENV, TURNSTILE_HOSTNAMES: "" },
+    bindings: refuseLimiter,
+  });
   assert.equal(r.status, 403);
   assert.deepEqual(r.calls, []);
 });
@@ -565,7 +589,10 @@ test("sendChat: remoteip sent to siteverify is the CF-Connecting-IP; the secret 
   const orig = { log: console.log, warn: console.warn, error: console.error };
   for (const k of Object.keys(orig)) console[k] = (...a) => logs.push(a.join(" "));
   try {
-    const siteverify = async (_url, init) => ((body = Object.fromEntries(init.body)), Response.json(passed));
+    const siteverify = async (_url, init) => (
+      (body = Object.fromEntries(init.body)),
+      Response.json(passed)
+    );
     await send({ token: "t", ip: "2001:db8:9:9::5", siteverify });
     await send({ token: "bad", siteverify: verifyNo, bindings: refuseLimiter });
   } finally {
@@ -803,6 +830,13 @@ test("chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw",
   assert.deepEqual(good, { ok: true, text: "Olá! \n(Hi!)" });
 });
 
+test("chatTurn enforces the same message cap used by Corrections", async () => {
+  const reply = (length) => async () =>
+    json({ choices: [{ message: { content: "x".repeat(length) } }] });
+  assert.deepEqual(await turn(reply(2000)), { ok: true, text: "x".repeat(2000) });
+  assert.deepEqual(await turn(reply(2001)), { ok: false, error: "Reply too long. Try again." });
+});
+
 test("chatTurn: Mistral request shape — global endpoint, mistral-5-nano, Bearer key, caps", async () => {
   const seen = [];
   const spy = async (url, init) => (
@@ -824,7 +858,10 @@ test("chatTurn: Mistral request shape — global endpoint, mistral-5-nano, Beare
   assert.equal(m.CHAT_API_BASE, "https://api.mistral.ai/v1");
   assert.equal(m.CHAT_MODEL, "mistral-5-nano");
   // apiBase / model params override (a trailing slash is stripped)
-  const r2 = await turn(spy, { apiBase: "https://api.eu.mistral.ai/v1/", model: "mistral-large-latest" });
+  const r2 = await turn(spy, {
+    apiBase: "https://api.eu.mistral.ai/v1/",
+    model: "mistral-large-latest",
+  });
   assert.deepEqual(r2, { ok: true, text: "Olá!" });
   assert.equal(seen[1].url, "https://api.eu.mistral.ai/v1/chat/completions");
   assert.equal(JSON.parse(seen[1].init.body).model, "mistral-large-latest");
@@ -847,7 +884,9 @@ test("chatTurn (#134, ADR 0021): a social scene pins the partner to its register
   const sys = (i) => seen[i].messages[0].content;
   assert.deepEqual(await social("planos"), { ok: true, text: "Olá!" });
   assert.ok(
-    sys(0).includes("Address the learner as 'tu' (informal you) — never 'você' or 'o senhor/a senhora'."),
+    sys(0).includes(
+      "Address the learner as 'tu' (informal you) — never 'você' or 'o senhor/a senhora'.",
+    ),
     sys(0),
   );
   assert.deepEqual(await social("fim-de-semana"), { ok: true, text: "Olá!" });
@@ -872,17 +911,20 @@ test("chatTurn: a non-Mistral apiBase fails closed and never sends the Bearer ke
   }
   // the EU regional host is a Mistral host and stays allowed
   const seen = [];
-  const spy = async (url) => (seen.push(String(url)), json({ choices: [{ message: { content: "Olá!" } }] }));
-  assert.deepEqual(await turn(spy, { apiBase: "https://api.eu.mistral.ai/v1" }), { ok: true, text: "Olá!" });
+  const spy = async (url) => (
+    seen.push(String(url)),
+    json({ choices: [{ message: { content: "Olá!" } }] })
+  );
+  assert.deepEqual(await turn(spy, { apiBase: "https://api.eu.mistral.ai/v1" }), {
+    ok: true,
+    text: "Olá!",
+  });
   assert.deepEqual(seen, [MISTRAL_EU]);
 });
 
 test("chatTurn: content as a blocks array (Mistral) is joined; non-text blocks ignored", async () => {
   // ADR 0006: choices[0].message.content may be [{ type: "text", text }] blocks.
-  assert.equal(
-    m.messageContentToString("plain"),
-    "plain",
-  );
+  assert.equal(m.messageContentToString("plain"), "plain");
   assert.equal(
     m.messageContentToString([
       { type: "text", text: " Olá! " },
@@ -938,7 +980,11 @@ test("sendChat: MISTRAL_API_BASE / MISTRAL_MODEL (plain vars) override endpoint 
         setStatus: (s, h = {}) => ((out.status = s), Object.assign(out.headers, h)),
       },
       T0,
-      { ...ENV, MISTRAL_API_BASE: "https://api.eu.mistral.ai/v1/", MISTRAL_MODEL: "mistral-large-latest" },
+      {
+        ...ENV,
+        MISTRAL_API_BASE: "https://api.eu.mistral.ai/v1/",
+        MISTRAL_MODEL: "mistral-large-latest",
+      },
     );
     assert.deepEqual(result, { ok: true, text: "Olá!" });
   } finally {
@@ -965,7 +1011,11 @@ test("client: explicit render (widget id, action chat), execute, reset after eve
   const calls = [];
   let cb;
   const fake = {
-    render: (el, o) => (calls.push(["render", el, o.sitekey, o.action, o.execution]), (cb = o.callback), "w1"),
+    render: (el, o) => (
+      calls.push(["render", el, o.sitekey, o.action, o.execution]),
+      (cb = o.callback),
+      "w1"
+    ),
     execute: (id) => (calls.push(["execute", id]), queueMicrotask(() => cb(`tok-${calls.length}`))),
     reset: (id) => calls.push(["reset", id]),
   };
@@ -990,7 +1040,10 @@ test("client: explicit render (widget id, action chat), execute, reset after eve
   } finally {
     delete globalThis.window;
   }
-  assert.equal(m.TURNSTILE_SCRIPT, "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
+  assert.equal(
+    m.TURNSTILE_SCRIPT,
+    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+  );
   const speak = readFileSync(join(root, "src/routes/speak/$id.tsx"), "utf8");
   assert.match(speak, /\} finally \{\n(?:\s*\/\/.*\n)*\s*turnstile\.current\?\.reset\(\);/);
 });
@@ -1003,11 +1056,20 @@ test("#17: clientIp uses CF-Connecting-IP only; never X-Forwarded-For or x-real-
   );
   assert.equal(m.clientIp(h({ "x-forwarded-for": "6.6.6.6" })), "unknown");
   assert.equal(m.clientIp(h({ "x-real-ip": "198.51.100.1" })), "unknown");
-  assert.equal(m.clientIp(h({ "x-forwarded-for": "6.6.6.6", "x-real-ip": "198.51.100.1" })), "unknown");
-  assert.equal(m.clientIp(h({ "cf-connecting-ip": "203.0.113.7", "x-real-ip": "198.51.100.1" })), "203.0.113.7");
+  assert.equal(
+    m.clientIp(h({ "x-forwarded-for": "6.6.6.6", "x-real-ip": "198.51.100.1" })),
+    "unknown",
+  );
+  assert.equal(
+    m.clientIp(h({ "cf-connecting-ip": "203.0.113.7", "x-real-ip": "198.51.100.1" })),
+    "203.0.113.7",
+  );
   assert.equal(m.clientIp(h({ "cf-connecting-ip": " " })), "unknown");
   assert.equal(m.clientIp(h({})), "unknown");
-  assert.equal(m.clientIp(() => null), "unknown");
+  assert.equal(
+    m.clientIp(() => null),
+    "unknown",
+  );
 });
 
 test("S1: the session cookie is bound to the client IP (IPv4, or IPv6 /64)", async () => {
@@ -1020,11 +1082,23 @@ test("S1: the session cookie is bound to the client IP (IPv4, or IPv6 /64)", asy
   assert.equal(await m.readSession(SESSION, swapped, T0, "198.51.100.9"), null);
   // end to end: same IP accepted, a different IP → 403 challenge_required
   const r = await send({ token: "good", ip: "198.51.100.70" });
-  const turn2 = { ...data, messages: [...data.messages, { role: "assistant", content: "Olá" }, { role: "user", content: "Um café" }] };
+  const turn2 = {
+    ...data,
+    messages: [
+      ...data.messages,
+      { role: "assistant", content: "Olá" },
+      { role: "user", content: "Um café" },
+    ],
+  };
   const same = await send({ data: turn2, cookie: r.cookie, ip: "198.51.100.70" });
   assert.equal(same.result.ok, true);
   assert.deepEqual(same.calls, [MISTRAL]);
-  const moved = await send({ data: turn2, cookie: r.cookie, ip: "198.51.100.71", bindings: refuseLimiter });
+  const moved = await send({
+    data: turn2,
+    cookie: r.cookie,
+    ip: "198.51.100.71",
+    bindings: refuseLimiter,
+  });
   assert.equal(moved.status, 403);
   assert.deepEqual(moved.result, { ok: false, error: "challenge_required" });
   assert.deepEqual(moved.calls, []);
@@ -1035,7 +1109,11 @@ test("S3: sendChat signs with CHAT_SESSION_SECRET; missing or < 32 bytes → una
   assert.ok(await m.readSession(SESSION, r.cookie, T0, "198.51.100.80"));
   assert.equal(await m.readSession("fallback", r.cookie, T0, "198.51.100.80"), null);
   for (const v of [undefined, "", "x".repeat(31), "é".repeat(15)]) {
-    const u = await send({ token: "good", env: { ...ENV, CHAT_SESSION_SECRET: v }, bindings: refuseLimiter });
+    const u = await send({
+      token: "good",
+      env: { ...ENV, CHAT_SESSION_SECRET: v },
+      bindings: refuseLimiter,
+    });
     assert.deepEqual(u.result, { ok: false, error: m.UNAVAILABLE }, String(v));
     assert.deepEqual(u.calls, []);
   }
@@ -1047,12 +1125,22 @@ test("S3: sendChat signs with CHAT_SESSION_SECRET; missing or < 32 bytes → una
 test("S4: a turn refused by the burst limit or daily budget doesn't renew or spend the cookie", async () => {
   const ip = "198.51.100.90";
   const first = await send({ token: "good", ip });
-  const turn2 = { ...data, messages: [...data.messages, { role: "assistant", content: "Olá" }, { role: "user", content: "Um café" }] };
+  const turn2 = {
+    ...data,
+    messages: [
+      ...data.messages,
+      { role: "assistant", content: "Olá" },
+      { role: "user", content: "Um café" },
+    ],
+  };
   for (const bindings of [
     { CHAT_RATE: { limit: async () => ({ success: false }) } },
     {
       CHAT_RATE: { limit: async () => ({ success: true }) },
-      CHAT_BUDGET: { idFromName: (n) => n, get: () => ({ take: async () => ({ ok: false, scope: "ip_day", retryAfter: 9 }) }) },
+      CHAT_BUDGET: {
+        idFromName: (n) => n,
+        get: () => ({ take: async () => ({ ok: false, scope: "ip_day", retryAfter: 9 }) }),
+      },
     },
   ]) {
     const r = await send({ data: turn2, cookie: first.cookie, ip, bindings });
@@ -1060,7 +1148,11 @@ test("S4: a turn refused by the burst limit or daily budget doesn't renew or spe
     assert.equal(r.cookie, undefined); // not renewed, n not spent
   }
   // a fresh token refused by the limiter doesn't earn a cookie either
-  const t = await send({ token: "good", ip, bindings: { CHAT_RATE: { limit: async () => ({ success: false }) } } });
+  const t = await send({
+    token: "good",
+    ip,
+    bindings: { CHAT_RATE: { limit: async () => ({ success: false }) } },
+  });
   assert.equal(t.status, 429);
   assert.equal(t.cookie, undefined);
   // the old cookie still has its turn: n goes 1 → 2
@@ -1088,16 +1180,18 @@ const reviewOk = (corrections) =>
 const reviewTurn = (fetch, o = {}) =>
   m.reviewTurn({ data: reviewData, apiKey: "k", gate: yes, limit: ok, fetch, ...o });
 
-test("review validator (#131): known scene, at least one user turn, 16 msgs / 2000-per-msg / 8000 chars", () => {
+test("review validator: accepts the reply after a maximum send and rejects larger transcripts", () => {
   const v = (o) => m.reviewInput.safeParse({ ...reviewData, ...o }).success;
+  const msg = (n) => ({ role: "user", content: "x".repeat(n) });
   assert.ok(v({}));
   assert.ok(v({ turnstileToken: "t" }));
   assert.ok(!v({ scenarioId: "nope" }));
   assert.ok(!v({ messages: [{ role: "assistant", content: "só a fala do parceiro" }] }));
-  assert.ok(!v({ messages: Array.from({ length: 17 }, () => ({ role: "user", content: "x" })) }));
-  assert.ok(!v({ messages: [{ role: "user", content: "x".repeat(2001) }] }));
-  assert.ok(!v({ messages: [{ role: "user", content: "x".repeat(8001) }] }));
-  assert.ok(v({ messages: [...reviewData.messages, { role: "user", content: "x".repeat(2000) }] }));
+  assert.ok(v({ messages: Array.from({ length: 17 }, () => msg(1)) }));
+  assert.ok(!v({ messages: Array.from({ length: 18 }, () => msg(1)) }));
+  assert.ok(!v({ messages: [msg(2001)] }));
+  assert.ok(v({ messages: Array.from({ length: 5 }, () => msg(2000)) }));
+  assert.ok(!v({ messages: [...Array.from({ length: 5 }, () => msg(2000)), msg(1)] }));
 });
 
 test("reviewTurn (#131): JSON-mode request (temp 0.2, max_tokens 600, transcript); validated reply", async () => {
@@ -1184,14 +1278,21 @@ test("reviewTurn (#131): at most MAX_CORRECTIONS entries come back", async () =>
 
 test("reviewTurn (#131): shared preamble — no key / bad base / unknown scene refuse before gate+limit; gate before limit before upstream", async () => {
   const never = () => assert.fail("called");
-  for (const o of [{ apiKey: undefined }, { apiKey: "k", apiBase: "https://evil.example.com/v1" }]) {
+  for (const o of [
+    { apiKey: undefined },
+    { apiKey: "k", apiBase: "https://evil.example.com/v1" },
+  ]) {
     assert.deepEqual(await reviewTurn(never, { gate: never, limit: never, ...o }), {
       ok: false,
       error: m.UNAVAILABLE,
     });
   }
   assert.deepEqual(
-    await reviewTurn(never, { data: { ...reviewData, scenarioId: "nope" }, gate: never, limit: never }),
+    await reviewTurn(never, {
+      data: { ...reviewData, scenarioId: "nope" },
+      gate: never,
+      limit: never,
+    }),
     { ok: false, error: "Unknown scene." },
   );
   assert.deepEqual(await reviewTurn(never, { gate: async () => false, limit: never }), {
@@ -1199,7 +1300,9 @@ test("reviewTurn (#131): shared preamble — no key / bad base / unknown scene r
     error: "challenge_required",
   });
   assert.deepEqual(
-    await reviewTurn(never, { limit: async () => ({ ok: false, retryAfter: 42, scope: "global_day" }) }),
+    await reviewTurn(never, {
+      limit: async () => ({ ok: false, retryAfter: 42, scope: "global_day" }),
+    }),
     { ok: false, error: "rate_limited", retryAfter: 42, scope: "global_day" },
   );
 });
@@ -1305,7 +1408,10 @@ test("sendReview (#131): per-IP daily cap → 429 ip_day; another IP still passe
     scope: "ip_day",
   });
   assert.equal(r.mistral, 0);
-  assert.equal((await sendReview({ token: "t", ip: "198.51.100.78", env, now: at(3) })).status, 200);
+  assert.equal(
+    (await sendReview({ token: "t", ip: "198.51.100.78", env, now: at(3) })).status,
+    200,
+  );
 });
 
 test("#131: reviewScene is wired like sendChat — validator + handler, no auth; panel renders text only", () => {
@@ -1372,4 +1478,15 @@ test("#383: Conversas composer surfaces remaining capacity (source level)", () =
   const core = readFileSync(join(root, "src/lib/chat-core.ts"), "utf8");
   assert.match(core, /export const MAX_CHAT_MESSAGES = 16/);
   assert.match(core, /\.max\(MAX_CHAT_MESSAGES\)/);
+});
+
+test("Conversas locks the composer while Corrections is loading or done", () => {
+  const speak = readFileSync(join(root, "src/routes/speak/$id.tsx"), "utf8");
+  assert.match(
+    speak,
+    /const reviewing = review\.status === "loading" \|\| review\.status === "done"/,
+  );
+  assert.match(speak, /const canSend = online && !busy && !reviewing/);
+  assert.match(speak, /if \(!text \|\| busy \|\| reviewing \|\| !scenario \|\| !online\) return/);
+  assert.match(speak, /\{!reviewing && \(/);
 });

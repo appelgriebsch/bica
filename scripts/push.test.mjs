@@ -302,7 +302,7 @@ test("#312: cron sends each due subscription and marks it sent only after succes
     new Date("2026-12-19T08:00:00Z"),
     async (subscription, payload) => sent.push({ subscription, payload }),
   );
-  assert.deepEqual(db.calls[0].params, ["08:00", "2026-12-20", 100]);
+  assert.deepEqual(db.calls[0].params, ["08:00", "2026-12-20", 100, null]);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].subscription.endpoint, "https://fcm.googleapis.com/fcm/send/1");
   assert.equal(sent[0].payload.title, "Bica");

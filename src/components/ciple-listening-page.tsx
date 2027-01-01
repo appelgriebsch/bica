@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Ear, Play, Square } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
-import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
+import { NO_VOICE_NOTE, PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import { Button } from "@/components/ui/button";
 import type { CipleListeningSet } from "@/data/ciple-listening";
 import { isLevelComplete } from "@/data/curriculum";
-import { useOnline } from "@/lib/online";
+import { announce, useOnline } from "@/lib/online";
 import { LISTEN_NATURAL_RATE, speakPt, stopSpeaking, usePtVoiceStatus } from "@/lib/tts";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,8 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
+  const playbackGeneration = useRef(0);
+  const [phase, setPhase] = useState<"listen" | "answer">("listen");
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   // #425: same availability rule as Rádio — Online voice counts while online.
@@ -58,20 +61,44 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
   const item = set.items[index];
   const done = index >= set.items.length;
 
+  function cancelPlayback() {
+    playbackGeneration.current += 1;
+    playingRef.current = false;
+    stopSpeaking();
+    setPlaying(false);
+  }
+
+  function playbackFailed() {
+    toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
+    announce(PLAYBACK_ERROR_NOTE);
+  }
+
   async function playTwice() {
     if (playing) {
-      stopSpeaking();
-      playingRef.current = false;
-      setPlaying(false);
+      cancelPlayback();
       return;
     }
+    const generation = ++playbackGeneration.current;
     playingRef.current = true;
     setPlaying(true);
-    // #256: CIPLE/DIPLE listening allows a second pass — play the item twice.
-    await speakPt(item.text, LISTEN_NATURAL_RATE);
-    if (playingRef.current) await speakPt(item.text, LISTEN_NATURAL_RATE);
+    setPhase("listen");
+    let passes = 1;
+    let result = await speakPt(item.text, LISTEN_NATURAL_RATE);
+    if (generation !== playbackGeneration.current) return;
+    if (result === "spoke" && playingRef.current) {
+      passes = 2;
+      result = await speakPt(item.text, LISTEN_NATURAL_RATE);
+      if (generation !== playbackGeneration.current) return;
+    }
     playingRef.current = false;
     setPlaying(false);
+    if (result === "failed") playbackFailed();
+    else if (result === "spoke" && passes === 2) setPhase("answer");
+  }
+
+  function reveal() {
+    cancelPlayback();
+    setPhase("answer");
   }
 
   function pick(i: number) {
@@ -82,9 +109,19 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
 
   function next() {
     if (picked === null) return;
+    cancelPlayback();
     setIndex((n) => n + 1);
     setPicked(null);
+    setPhase("listen");
   }
+
+  useEffect(
+    () => () => {
+      playbackGeneration.current += 1;
+      stopSpeaking();
+    },
+    [],
+  );
 
   return (
     <DetailScreen
@@ -147,59 +184,71 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
                 {playing ? "Stop" : "Play twice"}
                 <Ear className="size-4 text-muted" aria-hidden />
               </Button>
+              {phase === "listen" && !playing && (
+                <Button type="button" variant="ghost" className="mt-2" onClick={reveal}>
+                  Show text and question
+                </Button>
+              )}
             </div>
           )}
 
-          <div className="mt-5 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
-            <p className="font-display text-lg leading-relaxed">
-              <Pt>{item.text}</Pt>
-            </p>
-            <p className="mt-3 text-sm text-muted">{item.translation}</p>
-          </div>
+          {(noVoice || phase === "answer") && (
+            <>
+              <div className="mt-5 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
+                <p className="font-display text-lg leading-relaxed">
+                  <Pt>{item.text}</Pt>
+                </p>
+                <p className="mt-3 text-sm text-muted">{item.translation}</p>
+              </div>
 
-          <div className="mt-6">
-            <h3 className="font-display text-lg font-medium">{item.question.prompt}</h3>
-            <ul className="mt-3 space-y-2">
-              {item.question.options.map((opt, i) => {
-                const isAnswer = i === item.question.answer;
-                return (
-                  <li key={opt}>
-                    <button
-                      type="button"
-                      onClick={() => pick(i)}
+              <div className="mt-6">
+                <h3 className="font-display text-lg font-medium">{item.question.prompt}</h3>
+                <ul className="mt-3 space-y-2">
+                  {item.question.options.map((opt, i) => {
+                    const isAnswer = i === item.question.answer;
+                    return (
+                      <li key={opt}>
+                        <button
+                          type="button"
+                          onClick={() => pick(i)}
+                          className={cn(
+                            "flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)]",
+                            picked === null && "bg-surface hover:bg-surface-2",
+                            picked !== null && isAnswer && "bg-success text-success-fg",
+                            picked !== null &&
+                              picked === i &&
+                              !isAnswer &&
+                              "bg-danger text-danger-fg",
+                            picked !== null && picked !== i && !isAnswer && "bg-surface text-muted",
+                          )}
+                        >
+                          {opt}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {picked !== null && (
+                  <div className="mt-4">
+                    <p
                       className={cn(
-                        "flex min-h-12 w-full items-center rounded-[var(--radius-md)] px-4 py-3 text-left text-sm font-medium shadow-[var(--shadow-border)]",
-                        picked === null && "bg-surface hover:bg-surface-2",
-                        picked !== null && isAnswer && "bg-success text-success-fg",
-                        picked !== null && picked === i && !isAnswer && "bg-danger text-danger-fg",
-                        picked !== null && picked !== i && !isAnswer && "bg-surface text-muted",
+                        "text-sm font-medium",
+                        picked === item.question.answer ? "text-success" : "text-danger",
                       )}
                     >
-                      {opt}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {picked !== null && (
-              <div className="mt-4">
-                <p
-                  className={cn(
-                    "text-sm font-medium",
-                    picked === item.question.answer ? "text-success" : "text-danger",
-                  )}
-                >
-                  {picked === item.question.answer ? "That's it." : "Not quite."}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  <Pt>{item.question.explain}</Pt>
-                </p>
-                <Button className="mt-4 w-full" onClick={next}>
-                  {index === set.items.length - 1 ? "See results" : "Next item"}
-                </Button>
+                      {picked === item.question.answer ? "That's it." : "Not quite."}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      <Pt>{item.question.explain}</Pt>
+                    </p>
+                    <Button className="mt-4 w-full" onClick={next}>
+                      {index === set.items.length - 1 ? "See results" : "Next item"}
+                    </Button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          )}
         </article>
       )}
     </DetailScreen>

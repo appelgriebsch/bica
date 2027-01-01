@@ -18,6 +18,9 @@ import {
 export const MAX_TOTAL_CHARS = 8000;
 /** #383: surfaced in the Conversas composer so the learner sees remaining capacity. */
 export const MAX_CHAT_MESSAGES = 16;
+export const MAX_MESSAGE_CHARS = 2000;
+export const MAX_REVIEW_MESSAGES = MAX_CHAT_MESSAGES + 1;
+export const MAX_REVIEW_TOTAL_CHARS = MAX_TOTAL_CHARS + MAX_MESSAGE_CHARS;
 export const CHAT_TIMEOUT_MS = 20_000;
 /** Mistral global endpoint (ADR 0006); the plain var MISTRAL_API_BASE overrides it. */
 export const CHAT_API_BASE = "https://api.mistral.ai/v1";
@@ -75,7 +78,7 @@ export const CHALLENGE_REQUIRED = "challenge_required";
 
 const messageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(2000),
+  content: z.string().min(1).max(MAX_MESSAGE_CHARS),
 });
 
 export const chatInput = z
@@ -98,9 +101,7 @@ export type TurnRefusal =
   | { ok: false; error: "rate_limited"; retryAfter: number; scope: LimitScope }
   | { ok: false; error: string };
 
-export type ChatResult =
-  | { ok: true; text: string }
-  | TurnRefusal;
+export type ChatResult = { ok: true; text: string } | TurnRefusal;
 
 /** One reviewed learner line (#131, ADR 0017): the European Portuguese form. */
 const correctionSchema = z.object({
@@ -121,20 +122,18 @@ export const reviewInput = z
     scenarioId: z
       .string()
       .refine((id) => speakScenarios.some((s) => s.id === id), "Unknown scene."),
-    messages: z.array(messageSchema).max(MAX_CHAT_MESSAGES),
+    messages: z.array(messageSchema).max(MAX_REVIEW_MESSAGES),
     /** Turnstile token: the first turn, and when the server asks again. */
     turnstileToken: z.string().min(1).max(2048).optional(),
   })
   .refine((d) => d.messages.some((m) => m.role === "user"), "No learner turn to review.")
   .refine(
-    (d) => d.messages.reduce((n, m) => n + m.content.length, 0) <= MAX_TOTAL_CHARS,
+    (d) => d.messages.reduce((n, m) => n + m.content.length, 0) <= MAX_REVIEW_TOTAL_CHARS,
     "Conversation too long.",
   );
 export type ReviewInput = z.infer<typeof reviewInput>;
 
-export type ReviewResult =
-  | { ok: true; corrections: Correction[] }
-  | TurnRefusal;
+export type ReviewResult = { ok: true; corrections: Correction[] } | TurnRefusal;
 
 type TurnInput = {
   scenarioId: string;
@@ -287,6 +286,7 @@ export async function chatTurn({
   if (!res.ok) return { ok: false, error: res.error };
   const text = res.text.trim();
   if (!text) return { ok: false, error: "Empty reply. Try a shorter line." };
+  if (text.length > MAX_MESSAGE_CHARS) return { ok: false, error: "Reply too long. Try again." };
   return { ok: true, text };
 }
 
@@ -331,7 +331,7 @@ export async function reviewTurn({
     ...(scenario.register ? [`Register: ${scenario.register}.`] : []),
     `CEFR level of the learner: ${scenario.level}.`,
     `Learner goals: ${scenario.goals.join("; ")}.`,
-    "Review only the learner's own lines. For each line that needed a fix — grammar, word choice, or a Brazilian form — add one entry to \"corrections\".",
+    'Review only the learner\'s own lines. For each line that needed a fix — grammar, word choice, or a Brazilian form — add one entry to "corrections".',
     'Return ONLY a JSON object: {"corrections":[{"youSaid":"the learner\'s line","pt":"the European Portuguese form","note":"one short English line saying why","brazilian":true}]}.',
     '"pt" is always European Portuguese, never Brazilian. Set "brazilian" to true only when "youSaid" used Brazilian forms.',
     'If nothing needed a fix, return {"corrections":[]}. Do not invent errors. Do not write anything outside the JSON object.',

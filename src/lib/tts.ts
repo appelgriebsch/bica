@@ -32,7 +32,9 @@ let timedOut = false;
 /** Set when an utterance errors; cleared when voices or connectivity change. */
 let failed = false;
 let loading: Promise<SpeechSynthesisVoice | null> | null = null;
-let currentResolve: (() => void) | null = null;
+export type SpeakPtResult = "spoke" | "failed" | "stopped";
+
+let currentResolve: ((result: SpeakPtResult) => void) | null = null;
 let cloudController: AbortController | null = null;
 const listeners = new Set<() => void>();
 
@@ -110,35 +112,38 @@ export function usePtVoiceStatus(): PtVoiceStatus {
 }
 
 /** Speaks `text` with the pt-PT voice; resolves when it ends, errors or is stopped. No voice: resolves at once. */
-async function speakLocalPt(text: string, rate = SPEAK_RATE): Promise<void> {
+async function speakLocalPt(text: string, rate = SPEAK_RATE): Promise<SpeakPtResult> {
   const trimmed = text.trim();
+  if (!trimmed) return "stopped";
   const s = synth();
-  if (!trimmed || !s) return;
+  if (!s) return "failed";
   const v = await loadPtVoice();
-  if (!v) return;
+  if (!v) return "failed";
   if (currentResolve) stopSpeaking();
-  await new Promise<void>((resolve) => {
+  return new Promise<SpeakPtResult>((resolve) => {
+    const done = (result: SpeakPtResult) => {
+      if (currentResolve === done) currentResolve = null;
+      resolve(result);
+    };
+    currentResolve = done;
     const utter = new SpeechSynthesisUtterance(trimmed);
     utter.voice = v;
     utter.lang = "pt-PT";
     utter.rate = rate;
-    const done = () => {
-      if (currentResolve === done) currentResolve = null;
-      resolve();
-    };
-    currentResolve = done;
-    utter.addEventListener("end", done, { once: true });
+    utter.addEventListener("end", () => done("spoke"), { once: true });
     utter.addEventListener(
       "error",
       (e) => {
         // Our own cancel()/stop is not a failure, nor is "not-allowed" (autoplay before a
         // user gesture, e.g. review auto-speak); anything else means this voice can't speak here.
         const err = (e as SpeechSynthesisErrorEvent).error;
-        if (err !== "interrupted" && err !== "canceled" && err !== "not-allowed") {
-          failed = true;
-          refresh(s);
+        if (err === "interrupted" || err === "canceled" || err === "not-allowed") {
+          done("stopped");
+          return;
         }
-        done();
+        failed = true;
+        refresh(s);
+        done("failed");
       },
       { once: true },
     );
@@ -146,9 +151,9 @@ async function speakLocalPt(text: string, rate = SPEAK_RATE): Promise<void> {
   });
 }
 
-export async function speakPt(text: string, rate = SPEAK_RATE): Promise<void> {
+export async function speakPt(text: string, rate = SPEAK_RATE): Promise<SpeakPtResult> {
   const trimmed = text.trim();
-  if (!trimmed) return;
+  if (!trimmed) return "stopped";
   if (cloudController) stopSpeaking();
   if ((useProgress.getState().ttsEngine ?? "local") === "cloud" && isOnline()) {
     stopSpeaking();
@@ -156,16 +161,17 @@ export async function speakPt(text: string, rate = SPEAK_RATE): Promise<void> {
     cloudController = controller;
     const cloudOk = await speakCloud(trimmed, rate, controller.signal);
     if (cloudController === controller) cloudController = null;
-    if (cloudOk || controller.signal.aborted) return;
+    if (cloudOk) return "spoke";
+    if (controller.signal.aborted) return "stopped";
   }
-  await speakLocalPt(trimmed, rate);
+  return speakLocalPt(trimmed, rate);
 }
 
 export function stopSpeaking() {
   synth()?.cancel();
   const r = currentResolve;
   currentResolve = null;
-  r?.();
+  r?.("stopped");
   cloudController?.abort();
   cloudController = null;
   stopCloudSpeaking();

@@ -21,7 +21,8 @@ const bundle = await build({
       resolveId: (id) => (id === "entry" ? "\0entry" : null),
       load: (id) =>
         id === "\0entry"
-          ? `export { sendChatLine } from "@/lib/chat-send";`
+          ? `export { sendChatLine } from "@/lib/chat-send";
+             export { chatInput, reviewInput } from "@/lib/chat-core";`
           : null,
     },
   ],
@@ -29,7 +30,7 @@ const bundle = await build({
 });
 const file = join(tmp, "entry.mjs");
 writeFileSync(file, bundle.output[0].code);
-const { sendChatLine } = await import(pathToFileURL(file).href);
+const { sendChatLine, chatInput, reviewInput } = await import(pathToFileURL(file).href);
 
 const opener = { role: "assistant", content: "Olá!\n(Hello!)" };
 
@@ -80,7 +81,11 @@ test("thrown error restores the original turns and draft", async () => {
 });
 
 test("later turns retry with a fresh token on challenge_required", async () => {
-  const turns = [opener, { role: "user", content: "before" }, { role: "assistant", content: "reply" }];
+  const turns = [
+    opener,
+    { role: "user", content: "before" },
+    { role: "assistant", content: "reply" },
+  ];
   let calls = 0;
   const sentTokens = [];
   const result = await sendChatLine({
@@ -116,7 +121,11 @@ test("first user turn always sends a token", async () => {
 });
 
 test("later turns send without a token unless challenged", async () => {
-  const turns = [opener, { role: "user", content: "before" }, { role: "assistant", content: "reply" }];
+  const turns = [
+    opener,
+    { role: "user", content: "before" },
+    { role: "assistant", content: "reply" },
+  ];
   let sentToken = "unset";
   const result = await sendChatLine({
     text: "next line",
@@ -129,4 +138,26 @@ test("later turns send without a token unless challenged", async () => {
   });
   assert.equal(sentToken, undefined);
   assert.equal(result.error, null);
+});
+
+test("the final accepted send leaves a transcript that Corrections accepts", async () => {
+  const turns = Array.from({ length: 15 }, (_, index) => ({
+    role: index % 2 === 0 ? "assistant" : "user",
+    content: "x".repeat(500),
+  }));
+  const result = await sendChatLine({
+    text: "x".repeat(500),
+    turns,
+    token: async () => "tok-boundary",
+    send: async ({ messages }) => {
+      assert.equal(chatInput.safeParse({ scenarioId: "pastelaria", messages }).success, true);
+      return { ok: true, text: "y".repeat(2000) };
+    },
+  });
+  assert.equal(result.error, null);
+  assert.equal(result.turns.length, 17);
+  assert.equal(
+    reviewInput.safeParse({ scenarioId: "pastelaria", messages: result.turns }).success,
+    true,
+  );
 });

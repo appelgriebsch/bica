@@ -19,7 +19,7 @@ on:
         required: false
         type: string
       config_migration_sha:
-        description: "Reviewed config migration SHA (40 hex). Required to redeploy a pre-rename artifact after the production Worker rename (#394, ADR 0055). Empty: no override."
+        description: "Config migration commit on main with explicit Worker names (40 hex). Required to redeploy a pre-rename artifact after the production Worker rename (#394, ADR 0055). Empty: no migration."
         required: false
         type: string
 
@@ -54,6 +54,7 @@ jobs:
       run_id: ${{ steps.resolve.outputs.run_id }}
       digest: ${{ steps.pack.outputs.digest || steps.fetch.outputs.digest }}
       mode: ${{ steps.resolve.outputs.mode }}
+      config_migration: ${{ steps.resolve.outputs.config_migration }}
     steps:
       # The workflow's own revision, for the script.
       - if: inputs.artifact_run_id != ''
@@ -240,6 +241,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release/worker"
           tar -xzf "$file" -C "$RUNNER_TEMP/release/worker"
           test -f "$RUNNER_TEMP/release/worker/.output/server/staging-entry.mjs"
+      - name: Apply reviewed config migration
+        if: needs.build.outputs.config_migration != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CONFIG_MIGRATION: ${{ needs.build.outputs.config_migration }}
+        run: |
+          gh api "repos/$REPOSITORY/contents/wrangler.toml?ref=$CONFIG_MIGRATION" \
+            | jq -r .content \
+            | base64 --decode > "$RUNNER_TEMP/release/worker/wrangler.toml"
+          test -s "$RUNNER_TEMP/release/worker/wrangler.toml"
+          grep -q '^name = "bica-inert"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
+          grep -q '^name = "bica"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -526,6 +540,19 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release/worker"
           tar -xzf "$file" -C "$RUNNER_TEMP/release/worker"
           test -f "$RUNNER_TEMP/release/worker/.output/server/staging-entry.mjs"
+      - name: Apply reviewed config migration
+        if: needs.build.outputs.config_migration != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          CONFIG_MIGRATION: ${{ needs.build.outputs.config_migration }}
+        run: |
+          gh api "repos/$REPOSITORY/contents/wrangler.toml?ref=$CONFIG_MIGRATION" \
+            | jq -r .content \
+            | base64 --decode > "$RUNNER_TEMP/release/worker/wrangler.toml"
+          test -s "$RUNNER_TEMP/release/worker/wrangler.toml"
+          grep -q '^name = "bica-inert"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
+          grep -q '^name = "bica"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc

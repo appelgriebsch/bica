@@ -98,11 +98,11 @@ beforeEach(() => {
   setNavigator({ onLine: true });
 });
 
-test("[pt-BR] only: no voice, never speaks", async () => {
+test("[pt-BR] only: no voice, never speaks, and reports failure", async () => {
   const s = mockSynth([voice("pt-BR")]);
   assert.equal(await tts.loadPtVoice(), null);
   assert.equal(tts.getPtVoiceStatus(), "none");
-  await tts.speakPt("Olá");
+  assert.equal(await tts.speakPt("Olá"), "failed");
   assert.equal(s.spoken.length, 0);
 });
 
@@ -153,13 +153,13 @@ test("voiceschanged never fires: none after the timeout, late voice still enable
   assert.equal((await tts.loadPtVoice())?.name, "Joana");
 });
 
-test("stopSpeaking resolves the pending utterance", async () => {
+test("stopSpeaking resolves the pending utterance as stopped", async () => {
   const s = mockSynth([voice("pt-PT")]);
   s.speak = (u) => s.spoken.push(u); // never ends on its own
   const p = tts.speakPt("Olá");
   await new Promise((r) => setTimeout(r, 0));
   tts.stopSpeaking();
-  await p;
+  assert.equal(await p, "stopped");
   assert.equal(s.spoken.length, 1);
 });
 
@@ -293,18 +293,27 @@ test("cloud engine offline: speakPt keeps the local Web Speech path", async () =
   assert.equal(s.spoken.length, 1);
 });
 
-test("cloud engine failure: speakPt silently falls back to the local voice", async () => {
+test("cloud engine failure: speakPt falls back to the local voice", async () => {
   globalThis.__ttsEngine = "cloud";
   globalThis.__cloudResult = false;
   const s = mockSynth([voice("pt-PT", "Joana")]);
-  await tts.speakPt("Olá");
+  assert.equal(await tts.speakPt("Olá"), "spoke");
   assert.equal(globalThis.__cloudCalls.length, 1);
   assert.equal(s.spoken.length, 1);
 });
 
+test("cloud engine failure without a local voice reports total failure", async () => {
+  globalThis.__ttsEngine = "cloud";
+  globalThis.__cloudResult = false;
+  const s = mockSynth([voice("pt-BR")]);
+  assert.equal(await tts.speakPt("Olá"), "failed");
+  assert.equal(globalThis.__cloudCalls.length, 1);
+  assert.equal(s.spoken.length, 0);
+});
+
 test("local engine: speakPt never calls the cloud endpoint", async () => {
   const s = mockSynth([voice("pt-PT", "Joana")]);
-  await tts.speakPt("Olá");
+  assert.equal(await tts.speakPt("Olá"), "spoke");
   assert.equal(globalThis.__cloudCalls.length, 0);
   assert.equal(s.spoken.length, 1);
 });

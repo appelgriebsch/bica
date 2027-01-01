@@ -2,12 +2,7 @@ import { sendNotification, setVapidDetails } from "web-push";
 import type { PushEnv } from "@/lib/push-api";
 import { validEndpoint } from "@/lib/push-shared";
 import { dayKeyInTimeZone, shiftDayKey } from "@/lib/push-time";
-import {
-  deleteSubscription,
-  markSent,
-  queryDue,
-  type PushSubscription,
-} from "@/lib/push-store";
+import { deleteSubscription, markSent, queryDue, type PushSubscription } from "@/lib/push-store";
 
 export type PushPayload = {
   title: string;
@@ -108,20 +103,19 @@ export async function runPushCron(
   );
   const utcDay = now.toISOString().slice(0, 10);
   const reminderUtc = `${String(now.getUTCHours()).padStart(2, "0")}:${String(now.getUTCMinutes()).padStart(2, "0")}`;
-  const candidates = await queryDue(db, reminderUtc, shiftDayKey(utcDay, 1), batchSize);
+  const maxLocalDay = shiftDayKey(utcDay, 1);
   const result: CronResult = {
     sent: 0,
     deleted: 0,
     failed: 0,
     skipped: 0,
-    hasMore: candidates.length === batchSize,
+    hasMore: false,
     errors: {},
   };
   const recordError = (category: string) => {
     result.failed += 1;
     result.errors[category] = (result.errors[category] ?? 0) + 1;
   };
-  let cursor = 0;
 
   const process = async (subscription: PushSubscription) => {
     if (!validEndpoint(subscription.endpoint)) {
@@ -171,15 +165,26 @@ export async function runPushCron(
     }
   };
 
-  const worker = async () => {
-    while (cursor < candidates.length) {
-      const subscription = candidates[cursor];
-      cursor += 1;
-      await process(subscription);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()),
-  );
+  let pageCursor: string | null = null;
+  for (;;) {
+    const candidates = await queryDue(db, reminderUtc, maxLocalDay, batchSize, {
+      cursor: pageCursor,
+    });
+    result.hasMore = candidates.length === batchSize;
+    if (candidates.length === 0) break;
+    pageCursor = candidates[candidates.length - 1].id;
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < candidates.length) {
+        const subscription = candidates[cursor];
+        cursor += 1;
+        await process(subscription);
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()),
+    );
+    if (!result.hasMore) break;
+  }
   return result;
 }

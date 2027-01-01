@@ -38,9 +38,8 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun audit --prod --audit-level=high
-      - name: Full audit (report only, #65 optional-peer findings)
-        continue-on-error: true
-        run: bun audit
+      - name: Full audit (high severity)
+        run: bun audit --audit-level=high
       - run: bun run typecheck
       - run: bun run lint
       # #151 (m4): the browser checks in scripts/a11y.test.mjs skip without a

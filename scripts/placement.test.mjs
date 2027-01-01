@@ -107,9 +107,10 @@ test("no-voice placement substitutes scored reading questions for every listenin
   }
 });
 
-test("the Placement check waits for voice availability and offers a reading restart", () => {
+test("the Placement check uses reading during voice loading and offers a restart", () => {
   const route = readFileSync(join(root, "src/routes/placement.tsx"), "utf8");
-  assert.match(route, /voiceStatus === "loading"/);
+  assert.match(route, /const useReading = readingPreferred \|\| noVoice \|\| voiceStatus === "loading"/);
+  assert.match(route, /Reading questions are shown until the check finishes/);
   assert.match(route, /engine === "cloud" && online/);
   assert.match(route, /placementQuestions\(band, useReading\)/);
   assert.match(route, /readingPreferred/);

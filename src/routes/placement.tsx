@@ -46,7 +46,7 @@ function PlacementPage() {
   const engine = useProgress((s) => s.ttsEngine);
   const online = useOnline();
   const noVoice = voiceStatus === "none" && !(engine === "cloud" && online);
-  const useReading = readingPreferred || noVoice;
+  const useReading = readingPreferred || noVoice || voiceStatus === "loading";
 
   const running = bandIndex < placementBands.length;
   const band = placementBands[bandIndex];
@@ -118,40 +118,37 @@ function PlacementPage() {
             {band.level} · Band {bandIndex + 1} of {placementBands.length}
           </p>
           <div className="mt-2">
-            {voiceStatus === "loading" ? (
-              <p role="status" className="text-sm text-muted">
-                Checking audio availability…
+            {voiceStatus === "loading" && (
+              <p role="status" className="mb-3 text-sm text-muted">
+                Checking audio availability… Reading questions are shown until the check finishes.
               </p>
-            ) : (
-              <>
-                <QuizBlock
-                  key={`${band.level}:${useReading}`}
-                  questions={placementQuestions(band, useReading)}
-                  onFinished={finishBand}
-                  lastLabel={bandIndex === placementBands.length - 1 ? "See results" : "Next band"}
-                  autoFocusOnMount={bandIndex > 0}
-                />
-                {!noVoice && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="mt-3 w-full"
-                    onClick={() => {
-                      const next = !readingPreferred;
-                      setReadingPreferred(next);
-                      announce(
-                        next
-                          ? "Reading questions. This band restarts."
-                          : "Listening questions. This band restarts.",
-                      );
-                    }}
-                  >
-                    {useReading
-                      ? "Restart band with listening questions"
-                      : "Restart band with reading questions"}
-                  </Button>
-                )}
-              </>
+            )}
+            <QuizBlock
+              key={`${band.level}:${useReading}`}
+              questions={placementQuestions(band, useReading)}
+              onFinished={finishBand}
+              lastLabel={bandIndex === placementBands.length - 1 ? "See results" : "Next band"}
+              autoFocusOnMount={bandIndex > 0}
+            />
+            {voiceStatus !== "loading" && !noVoice && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="mt-3 w-full"
+                onClick={() => {
+                  const next = !readingPreferred;
+                  setReadingPreferred(next);
+                  announce(
+                    next
+                      ? "Reading questions. This band restarts."
+                      : "Listening questions. This band restarts.",
+                  );
+                }}
+              >
+                {useReading
+                  ? "Restart band with listening questions"
+                  : "Restart band with reading questions"}
+              </Button>
             )}
           </div>
         </>

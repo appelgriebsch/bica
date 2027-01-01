@@ -23,11 +23,12 @@ test("TTS picker: offers local and online voices with accessible touch targets",
   assert.match(source, /focus-visible:outline-accent/);
 });
 
-test("TTS picker: explains the missing local fallback when cloud is selected", () => {
+test("TTS picker: explains the missing local fallback only when cloud is selected while offline", () => {
   const source = read("src/components/tts-engine-picker.tsx");
   assert.match(source, /Online voice needs internet\. No on-device voice on this device as fallback\./);
   assert.match(source, /usePtVoiceStatus/);
-  assert.match(source, /status === "none"/);
+  assert.match(source, /useOnline/);
+  assert.match(source, /status === "none" && !online/);
 });
 
 test("You page: places the voice picker after the theme picker", () => {

@@ -99,7 +99,7 @@ Seen in: `src/routes/me.tsx`
 
 ## Rádio
 
-Listening bulletins — play once or twice, transcript always available. The Practice card title; Today calls the same thing Listen. Exam-style bulletins: the A2/B1 wave is #253 (ADR 0036), the B1–B2 wave (condomínio, greve, gripe, economia, incêndios, tribunais) is #282 (ADR 0045). Each bulletin's script also feeds the Ditado step (#237, ADR 0034) where the device has a pt-PT voice.
+Listening bulletins — play once or twice, transcript always available. The Practice card title; Today calls the same thing Listen. Exam-style bulletins: the A2/B1 wave is #253 (ADR 0036), the B1–B2 wave (condomínio, greve, gripe, economia, incêndios, tribunais) is #282 (ADR 0045). Each bulletin's script also feeds the Ditado step (#237, ADR 0034) on the selected voice: the device pt-PT voice, or Online voice while online (#425).
 
 Seen in: `src/routes/practice.tsx`, `src/data/radio.ts`, `src/routes/listen/$id.tsx`
 
@@ -237,7 +237,7 @@ Seen in: `src/data/service-scenes.ts`, `src/data/types.ts`, `src/data/curriculum
 
 ## Ditado
 
-Dictation in Rádio (#237): the learner hears one sentence of a bulletin at the slow rate, replays it, and types it; the answer matcher marks it. Needs the device pt-PT voice — the whole Ditado step is hidden without one, never pt-BR. (A ditado popular, a proverb, is a separate roadmap feature, not this term.)
+Dictation in Rádio (#237): the learner hears one sentence of a bulletin at the slow rate, replays it, and types it; the answer matcher marks it. Uses the selected voice — the device pt-PT voice, or Online voice while online (#425); the whole Ditado step is hidden when neither is available, never pt-BR. (A ditado popular, a proverb, is a separate roadmap feature, not this term.)
 
 Seen in: `src/routes/listen/$id.tsx`
 

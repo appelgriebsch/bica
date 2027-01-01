@@ -44,6 +44,12 @@ import {
   type MergePreview,
 } from "@/lib/transfer-merge";
 import { transferSchema } from "@/lib/transfer-schema";
+import {
+  clearReceiveResume,
+  loadReceiveResume,
+  saveReceiveResume,
+  type ReceiveResume,
+} from "@/lib/transfer-resume";
 import { todayKey } from "@/lib/utils";
 
 export const Route = createFileRoute("/me_/receive")({ component: ReceivePage });
@@ -66,19 +72,41 @@ type View =
   | "unsupported"
   | CameraProblem;
 
+function restoredProgress(snapshot: ReceiveResume["remote"]): ProgressSnapshot | null {
+  if (!snapshot) return null;
+  return { ...snapshot, savedWords: snapshot.savedWords ?? {} };
+}
+
 function ReceivePage() {
   const ready = useStoreReady();
-  const [view, setView] = useState<View>(() => (codecSupported() ? "start" : "unsupported"));
+  const [restored] = useState(() => loadReceiveResume(todayKey()));
+  const restoredValue = restored === "expired" ? null : restored;
+  const restoredRemote = restoredProgress(restoredValue?.remote ?? null);
+  const [view, setView] = useState<View>(
+    restored === "expired"
+      ? "expired"
+      : (restoredValue?.view ?? (codecSupported() ? "start" : "unsupported")),
+  );
   const session = useRef<ReceiveSession | null>(null);
-  const [, setTick] = useState(0); // re-render when the session's parts change
-  const [paused, setPaused] = useState(false);
-  const [foreign, setForeign] = useState(false);
+  const expiresAt = useRef(restoredValue?.expiresAt ?? 0);
+  const initialized = useRef(false);
+  if (!initialized.current) {
+    initialized.current = true;
+    if (restoredValue?.session) {
+      session.current = new ReceiveSession(Date.now(), restoredValue.session);
+    }
+  }
+  const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(restoredValue?.paused ?? false);
+  const [foreign, setForeign] = useState(restoredValue?.foreign ?? false);
   const [restarted, setRestarted] = useState(false);
-  const [remote, setRemote] = useState<ProgressSnapshot | null>(null);
-  const [preview, setPreview] = useState<MergePreview | null>(null);
+  const [remote, setRemote] = useState<ProgressSnapshot | null>(restoredRemote);
+  const [preview, setPreview] = useState<MergePreview | null>(() =>
+    restoredRemote ? previewMerge(useProgress.getState().snapshot(), restoredRemote) : null,
+  );
   const [reviewChanged, setReviewChanged] = useState(false);
-  const lastNew = useRef(0);
-  const expiresAt = useRef(0);
+  const [codeDraft, setCodeDraft] = useState(restoredValue?.codeDraft ?? "");
+  const lastNew = useRef(Date.now());
 
   // Clearing (not just dropping) the session makes an unlock still in flight come back "stale".
   const drop = () => {
@@ -87,12 +115,48 @@ function ReceivePage() {
   };
   const reset = useCallback(() => {
     drop();
+    clearReceiveResume();
     setRemote(null);
     setPreview(null);
+    setCodeDraft("");
+    setPaused(false);
+    setForeign(false);
   }, []);
 
   // Leaving the page drops every transient part, code and snapshot.
   useEffect(() => reset, [reset]);
+
+  useEffect(() => {
+    if (view === "scanning" || view === "stalled" || view === "code") {
+      if (!session.current) {
+        clearReceiveResume();
+        return;
+      }
+      saveReceiveResume({
+        view,
+        paused,
+        foreign,
+        expiresAt: expiresAt.current,
+        session: session.current.snapshot(),
+        remote,
+        codeDraft,
+      });
+      return;
+    }
+    if ((view === "review" || view === "save-failed") && remote) {
+      saveReceiveResume({
+        view,
+        paused,
+        foreign,
+        expiresAt: expiresAt.current,
+        session: null,
+        remote,
+        codeDraft,
+      });
+      return;
+    }
+    clearReceiveResume();
+  }, [view, paused, foreign, remote, codeDraft, tick]);
 
   const begin = (fresh: boolean, restart = false) => {
     if (fresh || !session.current) {
@@ -221,6 +285,8 @@ function ReceivePage() {
         <Unlock
           parts={c?.n ?? 0}
           session={session.current!}
+          value={codeDraft}
+          onValueChange={setCodeDraft}
           onRescan={() => begin(true)}
           onUnlocked={(snapshot) => {
             const p = previewMerge(useProgress.getState().snapshot(), snapshot);
@@ -510,6 +576,8 @@ function Collected({ c }: { c: Collection | null }) {
 function Unlock({
   parts,
   session,
+  value,
+  onValueChange,
   onRescan,
   onUnlocked,
   onInvalid,
@@ -517,12 +585,13 @@ function Unlock({
 }: {
   parts: number;
   session: ReceiveSession;
+  value: string;
+  onValueChange: (value: string) => void;
   onRescan: () => void;
   onUnlocked: (snapshot: ProgressSnapshot) => void;
   onInvalid: () => void;
   onDiscarded: () => void;
 }) {
-  const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -582,7 +651,7 @@ function Unlock({
           onChange={(e) => {
             const v = e.target.value.toUpperCase();
             const raw = v.replace(/[\s-]/g, "");
-            setValue(raw.length > 4 && raw.length <= 8 ? formatCode(raw) : v);
+            onValueChange(raw.length > 4 && raw.length <= 8 ? formatCode(raw) : v);
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}

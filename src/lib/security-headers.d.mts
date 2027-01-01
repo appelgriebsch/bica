@@ -3,6 +3,7 @@ export declare const TURNSTILE_ORIGIN: string;
 export declare const CSP_REPORT_PATH: string;
 export declare const CSP_HEADER: string;
 export declare const CSP_REPORT_ONLY_HEADER: string;
+export declare const SONNER_STYLE_HASHES: readonly string[];
 export declare function cspHeaderName(enforce: unknown): string;
 export declare function newNonce(): string;
 export declare function buildCsp(nonce: string): string;

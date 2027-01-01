@@ -39,6 +39,19 @@ export const CSP_REPORT_PATH = "/api/csp-report";
 export const CSP_HEADER = "content-security-policy";
 export const CSP_REPORT_ONLY_HEADER = "content-security-policy-report-only";
 
+/**
+ * Sonner injects its toaster CSS at module load (#428): `__insertCSS` appends
+ * an empty `<style>` element to `<head>`, then writes the CSS text into it.
+ * CSP3 checks both states against `style-src-elem`, so both SHA-256 hashes are
+ * pinned there — the empty sheet and the sonner 2.0.8 toaster CSS — instead of
+ * widening the directive to 'unsafe-inline'. A sonner upgrade that changes the
+ * injected CSS fails scripts/issue-428.test.mjs; update these pins then.
+ */
+export const SONNER_STYLE_HASHES = Object.freeze([
+  "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+  "StEaX+se6YS7pqjzrzMIA0KaX9zF/8zAhvQXZAe5epY=",
+]);
+
 /** Header name for the CSP: enforced only when CSP_ENFORCE is "1"/"true". */
 export function cspHeaderName(enforce) {
   return enforce === "1" || enforce === "true" || enforce === true
@@ -65,11 +78,13 @@ export function buildCsp(nonce) {
     // style-src-elem requires the per-request nonce on <style> blocks in
     // CSP3 browsers, blocking style-block injection. style-src stays as the
     // fallback for older browsers and covers style attributes (React/sonner
-    // inline styles).
+    // inline styles). The two SHA-256 pins let sonner's runtime <style>
+    // through (#428): the empty element it appends and the toaster CSS it
+    // writes into it. scripts/issue-428.test.mjs fails when they drift.
     // ponytail: style-src-attr 'unsafe-inline' remains for React style props
     // and sonner positioning; tighten when those move to nonced <style> blocks.
     "style-src 'self' 'unsafe-inline'",
-    `style-src-elem 'self' 'nonce-${nonce}'`,
+    `style-src-elem 'self' 'nonce-${nonce}' ${SONNER_STYLE_HASHES.map((h) => `'sha256-${h}'`).join(" ")}`,
     "img-src 'self' data: blob:",
     "font-src 'self'",
     // Server fns, /api/*, ping, Turnstile, and the analytics RUM post

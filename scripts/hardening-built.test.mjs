@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { STATIC_SECURITY_HEADERS } from "../src/lib/security-headers.mjs";
+import { SONNER_STYLE_HASHES, STATIC_SECURITY_HEADERS } from "../src/lib/security-headers.mjs";
 import { buildOutput } from "./build-output.mjs";
 import { resolveBuildShaFull } from "./build-sha.mjs";
 import { CHAT_TURN, REVIEW_SCENE, REVIEW_TURN, SEND_CHAT } from "./chat-smoke.mjs";
@@ -176,6 +176,10 @@ for (const path of ["/", "/me", "/practice"]) {
     assert.ok(nonce);
     assert.match(csp, /worker-src 'self'/);
     assert.match(csp, /frame-ancestors 'none'/);
+    // #428: the enforced CSP pins sonner's injected <style> hashes.
+    for (const h of SONNER_STYLE_HASHES) {
+      assert.ok(csp.includes(`'sha256-${h}'`), `style-src-elem missing 'sha256-${h}'`);
+    }
     const html = await res.text();
     const scripts = html.match(/<script\b[^>]*>/g) ?? [];
     assert.ok(scripts.length >= 2, "inline + module scripts present");

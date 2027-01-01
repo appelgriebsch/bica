@@ -79,31 +79,35 @@ test("#396: the migration config targets only the shared staging database", () =
   assert.match(ignore, /^\.preview-secrets\.env$/m);
 });
 
-test("#396: the Preview deploy command migrates once before upload and requires a secrets file", () => {
-  const pkg = JSON.parse(read("package.json"));
-  const command = pkg.scripts["deploy:staging:preview"];
-  assert.ok(command);
-  const steps = [
-    "bun run build:cf",
-    "node scripts/push-d1-provision.mjs --preview",
-    "wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.ci.toml",
-    "wrangler preview --env production --worker-name bica --name staging --json --config wrangler.preview.ci.toml",
-  ];
-  const positions = steps.map((step) => command.indexOf(step));
-  assert.ok(
-    positions.every((position) => position >= 0),
-    command,
+test("#431: production provisioning refuses to create a replacement database", async () => {
+  const { provision, PRODUCTION_MARKER } = await import("./push-d1-provision.mjs");
+  const input = join(tmp, "production-input.toml");
+  const output = join(tmp, "production-output.toml");
+  const stub = join(tmp, "wrangler-production-stub.mjs");
+  const calls = join(tmp, "production-calls.log");
+  writeFileSync(
+    input,
+    `[[env.production.d1_databases]]\ndatabase_id = "${PRODUCTION_MARKER}"\n`,
   );
-  assert.ok(
-    positions.every((position, index) => index === 0 || position > positions[index - 1]),
-    command,
+  writeFileSync(
+    stub,
+    `import { appendFileSync } from "node:fs";\nappendFileSync(process.env.CALL_LOG, process.argv.slice(2).join(" ") + "\\n");\nconsole.log("[]");\n`,
   );
-  assert.equal(command.match(/d1 migrations apply/g).length, 1);
-  assert.ok(command.startsWith('test -n "${BICA_PREVIEW_SECRETS_FILE:?'));
-  assert.ok(command.includes('&& test -f "$BICA_PREVIEW_SECRETS_FILE" && bun run build:cf'));
-  assert.match(command, /--secrets-file "\$BICA_PREVIEW_SECRETS_FILE"/);
-  assert.match(command, /BICA_PREVIEW_SECRETS_FILE/);
-  assert.doesNotMatch(command, /--env staging/);
+  chmodSync(stub, 0o755);
+  const env = {
+    ...process.env,
+    CLOUDFLARE_API_TOKEN: "test-token",
+    CLOUDFLARE_ACCOUNT_ID: "test-account",
+    WRANGLER: `${process.execPath} ${stub}`,
+    CALL_LOG: calls,
+  };
+
+  assert.throws(
+    () => provision("production", { input, output }, env),
+    /bica-push-production.*not found/i,
+  );
+  assert.doesNotMatch(readFileSync(calls, "utf8"), /d1 create/);
+  assert.equal(existsSync(output), false);
 });
 
 test("#396: D1 injection changes only the requested binding block", async () => {
@@ -215,10 +219,9 @@ test("#396: shared migrations are additive and run once before the Preview uploa
   assert.match(sql, /CREATE TABLE IF NOT EXISTS push_subscriptions/i);
   assert.match(sql, /ADD COLUMN time_zone TEXT NOT NULL DEFAULT 'UTC'/i);
   assert.doesNotMatch(sql, /\bDROP\b|\bDELETE\b|\bTRUNCATE\b/i);
-  const pkg = JSON.parse(read("package.json"));
-  const command = pkg.scripts["deploy:staging:preview"];
+  const command = step("staging", "Provision push D1 and apply its migration");
   assert.equal(command.match(/d1 migrations apply/g).length, 1);
-  assert.ok(command.indexOf("d1 migrations apply") < command.indexOf("wrangler preview"));
+  assert.ok(command.indexOf("push-d1-provision.mjs") < command.indexOf("d1 migrations apply"));
 });
 
 const deploy = read(".github/workflows/deploy.yml");
@@ -310,9 +313,8 @@ test("#397: CI does not claim an unsupported Preview dry-run", () => {
   assert.match(ci, /wrangler deploy --dry-run --env production/);
 });
 
-test("#397: deploy:staging is the Preview deploy command", () => {
+test("#431: local staging deploy commands are removed", () => {
   const pkg = JSON.parse(read("package.json"));
-  const command = pkg.scripts["deploy:staging"];
-  assert.match(command, /wrangler preview --env production --worker-name bica --name staging --json/);
-  assert.doesNotMatch(command, /wrangler deploy --env staging/);
+  assert.equal(pkg.scripts["deploy:staging"], undefined);
+  assert.equal(pkg.scripts["deploy:staging:preview"], undefined);
 });

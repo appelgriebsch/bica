@@ -18,13 +18,15 @@ function compile(file) {
   if (compiled.has(file)) return compiled.get(file);
   const dest = join(tmp, file.replace(/\W/g, "_") + ".mjs");
   compiled.set(file, dest);
-  const out = ts.transpileModule(readFileSync(join(root, file), "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  }).outputText.replace(/from "(\.\.?\/)([^"]+)"/g, (_, lead, p) => {
-    const base = join(dirname(file), lead + p);
-    const dep = [".ts", ".tsx"].map((e) => base + e).find((f) => existsSync(join(root, f)));
-    return `from "${pathToFileURL(compile(dep)).href}"`;
-  });
+  const out = ts
+    .transpileModule(readFileSync(join(root, file), "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    })
+    .outputText.replace(/from "(\.\.?\/)([^"]+)"/g, (_, lead, p) => {
+      const base = join(dirname(file), lead + p);
+      const dep = [".ts", ".tsx"].map((e) => base + e).find((f) => existsSync(join(root, f)));
+      return `from "${pathToFileURL(compile(dep)).href}"`;
+    });
   writeFileSync(dest, out);
   return dest;
 }
@@ -66,4 +68,13 @@ test("the Glossary keeps a Ditado entry for the Rádio dictation step", () => {
   assert.ok(entry, "no Ditado entry in GLOSSARY.md");
   assert.match(entry[1], /Rádio/i);
   assert.match(entry[1], /src\/routes\/listen\/\$id\.tsx/);
+});
+
+test("Ditado invalidates stale playback and reports total audio failure", () => {
+  const src = readFileSync(join(root, "src/routes/listen/$id.tsx"), "utf8");
+  const ditado = src.slice(src.indexOf("function DitadoBlock"));
+  assert.match(ditado, /playbackGeneration/);
+  assert.match(ditado, /generation !== playbackGeneration\.current/);
+  assert.match(ditado, /result === "failed"/);
+  assert.match(src, /PLAYBACK_ERROR_NOTE/);
 });

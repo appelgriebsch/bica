@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
-import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
+import { NO_VOICE_NOTE, PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { SLOW_RATE, speakPt, stopSpeaking, usePtVoiceStatus } from "@/lib/tts";
@@ -47,10 +47,21 @@ export function useSpeakPlayback(text: string, rate: number) {
     }
     setPlaying(kind);
     announce(kind === "slow" ? "Playing slower." : "Playing.");
-    void speakPt(text, kind === "slow" ? SLOW_RATE : rate).finally(() => {
-      if (turn.current !== id) return;
-      setPlaying(null);
-    });
+    const failed = () => {
+      toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
+      announce(PLAYBACK_ERROR_NOTE);
+    };
+    void speakPt(text, kind === "slow" ? SLOW_RATE : rate)
+      .then((result) => {
+        if (turn.current !== id) return;
+        setPlaying(null);
+        if (result === "failed") failed();
+      })
+      .catch(() => {
+        if (turn.current !== id) return;
+        setPlaying(null);
+        failed();
+      });
   }
 
   return { playing, activate, reset, none, loading, cloudLoading, cloudAvailable };

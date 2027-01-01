@@ -25,7 +25,10 @@ test("TTS picker: offers local and online voices with accessible touch targets",
 
 test("TTS picker: explains the missing local fallback only when cloud is selected while offline", () => {
   const source = read("src/components/tts-engine-picker.tsx");
-  assert.match(source, /Online voice needs internet\. No on-device voice on this device as fallback\./);
+  assert.match(
+    source,
+    /Online voice needs internet\. No on-device voice on this device as fallback\./,
+  );
   assert.match(source, /usePtVoiceStatus/);
   assert.match(source, /useOnline/);
   assert.match(source, /status === "none" && !online/);
@@ -41,7 +44,10 @@ test("online registry: describes cloud TTS and its local fallback", () => {
   const source = read("src/lib/online-features.ts");
   assert.match(source, /cloudTts/);
   assert.match(source, /Online voice/);
-  assert.match(source, /Online voice needs internet\. Falls back to on-device voice when offline\./);
+  assert.match(
+    source,
+    /Online voice needs internet\. Falls back to on-device voice when offline\./,
+  );
 });
 
 test("speech controls: expose a distinct cloud fetch loading state", () => {
@@ -59,4 +65,12 @@ test("speech controls: cloud selection remains usable without a local pt-PT voic
   const hook = read("src/components/use-speak-playback.ts");
   assert.match(hook, /cloudAvailable/);
   assert.match(hook, /status === "none" && !cloudAvailable/);
+});
+
+test("speech controls: total playback failure is visible and cancellation is quiet", () => {
+  const hook = read("src/components/use-speak-playback.ts");
+  assert.match(hook, /result === "failed"/);
+  assert.match(hook, /PLAYBACK_ERROR_NOTE/);
+  assert.match(hook, /toast\(PLAYBACK_ERROR_NOTE/);
+  assert.match(hook, /announce\(PLAYBACK_ERROR_NOTE\)/);
 });

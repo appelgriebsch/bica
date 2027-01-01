@@ -41,7 +41,13 @@ test("bulletins per level: 5 A2, 8 B1, 6 B2, 3 C1, 1 C2 (#253 + #282 + #367 + #3
   // #253 shipped 15 (2 A1, 5 A2, 5 B1, 2 B2, 1 C1); #282 adds 3 B1 + 3 B2 → 21;
   // #367 adds 1 B2 + 2 C1 → 24; #364 adds 1 C2 → 25.
   assert.equal(radioBulletins.length, 25, `expected 25 bulletins, got ${radioBulletins.length}`);
-  for (const [level, n] of [["A2", 5], ["B1", 8], ["B2", 6], ["C1", 3], ["C2", 1]]) {
+  for (const [level, n] of [
+    ["A2", 5],
+    ["B1", 8],
+    ["B2", 6],
+    ["C1", 3],
+    ["C2", 1],
+  ]) {
     assert.equal(
       radioBulletins.filter((b) => b.level === level).length,
       n,
@@ -49,17 +55,27 @@ test("bulletins per level: 5 A2, 8 B1, 6 B2, 3 C1, 1 C2 (#253 + #282 + #367 + #3
     );
   }
   for (const id of [...NEW_A2, ...NEW_B1]) {
-    assert.ok(radioBulletins.some((b) => b.id === id), `missing bulletin ${id}`);
+    assert.ok(
+      radioBulletins.some((b) => b.id === id),
+      `missing bulletin ${id}`,
+    );
   }
 });
 
 test("the new bulletins include weather and short news at both levels", () => {
-  const byLevel = (lv) => radioBulletins.filter((b) => b.level === lv && [...NEW_A2, ...NEW_B1].includes(b.id));
+  const byLevel = (lv) =>
+    radioBulletins.filter((b) => b.level === lv && [...NEW_A2, ...NEW_B1].includes(b.id));
   for (const lv of ["A2", "B1"]) {
     const news = byLevel(lv);
     const text = (b) => `${b.title} ${b.titlePt} ${b.kicker} ${b.script}`;
-    assert.ok(news.some((b) => /tempo|weather|previs|frente/i.test(text(b))), `${lv}: no weather bulletin`);
-    assert.ok(news.some((b) => /not[ií]cias|news|notícia/i.test(text(b))), `${lv}: no short-news bulletin`);
+    assert.ok(
+      news.some((b) => /tempo|weather|previs|frente/i.test(text(b))),
+      `${lv}: no weather bulletin`,
+    );
+    assert.ok(
+      news.some((b) => /not[ií]cias|news|notícia/i.test(text(b))),
+      `${lv}: no short-news bulletin`,
+    );
   }
 });
 
@@ -73,16 +89,19 @@ test("every new bulletin is complete: script, translation, image, quiz of 3+", (
     assert.ok(b.quiz.length >= 3, `${id}: quiz has ${b.quiz.length} questions`);
     for (const q of b.quiz) {
       assert.ok(q.explain, `${id}/${q.id}: no explain feedback`);
-      if (q.kind === "type") assert.ok(q.accept?.length, `${id}/${q.id}: type question needs accept`);
+      if (q.kind === "type")
+        assert.ok(q.accept?.length, `${id}/${q.id}: type question needs accept`);
       if (q.kind === "listen") assert.ok(q.speak, `${id}/${q.id}: listen question needs speak`);
     }
   }
 });
 
-test("the listen page offers a play-twice option and keeps the transcript (#253 AC2)", () => {
+test("the listen page offers play-twice and invalidates stale Rádio playback", () => {
   const src = readFileSync(join(root, "src/routes/listen/$id.tsx"), "utf8");
   assert.match(src, /Play twice/);
   assert.match(src, /aria-pressed=\{twice \|\| undefined\}/);
-  assert.match(src, /if \(twice && playingRef\.current\)/);
+  assert.match(src, /playbackGeneration/);
+  assert.match(src, /generation !== playbackGeneration\.current/);
+  assert.match(src, /if \(twice && generation === playbackGeneration\.current\)/);
   assert.match(src, /Show transcript/);
 });

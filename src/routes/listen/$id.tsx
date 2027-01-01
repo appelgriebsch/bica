@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Pause, Play, Repeat, RotateCcw, Snail, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DoneCard } from "@/components/lesson-player";
 import { Pt } from "@/components/pt";
-import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
+import { NO_VOICE_NOTE, PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
 import { getBulletin, radioBulletins } from "@/data/curriculum";
 import type { RadioBulletin } from "@/data/types";
-import { useOnline } from "@/lib/online";
+import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { persistCompletion } from "@/lib/record-progress";
 import {
@@ -22,6 +23,11 @@ import {
 import { answersMatch, cn, splitSentences } from "@/lib/utils";
 
 export const Route = createFileRoute("/listen/$id")({ component: ListenPage });
+
+function playbackFailed() {
+  toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
+  announce(PLAYBACK_ERROR_NOTE);
+}
 
 function ListenPage() {
   const { id } = Route.useParams();
@@ -49,6 +55,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   }, [setLastActive, bulletin.id]);
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
+  const playbackGeneration = useRef(0);
   const [twice, setTwice] = useState(false);
   const [slow, setSlow] = useState(bulletin.level !== "C1");
   const [showScript, setShowScript] = useState(false);
@@ -63,28 +70,49 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   const onlineVoiceAvailable = engine === "cloud" && online;
   const noVoice = status === "none" && !onlineVoiceAvailable;
 
-  async function play() {
-    if (playing) {
-      stopSpeaking();
-      playingRef.current = false;
-      setPlaying(false);
-      return;
-    }
-    playingRef.current = true;
-    setPlaying(true);
-    const rate = slow ? LISTEN_SLOW_RATE : LISTEN_NATURAL_RATE;
-    await speakPt(bulletin.script, rate);
-    // #253 play-twice: a second pass only if the learner did not stop mid-way.
-    if (twice && playingRef.current) await speakPt(bulletin.script, rate);
+  function cancelPlayback() {
+    playbackGeneration.current += 1;
     playingRef.current = false;
+    stopSpeaking();
     setPlaying(false);
   }
 
+  async function play() {
+    if (playing) {
+      cancelPlayback();
+      return;
+    }
+    const generation = ++playbackGeneration.current;
+    playingRef.current = true;
+    setPlaying(true);
+    const rate = slow ? LISTEN_SLOW_RATE : LISTEN_NATURAL_RATE;
+    let result = await speakPt(bulletin.script, rate);
+    if (generation !== playbackGeneration.current) return;
+    if (twice && generation === playbackGeneration.current) {
+      if (result === "spoke" && playingRef.current) {
+        result = await speakPt(bulletin.script, rate);
+        if (generation !== playbackGeneration.current) return;
+      }
+    }
+    playingRef.current = false;
+    setPlaying(false);
+    if (result === "failed") playbackFailed();
+  }
+
   function finish(n: number) {
+    cancelPlayback();
     setCorrect(n);
     persistCompletion(bulletin.id, n, bulletin.quiz.length);
     setPhase("done");
   }
+
+  useEffect(
+    () => () => {
+      playbackGeneration.current += 1;
+      stopSpeaking();
+    },
+    [],
+  );
 
   return (
     <DetailScreen
@@ -111,7 +139,13 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
           </Button>
         </DoneCard>
       ) : phase === "ditado" ? (
-        <DitadoBlock sentences={sentences} onDone={() => setPhase("quiz")} />
+        <DitadoBlock
+          sentences={sentences}
+          onDone={() => {
+            cancelPlayback();
+            setPhase("quiz");
+          }}
+        />
       ) : phase === "quiz" ? (
         <QuizBlock questions={bulletin.quiz} onFinished={(n) => finish(n)} />
       ) : (
@@ -202,14 +236,23 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
 
           <div className="mt-8 flex flex-col gap-2">
             {!noVoice && (
-              <Button className="w-full" onClick={() => setPhase("ditado")}>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  cancelPlayback();
+                  setPhase("ditado");
+                }}
+              >
                 <Pt>Ditado</Pt>: type what you hear
               </Button>
             )}
             <Button
               className="w-full"
               variant={noVoice ? undefined : "outline"}
-              onClick={() => setPhase("quiz")}
+              onClick={() => {
+                cancelPlayback();
+                setPhase("quiz");
+              }}
             >
               Start the quiz
             </Button>
@@ -227,6 +270,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
 function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const playbackGeneration = useRef(0);
   const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState(false);
   const sentence = sentences[index];
@@ -246,30 +290,43 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
     else promptRef.current?.focus();
   }, [index, checked]);
 
-  async function play() {
-    if (playing) {
-      stopSpeaking();
-      setPlaying(false);
-      return;
-    }
-    setPlaying(true);
-    await speakPt(sentence, LISTEN_SLOW_RATE);
+  function cancelPlayback() {
+    playbackGeneration.current += 1;
+    stopSpeaking();
     setPlaying(false);
   }
 
-  async function replay() {
+  async function playSentence() {
+    const generation = ++playbackGeneration.current;
+    stopSpeaking();
     setPlaying(true);
-    await speakPt(sentence, LISTEN_SLOW_RATE);
+    const result = await speakPt(sentence, LISTEN_SLOW_RATE);
+    if (generation !== playbackGeneration.current) return;
     setPlaying(false);
+    if (result === "failed") playbackFailed();
+  }
+
+  async function play() {
+    if (playing) {
+      cancelPlayback();
+      return;
+    }
+    await playSentence();
+  }
+
+  async function replay() {
+    await playSentence();
   }
 
   function check() {
     if (checked || !typed.trim()) return;
+    cancelPlayback();
     setChecked(true);
   }
 
   function goNext() {
     if (!checked) return;
+    cancelPlayback();
     if (index >= sentences.length - 1) {
       onDone();
       return;
@@ -278,6 +335,14 @@ function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () =>
     setTyped("");
     setChecked(false);
   }
+
+  useEffect(
+    () => () => {
+      playbackGeneration.current += 1;
+      stopSpeaking();
+    },
+    [],
+  );
 
   return (
     <article>

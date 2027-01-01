@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
+import { PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { dueVocab, levels, reviewPool, type ReviewItem } from "@/data/curriculum";
 import type { CefrLevel } from "@/data/types";
+import { announce } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { REVIEW_SESSION_CAP, type Grade } from "@/lib/srs";
 import { SPEAK_RATE, speakPt } from "@/lib/tts";
@@ -151,7 +154,14 @@ function ReviewPage() {
   // #331: cloze cards never auto-speak — that would reveal the answer.
   useEffect(() => {
     if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null) return;
-    void speakPt(cardPt, SPEAK_RATE);
+    void speakPt(cardPt, SPEAK_RATE)
+      .catch(() => "failed" as const)
+      .then((result) => {
+        if (result === "failed") {
+          toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
+          announce(PLAYBACK_ERROR_NOTE);
+        }
+      });
   }, [phase, cardId, cardKind, cardPt, flipped]);
 
   return (

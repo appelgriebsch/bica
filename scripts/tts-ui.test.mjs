@@ -74,3 +74,13 @@ test("speech controls: total playback failure is visible and cancellation is qui
   assert.match(hook, /toast\(PLAYBACK_ERROR_NOTE/);
   assert.match(hook, /announce\(PLAYBACK_ERROR_NOTE\)/);
 });
+
+test("direct verb and Palavras playback also report total failure", () => {
+  for (const path of ["src/components/verb-table.tsx", "src/routes/review.tsx"]) {
+    const source = read(path);
+    assert.match(source, /result === "failed"/, path);
+    assert.match(source, /PLAYBACK_ERROR_NOTE/, path);
+    assert.match(source, /toast\(PLAYBACK_ERROR_NOTE/, path);
+    assert.match(source, /announce\(PLAYBACK_ERROR_NOTE\)/, path);
+  }
+});

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -201,4 +201,9 @@ test("#434: ChatBudget atomically compares session counts and cleans expired sta
 
 test("#434: deployed chat fails closed without the session binding", () => {
   assert.throws(() => m.chatSessionStore({ BICA_STAGE: "production" }), /chat_session_unavailable/);
+});
+
+test("the local Worker config binds the authoritative session namespace", () => {
+  const local = readFileSync(join(root, "wrangler.local.toml"), "utf8");
+  assert.match(local, /\[\[durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/);
 });

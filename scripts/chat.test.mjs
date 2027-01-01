@@ -830,6 +830,13 @@ test("chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw",
   assert.deepEqual(good, { ok: true, text: "Olá! \n(Hi!)" });
 });
 
+test("chatTurn enforces the same message cap used by Corrections", async () => {
+  const reply = (length) => async () =>
+    json({ choices: [{ message: { content: "x".repeat(length) } }] });
+  assert.deepEqual(await turn(reply(2000)), { ok: true, text: "x".repeat(2000) });
+  assert.deepEqual(await turn(reply(2001)), { ok: false, error: "Reply too long. Try again." });
+});
+
 test("chatTurn: Mistral request shape — global endpoint, mistral-5-nano, Bearer key, caps", async () => {
   const seen = [];
   const spy = async (url, init) => (

@@ -286,6 +286,7 @@ export async function chatTurn({
   if (!res.ok) return { ok: false, error: res.error };
   const text = res.text.trim();
   if (!text) return { ok: false, error: "Empty reply. Try a shorter line." };
+  if (text.length > MAX_MESSAGE_CHARS) return { ok: false, error: "Reply too long. Try again." };
   return { ok: true, text };
 }
 

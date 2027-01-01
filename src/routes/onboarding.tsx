@@ -1,14 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Bell, Home, Plane, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
+import { isStandaloneDisplay } from "@/components/pwa-display";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
 import { announce } from "@/lib/online";
 import type { Persona } from "@/lib/progress-store";
 import { useProgress } from "@/lib/progress-store";
-import { loadReminderPrefs, saveReminderPrefs } from "@/lib/reminder";
+import { enableOnboardingReminder, loadReminderPrefs, saveReminderPrefs } from "@/lib/reminder";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/onboarding")({
@@ -65,7 +67,13 @@ function OnboardingPage() {
     setStep(search.step);
   }, [search.step]);
 
-  function finish() {
+  async function finish() {
+    const enabled = await enableOnboardingReminder(reminderTime, isStandaloneDisplay());
+    if (!enabled) {
+      const message = "Reminder time saved. The nudge stays off until You.";
+      toast(message);
+      announce(message);
+    }
     if (persona) setPersona(persona);
     setOnboarded();
     void navigate({ to: "/" });
@@ -82,7 +90,7 @@ function OnboardingPage() {
       setStep(nextStep);
       announce(`Step ${nextStep + 1} of 3`);
     } else {
-      finish();
+      void finish();
     }
   }
 
@@ -236,7 +244,7 @@ function OnboardingPage() {
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
-              <Button className="w-full" size="lg" onClick={finish}>
+              <Button className="w-full" size="lg" onClick={() => void finish()}>
                 Done
                 <ArrowRight />
               </Button>

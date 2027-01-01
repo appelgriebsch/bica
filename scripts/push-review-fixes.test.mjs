@@ -165,7 +165,7 @@ test("#316 review: study suppression uses the subscriber local day across UTC mi
   assert.equal(response.status, 200);
   const update = db.calls.find((call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql));
   assert.ok(update, "the study report updates the subscription");
-  assert.deepEqual(update.params, ["2026-12-19", VALID_HASH]);
+  assert.deepEqual(update.params, ["2026-12-19", VALID_HASH, "2026-12-19"]);
 });
 
 test("#316 review: cron filters each candidate by its own local day", async () => {
@@ -193,7 +193,7 @@ test("#316 review: cron filters each candidate by its own local day", async () =
   assert.deepEqual(kiSent, ["ki"]);
   assert.equal(kiResult.sent, 1);
   const update = kiDb.calls.find((call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql));
-  assert.deepEqual(update.params, ["2026-12-21", "ki"]);
+  assert.deepEqual(update.params, ["2026-12-21", "ki", "2026-12-21"]);
 });
 
 test("#316 review: subscribe rejects unapproved and local endpoint hosts", async () => {
@@ -337,7 +337,7 @@ test("#339: cron marks the occurrence local day for late catch-up", async () => 
   const update = db.calls.find(
     (call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql),
   );
-  assert.deepEqual(update.params, ["2026-12-22", "late"]);
+  assert.deepEqual(update.params, ["2026-12-22", "late", "2026-12-22"]);
 });
 
 test("#383: occurrenceToIso parses D1 datetime formats defensively", async () => {

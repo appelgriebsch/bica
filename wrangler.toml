@@ -14,6 +14,7 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 # Nitro already bundled the server. Wrangler must not bundle it again.
 no_bundle = true
+limits = { subrequests = 1000 }
 
 [assets]
 binding = "ASSETS"

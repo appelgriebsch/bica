@@ -120,6 +120,7 @@ export async function queryDue(
   maxLocalDay: string,
   limit = 100,
   page?: { cursor: string | null },
+  onRowError?: (error: unknown) => void,
 ): Promise<PushSubscription[]> {
   const cursorFilter = page ? "AND (?4 IS NULL OR id > ?4)" : "";
   const order = page ? "ORDER BY id" : "ORDER BY last_sent_date, reminder_utc, created_at, id";
@@ -143,14 +144,39 @@ export async function queryDue(
     )
     .bind(reminderUtc, maxLocalDay, limit, ...(page ? [page.cursor] : []))
     .all();
-  return (result.results as PushSubscriptionRow[]).map(fromRow);
+  const subscriptions: PushSubscription[] = [];
+  for (const row of result.results as PushSubscriptionRow[]) {
+    try {
+      subscriptions.push(fromRow(row));
+    } catch (error) {
+      if (!onRowError) throw error;
+      onRowError(error);
+    }
+  }
+  return subscriptions;
 }
 
-export async function markSent(db: D1Database, id: string, today: string): Promise<void> {
-  await db
-    .prepare("UPDATE push_subscriptions SET last_sent_date = ? WHERE id = ?")
-    .bind(today, id)
+export async function markSent(db: D1Database, id: string, today: string): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE push_subscriptions SET last_sent_date = ?
+       WHERE id = ? AND (last_sent_date IS NULL OR last_sent_date <= ?)`,
+    )
+    .bind(today, id, today)
     .run();
+  return result.meta?.changes === 1;
+}
+
+export async function claimSent(db: D1Database, id: string, today: string): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE push_subscriptions SET last_sent_date = ?
+       WHERE id = ? AND enabled = 1
+         AND (last_sent_date IS NULL OR last_sent_date < ?)`,
+    )
+    .bind(today, id, today)
+    .run();
+  return result.meta?.changes === 1;
 }
 
 export async function deleteSubscription(db: D1Database, id: string): Promise<void> {

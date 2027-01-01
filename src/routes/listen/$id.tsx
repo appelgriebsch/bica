@@ -9,6 +9,7 @@ import { QuizBlock } from "@/components/quiz-block";
 import { Button } from "@/components/ui/button";
 import { getBulletin, radioBulletins } from "@/data/curriculum";
 import type { RadioBulletin } from "@/data/types";
+import { useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { persistCompletion } from "@/lib/record-progress";
 import {
@@ -55,7 +56,12 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   const next = radioBulletins[radioBulletins.findIndex((b) => b.id === bulletin.id) + 1];
   const sentences = useMemo(() => splitSentences(bulletin.script), [bulletin.script]);
 
-  const noVoice = usePtVoiceStatus() === "none";
+  // #425: Online voice keeps playback and Ditado available with no local voice while online.
+  const status = usePtVoiceStatus();
+  const engine = useProgress((s) => s.ttsEngine);
+  const online = useOnline();
+  const onlineVoiceAvailable = engine === "cloud" && online;
+  const noVoice = status === "none" && !onlineVoiceAvailable;
 
   async function play() {
     if (playing) {
@@ -215,8 +221,9 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
 }
 
 /** #237 Ditado: one bulletin sentence at a time at the slow rate, replayable;
- * the learner types it and `answersMatch` marks it. Only rendered with a pt-PT
- * voice on the device. */
+ * the learner types it and `answersMatch` marks it. Only rendered when the
+ * selected voice is available: the device pt-PT voice, or Online voice while
+ * online (#425). */
 function DitadoBlock({ sentences, onDone }: { sentences: string[]; onDone: () => void }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);

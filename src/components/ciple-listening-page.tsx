@@ -7,13 +7,15 @@ import { NO_VOICE_NOTE } from "@/components/pt-voice-notice";
 import { Button } from "@/components/ui/button";
 import type { CipleListeningSet } from "@/data/ciple-listening";
 import { isLevelComplete } from "@/data/curriculum";
+import { useOnline } from "@/lib/online";
 import { LISTEN_NATURAL_RATE, speakPt, stopSpeaking, usePtVoiceStatus } from "@/lib/tts";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
 
 /** #256: the CIPLE A2 listening practice set — at least 6 announcements and
- * short dialogues, each played twice on the device pt-PT voice; without a
- * voice it becomes a reading set and says so (D2). #279 (ADR 0046) reuses this
+ * short dialogues, each played twice on the selected voice (device pt-PT, or
+ * Online voice while online, #425); without an available voice it becomes a
+ * reading set and says so (D2). #279 (ADR 0046) reuses this
  * page for the DEPLE B1 set. Labelled as practice. */
 export function CipleListeningPage({ set }: { set: CipleListeningSet }) {
   const completed = useProgress((s) => s.completed);
@@ -47,7 +49,12 @@ function ListeningRunner({ set }: { set: CipleListeningSet }) {
   const playingRef = useRef(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
-  const noVoice = usePtVoiceStatus() === "none";
+  // #425: same availability rule as Rádio — Online voice counts while online.
+  const status = usePtVoiceStatus();
+  const engine = useProgress((s) => s.ttsEngine);
+  const online = useOnline();
+  const onlineVoiceAvailable = engine === "cloud" && online;
+  const noVoice = status === "none" && !onlineVoiceAvailable;
   const item = set.items[index];
   const done = index >= set.items.length;
 

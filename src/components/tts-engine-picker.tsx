@@ -1,4 +1,5 @@
 import { Cloud, Volume2 } from "lucide-react";
+import { useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { usePtVoiceStatus } from "@/lib/tts";
 import type { TtsEngine } from "@/lib/tts-engine";
@@ -13,6 +14,7 @@ export function TtsEnginePicker({ label = "Voice", labelId }: { label?: string; 
   const engine = useProgress((s) => s.ttsEngine);
   const setTtsEngine = useProgress((s) => s.setTtsEngine);
   const status = usePtVoiceStatus();
+  const online = useOnline();
 
   return (
     <div>
@@ -41,7 +43,7 @@ export function TtsEnginePicker({ label = "Voice", labelId }: { label?: string; 
           );
         })}
       </div>
-      {engine === "cloud" && status === "none" && (
+      {engine === "cloud" && status === "none" && !online && (
         <p role="status" className="mt-2 text-sm text-subtle">
           Online voice needs internet. No on-device voice on this device as fallback.
         </p>

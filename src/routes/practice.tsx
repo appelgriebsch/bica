@@ -98,7 +98,7 @@ function PracticePage() {
                     </h3>
                     <p className="mt-1 text-sm text-muted">
                       {nextRadio.station}: <Pt>{nextRadio.titlePt}</Pt>. {nextRadio.minutes}{" "}
-                      minutes, with Ditado dictation on devices with a pt-PT voice.
+                      minutes, with Ditado dictation on the selected voice.
                     </p>
                   </div>
                 </div>

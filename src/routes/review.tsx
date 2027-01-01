@@ -4,12 +4,14 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
 import { PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
+import { ProgressLoading } from "@/components/progress-state";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { dueVocab, levels, reviewPool, type ReviewItem } from "@/data/curriculum";
 import type { CefrLevel } from "@/data/types";
 import { announce } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { REVIEW_SESSION_CAP, type Grade } from "@/lib/srs";
 import { SPEAK_RATE, speakPt } from "@/lib/tts";
 import { answersMatch, cn, todayKey } from "@/lib/utils";
@@ -64,6 +66,7 @@ function ReviewPage() {
   const gradeVocab = useProgress((s) => s.gradeVocab);
   const touchStudy = useProgress((s) => s.touchStudy);
   const setLastActive = useProgress((s) => s.setLastActive);
+  const ready = useStoreReady();
   const today = todayKey();
 
   // #333: record the review session as the last active content item for the Today "Continue" card.
@@ -174,7 +177,9 @@ function ReviewPage() {
         finished drills. Due today come back. New ones join the pile. Flip, or type the Portuguese.
       </p>
 
-      {pool.length === 0 ? (
+      {ready === "loading" ? (
+        <ProgressLoading />
+      ) : pool.length === 0 ? (
         <div className="mt-8 rounded-[var(--radius-lg)] bg-surface p-5 shadow-[var(--shadow-border)]">
           <p className="font-medium">Nothing to review yet.</p>
           <p className="mt-1 text-sm text-muted">Finish a lesson on the path first.</p>

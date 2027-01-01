@@ -3,10 +3,13 @@ import { useEffect } from "react";
 import { PwaRegister } from "@/components/pwa";
 import { PtVoiceNotice } from "@/components/pt-voice-notice";
 import { OfflineStatus } from "@/components/offline-status";
+import { AppShell } from "@/components/app-shell";
+import { ProgressRecovery } from "@/components/progress-state";
 import { Toaster } from "sonner";
 import { APP_NAME } from "@/lib/app-name.mjs";
 import { ogImageUrl, shareHost } from "@/lib/public-host";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { resolveTheme, themeColorFor } from "@/lib/theme";
 import { BICA_THEME } from "../../scripts/bica-theme.mjs";
 import appCss from "../styles.css?url";
@@ -94,7 +97,7 @@ function RootDocument() {
         <PwaRegister />
         <PtVoiceNotice />
         <OfflineStatus />
-        <Outlet />
+        <RootOutlet />
         <Toaster
           position="top-center"
           toastOptions={{
@@ -105,6 +108,18 @@ function RootDocument() {
       </body>
     </html>
   );
+}
+
+function RootOutlet() {
+  const ready = useStoreReady();
+  if (ready === "failed") {
+    return (
+      <AppShell>
+        <ProgressRecovery />
+      </AppShell>
+    );
+  }
+  return <Outlet />;
 }
 
 /** #329: keep the .dark class and theme-color meta in sync with the stored

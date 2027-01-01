@@ -37,9 +37,11 @@ test("m1: /path lesson cards are min-w-0 at every grid/flex level (#110)", () =>
 });
 
 test("m2: both Progress call sites pass an accessible-name label (#110)", () => {
+  const home = read("src/routes/index.tsx");
+  assert.match(home, /value=\{ready === "ok" \? pct : 0\}/);
   assert.match(
-    read("src/routes/index.tsx"),
-    /<Progress value=\{pct\} label=\{`\$\{doneCount\} of \$\{lessons\.length\} lessons`\} \/>/,
+    home,
+    /label=\{`\$\{ready === "ok" \? doneCount : 0\} of \$\{lessons\.length\} lessons`\}/,
   );
   assert.match(
     read("src/components/lesson-player.tsx"),

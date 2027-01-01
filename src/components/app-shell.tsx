@@ -2,9 +2,11 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Headphones, House, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { cn } from "@/lib/utils";
 import { AzulejoMark } from "@/components/azulejo-mark";
 import { OfflineChip } from "@/components/offline-status";
+import { ProgressRecovery } from "@/components/progress-state";
 
 const nav = [
   { to: "/", label: "Today", icon: House, match: (p: string) => p === "/" },
@@ -35,6 +37,7 @@ export function AppShell({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const streak = useProgress((s) => s.streak);
+  const ready = useStoreReady();
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-bg text-fg">
@@ -63,7 +66,7 @@ export function AppShell({
           </div>
           <div className="flex items-center gap-3">
             <OfflineChip />
-            {streak > 0 && (
+            {ready === "ok" && streak > 0 && (
               <p className="text-xs font-medium tabular-nums text-muted">{streak}d</p>
             )}
           </div>
@@ -76,7 +79,7 @@ export function AppShell({
           hideNav ? "pb-8" : "pb-28 md:pb-12",
         )}
       >
-        {children}
+        {ready === "failed" ? <ProgressRecovery /> : children}
       </main>
 
       {!hideNav && (

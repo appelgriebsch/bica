@@ -19,6 +19,7 @@ import { Pt } from "@/components/pt";
 import { StartLevelPicker } from "@/components/start-level";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { ProgressLoading } from "@/components/progress-state";
 import {
   dueVocab,
   firstIncomplete,
@@ -41,6 +42,7 @@ import {
 } from "@/data/curriculum";
 import { loadPtVoice } from "@/lib/tts";
 import { useProgress, type LastActive } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { greetingForHour, todayKey } from "@/lib/utils";
 
 /** #333: how long a lastActive item stays on the Today "Continue" card. */
@@ -121,16 +123,11 @@ export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   const navigate = useNavigate();
-  const completed = useProgress((s) => s.completed);
-  const xp = useProgress((s) => s.xp);
-  const streak = useProgress((s) => s.streak);
-  const floor = useProgress((s) => s.floor);
-  const cards = useProgress((s) => s.cards);
-  const savedWords = useProgress((s) => s.savedWords);
-  const onboarded = useProgress((s) => s.onboarded);
-  const persona = useProgress((s) => s.persona);
-  const lastActive = useProgress((s) => s.lastActive);
-  const hydrated = useProgress((s) => s.hydrated);
+  const store = useProgress();
+  const ready = useStoreReady();
+  const progress = ready === "ok" ? store : useProgress.getInitialState();
+  const { completed, xp, streak, floor, cards, savedWords, persona, lastActive } = progress;
+  const { hydrated, onboarded } = store;
   const [hour, setHour] = useState(9);
   const [showPicker, setShowPicker] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -234,6 +231,8 @@ function Home() {
         café, the book, the radio.
       </p>
 
+      {ready === "loading" && <ProgressLoading />}
+
       {continueCard && (
         <section className="mt-6">
           <Link
@@ -320,17 +319,24 @@ function Home() {
       </section>
 
       <section className="mt-5 grid grid-cols-3 gap-2">
-        <Stat label="Streak" value={`${streak}`} hint="days" />
-        <Stat label="Lessons" value={`${doneCount}`} hint={`of ${lessons.length}`} />
-        <Stat label="Sips" value={`${xp}`} hint="quiet points" />
+        <Stat label="Streak" value={ready === "ok" ? `${streak}` : "–"} hint="days" />
+        <Stat
+          label="Lessons"
+          value={ready === "ok" ? `${doneCount}` : "–"}
+          hint={`of ${lessons.length}`}
+        />
+        <Stat label="Sips" value={ready === "ok" ? `${xp}` : "–"} hint="quiet points" />
       </section>
 
       <div className="mt-4">
         <div className="mb-1.5 flex justify-between text-xs text-muted">
           <span>Path</span>
-          <span className="tabular-nums">{pct}%</span>
+          <span className="tabular-nums">{ready === "ok" ? `${pct}%` : "–"}</span>
         </div>
-        <Progress value={pct} label={`${doneCount} of ${lessons.length} lessons`} />
+        <Progress
+          value={ready === "ok" ? pct : 0}
+          label={`${ready === "ok" ? doneCount : 0} of ${lessons.length} lessons`}
+        />
       </div>
 
       <Link
@@ -341,15 +347,21 @@ function Home() {
         <span className="min-w-0">
           <span className="block text-xs font-medium uppercase tracking-wider text-accent">
             <Pt>Palavras</Pt>
-            {dueCount > 0 ? ` · ${dueCount} due` : ""}
+            {ready === "ok" && dueCount > 0 ? ` · ${dueCount} due` : ""}
           </span>
           <span className="mt-1 block font-medium text-fg">
-            {dueCount > 0 ? "Words waiting" : "Caught up"}
+            {ready === "loading"
+              ? "Loading reviews…"
+              : dueCount > 0
+                ? "Words waiting"
+                : "Caught up"}
           </span>
           <span className="mt-1 block text-sm text-muted">
-            {dueCount > 0
-              ? "Flip, listen, type. Three minutes, then back to the path."
-              : "Finish a lesson and new words join the pile."}
+            {ready === "loading"
+              ? "Your saved review queue appears after this device is read."
+              : dueCount > 0
+                ? "Flip, listen, type. Three minutes, then back to the path."
+                : "Finish a lesson and new words join the pile."}
           </span>
         </span>
       </Link>
@@ -464,8 +476,17 @@ function Home() {
                     <span className="block font-medium text-fg">{lv.title}</span>
                     <span className="mt-0.5 block text-sm text-muted">{lv.blurb}</span>
                     <span className="mt-2 block text-xs tabular-nums text-subtle">
-                      {done}/{inLevelTotal} lessons · {gDone}/{gramsTotal} grammar · {vDone}/
-                      {desks.length} verbs
+                      {ready === "ok" ? (
+                        <>
+                          {done}/{inLevelTotal} lessons · {gDone}/{gramsTotal} grammar · {vDone}/
+                          {desks.length} verbs
+                        </>
+                      ) : (
+                        <>
+                          –/{inLevelTotal} lessons · –/{gramsTotal} grammar · –/{desks.length}{" "}
+                          verbs
+                        </>
+                      )}
                     </span>
                   </span>
                 </Link>

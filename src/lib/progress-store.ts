@@ -1,10 +1,11 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type PersistStorage } from "zustand/middleware";
 import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { reportStudied, retryStudyReport } from "@/lib/reminder";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
 import { isThemePreference, type ThemePreference } from "@/lib/theme";
+import { transferSchema } from "@/lib/transfer-schema";
 import { isTtsEngine, type TtsEngine } from "@/lib/tts-engine";
 import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
@@ -228,6 +229,19 @@ export function mergeProgress(
 
 export const PROGRESS_KEY = "bica.progress.v1";
 
+let hydrationWriteBlocked = false;
+const jsonStorage = createJSONStorage<Partial<ProgressState>>(() => window.localStorage);
+const storage: PersistStorage<Partial<ProgressState>> | undefined = jsonStorage
+  ? {
+      getItem: (name) => jsonStorage.getItem(name),
+      setItem: (name, value) => {
+        if (hydrationWriteBlocked) return;
+        return jsonStorage.setItem(name, value);
+      },
+      removeItem: (name) => jsonStorage.removeItem(name),
+    }
+  : undefined;
+
 export const useProgress = create<ProgressState>()(
   persist(
     (set, get) => ({
@@ -248,35 +262,44 @@ export const useProgress = create<ProgressState>()(
       savedWords: {},
       hydrated: false,
       hydrationFailed: false,
-      markHydrated: () => set({ hydrated: true }),
-      setFloor: (level) =>
+      markHydrated: () => {
+        if (!get().hydrationFailed) set({ hydrated: true });
+      },
+      setFloor: (level) => {
+        if (get().hydrationFailed) return;
         set({
           floor: level,
           floorUpdatedAt: new Date().toISOString(),
-        }),
-      setWeeklyGoal: (goal) =>
+        });
+      },
+      setWeeklyGoal: (goal) => {
+        if (get().hydrationFailed) return;
         set({
           weeklyGoal: goal == null || goal <= 0 ? null : Math.min(WEEK_DAYS, Math.floor(goal)),
-        }),
+        });
+      },
       setTheme: (theme) => {
-        if (!isThemePreference(theme)) return;
+        if (get().hydrationFailed || !isThemePreference(theme)) return;
         set({ theme });
       },
       setTtsEngine: (engine) => {
-        if (!isTtsEngine(engine)) return;
+        if (get().hydrationFailed || !isTtsEngine(engine)) return;
         set({ ttsEngine: engine, ttsEngineExplicit: true });
       },
-      setOnboarded: () => set({ onboarded: true }),
+      setOnboarded: () => {
+        if (!get().hydrationFailed) set({ onboarded: true });
+      },
       setPersona: (persona) => {
-        if (persona !== null && !isPersona(persona)) return;
+        if (get().hydrationFailed || (persona !== null && !isPersona(persona))) return;
         set({ persona });
       },
       setLastActive: (type, id) => {
-        if (!isLastActiveType(type)) return;
+        if (get().hydrationFailed || !isLastActiveType(type)) return;
         set({ lastActive: { type, id, timestamp: new Date().toISOString() } });
       },
       completeLesson: (lessonId, result) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         const existing = prev.completed[lessonId];
         const better =
@@ -298,6 +321,7 @@ export const useProgress = create<ProgressState>()(
       },
       gradeVocab: (cardId, grade) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         set({
           cards: {
@@ -307,6 +331,7 @@ export const useProgress = create<ProgressState>()(
         });
       },
       saveToPalabras: (cardId) => {
+        if (get().hydrationFailed) return;
         const prev = get();
         // Idempotent: never reset a card that already has review history.
         if (prev.cards[cardId]) return;
@@ -321,6 +346,7 @@ export const useProgress = create<ProgressState>()(
         const normalized = normalizePt(pt);
         // Reject empty or over-long input (the CARD_ID limit); no XP/streak (ADR 0016).
         if (!normalized || normalized.length > MAX_CHAT_TEXT || !en.trim()) return;
+        if (get().hydrationFailed) return;
         const prev = get();
         const id = chatCardId(pt);
         set({
@@ -336,6 +362,7 @@ export const useProgress = create<ProgressState>()(
       },
       touchStudy: (xp = 0) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         const { streak, lastStudyDate } = applyStreak(prev.lastStudyDate, prev.streak, today);
         set({
@@ -344,7 +371,10 @@ export const useProgress = create<ProgressState>()(
           lastStudyDate,
         });
       },
-      mergeRemote: (remote) => set(mergeProgress(get(), remote)),
+      mergeRemote: (remote) => {
+        if (get().hydrationFailed) return;
+        set(mergeProgress(get(), remote));
+      },
       snapshot: () => {
         const s = get();
         return {
@@ -368,7 +398,8 @@ export const useProgress = create<ProgressState>()(
     }),
     {
       name: PROGRESS_KEY,
-      partialize: (s) => ({
+      storage,
+      partialize: (s): Partial<ProgressState> => ({
         completed: s.completed,
         xp: s.xp,
         streak: s.streak,
@@ -385,12 +416,35 @@ export const useProgress = create<ProgressState>()(
         persona: s.persona,
         lastActive: s.lastActive,
       }),
+      merge: (persisted, current) => {
+        hydrationWriteBlocked = false;
+        if (!persisted) return current;
+        const parsed = transferSchema(todayKey()).safeParse({ v: 1, snapshot: persisted });
+        if (!parsed.success) throw new Error("Saved progress does not match the transfer schema");
+        const snapshot = parsed.data.snapshot;
+        return {
+          ...current,
+          ...snapshot,
+          savedWords: snapshot.savedWords ?? {},
+          floorUpdatedAt: snapshot.floorUpdatedAt ?? null,
+          weeklyGoal: snapshot.weeklyGoal ?? null,
+          theme: snapshot.theme ?? "system",
+          ttsEngine: snapshot.ttsEngine ?? "local",
+          ttsEngineExplicit: snapshot.ttsEngineExplicit ?? false,
+          onboarded: snapshot.onboarded ?? false,
+          persona: snapshot.persona ?? null,
+          lastActive: snapshot.lastActive ?? null,
+          hydrated: false,
+          hydrationFailed: false,
+        };
+      },
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),
       // before `useProgress` is assigned. On error `state` is undefined and a throwing
       // synchronous getItem lands here inside create() too, so the flag is set later.
       onRehydrateStorage: () => (state, error) => {
         if (!error) return state?.markHydrated();
+        hydrationWriteBlocked = true;
         console.error("[bica] progress hydration failed:", error);
         queueMicrotask(() => useProgress.setState({ hydrationFailed: true }));
       },

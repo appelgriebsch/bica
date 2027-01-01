@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { isOnline, subscribeOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { speakCloud, stopCloudSpeaking } from "@/lib/tts-cloud";
+import { splitSentences } from "@/lib/utils";
 
 /**
  * Speech routing with opt-in cloud audio and the existing on-device fallback.
@@ -25,6 +26,7 @@ export const READ_RATE = 0.9;
 export const QUIZ_RATE = 0.86;
 export const LISTEN_NATURAL_RATE = 0.96;
 export const LISTEN_SLOW_RATE = 0.6;
+export const TTS_MAX_CHARS = 500;
 
 let status: PtVoiceStatus = "loading";
 let voice: SpeechSynthesisVoice | null = null;
@@ -151,6 +153,47 @@ async function speakLocalPt(text: string, rate = SPEAK_RATE): Promise<SpeakPtRes
   });
 }
 
+function splitLongSentence(sentence: string): string[] {
+  const parts: string[] = [];
+  let remaining = sentence;
+  while (remaining.length > TTS_MAX_CHARS) {
+    const window = remaining.slice(0, TTS_MAX_CHARS + 1);
+    const whitespace = window.search(/\s\S*$/);
+    const cut = whitespace > 0 ? whitespace : TTS_MAX_CHARS;
+    parts.push(remaining.slice(0, cut).trimEnd());
+    remaining = remaining.slice(cut).trimStart();
+  }
+  if (remaining) parts.push(remaining);
+  return parts;
+}
+
+export function chunkTtsText(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  const chunks: string[] = [];
+  let current = "";
+  const flush = () => {
+    if (current) chunks.push(current);
+    current = "";
+  };
+  for (const sentence of splitSentences(trimmed)) {
+    if (sentence.length > TTS_MAX_CHARS) {
+      flush();
+      chunks.push(...splitLongSentence(sentence));
+      continue;
+    }
+    const candidate = current ? `${current} ${sentence}` : sentence;
+    if (candidate.length <= TTS_MAX_CHARS) {
+      current = candidate;
+      continue;
+    }
+    flush();
+    current = sentence;
+  }
+  flush();
+  return chunks;
+}
+
 export async function speakPt(text: string, rate = SPEAK_RATE): Promise<SpeakPtResult> {
   const trimmed = text.trim();
   if (!trimmed) return "stopped";
@@ -159,10 +202,20 @@ export async function speakPt(text: string, rate = SPEAK_RATE): Promise<SpeakPtR
     stopSpeaking();
     const controller = new AbortController();
     cloudController = controller;
-    const cloudOk = await speakCloud(trimmed, rate, controller.signal);
+    const chunks = chunkTtsText(trimmed);
+    let cloudOk = true;
+    let fallback = trimmed;
+    for (let index = 0; index < chunks.length; index += 1) {
+      cloudOk = await speakCloud(chunks[index]!, rate, controller.signal);
+      if (!cloudOk) {
+        fallback = chunks.slice(index).join(" ");
+        break;
+      }
+    }
     if (cloudController === controller) cloudController = null;
-    if (cloudOk) return "spoke";
     if (controller.signal.aborted) return "stopped";
+    if (cloudOk) return "spoke";
+    return speakLocalPt(fallback, rate);
   }
   return speakLocalPt(trimmed, rate);
 }

@@ -15,6 +15,12 @@ const src = readFileSync(join(root, "src/lib/tts.ts"), "utf8");
 const out = ts.transpileModule(src, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
+writeFileSync(
+  join(tmp, "utils.mjs"),
+  ts.transpileModule(readFileSync(join(root, "src/lib/utils.ts"), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText,
+);
 // Stand-in for @/lib/online: online = navigator.onLine, changes fired by the test.
 globalThis.__onlineSubs = [];
 writeFileSync(
@@ -42,7 +48,8 @@ writeFileSync(
 const compiled = out
   .replace('"@/lib/online"', '"./online-stub.mjs"')
   .replace('"@/lib/progress-store"', '"./progress-store-stub.mjs"')
-  .replace('"@/lib/tts-cloud"', '"./tts-cloud-stub.mjs"');
+  .replace('"@/lib/tts-cloud"', '"./tts-cloud-stub.mjs"')
+  .replace('"@/lib/utils"', '"./utils.mjs"');
 writeFileSync(join(tmp, "tts.mjs"), compiled);
 const tts = await import(pathToFileURL(join(tmp, "tts.mjs")).href);
 
@@ -334,4 +341,86 @@ test("stopSpeaking: aborts cloud playback without starting a local fallback", as
   resolveCloud(false);
   await pending;
   assert.equal(s.spoken.length, 0);
+});
+
+test("cloud chunking keeps short text and exact 500-character sentences intact", () => {
+  assert.equal(tts.TTS_MAX_CHARS, 500);
+  assert.deepEqual(tts.chunkTtsText("  Olá. Tudo bem?  "), ["Olá. Tudo bem?"]);
+  assert.deepEqual(tts.chunkTtsText("   "), []);
+  const first = `${"a".repeat(399)}.`;
+  const exact = `${"b".repeat(98)}.`;
+  const over = `${"c".repeat(99)}.`;
+  assert.equal(first.length + 1 + exact.length, 500);
+  assert.deepEqual(tts.chunkTtsText(`${first} ${exact}`), [`${first} ${exact}`]);
+  assert.equal(first.length + 1 + over.length, 501);
+  assert.deepEqual(tts.chunkTtsText(`${first} ${over}`), [first, over]);
+});
+
+test("cloud chunking wraps long sentences at whitespace without losing text", () => {
+  const text = "palavra ".repeat(180).trim();
+  const chunks = tts.chunkTtsText(text);
+  assert.ok(chunks.length >= 3);
+  assert.ok(chunks.every((chunk) => chunk.length > 0 && chunk.length <= 500));
+  assert.equal(chunks.join(" "), text);
+});
+
+test("cloud chunking hard-caps an unbroken sentence", () => {
+  assert.deepEqual(tts.chunkTtsText("x".repeat(1205)).map((chunk) => chunk.length), [500, 500, 205]);
+});
+
+test("cloud engine sends long text sequentially in chunks of at most 500 characters", async () => {
+  globalThis.__ttsEngine = "cloud";
+  const first = `${"a".repeat(499)}.`;
+  const second = `${"b".repeat(499)}.`;
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  assert.equal(await tts.speakPt(`${first} ${second}`, 0.5), "spoke");
+  assert.deepEqual(globalThis.__cloudCalls.map((call) => call[0]), [first, second]);
+  assert.ok(globalThis.__cloudCalls.every((call) => call[0].length <= 500 && call[1] === 0.5));
+  assert.equal(globalThis.__cloudCalls[0][2], globalThis.__cloudCalls[1][2]);
+  assert.equal(s.spoken.length, 0);
+});
+
+test("cloud failure after a chunk falls back locally only for the remaining text", async () => {
+  globalThis.__ttsEngine = "cloud";
+  const first = `${"a".repeat(499)}.`;
+  const second = `${"b".repeat(499)}.`;
+  globalThis.__cloudImpl = () => Promise.resolve(globalThis.__cloudCalls.length === 1);
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  assert.equal(await tts.speakPt(`${first} ${second}`), "spoke");
+  assert.equal(globalThis.__cloudCalls.length, 2);
+  assert.equal(s.spoken.length, 1);
+  assert.equal(s.spoken[0].text, second);
+});
+
+test("stopSpeaking between cloud chunks does not start a local fallback", async () => {
+  globalThis.__ttsEngine = "cloud";
+  const first = `${"a".repeat(499)}.`;
+  const second = `${"b".repeat(499)}.`;
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  let resolveSecond;
+  globalThis.__cloudImpl = (text, rate, signal) => {
+    if (globalThis.__cloudCalls.length === 1) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      resolveSecond = resolve;
+      globalThis.__cloudSignal = signal;
+    });
+  };
+  const pending = tts.speakPt(`${first} ${second}`);
+  for (let index = 0; index < 10 && !resolveSecond; index += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  assert.ok(resolveSecond, "second chunk started");
+  tts.stopSpeaking();
+  resolveSecond(false);
+  assert.equal(await pending, "stopped");
+  assert.equal(s.spoken.length, 0);
+});
+
+test("local engine keeps long text in one utterance and never calls cloud", async () => {
+  const text = `${"a".repeat(499)}. ${"b".repeat(499)}.`;
+  const s = mockSynth([voice("pt-PT", "Joana")]);
+  assert.equal(await tts.speakPt(text), "spoke");
+  assert.equal(globalThis.__cloudCalls.length, 0);
+  assert.equal(s.spoken.length, 1);
+  assert.equal(s.spoken[0].text, text);
 });

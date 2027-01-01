@@ -88,69 +88,81 @@ export function MicButton({
     base.current = value;
     final.current = "";
     let s: SpeechInputSession | null = null;
-    const result = await startSpeechInput({
-      onTranscript(f, interim) {
-        final.current = f;
-        const spoken = f + interim;
-        const text =
-          base.current && spoken && !/\s$/.test(base.current)
-            ? `${base.current} ${spoken}`
-            : base.current + spoken;
-        onChange(text);
-      },
-      onError(code) {
-        // A fatal code hides the mic (the store already flipped): no toast, the
-        // note shows instead, announced once because the mic just vanished.
-        if (isFatalSpeechError(code)) {
-          announce(NO_SPEECH_NOTE);
-          return;
-        }
-        toast(errorNote(code), { id: "speech-input-error" });
-      },
-      onEnd() {
-        // A superseded session (aborted by a newer start) must not end the live one.
-        if (session.current !== s) return;
-        session.current = null;
-        setListeningBoth(false);
+    try {
+      const result = await startSpeechInput({
+        onTranscript(f, interim) {
+          final.current = f;
+          const spoken = f + interim;
+          const text =
+            base.current && spoken && !/\s$/.test(base.current)
+              ? `${base.current} ${spoken}`
+              : base.current + spoken;
+          onChange(text);
+        },
+        onError(code) {
+          // A fatal code hides the mic (the store already flipped): no toast, the
+          // note shows instead, announced once because the mic just vanished.
+          if (isFatalSpeechError(code)) {
+            announce(NO_SPEECH_NOTE);
+            return;
+          }
+          toast(errorNote(code), { id: "speech-input-error" });
+        },
+        onEnd() {
+          // A superseded session (aborted by a newer start) must not end the live one.
+          if (session.current !== s) return;
+          session.current = null;
+          setListeningBoth(false);
+          setPhase("idle");
+        },
+        onPreparing() {
+          // D1: first tap downloads/installs the pack — visible preparing state.
+          setInstalling(true);
+          setPhase("preparing");
+          announce("Preparing speech recognition. This can take a moment.");
+        },
+      });
+      // Drop a result that arrives after unmount or after `disabled` turned true.
+      // A newer tap cannot be in flight: start() returns while this lock is held.
+      // Release it here too, so a gen bump that does not clear the lock cannot
+      // leave the mic inert.
+      if (myGen !== gen.current) {
+        return;
+      }
+      if (result.kind === "session") {
+        s = result.session;
+        session.current = s;
+        setInstalling(false);
+        setListeningBoth(true);
+        setPhase("listening");
+        announce("Listening…");
+      } else if (result.kind === "ready") {
+        // D2: the pack is installed; the next tap starts the session.
+        setInstalling(false);
+        setPhase("ready");
+        announce("Speech recognition is ready. Tap the microphone to speak.");
+      } else if (result.kind === "offline-install-failed") {
+        // D3: keep the mic, say why; typing stays.
+        setInstalling(false);
+        toast(
+          "Couldn't set up speech recognition. Check your connection and try again. Typing still works.",
+          { id: "speech-input-error" },
+        );
+      } else if (result.kind === "start-failed") {
         setPhase("idle");
-      },
-      onPreparing() {
-        // D1: first tap downloads/installs the pack — visible preparing state.
-        setInstalling(true);
-        setPhase("preparing");
-        announce("Preparing speech recognition. This can take a moment.");
-      },
-    });
-    // Drop a result that arrives after unmount or after `disabled` turned true.
-    // A newer tap cannot be in flight: start() returns while this lock is held.
-    // Release it here too, so a gen bump that does not clear the lock cannot
-    // leave the mic inert.
-    if (myGen !== gen.current) {
-      pending.current = false;
-      return;
+      }
+      // "unsupported": the store already flipped; the note shows, no toast.
+    } catch {
+      if (myGen === gen.current) {
+        setPhase("idle");
+        toast(errorNote("start-failed"), { id: "speech-input-error" });
+      }
+    } finally {
+      if (myGen === gen.current) {
+        pending.current = false;
+        setInstalling(false);
+      }
     }
-    pending.current = false;
-    if (result.kind === "session") {
-      s = result.session;
-      session.current = s;
-      setInstalling(false);
-      setListeningBoth(true);
-      setPhase("listening");
-      announce("Listening…");
-    } else if (result.kind === "ready") {
-      // D2: the pack is installed; the next tap starts the session.
-      setInstalling(false);
-      setPhase("ready");
-      announce("Speech recognition is ready. Tap the microphone to speak.");
-    } else if (result.kind === "offline-install-failed") {
-      // D3: keep the mic, say why; typing stays.
-      setInstalling(false);
-      toast(
-        "Couldn't set up speech recognition. Check your connection and try again. Typing still works.",
-        { id: "speech-input-error" },
-      );
-    }
-    // "unsupported": the store already flipped; the note shows, no toast.
   }
 
   useEffect(() => {

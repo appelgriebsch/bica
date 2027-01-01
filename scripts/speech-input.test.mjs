@@ -25,6 +25,7 @@ const si = await import(pathToFileURL(join(tmp, "speech-input.mjs")).href);
 
 class MockRecognition {
   static instances = [];
+  static startError = null;
   constructor() {
     this.lang = "";
     this.continuous = true;
@@ -40,6 +41,7 @@ class MockRecognition {
     MockRecognition.instances.push(this);
   }
   start() {
+    if (MockRecognition.startError) throw MockRecognition.startError;
     this.started = true;
   }
   stop() {
@@ -76,6 +78,7 @@ MockRecognition.prototype.processLocally = false;
 
 beforeEach(() => {
   MockRecognition.instances = [];
+  MockRecognition.startError = null;
   si.resetSpeechInputForTests();
   globalThis.window = { SpeechRecognition: MockRecognition };
 });
@@ -115,6 +118,22 @@ test("a session pins pt-PT, on-device only, interim results, single-utterance, o
   r.session.stop();
 });
 
+test("a synchronous start exception is recoverable and a later tap can retry", async () => {
+  MockRecognition.startError = new DOMException("denied", "NotAllowedError");
+  const errors = [];
+  const first = await si.startSpeechInput({
+    onTranscript() {},
+    onError: (code) => errors.push(code),
+    onEnd() {},
+  });
+  assert.equal(first.kind, "start-failed");
+  assert.deepEqual(errors, ["not-allowed"]);
+  MockRecognition.startError = null;
+  const second = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
+  assert.equal(second.kind, "session");
+  second.session.stop();
+});
+
 test("#222: a constructor without the processLocally attribute can never run on-device: unsupported synchronously, start refuses", async () => {
   globalThis.window = {
     SpeechRecognition: class {
@@ -129,7 +148,11 @@ test("#222: a constructor without the processLocally attribute can never run on-
       abort() {}
     },
   };
-  assert.equal(si.getSpeechInputSupport(), "unsupported", "no processLocally on the prototype: unsupported on first render, no tap");
+  assert.equal(
+    si.getSpeechInputSupport(),
+    "unsupported",
+    "no processLocally on the prototype: unsupported on first render, no tap",
+  );
   const r = await si.startSpeechInput({ onTranscript() {}, onError() {}, onEnd() {} });
   assert.equal(r.kind, "unsupported", "no on-device recognition: no session, no audio anywhere");
 });
@@ -239,7 +262,10 @@ const read = (f) => readFileSync(join(root, f), "utf8");
 
 test("the /speak/$id composer keeps the typed input and adds the mic button beside it", () => {
   const page = read("src/routes/speak/$id.tsx");
-  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/);
+  assert.match(
+    page,
+    /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/,
+  );
   assert.match(page, /<input[\s\S]{0,200}?id="line"/, "typed input must stay");
   assert.match(page, /<MicButton[\s\S]{0,200}?onChange=\{setDraft\}/, "mic streams into the draft");
   const start = page.indexOf('id="line"');
@@ -250,13 +276,20 @@ test("the /speak/$id composer keeps the typed input and adds the mic button besi
   );
   // the mic is not inside the online-only send button: recognition is a local capability
   const form = page.slice(page.indexOf("<form"));
-  assert.ok(form.indexOf("<MicButton") < form.indexOf("<OnlineOnly"), "mic before the OnlineOnly gate");
+  assert.ok(
+    form.indexOf("<MicButton") < form.indexOf("<OnlineOnly"),
+    "mic before the OnlineOnly gate",
+  );
 });
 
 test("mic-button.tsx follows the no-on-device-recognition pattern (#222): mic hidden, one-line reason, typing stays", () => {
   const btn = read("src/components/mic-button.tsx");
   assert.match(btn, /export const NO_SPEECH_NOTE =/);
-  assert.match(btn, /if \(unsupported\) return null/, "no on-device pt-PT: the microphone is hidden");
+  assert.match(
+    btn,
+    /if \(unsupported\) return null/,
+    "no on-device pt-PT: the microphone is hidden",
+  );
   assert.match(btn, /on-device/i, "the reason says why (on-device)");
   assert.match(btn, /aria-pressed=\{listening \|\| undefined\}/);
   assert.match(btn, /announce\("Listening…"\)/);
@@ -264,14 +297,23 @@ test("mic-button.tsx follows the no-on-device-recognition pattern (#222): mic hi
   assert.match(btn, /if \(session\.current !== s\) return;/);
   // #309 review: a gen-bumped (superseded) start releases the pending lock, so
   // the mic can never be left permanently inert
-  assert.match(btn, /if \(myGen !== gen\.current\) \{\s*pending\.current = false;/);
+  assert.match(btn, /if \(myGen !== gen\.current\) \{\s*return;/);
+  assert.match(btn, /finally\s*\{[\s\S]*?pending\.current = false;/);
+  assert.match(btn, /result\.kind === "start-failed"/);
 });
 
 test("#222: the composer shows the one-line reason and the You page states the on-device rule", () => {
   const page = read("src/routes/speak/$id.tsx");
-  assert.match(page, /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/);
+  assert.match(
+    page,
+    /import \{ MicButton, NO_SPEECH_NOTE[^}]*\} from "@\/components\/mic-button";/,
+  );
   assert.match(page, /useSpeechInputSupport/);
-  assert.match(page, /NO_SPEECH_NOTE/, "one-line reason next to the composer when the mic is hidden");
+  assert.match(
+    page,
+    /NO_SPEECH_NOTE/,
+    "one-line reason next to the composer when the mic is hidden",
+  );
   const me = read("src/routes/me.tsx");
   assert.match(me, /on this device only/i, "You page states the on-device speech rule");
   assert.match(me, /no audio/i);

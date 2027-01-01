@@ -234,7 +234,8 @@ export type SpeechStartResult =
   | { kind: "session"; session: SpeechInputSession }
   | { kind: "ready" }
   | { kind: "unsupported" }
-  | { kind: "offline-install-failed" };
+  | { kind: "offline-install-failed" }
+  | { kind: "start-failed" };
 
 async function onlineNow(): Promise<boolean> {
   try {
@@ -338,7 +339,17 @@ export async function startSpeechInput(cb: StartSpeechInputOptions): Promise<Spe
     if (active === rec) active = null;
     cb.onEnd();
   };
-  rec.start();
+  try {
+    rec.start();
+  } catch (error) {
+    if (active === rec) active = null;
+    const name =
+      typeof error === "object" && error !== null && "name" in error
+        ? String((error as { name: unknown }).name)
+        : "";
+    cb.onError(name === "NotAllowedError" ? "not-allowed" : "start-failed");
+    return { kind: "start-failed" };
+  }
   return {
     kind: "session",
     session: {

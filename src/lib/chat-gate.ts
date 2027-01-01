@@ -1,10 +1,9 @@
 /**
- * Turnstile gate for `sendChat` (#35). A turn passes with a fresh Turnstile
- * token (checked via siteverify) or with the signed session cookie that a
- * verified token earns. The cookie lasts 30 min and covers 10 turns; the first
- * turn of a conversation always needs a token. No identity is involved: the
- * cookie holds only its expiry, a turn count and a hash of the client IP key,
- * signed with CHAT_SESSION_SECRET.
+ * Turnstile gate for `sendChat` (#35). A fresh token creates server-side
+ * session state in ChatBudget. The signed cookie lasts 30 min and carries its
+ * expiry, a replay-detecting count and a hash of the client IP key. ChatBudget
+ * authoritatively checks the count and scene, then increments atomically after
+ * the request limits pass. No user identity is involved.
  */
 
 export const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -25,6 +24,7 @@ export function parseHostnames(v: string | undefined): Set<string> {
   );
 }
 
+import type { SessionState } from "@/lib/chat-budget.mjs";
 import { TURNSTILE_ACTION } from "@/lib/turnstile-keys.mjs";
 
 export { TURNSTILE_ACTION, TURNSTILE_TEST_KEYS } from "@/lib/turnstile-keys.mjs";
@@ -100,10 +100,8 @@ async function ipTag(bind: string): Promise<string> {
 
 /**
  * `v1.<exp>.<n>.<iptag>.<hmac>`. The HMAC covers the IP tag, so the cookie only
- * works from the same IPv4 address or IPv6 /64 it was issued to.
- * Remaining replay bound: from that same address a client can replay an older
- * cookie (lower n) until it expires, i.e. at most 30 min without a new solve;
- * the per-IP burst and daily caps still apply to every turn.
+ * works from the same IPv4 address or IPv6 /64 it was issued to. The count is
+ * a replay hint; ChatBudget remains authoritative.
  */
 export async function signSession(secret: string, s: Session, bind: string): Promise<string> {
   const payload = `v1.${s.exp}.${s.n}.${await ipTag(bind)}`;
@@ -139,51 +137,78 @@ export async function readSession(
   return ok && s.exp > now ? s : null;
 }
 
-export type GateResult = { ok: boolean; cookie?: string };
+async function sessionKey(session: Session, bind: string): Promise<string> {
+  return `session:${session.exp}:${await ipTag(bind)}`;
+}
 
-/**
- * Decides one turn. `cookie` in the result is the session to set (renewed
- * count, or a new session after a verified token); none on refusal, and none
- * without CHAT_SESSION_SECRET (then every turn needs a token).
- */
+export type SessionStore = {
+  get(key: string, now: number): Promise<SessionState | null>;
+  take(key: string, expected: SessionState, next: SessionState, now: number): Promise<boolean>;
+  reset(key: string, value: SessionState, now: number): Promise<void>;
+};
+
+export type GateResult = {
+  ok: boolean;
+  cookie?: string;
+  commit?: () => Promise<GateResult>;
+};
+
 export async function checkGate({
   token,
   cookie,
-  firstTurn,
   secret,
   sessionSecret,
   ip,
   bind,
   hostnames,
   now,
+  sessions,
+  scenarioId,
   fetch: f = fetch,
 }: {
   token: string | undefined;
   cookie: string | undefined;
-  firstTurn: boolean;
   secret: string;
   sessionSecret: string | undefined;
   ip: string | undefined;
-  /** The client's ipKey; the session cookie is bound to it. */
   bind: string;
   hostnames: Set<string>;
   now: number;
+  sessions: SessionStore;
+  scenarioId: string;
   fetch?: typeof fetch;
 }): Promise<GateResult> {
-  if (!firstTurn && sessionSecret) {
-    const s = await readSession(sessionSecret, cookie, now, bind);
-    if (s && s.n < TURNS_PER_VERIFY) {
+  if (!sessionSecret) {
+    if (!(await verifyTurnstile(token, secret, ip, hostnames, f))) return { ok: false };
+    return { ok: true };
+  }
+  const session = await readSession(sessionSecret, cookie, now, bind);
+  if (session && session.n < TURNS_PER_VERIFY) {
+    const key = await sessionKey(session, bind);
+    const stored = await sessions.get(key, now);
+    if (
+      stored?.exp === session.exp &&
+      stored.n === session.n &&
+      stored.scenarioId === scenarioId
+    ) {
+      const next = { exp: session.exp, n: session.n + 1, scenarioId };
       return {
         ok: true,
-        cookie: await signSession(sessionSecret, { exp: s.exp, n: s.n + 1 }, bind),
+        commit: async () => {
+          if (!(await sessions.take(key, stored, next, now))) return { ok: false };
+          return { ok: true, cookie: await signSession(sessionSecret, next, bind) };
+        },
       };
     }
   }
   if (!(await verifyTurnstile(token, secret, ip, hostnames, f))) return { ok: false };
+  const next = { exp: now + SESSION_TTL_MS, n: 1, scenarioId };
+  const key = await sessionKey(next, bind);
   return {
     ok: true,
-    cookie: sessionSecret
-      ? await signSession(sessionSecret, { exp: now + SESSION_TTL_MS, n: 1 }, bind)
-      : undefined,
+    commit: async () => {
+      await sessions.reset(key, next, now);
+      return { ok: true, cookie: await signSession(sessionSecret, next, bind) };
+    },
   };
 }

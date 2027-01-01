@@ -6,10 +6,11 @@
 import { z } from "zod";
 import { speakScenarios } from "@/data/curriculum";
 import type { Register, SpeakScenario } from "@/data/types";
-import { checkGate, parseHostnames, sessionSecretOk } from "@/lib/chat-gate";
+import { checkGate, parseHostnames, sessionSecretOk, type GateResult } from "@/lib/chat-gate";
 import { readCapped } from "@/lib/csp-report.mjs";
 import {
   chatLimiter,
+  chatSessionStore,
   checkChatLimit,
   ipKey,
   type LimitScope,
@@ -145,7 +146,8 @@ type TurnInput = {
 /**
  * The preamble every chat-like turn shares (#131, ADR 0017): fail closed without
  * a key or against a non-Mistral base, resolve the scenario, then the gate,
- * then the limit — before any upstream call, so a retry can't bypass a cap.
+ * the limit and the atomic session commit — before any upstream call, so a
+ * retry can't bypass a cap or race the same cookie.
  */
 async function prelude(
   data: TurnInput,
@@ -154,11 +156,13 @@ async function prelude(
     apiBase,
     gate,
     limit,
+    commit,
   }: {
     apiKey: string | undefined;
     apiBase: string;
     gate: () => Promise<boolean>;
     limit: () => Promise<Verdict>;
+    commit?: () => Promise<boolean>;
   },
 ): Promise<{ scenario: SpeakScenario; apiKey: string } | { refusal: TurnRefusal }> {
   if (!apiKey) return { refusal: { ok: false, error: UNAVAILABLE } };
@@ -182,6 +186,9 @@ async function prelude(
           scope: verdict.scope,
         },
       };
+    }
+    if (commit && !(await commit())) {
+      return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
     }
   } catch {
     return { refusal: { ok: false, error: UNAVAILABLE } };
@@ -243,6 +250,7 @@ export async function chatTurn({
   model = CHAT_MODEL,
   gate,
   limit,
+  commit,
   fetch: f = fetch,
   timeoutMs = CHAT_TIMEOUT_MS,
 }: {
@@ -259,10 +267,11 @@ export async function chatTurn({
   /** Turnstile token or session cookie; false → challenge_required, no limiter, no upstream. */
   gate: () => Promise<boolean>;
   limit: () => Promise<Verdict>;
+  commit?: () => Promise<boolean>;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }): Promise<ChatResult> {
-  const pre = await prelude(data, { apiKey, apiBase, gate, limit });
+  const pre = await prelude(data, { apiKey, apiBase, gate, limit, commit });
   if ("refusal" in pre) return pre.refusal;
   const { scenario } = pre;
 
@@ -320,6 +329,7 @@ export async function reviewTurn({
   model = CHAT_MODEL,
   gate,
   limit,
+  commit,
   fetch: f = fetch,
   timeoutMs = CHAT_TIMEOUT_MS,
 }: {
@@ -329,10 +339,11 @@ export async function reviewTurn({
   model?: string;
   gate: () => Promise<boolean>;
   limit: () => Promise<Verdict>;
+  commit?: () => Promise<boolean>;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }): Promise<ReviewResult> {
-  const pre = await prelude(data, { apiKey, apiBase, gate, limit });
+  const pre = await prelude(data, { apiKey, apiBase, gate, limit, commit });
   if ("refusal" in pre) return pre.refusal;
   const { scenario } = pre;
 
@@ -425,6 +436,7 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
     model?: string;
     gate: () => Promise<boolean>;
     limit: () => Promise<Verdict>;
+    commit: () => Promise<boolean>;
   }) => Promise<R>,
 ): Promise<R> {
   const secret = env.TURNSTILE_SECRET_KEY;
@@ -434,6 +446,7 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
   // Set only once the turn gets past the limiter (S4): a refused turn neither
   // renews the cookie nor spends one of its turns.
   let pendingCookie: string | undefined;
+  let pendingCommit: (() => Promise<GateResult>) | undefined;
   const result = await run({
     data: input,
     // Fails closed without the Turnstile secret or a 32-byte session secret.
@@ -445,18 +458,26 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
       const g = await checkGate({
         token: turnstileToken,
         cookie: req.cookie,
-        firstTurn: input.messages.filter((m) => m.role === "user").length <= 1,
         secret: secret!,
         sessionSecret,
         ip: req.ip && req.ip !== "unknown" ? req.ip : undefined,
         bind: key,
         hostnames: parseHostnames(env.TURNSTILE_HOSTNAMES),
         now,
+        sessions: chatSessionStore(env),
+        scenarioId: input.scenarioId,
       });
       pendingCookie = g.cookie;
+      pendingCommit = g.commit;
       return g.ok;
     },
     limit: () => checkChatLimit(key, now, chatLimiter(env)),
+    commit: async () => {
+      if (!pendingCommit) return true;
+      const committed = await pendingCommit();
+      pendingCookie = committed.cookie;
+      return committed.ok;
+    },
   });
   applyTurnOutcome(result, pendingCookie, req);
   return result;

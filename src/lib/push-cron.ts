@@ -2,7 +2,13 @@ import { generateRequestDetails, setVapidDetails } from "web-push";
 import type { PushEnv } from "@/lib/push-api";
 import { validEndpoint } from "@/lib/push-shared";
 import { dayKeyInTimeZone, shiftDayKey } from "@/lib/push-time";
-import { claimSent, deleteSubscription, queryDue, type PushSubscription } from "@/lib/push-store";
+import {
+  claimSent,
+  deleteExpiredUnused,
+  deleteSubscription,
+  queryDue,
+  type PushSubscription,
+} from "@/lib/push-store";
 
 export type PushPayload = {
   title: string;
@@ -139,6 +145,11 @@ export async function runPushCron(
     result.failed += 1;
     result.errors[category] = (result.errors[category] ?? 0) + 1;
   };
+  try {
+    result.deleted += await deleteExpiredUnused(db, now);
+  } catch {
+    recordError("database");
+  }
 
   const process = async (subscription: PushSubscription) => {
     try {

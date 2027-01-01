@@ -30,9 +30,10 @@ Move the remaining-turn counter from the client HMAC cookie into the existing Ch
 
 - A replayed cookie with a lower turn count is rejected because the server-side count is authoritative.
 - Parallel requests with the same cookie cannot all pass: the DO increments atomically.
-- Each Conversas turn adds one Durable Object read and one write. The DO is already contacted for daily budget checks, so the marginal cost is one additional operation on the same object.
-- The HMAC cookie is simplified: it carries session identity (expiry, IP tag) but the turn count moves server-side. Existing cookies issued before this change are honored until they expire (30 min maximum).
-- Session state in the DO needs a cleanup path for expired sessions to bound storage growth.
+- Each Conversas turn reads the session before the request limits and compares-and-increments it afterward. The daily budget uses the same DO class through a separate binding.
+- The HMAC cookie carries session identity (expiry, IP tag) and a replay-detecting count. The server also binds the session to its Scene. A stale count or a Scene change requires a fresh Turnstile token.
+- Cookies issued before server-side state existed require one fresh Turnstile token. A valid token creates the server session; the old cookie alone is not sufficient.
+- Expired and malformed session state is deleted during session operations, with full cleanup runs at most once per minute.
 - Revisit if the DO becomes a latency bottleneck for Conversas turns, or if Cloudflare introduces a native rate-limiting primitive that covers per-session turn counts.
 
 ## References

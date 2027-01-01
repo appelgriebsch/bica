@@ -175,7 +175,8 @@ function fakeD1(rows = []) {
         },
         async run() {
           calls.push({ sql, params: this.params, method: "run" });
-          return { success: true, meta: { changes: 1 } };
+          const expired = /created_at < datetime/i.test(sql);
+          return { success: true, meta: { changes: expired ? 0 : 1 } };
         },
         async all() {
           calls.push({ sql, params: this.params, method: "all" });
@@ -273,9 +274,11 @@ test("#312: config returns only the public key and subscribe stores the subscrip
   assert.equal(response.status, 200);
   const hash = await shared.endpointHash(endpoint);
   assert.deepEqual(await response.json(), { ok: true, endpointHash: hash });
-  assert.equal(db.calls.length, 1);
-  assert.equal(db.calls[0].params[0], hash);
-  assert.equal(db.calls[0].params[1], endpoint);
+  assert.equal(db.calls.length, 2);
+  assert.equal(db.calls[0].method, "all");
+  assert.deepEqual(db.calls[0].params, [hash]);
+  assert.equal(db.calls[1].params[0], hash);
+  assert.equal(db.calls[1].params[1], endpoint);
 
   const missing = await api.handlePushConfig({ DB: db });
   assert.equal(missing.status, 503);
@@ -306,15 +309,18 @@ test("#312: cron claims each due subscription before sending", async () => {
       sent.push({ subscription, payload });
     },
   );
-  assert.deepEqual(db.calls[0].params, ["08:00", "2026-12-20", 100, null]);
+  assert.match(db.calls[0].sql, /created_at < datetime/i);
+  assert.deepEqual(db.calls[0].params, ["2026-12-19T08:00:00.000Z"]);
+  assert.deepEqual(db.calls[1].params, ["08:00", "2026-12-20", 100, null]);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].subscription.endpoint, "https://fcm.googleapis.com/fcm/send/1");
   assert.equal(sent[0].payload.title, "Bica");
-  assert.equal(callsAtSend, 2);
+  assert.equal(callsAtSend, 3);
   assert.equal(result.sent, 1);
-  assert.equal(db.calls[1].method, "run");
-  assert.match(db.calls[1].sql, /last_sent_date < \?/i);
-  assert.deepEqual(db.calls[1].params, ["2026-12-19", "hash-1", "2026-12-19"]);
+  assert.equal(result.deleted, 0);
+  assert.equal(db.calls[2].method, "run");
+  assert.match(db.calls[2].sql, /last_sent_date < \?/i);
+  assert.deepEqual(db.calls[2].params, ["2026-12-19", "hash-1", "2026-12-19"]);
 });
 
 test("#312: API routes and the Nitro plugin wire config, subscribe and scheduled delivery", () => {
@@ -451,7 +457,7 @@ test("#316: subscribe validates endpoint URL, key bytes, time and content type",
   const validDb = fakeD1();
   const valid = await api.handlePushSubscribe(subscriptionRequest(), { DB: validDb }, 1000);
   assert.equal(valid.status, 200);
-  assert.equal(validDb.calls.length, 1);
+  assert.equal(validDb.calls.length, 2);
 });
 
 test("#316: unsubscribe and studied require a SHA-256 endpoint hash", async () => {
@@ -511,7 +517,7 @@ test("#316: the in-memory fallback limits repeated subscriptions", async () => {
     statuses.push(response.status);
   }
   assert.deepEqual(statuses, [200, 200, 200, 200, 200, 200, 429]);
-  assert.equal(db.calls.length, 6);
+  assert.equal(db.calls.length, 12);
 });
 
 function unsubscribeRequest(headers = {}) {
@@ -597,8 +603,10 @@ test("#316: cron deletes 410 rows, claims each delivery and continues after fail
     hasMore: false,
     errors: { "5xx": 1 },
   });
-  assert.equal(db.calls.length, 5);
-  const deletion = db.calls.find((call) => /DELETE FROM push_subscriptions/i.test(call.sql));
+  assert.equal(db.calls.length, 6);
+  const deletion = db.calls.find((call) =>
+    /DELETE FROM push_subscriptions WHERE id = \?/i.test(call.sql),
+  );
   assert.deepEqual(deletion.params, ["gone"]);
   const claims = db.calls.filter((call) => /UPDATE push_subscriptions SET last_sent_date/i.test(call.sql));
   assert.deepEqual(

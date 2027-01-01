@@ -42,6 +42,10 @@ new_sqlite_classes = ["ChatBudget"]
 name = "CHAT_BUDGET"
 class_name = "ChatBudget"
 
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
+class_name = "ChatBudget"
+
 [[rules]]
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]
@@ -79,8 +83,22 @@ name = "CHAT_RATE"
 namespace_id = "1302"
 simple = { limit = 6, period = 60 }
 
+[[env.production.ratelimits]]
+name = "TTS_RATE"
+namespace_id = "1303"
+simple = { limit = 30, period = 60 }
+
+[[env.production.ratelimits]]
+name = "PUSH_RATE"
+namespace_id = "1305"
+simple = { limit = 30, period = 60 }
+
 [[env.production.durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[env.production.durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 # #73: the deployed Worker version id. /api/health reports it as `version`.
@@ -109,8 +127,22 @@ name = "CHAT_RATE"
 namespace_id = "1301"
 simple = { limit = 6, period = 60 }
 
+[[env.production.previews.ratelimits]]
+name = "TTS_RATE"
+namespace_id = "1304"
+simple = { limit = 30, period = 60 }
+
+[[env.production.previews.ratelimits]]
+name = "PUSH_RATE"
+namespace_id = "1306"
+simple = { limit = 30, period = 60 }
+
 [[env.production.previews.durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[env.production.previews.durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 [env.production.previews.version_metadata]

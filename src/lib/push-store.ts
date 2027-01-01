@@ -179,6 +179,17 @@ export async function claimSent(db: D1Database, id: string, today: string): Prom
   return result.meta?.changes === 1;
 }
 
+export async function deleteExpiredUnused(db: D1Database, now: Date): Promise<number> {
+  const result = await db
+    .prepare(
+      `DELETE FROM push_subscriptions
+       WHERE last_sent_date IS NULL AND created_at < datetime(?, '-30 days')`,
+    )
+    .bind(now.toISOString())
+    .run();
+  return result.meta?.changes ?? 0;
+}
+
 export async function deleteSubscription(db: D1Database, id: string): Promise<void> {
   await db.prepare("DELETE FROM push_subscriptions WHERE id = ?").bind(id).run();
 }

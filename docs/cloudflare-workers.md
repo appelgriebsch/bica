@@ -51,9 +51,9 @@ Set Worker secrets with `wrangler secret put <NAME> --env production` (never in 
 
 ## Conversas protection (#35)
 
-Chat has no identity, so `sendChat` is protected anonymously. Order per turn: key/secret present → Turnstile gate → per-IP burst → daily caps → Mistral (global endpoint by default, ADR 0006). Nothing before the upstream call is skipped, and a refused turn never reaches Mistral.
+Chat has no identity, so `sendChat` is protected anonymously. Order per turn: key/secret present → server-session gate → per-IP burst → daily caps → atomic session commit → Mistral (global endpoint by default, ADR 0006). Nothing before the upstream call is skipped, and a refused turn never reaches Mistral.
 
-- **Turnstile.** The first line of a conversation carries a token from the explicitly rendered widget (action `chat`, reset after every request so tokens are single-use). `sendChat` follows Cloudflare's canonical siteverify: an empty or >2048-char token never reaches siteverify; it POSTs form-encoded `secret`, `response` and `remoteip` (CF-Connecting-IP) with a 10 s timeout; a fetch error or non-OK response fails; it requires `success === true`, `action === "chat"` and a `hostname` in `TURNSTILE_HOSTNAMES`. A replayed token (`timeout-or-duplicate`) is refused. A pass sets `bica_chat`, an HttpOnly, Secure, SameSite=Strict cookie signed with `CHAT_SESSION_SECRET`, valid 30 min and for 10 turns, and bound to the client's IP (a hash of its IPv4 address or IPv6 /64 is inside the signed payload; from another IP it's refused and a new solve is needed). A turn refused by the burst or daily limit neither renews the cookie nor spends one of its turns. Remaining replay bound: from the same IP an older cookie can be replayed until it expires (≤ 30 min), still subject to the limits. Then the server asks for a new token. No token and no valid cookie → **403** `challenge_required`.
+- **Turnstile and server sessions.** A fresh token from the explicitly rendered widget (action `chat`, reset after every request) creates a server-side session. `sendChat` follows Cloudflare's canonical siteverify: an empty or >2048-char token never reaches siteverify; it POSTs form-encoded `secret`, `response` and `remoteip` (CF-Connecting-IP) with a 10 s timeout; a fetch error or non-OK response fails; it requires `success === true`, `action === "chat"` and a `hostname` in `TURNSTILE_HOSTNAMES`. A replayed token (`timeout-or-duplicate`) is refused. A pass sets `bica_chat`, an HttpOnly, Secure, SameSite=Strict cookie signed with `CHAT_SESSION_SECRET`, valid 30 min and bound to the client's IP hash. `CHAT_SESSION` binds the same `ChatBudget` class for authoritative count and Scene state. The server compares the cookie count with that state and atomically increments it only after the burst and daily limits pass. A stale count, a Scene change, parallel use of one cookie, or an unknown legacy cookie requires a fresh token. Expired session state is cleaned at most once per minute. No token and no current server session → **403** `challenge_required`.
 - **Per-IP burst.** The Rate Limiting binding `CHAT_RATE` (6 turns per 60 s), keyed by `CF-Connecting-IP` only (IPv6 truncated to /64; `X-Forwarded-For` and `x-real-ip` are never read, missing → `unknown`) → **429** `retry-after: 60`. Without the binding (local / tests) the same limit runs per isolate in memory.
 - **Daily caps.** The Durable Object `ChatBudget` (binding `CHAT_BUDGET`, one global instance, SQLite-backed, migration tag `v1-chat-budget`) holds a global counter (`CHAT_DAILY_GLOBAL`, default 2000, the hard cost ceiling) and per-IP counters (`CHAT_DAILY_PER_IP`, default 60). Both reset at 00:00 UTC → **429** with `retry-after` to midnight. The DO serializes every take, so the global cap holds under concurrent requests. Without the binding the same logic runs per isolate in memory. Override the defaults with plain vars in `[env.<name>.vars]` (positive integers).
 - The CSP allows exactly one third-party origin for this, `https://challenges.cloudflare.com`, in `script-src`, `frame-src` and `connect-src`.
@@ -77,13 +77,13 @@ Without any secrets, the staging Preview serves `/api/health`, every app page, t
 
 Online voice is opt-in on You and defaults to the on-device Web Speech voice. `POST /api/tts` accepts `{ "text": "..." }`, trims it, and allows 1–500 characters. The JSON body is capped at 16 KiB, including chunked bodies. It returns `audio/mpeg` after calling `POST https://api.mistral.ai/v1/audio/speech` with model `voxtral-mini-tts-3-1`, voice `voice_480` (Gabriela), and `response_format: "mp3"`. The upstream deadline is 15 seconds. Missing `MISTRAL_API_KEY` returns 503, invalid input returns 400, and upstream or response-decoding failures return 502. The browser falls back silently to the local voice when offline or when the cloud request fails. Speech recognition remains on-device; no audio is uploaded for STT.
 
-The route uses `CF-Connecting-IP` only, with IPv6 normalized to /64. Its burst limit is 30 requests per minute per IP in memory, separate from `CHAT_RATE`. Daily counters reuse the existing `ChatBudget` Durable Object with the `tts:` prefix; chat uses `chat:`, so the counters and UTC rollover are isolated. `TTS_DAILY_GLOBAL` defaults to 10000 and `TTS_DAILY_PER_IP` to 200. Refusals return 429 with `retry-after` and never reach Mistral. No new Durable Object class, migration, or rate-limit namespace is needed.
+The route uses `CF-Connecting-IP` only, with IPv6 normalized to /64. Its `TTS_RATE` binding limits each IP to 30 requests per 60 seconds across isolates with a `tts:burst:` key prefix, separate from `CHAT_RATE`. Local tests without the binding use the same limit in isolate memory. Daily counters reuse the existing `ChatBudget` Durable Object with the `tts:` prefix; chat uses `chat:`, so the counters and UTC rollover are isolated. `TTS_DAILY_GLOBAL` defaults to 10000 and `TTS_DAILY_PER_IP` to 200. Refusals return 429 with `retry-after` and never reach Mistral. No new Durable Object class or migration is needed; production and Preview have dedicated TTS rate-limit namespaces.
 
 At $13 per million characters and at most 500 characters per request, the accepted cost ceiling is $0.0065/request, **$1.30/day/IP** at 200 requests, and **$65/day** globally at 10,000 requests. The endpoint accepts arbitrary anonymous text; the caps are the mitigation. Both Mistral models are Public Preview. `MISTRAL_MODEL` overrides the chat model, while cloud TTS remains default-off. Verify that `MISTRAL_API_KEY` has audio API scope in the Mistral console before deployment.
 
 ## Push database (#311, ADR 0047)
 
-Progress remains device-only. The only server table is `push_subscriptions`, created by `migrations/0005-push-subscriptions.sql` and amended by `migrations/0006-push-time-zone.sql`. It contains an endpoint hash, the push endpoint and encryption keys, the UTC reminder time, the subscriber's IANA time zone and delivery state. It contains no identity, account, progress or study content.
+Progress remains device-only. The only server table is `push_subscriptions`, created by `migrations/0005-push-subscriptions.sql`, amended by `migrations/0006-push-time-zone.sql`, and indexed for unused-row expiry by `migrations/0007-push-expiry.sql`. It contains an endpoint hash, the push endpoint and encryption keys, the UTC reminder time, the subscriber's IANA time zone and delivery state. It contains no identity, account, progress or study content.
 
 The root deploy config has no top-level push D1 binding or cron. Local Worker development uses `wrangler.local.toml`, which adds only the local D1 binding and cron. Production and the staging Preview use the markers `${BICA_STAGING_PUSH_D1_ID}` and `${BICA_PRODUCTION_PUSH_D1_ID}`. `scripts/push-d1-provision.mjs` finds or creates `bica-push-staging` or `bica-push-production`, then writes the real id to the git-ignored deploy config. The Deploy workflow checks the release SHA before provisioning, applies migrations, and deploys that generated config. Real database ids are never committed.
 
@@ -91,7 +91,7 @@ The root deploy config has no top-level push D1 binding or cron. Local Worker de
 
 The client keeps the preferred local `HH:MM` and the last synced `Date.getTimezoneOffset()` value. It converts the reminder with the offset at that date and stores the IANA time zone with the subscription. Every app open and visibility change reensures the browser and server subscription, so a 410 cleanup or endpoint rotation does not leave the UI enabled without a server row. A service-worker `pushsubscriptionchange` event also asks open clients to reensure it.
 
-The API requires JSON, an allowed browser push-service HTTPS endpoint without credentials or a custom port, a 65-byte uncompressed P-256 key, a 16-byte auth secret, a valid UTC `HH:MM`, an IANA time zone, and a 64-character lowercase endpoint hash. Allowed hosts are FCM, Mozilla Push, Apple Web Push and Windows Notification Services. The D1 write enforces a 10,000-row account-wide quota while still allowing existing rows to update. Subscribe uses the `CHAT_RATE` binding with a `push:subscribe:` key prefix and the same per-isolate memory fallback as chat. API failures return generic responses without internal details.
+The API requires JSON, an allowed browser push-service HTTPS endpoint without credentials or a custom port, a 65-byte uncompressed P-256 key, a 16-byte auth secret, a valid UTC `HH:MM`, an IANA time zone, and a 64-character lowercase endpoint hash. Allowed hosts are FCM, Mozilla Push, Apple Web Push and Windows Notification Services. The D1 write enforces a 10,000-row account-wide quota while still allowing existing rows to update. Subscribe uses the `CHAT_RATE` binding with a `push:subscribe:` key prefix and the same per-isolate memory fallback as chat. New rows also count against a 20-per-IP daily creation cap in `ChatBudget`; existing-row updates do not consume that cap. Study reports use the `PUSH_RATE` binding at 30 per minute per IP before any database work. Cron deletes unused rows with no delivery or study marker after 30 days before selecting due rows. API failures return generic responses without internal details.
 
 Cron revalidates every stored endpoint, reads at most 100 candidates, sends with concurrency 5 and a 10 s timeout per delivery, deletes a subscription after a 410 response or an invalid endpoint, and continues after other failures. Each run emits one structured `push_cron_complete` log with sent, deleted, failed, skipped, remaining-batch and bounded error-category fields. Failures use `console.error`; successes use `console.info`. Configure a Cloudflare log alert for three consecutive hourly runs with `failed > 0`. Logs never contain endpoints, encryption keys or VAPID secrets.
 
@@ -99,7 +99,7 @@ Cron revalidates every stored endpoint, reads at most 100 candidates, sends with
 
 Staging is the dedicated Preview named `staging` under the `bica` production Worker. Since #398 the old persistent `bica-staging` Worker is retired; the Preview is the only staging surface. `[env.production.previews.vars]` sets `BICA_STAGE=staging`, CSP enforcement, the Preview VAPID subject, and `staging-bica.appelgriebsch.workers.dev` as both the public and Turnstile hostname.
 
-The Preview binds only the existing staging resources: D1 database `bica-push-staging`, rate-limit namespace `1301`, `CHAT_BUDGET`, and `CF_VERSION_METADATA`. Its Durable Object namespace is isolated from production. The top-level assets and `v1-chat-budget` migration remain in place. The Preview has no production routes and no cron triggers — staging Push delivery does not run. There is no automatic or remotely invoked staging cron route; unit and local scheduled tests are the verification path.
+The Preview binds only the existing staging resources: D1 database `bica-push-staging`, rate-limit namespaces `1301` (chat), `1304` (TTS) and `1306` (push studies), `CHAT_BUDGET`, `CHAT_SESSION`, and `CF_VERSION_METADATA`. Its Durable Object namespace is isolated from production. The top-level assets and `v1-chat-budget` migration remain in place. The Preview has no production routes and no cron triggers — staging Push delivery does not run. There is no automatic or remotely invoked staging cron route; unit and local scheduled tests are the verification path.
 
 ### Provision and deploy
 
@@ -194,8 +194,22 @@ name = "CHAT_RATE"
 namespace_id = "1302"
 simple = { limit = 6, period = 60 }
 
+[[env.production.ratelimits]]
+name = "TTS_RATE"
+namespace_id = "1303"
+simple = { limit = 30, period = 60 }
+
+[[env.production.ratelimits]]
+name = "PUSH_RATE"
+namespace_id = "1305"
+simple = { limit = 30, period = 60 }
+
 [[env.production.durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[env.production.durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 [[env.production.d1_databases]]

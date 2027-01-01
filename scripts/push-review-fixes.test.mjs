@@ -55,6 +55,7 @@ function fakeD1(rows = [], runResult = { meta: { changes: 1 } }) {
         },
         async run() {
           calls.push({ sql, params: this.params, method: "run" });
+          if (/created_at < datetime/i.test(sql)) return { meta: { changes: 0 } };
           return runResult;
         },
         async all() {
@@ -225,7 +226,7 @@ test("#316 review: subscribe accepts only the exact official Helium autopush hos
     1000,
   );
   assert.equal(valid.status, 200);
-  assert.equal(validDb.calls.length, 1);
+  assert.equal(validDb.calls.length, 2);
 
   const lookalikeDb = fakeD1();
   const lookalike = await modules.api.handlePushSubscribe(
@@ -522,9 +523,9 @@ test("Daily reminder drains bounded batches with bounded concurrency", async () 
   assert.equal(maximum, 2);
   assert.equal(result.sent, 3);
   assert.equal(result.hasMore, false);
-  assert.match(db.calls[0].sql, /LIMIT \?/i);
-  assert.match(db.calls[0].sql, /ORDER BY id/i);
-  assert.equal(db.calls[0].params[2], 2);
+  const query = db.calls.find((call) => /LIMIT \?/i.test(call.sql));
+  assert.match(query.sql, /ORDER BY id/i);
+  assert.equal(query.params[2], 2);
 });
 
 test("Daily reminder processes 101 due subscribers across batches", async () => {

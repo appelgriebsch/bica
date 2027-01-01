@@ -267,20 +267,23 @@ const HOSTS = new Set([HOST]);
 const verifyOk = async () => Response.json({ success: true, action: "chat", hostname: HOST });
 const verifyNo = async () =>
   Response.json({ success: false, "error-codes": ["invalid-input-response"] });
-const gate = (o) =>
-  m.checkGate({
+const gate = async (o) => {
+  const result = await m.checkGate({
     token: undefined,
     cookie: undefined,
-    firstTurn: false,
     secret: SECRET,
     sessionSecret: SESSION,
     ip: IP,
     bind: IP,
     hostnames: HOSTS,
     now: T0,
+    sessions: m.chatSessionStore({}),
+    scenarioId: "pastelaria",
     fetch: () => assert.fail("siteverify called"),
     ...o,
   });
+  return result.commit ? result.commit() : result;
+};
 
 test("Turnstile test keys are Cloudflare's documented ones", () => {
   assert.deepEqual(
@@ -382,7 +385,6 @@ test("session cookie: signed, expires, tamper-proof", async () => {
 
 test("gate: no token and no cookie → refused, siteverify never called", async () => {
   assert.deepEqual(await gate({}), { ok: false });
-  assert.deepEqual(await gate({ firstTurn: true }), { ok: false });
 });
 
 test("gate: an invalid token → refused, no cookie", async () => {
@@ -390,7 +392,7 @@ test("gate: an invalid token → refused, no cookie", async () => {
 });
 
 test("gate: a valid token → a 30-min session covering 10 turns", async () => {
-  const g = await gate({ token: "good", firstTurn: true, fetch: verifyOk });
+  const g = await gate({ token: "good", fetch: verifyOk });
   assert.equal(g.ok, true);
   assert.deepEqual(await m.readSession(SESSION, g.cookie, T0, IP), { exp: T0 + 30 * 60_000, n: 1 });
   assert.equal(m.SESSION_TTL_MS, 30 * 60_000);
@@ -416,10 +418,10 @@ test("gate: a valid token → a 30-min session covering 10 turns", async () => {
   assert.deepEqual(await gate({ cookie: fresh, now: T0 + 30 * 60_000 }), { ok: false });
 });
 
-test("gate: the first turn of a conversation needs a token even with a valid cookie", async () => {
+test("gate: a scene change needs a token even with a valid cookie", async () => {
   const cookie = (await gate({ token: "t", fetch: verifyOk })).cookie;
-  assert.deepEqual(await gate({ cookie, firstTurn: true }), { ok: false });
-  assert.equal((await gate({ cookie, firstTurn: false })).ok, true);
+  assert.deepEqual(await gate({ cookie, scenarioId: "planos" }), { ok: false });
+  assert.equal((await gate({ cookie })).ok, true);
 });
 
 test("gate: without CHAT_SESSION_SECRET every turn needs a token and no cookie is set", async () => {
@@ -427,7 +429,6 @@ test("gate: without CHAT_SESSION_SECRET every turn needs a token and no cookie i
   assert.deepEqual(await gate({ sessionSecret: undefined, cookie }), { ok: false });
   assert.deepEqual(await gate({ sessionSecret: undefined, token: "t", fetch: verifyOk }), {
     ok: true,
-    cookie: undefined,
   });
 });
 

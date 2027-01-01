@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { runFocusSmoke } from "./placement-focus-smoke.mjs";
+import { runFocusSmoke, runPlacementRefreshSmoke } from "./placement-focus-smoke.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -34,7 +34,7 @@ after(async () => {
   }
 });
 
-test("#158: placement and Today never drop focus on body", { timeout: 180_000 }, async (t) => {
+test("#158/#439: placement focus and refresh preserve progress", { timeout: 180_000 }, async (t) => {
   let chromium;
   try {
     ({ chromium } = await import("playwright"));
@@ -84,4 +84,6 @@ test("#158: placement and Today never drop focus on body", { timeout: 180_000 },
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const failures = await runFocusSmoke(page, base);
   assert.deepEqual(failures, []);
+  const refreshFailures = await runPlacementRefreshSmoke(page, base);
+  assert.deepEqual(refreshFailures, []);
 });

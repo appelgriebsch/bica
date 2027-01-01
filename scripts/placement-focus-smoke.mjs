@@ -108,7 +108,7 @@ export async function runFocusSmoke(page, base) {
         }),
       );
     });
-    await page.goto(`${base}/placement`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/placement?fresh=true`, { waitUntil: "networkidle" });
     await page.locator("article h2").first().waitFor();
     const bandOne = await page.evaluate(() => document.activeElement?.tagName ?? "none");
     check(bandOne !== "H2", `band 1 leaves the prompt unfocused (${bandOne})`);
@@ -169,6 +169,51 @@ export async function runFocusSmoke(page, base) {
     check(true, `accept lands on Today with focus on #today-heading (${level})`);
   });
 
+  return failures;
+}
+
+export async function runPlacementRefreshSmoke(page, base) {
+  const failures = [];
+  const check = (ok, what) => {
+    console.log(ok ? "ok  " : "FAIL", what);
+    if (!ok) failures.push(what);
+  };
+  const readDraft = () =>
+    page.evaluate(() => JSON.parse(sessionStorage.getItem("bica.placement.draft.v1") || "null"));
+
+  await page.goto(`${base}/placement?fresh=true`, { waitUntil: "networkidle" });
+  await page.locator("article h2").first().waitFor();
+  for (let n = 1; n <= 3; n++) {
+    const input = page.locator("#typed-answer");
+    if (await input.count()) {
+      await input.fill("teste");
+      await page.getByRole("button", { name: "Check", exact: true }).click();
+      await page.waitForFunction(() => document.activeElement?.id === "quiz-result");
+    } else {
+      await page.locator("article ul button").first().click();
+    }
+    const advance = page.locator("article").getByRole("button", {
+      name: n < 3 ? "Next" : "Next band",
+      exact: true,
+    });
+    await advance.click();
+    if (n < 3) await page.waitForFunction(() => document.activeElement?.tagName === "H2");
+  }
+  await page.getByText("A2 · Band 2 of 5", { exact: false }).waitFor();
+  await page.waitForFunction(() => {
+    const draft = JSON.parse(sessionStorage.getItem("bica.placement.draft.v1") || "null");
+    return draft?.bandIndex === 1 && Number.isInteger(draft.scores?.A1);
+  });
+  const before = await readDraft();
+  check(before.bandIndex === 1, "refresh setup saves band 2");
+  check(Number.isInteger(before.scores.A1), "refresh setup saves the A1 score");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByText("A2 · Band 2 of 5", { exact: false }).waitFor();
+  const after = await readDraft();
+  check(after.bandIndex === before.bandIndex, "refresh restores the current band");
+  check(after.scores.A1 === before.scores.A1, "refresh preserves the completed band score");
+  check(after.bandModes[1] === before.bandModes[1], "refresh preserves the current band mode");
   return failures;
 }
 

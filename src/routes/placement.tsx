@@ -91,6 +91,16 @@ function PlacementPage() {
   const fromOnboarding = search.from === "onboarding";
 
   useEffect(() => {
+    if (search.fresh) {
+      void navigate({
+        to: "/placement",
+        search: { from: search.from, fresh: false },
+        replace: true,
+      });
+    }
+  }, [navigate, search.from, search.fresh]);
+
+  useEffect(() => {
     saveSessionValue(PLACEMENT_DRAFT_KEY, {
       bandIndex,
       scores,

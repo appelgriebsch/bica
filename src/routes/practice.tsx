@@ -17,7 +17,7 @@ import { Pt } from "@/components/pt";
 import { AppShell } from "@/components/app-shell";
 import { ProgressLoading } from "@/components/progress-state";
 import {
-  dueVocab,
+  dueVocabCount,
   firstIncompleteOf,
   getLesson,
   grammarDrills,
@@ -31,7 +31,7 @@ import {
   travelScenes,
   verbDesks,
   workingLevel,
-} from "@/data/curriculum";
+} from "@/data/curriculum-meta";
 import { useProgress } from "@/lib/progress-store";
 import { useStoreReady } from "@/lib/transfer-merge";
 import { cn, todayKey } from "@/lib/utils";
@@ -53,13 +53,13 @@ function PracticePage() {
   const readDone = readingPieces.filter((p) => doneIds.has(p.id)).length;
   const gramDone = grammarDrills.filter((d) => doneIds.has(d.id)).length;
   const verbDone = verbDesks.filter((d) => doneIds.has(d.id)).length;
-  const dueCount = dueVocab(
+  const dueCount = dueVocabCount(
     Object.keys(completed),
     cards,
     todayKey(),
     undefined,
     savedWords,
-  ).length;
+  );
   const cipleUnlocked = isLevelComplete(completed, "A2");
   const depleB1Unlocked = isLevelComplete(completed, "B1");
   const depleC1Unlocked = isLevelComplete(completed, "C1");

@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ProgressLoading } from "@/components/progress-state";
 import {
-  dueVocab,
+  dueVocabCount,
   firstIncomplete,
   firstIncompleteOf,
   getBulletin,
@@ -39,7 +39,7 @@ import {
   travelScenes,
   verbDesks,
   workingLevel,
-} from "@/data/curriculum";
+} from "@/data/curriculum-meta";
 import { loadPtVoice } from "@/lib/tts";
 import { useProgress, type LastActive } from "@/lib/progress-store";
 import { useStoreReady } from "@/lib/transfer-merge";
@@ -161,13 +161,13 @@ function Home() {
   const nextRead = firstIncompleteOf(readingPieces, doneIds, level);
   const nextGram = firstIncompleteOf(grammarDrills, doneIds, level);
   const nextVerb = firstIncompleteOf(verbDesks, doneIds, level);
-  const dueCount = dueVocab(
+  const dueCount = dueVocabCount(
     Object.keys(completed),
     cards,
     todayKey(),
     undefined,
     savedWords,
-  ).length;
+  );
   const doneCount = lessons.filter((l) => doneIds.has(l.id)).length;
   // #229 (ADR 0033): the Levels line reads Lessons and Gramática from the same
   // helper as You's Progress by Level; the rendered text is unchanged.

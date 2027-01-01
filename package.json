@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit",
     "node:check": "node scripts/node-check.mjs",
     "analytics:routes": "node scripts/route-analytics.mjs",
+    "catalog:generate": "bun scripts/generate-curriculum-meta.mjs",
     "pretest": "node scripts/node-check.mjs",
     "test": "node --test scripts/*.test.mjs",
     "lint": "eslint .",

@@ -333,3 +333,39 @@ export type VerbDesk = {
   verbs: VerbEntry[];
   quiz: QuizQuestion[];
 };
+
+export type LevelMetadata = {
+  id: CefrLevel;
+  title: string;
+  blurb: string;
+};
+
+export type LessonMetadata = Omit<Lesson, "sections" | "quiz"> & {
+  vocabIds: string[];
+};
+
+export type RadioBulletinMetadata = Omit<RadioBulletin, "script" | "translation" | "quiz">;
+
+export type ReadingPieceMetadata = Omit<
+  ReadingPiece,
+  "paragraphs" | "notes" | "quiz" | "task" | "ptNote"
+>;
+
+export type GrammarDrillMetadata = Omit<
+  GrammarDrill,
+  "body" | "examples" | "ptNote" | "quiz" | "srsItems"
+> & {
+  srsIds: string[];
+};
+
+export type VerbDeskMetadata = Omit<VerbDesk, "body" | "verbs" | "quiz">;
+
+export type SpeakScenarioMetadata = Omit<
+  SpeakScenario,
+  "setting" | "partner" | "openerPt" | "openerEn" | "goals" | "examPractice"
+>;
+
+export type TravelSceneMetadata = Omit<TravelScene, "setting" | "partner" | "lines">;
+export type SocialSceneMetadata = Omit<SocialScene, "setting" | "partner" | "lines">;
+export type ServiceSceneMetadata = Omit<ServiceScene, "setting" | "partner" | "lines">;
+export type TravelPhraseMetadata = Pick<TravelPhrase, "id" | "level">;

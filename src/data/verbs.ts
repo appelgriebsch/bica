@@ -137,7 +137,7 @@ export const verbDesks: VerbDesk[] = [
       { id: "q7", kind: "choice", prompt: "Right now, in Portugal, 'I'm ordering' is…", options: ["Estou pedindo", "Estou a pedir", "Pedi agora ser", "Estava a pedir ontem"], answer: 1, explain: "Estar a + infinitive. Pretérito is yesterday." },
       { id: "q8", kind: "choice", prompt: "Imperfeito of ser, eu…", options: ["era", "fui", "sou", "seria"], answer: 0, explain: "Eu era — background/habit, not a closed event." },
       { id: "q9", kind: "listen", prompt: "What does the customer order politely?", speak: "Queria um café, por favor.", options: ["A blunt 'quero'", "A coffee, politely (queria)", "A tea", "The bill at once"], answer: 1, explain: "Queria um café — the conditional of courtesy." },
-      { id: "q10", kind: "type", prompt: "Type 'could you help me?' (polite, poder).", accept: ["podia ajudar-me", "podia ajudar-me?", "podia me ajudar"], explain: "Podia ajudar-me?" },
+      { id: "q10", kind: "type", prompt: "Type 'could you help me?' (polite, poder).", accept: ["podia ajudar-me", "podia ajudar-me?"], explain: "Podia ajudar-me?" },
     ],
   },
   {

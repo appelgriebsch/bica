@@ -490,11 +490,12 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive",
     titlePt: "Infinitivo pessoal",
     focus: "Para eu ir, para tu ires — Europe's favourite trick",
-    body: "Portuguese inflects the infinitive when the subject is named or changes: para eu ir, para tu ires, para ele ir, para nós irmos, para vocês irem, para eles irem. After para, até, ao, sem, por. English hides this in 'for me to go'. Get it right and you sound like the radio.",
+    body: "Portuguese inflects the infinitive when the subject is named or changes: para eu ir, para tu ires, para ele ir, para nós irmos, para vós irdes, para vocês irem, para eles irem. After para, até, ao, sem, por. English hides this in 'for me to go'. Get it right and you sound like the radio.",
     examples: [
       { pt: "Trouxe o guarda-chuva para não nos molharmos.", en: "I brought the umbrella so we wouldn't get wet." },
       { pt: "Antes de saíres, fecha a porta.", en: "Before you leave, close the door." },
       { pt: "Ao chegarmos, o café já estava cheio.", en: "When we arrived, the café was already full." },
+      { pt: "Para vós irdes, precisais de bilhetes.", en: "For you all to go, you need tickets." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "Personal infinitive of ir, tu…", options: ["ir", "ires", "vai", "fores"], optionsLang: "pt-PT", answer: 1, explain: "Para tu ires." },
@@ -504,6 +505,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q5", kind: "choice", prompt: "“Ao chegarmos” means roughly…", options: ["We will arrive", "When we arrived / on arriving", "Don't arrive", "They arrived without us"], answer: 1, explain: "Ao + personal infinitive = on doing." },
       { id: "q6", kind: "listen", prompt: "What should you do?", speak: "Antes de saíres, fecha a porta.", options: ["Leave now", "Close the door before you leave", "Open the window", "Stay forever"], answer: 1, explain: "Antes de saíres." },
       { id: "q7", kind: "choice", prompt: "Eles of ir (personal infinitive)…", options: ["irem", "vão", "foram", "iriam"], answer: 0, explain: "Para eles irem." },
+      { id: "q8", kind: "choice", prompt: "Vós of ir (personal infinitive)…", options: ["ir", "irdes", "idis", "indo"], answer: 1, explain: "Para vós irdes." },
     ],
     srsItems: [
       { prompt: "Infinitivo pessoal: 'for me to go' → ___", answer: "para eu ir", en: "Para eu ir — subject in the nominative." },
@@ -1059,11 +1061,12 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive — para eu fazer, antes de eles saírem",
     titlePt: "O infinitivo pessoal",
     focus: "Infinitive with its own subject: para eu, antes de eles, depois de nós",
-    body: "The infinitivo pessoal is an infinitive that carries its own subject: para eu poder (for me to be able), antes de eles saírem (before they leave), depois de nós assinarmos (after we sign). Use it when the subject of the infinitive differs from the main verb. It appears in contracts, instructions, and any sentence that assigns responsibility. The endings: -∅, -es, -∅, -mos, -em, -em.",
+    body: "The infinitivo pessoal is an infinitive that carries its own subject: para eu poder (for me to be able), antes de eles saírem (before they leave), depois de nós assinarmos (after we sign). Use it when the subject of the infinitive differs from the main verb. It appears in contracts, instructions, and any sentence that assigns responsibility. The endings by person: eu -∅, tu -es, ele/ela/você -∅, nós -mos, vós -des, eles/elas/vocês -em.",
     examples: [
       { pt: "É importante para eu chegar cedo.", en: "It is important for me to arrive early." },
       { pt: "Antes de eles saírem, devem fechar as janelas.", en: "Before they leave, they must close the windows." },
       { pt: "Depois de nós assinarmos, o contrato entra em vigor.", en: "After we sign, the contract comes into force." },
+      { pt: "É melhor para vós partirdes agora.", en: "It is better for you all to leave now." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Para eu fazer” uses the personal infinitive because…", options: ["The subject is the same as the main verb", "The infinitive has its own subject (eu)", "It is always mandatory", "It is Brazilian only"], answer: 1, explain: "Different subject → infinitivo pessoal." },
@@ -1087,8 +1090,8 @@ export const grammarDrills: GrammarDrill[] = [
     minutes: 12,
     title: "Mesóclise — the clitic inside the verb",
     titlePt: "A mesóclise",
-    focus: "Dar-se-á, fá-se-ia, dir-se-ia — formal writing, not speech",
-    body: "The mesóclise places the unstressed clitic inside the verb form, between the stem and the ending: dar-se-á (not se dará), fá-se-ia (not se faria). It belongs to formal and literary writing — contracts, official letters, opinion pieces — and is rare in speech. The trigger: the verb is in the future of the indicative or the conditional, and no word before the verb attracts the clitic (não, que, se, relative pronouns all block mesóclise and force próclise instead).",
+    focus: "Dar-se-á, far-se-á, far-se-ia, dir-se-ia — formal writing, not speech",
+    body: "The mesóclise places the unstressed clitic inside the verb form, between the stem and the ending: dar-se-á (not se dará), far-se-á (not se fará), far-se-ia (not se faria). It belongs to formal and literary writing — contracts, official letters, opinion pieces — and is rare in speech. The trigger: the verb is in the future of the indicative or the conditional, and no word before the verb attracts the clitic (não, que, se, relative pronouns all block mesóclise and force próclise instead).",
     examples: [
       { pt: "Informar-se-á o interessado até sexta-feira.", en: "The interested party will be informed by Friday." },
       { pt: "Dir-se-ia que o processo está em curso.", en: "One might say the process is underway." },
@@ -1096,7 +1099,7 @@ export const grammarDrills: GrammarDrill[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "Mesóclise places the clitic…", options: ["Before the verb", "After the verb", "Inside the verb, between stem and ending", "In a separate clause"], answer: 2, explain: "Dar-se-á — the clitic sits mid-verb.", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " — the clitic sits mid-verb." }] },
-      { id: "q2", kind: "choice", prompt: "Which verb forms allow mesóclise?", options: ["Present indicative only", "Future of the indicative and conditional", "The infinitive only", "The gerund only"], answer: 1, explain: "Dar-se-á (future), fá-se-ia (conditional).", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " (future), " }, { text: "fá-se-ia", lang: "pt-PT" }, { text: " (conditional)." }] },
+      { id: "q2", kind: "choice", prompt: "Which verb forms allow mesóclise?", options: ["Present indicative only", "Future of the indicative and conditional", "The infinitive only", "The gerund only"], answer: 1, explain: "Dar-se-á (future), far-se-ia (conditional).", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " (future), " }, { text: "far-se-ia", lang: "pt-PT" }, { text: " (conditional)." }] },
       { id: "q3", kind: "choice", prompt: "“Não ___ os interessados.” (informar, future) — why próclise not mesóclise?", options: ["Não attracts the clitic before the verb", "Mesóclise is impossible with informar", "The future does not allow clitics", "Interessados is plural"], answer: 0, explain: "Não se informarão — não forces próclise." },
       { id: "q4", kind: "truefalse", prompt: "Mesóclise is common in everyday spoken Portuguese.", options: ["True", "False"], answer: 1, explain: "It belongs to formal and literary writing." },
       { id: "q5", kind: "type", prompt: "Type 'it will be done' with mesóclise (fazer, ele, future).", accept: ["far-se-á", "far-se-a", "far-se-á."], explain: "Far-se-á.", explainSegments: [{ text: "Far-se-á.", lang: "pt-PT" }] },
@@ -1144,11 +1147,12 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive in complex constructions",
     titlePt: "O infinitivo pessoal",
     focus: "É importante nós sabermos, para eles poderem — when the infinitive inflects",
-    body: "The personal (inflected) infinitive is a Portuguese signature: the infinitive takes personal endings when it has its own subject, different from the main clause. É importante nós sabermos (not sabemos) — the sabermos marks nós as the subject of the infinitive. Common triggers: para + personal infinitive (para eles poderem), ao + personal infinitive (ao nós chegarmos), and after certain adjectives (é fácil tu fazeres). At C2 you choose it deliberately for clarity and elegance, not by accident.",
+    body: "The personal (inflected) infinitive is a Portuguese signature: the infinitive takes personal endings when it has its own subject, different from the main clause. É importante nós sabermos (not sabemos) — the sabermos marks nós as the subject of the infinitive. Common triggers: para + personal infinitive (para eles poderem), ao + personal infinitive (ao nós chegarmos), and after certain adjectives (é fácil tu fazeres). The same system includes vós: para vós fazerdes, not para vós fazeis. At C2 you choose it deliberately for clarity and elegance, not by accident.",
     examples: [
       { pt: "É importante nós sabermos a verdade.", en: "It is important that we know the truth." },
       { pt: "Veio para eles poderem decidir.", en: "He came so that they could decide." },
       { pt: "Ao nós chegarmos, já tinha chovido.", en: "When we arrived, it had already rained." },
+      { pt: "É importante para vós fazerdes a vossa parte.", en: "It is important for you all to do your part." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "The personal infinitive inflects when…", options: ["Always", "It has its own subject, different from the main clause", "Never", "Only in questions"], answer: 1, explain: "Nós sabermos — the ending marks the subject.", explainSegments: [{ text: "Nós sabermos", lang: "pt-PT" }, { text: " — the ending marks the subject." }] },
@@ -1157,6 +1161,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q4", kind: "truefalse", prompt: "The personal infinitive is unique to Portuguese among Romance languages.", options: ["True", "False"], answer: 0, explain: "A Portuguese (and Galician) signature." },
       { id: "q5", kind: "choice", prompt: "‘Ao ___ , já tinha chovido.’ (nós / chegar)", promptSegments: [{ text: "‘Ao ___ , já tinha chovido.’", lang: "pt-PT" }, { text: " (nós / chegar)" }], options: ["chegar", "chegamos", "chegarmos", "chegássemos"], optionsLang: "pt-PT", answer: 2, explain: "Ao chegarmos — personal infinitive after ao.", explainSegments: [{ text: "Ao chegarmos", lang: "pt-PT" }, { text: " — personal infinitive after " }, { text: "ao", lang: "pt-PT" }, { text: "." }] },
       { id: "q6", kind: "listen", prompt: "Which form is the personal infinitive?", speak: "É importante nós sabermos a verdade.", options: ["saber", "sabemos", "sabermos", "soubemos"], optionsLang: "pt-PT", answer: 2, explain: "Sabermos — inflected for nós.", explainSegments: [{ text: "Sabermos", lang: "pt-PT" }, { text: " — inflected for " }, { text: "nós", lang: "pt-PT" }, { text: "." }] },
+      { id: "q7", kind: "choice", prompt: "‘Para vós _____ a vossa parte.’ (fazer)", options: ["fazer", "fazerdes", "fazeis", "fazendo"], optionsLang: "pt-PT", answer: 1, explain: "Para vós fazerdes — the vós ending is -des." },
     ],
     srsItems: [
       { prompt: "Infinitivo pessoal: 'it is important that we know' (saber, nós) → ___", answer: "é importante nós sabermos", en: "Sabermos — personal infinitive." },

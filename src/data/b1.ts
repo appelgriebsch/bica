@@ -751,7 +751,7 @@ export const b1Lessons: Lesson[] = [
           { pt: "o porteiro", hint: "por-TAY-roo", en: "the porter / caretaker", examplePt: "O porteiro mora no rés-do-chão.", exampleEn: "The porter lives on the ground floor." },
           { pt: "as obras", hint: "AW-brush", en: "the (building) works", examplePt: "Há obras no 3.º andar até sexta.", exampleEn: "There are works on the 3rd floor until Friday." },
           { pt: "o barulho", hint: "buh-RU-lyoo", en: "the noise", examplePt: "O barulho começa sempre depois das dez.", exampleEn: "The noise always starts after ten." },
-          { pt: "a reclameção / a reclamação", hint: "hekluh-muh-SOW", en: "the complaint", examplePt: "Fiz uma reclamação à administração.", exampleEn: "I made a complaint to the management." },
+          { pt: "a reclamação", hint: "hekluh-muh-SOW", en: "the complaint", examplePt: "Fiz uma reclamação à administração.", exampleEn: "I made a complaint to the management." },
           { pt: "a reunião de condomínio", hint: "he-oo-nee-OW je kon-doo-MEE-nee-oo", en: "the annual owners' meeting", examplePt: "A reunião de condomínio é em março.", exampleEn: "The owners' meeting is in March." },
         ],
         ptNote: {

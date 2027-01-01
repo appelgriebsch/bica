@@ -287,7 +287,7 @@ export const cipleListeningSetC1: CipleListeningSet = {
       kind: "dialogue",
       title: "At the health centre",
       titlePt: "No centro de saúde",
-      text: "— Bom dia, tenho uma consulta marcada para as onze e meia. — Sim, vêamos… está aqui. A doutora está a atrasar-se cerca de vinte minutos devido a uma urgência. Pode esperar na sala ou, se preferir, reagendar para outra data. — Prefiro esperar. Obrigado pela informação.",
+      text: "— Bom dia, tenho uma consulta marcada para as onze e meia. — Sim, vejamos… está aqui. A doutora está a atrasar-se cerca de vinte minutos devido a uma urgência. Pode esperar na sala ou, se preferir, reagendar para outra data. — Prefiro esperar. Obrigado pela informação.",
       translation:
         "— Good morning, I have an appointment at half past eleven. — Yes, let's see… here it is. The doctor is running about twenty minutes late due to an emergency. You can wait in the room or, if you prefer, reschedule for another date. — I'd rather wait. Thank you for the information.",
       question: {

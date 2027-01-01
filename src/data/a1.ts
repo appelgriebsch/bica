@@ -1114,7 +1114,7 @@ export const a1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "levanto-me", hint: "luh-VAN-too-muh", en: "I get up", examplePt: "Levanto-me às sete.", exampleEn: "I get up at seven." },
-          { pt: "acordo-me", hint: "uh-KOR-doo-muh", en: "I wake up", examplePt: "Acordo-me cedo.", exampleEn: "I wake up early." },
+          { pt: "acordo", hint: "uh-KOR-doo", en: "I wake up", examplePt: "Acordo cedo.", exampleEn: "I wake up early." },
           { pt: "tomo o pequeno-almoço", hint: "TOH-moo oo peh-KAY-noo al-MOH-soo", en: "I have breakfast", examplePt: "Tomo o pequeno-almoço às oito.", exampleEn: "I have breakfast at eight." },
           { pt: "visto-me", hint: "VEESH-too-muh", en: "I get dressed", examplePt: "Visto-me depressa.", exampleEn: "I get dressed quickly." },
           { pt: "saio de casa", hint: "SIGH-oo duh KAH-zuh", en: "I leave home", examplePt: "Saio de casa às nove.", exampleEn: "I leave home at nine." },

@@ -102,7 +102,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "You are on the phone with a Portuguese friend. Fix a day and a time to meet — propose a weekday and an hour, adjust, close with combinado. Falam de tu.",
     partner: "Inês, a friend",
-    openerPt: "Alô! Aqui é a Inês. Vamos marcar alguma coisa?",
+    openerPt: "Estou! Aqui é a Inês. Vamos marcar alguma coisa?",
     openerEn: "Hi! It's Inês. Shall we fix a time for something?",
     goals: [
       "Propose a day with na + weekday (na sexta-feira)",

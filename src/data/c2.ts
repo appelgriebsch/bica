@@ -196,7 +196,7 @@ export const c2Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Mesóclise and the impersonal institutional voice",
-        body: "The mesóclise places the clitic inside the verb: dar-se-á, fá-se-á, dir-se-ia — common in formal writing, rare in speech. The impersonal se erases the agent: sabe-se, assume-se, verifica-se. And the future of the indicative replaces the conditional for polished distance: informaremos (we will inform) rather than informaríamos (we would inform).",
+        body: "The mesóclise places the clitic inside the verb: dar-se-á, far-se-á, far-se-ia, dir-se-ia — common in formal writing, rare in speech. The impersonal se erases the agent: sabe-se, assume-se, verifica-se. And the future of the indicative replaces the conditional for polished distance: informaremos (we will inform) rather than informaríamos (we would inform).",
         examples: [
           { pt: "Informar-se-á o interessado até sexta-feira.", en: "The interested party will be informed by Friday." },
           { pt: "Assume-se que o prazo será cumprido.", en: "It is assumed that the deadline will be met." },
@@ -209,7 +209,7 @@ export const c2Lessons: Lesson[] = [
         lines: [
           { speaker: "Advogada", pt: "Comece com ‘Exmo. Senhor’. E evite o tu — aqui é o senhor.", en: "Start with ‘Dear Sir’. And avoid tu — here it is o senhor." },
           { speaker: "You", pt: "E a mesóclise? Devo usá-la?", en: "And mesoclisis? Should I use it?" },
-          { speaker: "Advogada", pt: "Com moderação. Dar-se-á, fá-se-á — sim. Em todas as frases, não.", en: "In moderation. Dar-se-á, fá-se-á — yes. In every sentence, no." },
+          { speaker: "Advogada", pt: "Com moderação. Dar-se-á, far-se-á, far-se-ia — sim. Em todas as frases, não.", en: "In moderation. Dar-se-á, far-se-á, far-se-ia — yes. In every sentence, no." },
           { speaker: "You", pt: "E para fechar?", en: "And to close?" },
           { speaker: "Advogada", pt: "Sem mais, subscrevo-me. Simples e formal.", en: "Sem mais, subscrevo-me. Simple and formal." },
         ],

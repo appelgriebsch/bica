@@ -1,10 +1,10 @@
-/** Verification test (support-engineer Phase 3, UNCOMMITTED): the Path page
- * groups Lessons by Unit (src/routes/path.tsx: levels -> units -> lessons
- * filtered by unitId, all in array order), while Today's "next" lesson
- * (firstIncomplete, src/data/curriculum.ts:427) and the lesson player's Next
- * chain (nextLesson, src/data/curriculum.ts:389) walk the flat lessons array.
- * These two sequences disagree wherever the flat array interleaves units.
- * Each test below asserts the sequences agree; on the current data they FAIL.
+/** #423: permanent guard pin — the flat lessons array must stay unit-contiguous
+ * per level, so Today's "next" lesson (firstIncomplete, src/data/curriculum.ts:427)
+ * and the lesson player's Next chain (nextLesson, src/data/curriculum.ts:389)
+ * agree with the Path page (src/routes/path.tsx: levels -> units -> lessons
+ * filtered by unitId, all in array order). The Path page groups by unit; Today
+ * and Next walk the flat array directly. These sequences disagree wherever the
+ * flat array interleaves units. Each test below asserts the sequences agree.
  * Run with: node --test scripts/path-today-order.test.mjs */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

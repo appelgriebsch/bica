@@ -37,6 +37,24 @@ test("#310 critical: the Vite and cross-spawn fixes remain in the lockfile", () 
   assert.ok(versionAtLeast(lockedVersion("cross-spawn"), "7.1.1"), lockedVersion("cross-spawn"));
 });
 
+test("the ws override and BOM clear all four high-severity advisories", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.overrides.ws, "8.23.4");
+  assert.ok(versionAtLeast(lockedVersion("ws"), "8.23.4"), lockedVersion("ws"));
+  const bom = read("THIRD-PARTY.md");
+  const row = bom.split("\n").find((line) => line.startsWith("| ws "));
+  assert.ok(row, "ws has a BOM row");
+  assert.equal(row.split("|")[2].trim(), "8.23.4");
+  for (const id of [
+    "GHSA-rx28-c24h-x234",
+    "GHSA-w7p6-25gg-jppr",
+    "GHSA-8862-65x6-997w",
+    "GHSA-25qv-j4h4-x525",
+  ]) {
+    assert.match(row, new RegExp(id));
+  }
+});
+
 test("#310 warning: the production audit has no withdrawn picomatch exception", () => {
   const ci = read(".github/workflows/ci.yml");
   assert.match(ci, /run: bun audit --prod --audit-level=high$/m);

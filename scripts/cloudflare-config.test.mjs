@@ -540,13 +540,13 @@ test("CI: PRs and pushes to main, job CI, no secrets, cancels superseded PR runs
   );
 });
 
-test("CI audits production dependencies immediately after bun install", () => {
+test("CI audits production and full dependencies immediately after bun install", () => {
   assert.match(ci, /^jobs:\n {2}ci:\n(?: {4}#.*\n)* {4}name: CI$/m);
   assert.match(
     ci,
-    / {6}- run: bun install --frozen-lockfile\n {6}- run: bun audit --prod --audit-level=high\n {6}- name: Full audit \(report only, #65 optional-peer findings\)\n {8}continue-on-error: true\n {8}run: bun audit\n/,
+    / {6}- run: bun install --frozen-lockfile\n {6}- run: bun audit --prod --audit-level=high\n {6}- name: Full audit \(high severity\)\n {8}run: bun audit --audit-level=high\n/,
   );
-  assert.doesNotMatch(ci, /GHSA-fc5q-39xc-vjpf|--ignore/);
+  assert.doesNotMatch(ci, /GHSA-fc5q-39xc-vjpf|--ignore|continue-on-error/);
 });
 
 function assertNodeCheckFollowsSetup(text) {
@@ -1000,11 +1000,8 @@ test("#56 W-2: the lockfile wrangler install and version check fail closed", () 
   }
   assert.doesNotMatch(deploy, /continue-on-error/);
   const coe = [...ci.matchAll(/continue-on-error/g)];
-  assert.equal(coe.length, 1, "ci.yml: only the full-audit report step");
-  assert.match(
-    ci,
-    /- name: Full audit \(report only, #65 optional-peer findings\)\n {8}continue-on-error: true\n {8}run: bun audit\n/,
-  );
+  assert.equal(coe.length, 0, "ci.yml: dependency audits are gating");
+  assert.match(ci, /- name: Full audit \(high severity\)\n {8}run: bun audit --audit-level=high\n/);
 });
 
 test("#56 W-2: the bun.lock wrangler read returns the installed version; the guard rejects empty", () => {

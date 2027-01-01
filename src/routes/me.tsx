@@ -117,7 +117,7 @@ function MePage() {
           Today will offer the next unfinished lesson from this level up.
         </p>
         <Button asChild variant="outline" size="sm" className="mt-3">
-          <Link to="/placement" className="no-underline">
+          <Link to="/placement" search={{ fresh: true }} className="no-underline">
             Find my level with a short check
           </Link>
         </Button>

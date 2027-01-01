@@ -13,7 +13,12 @@ export function DetailHeader({
   meta,
   children,
 }: {
-  back?: { to: RouterLinkProps["to"]; label: string; search?: RouterLinkProps["search"] };
+  back?: {
+    to: RouterLinkProps["to"];
+    label: string;
+    search?: RouterLinkProps["search"];
+    onClick?: () => void;
+  };
   eyebrow?: ReactNode;
   title?: ReactNode;
   meta?: ReactNode;
@@ -24,7 +29,7 @@ export function DetailHeader({
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-3 py-3">
         {back && (
           <Button asChild variant="ghost" size="icon" aria-label={back.label}>
-            <Link to={back.to} search={back.search}>
+            <Link to={back.to} search={back.search} onClick={back.onClick}>
               <ArrowLeft />
             </Link>
           </Button>

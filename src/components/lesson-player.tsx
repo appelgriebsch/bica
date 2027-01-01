@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DialogueView } from "@/components/dialogue";
 import { Pt } from "@/components/pt";
@@ -14,6 +15,13 @@ import { getLesson, newlyCompletedLevel, nextLesson } from "@/data/curriculum";
 import type { CefrLevel, Lesson, LessonSection } from "@/data/types";
 import { persistCompletion } from "@/lib/record-progress";
 import { useProgress } from "@/lib/progress-store";
+import { clearSessionValue, loadSessionValue, saveSessionValue } from "@/lib/session-storage";
+
+const LESSON_DRAFT_KEY = "bica.lesson.draft.v1";
+const lessonDraftSchema = z.object({
+  id: z.string().min(1).max(128),
+  step: z.number().int().nonnegative(),
+});
 
 export function LessonPlayer({ id }: { id: string }) {
   const lesson = getLesson(id);
@@ -33,7 +41,10 @@ export function LessonPlayer({ id }: { id: string }) {
 function Player({ lesson }: { lesson: Lesson }) {
   const setLastActive = useProgress((s) => s.setLastActive);
   const steps = useMemo(() => [...lesson.sections, { type: "quiz" as const }], [lesson]);
-  const [step, setStep] = useState(0);
+  const [restored] = useState(() => loadSessionValue(LESSON_DRAFT_KEY, lessonDraftSchema));
+  const [step, setStep] = useState(() =>
+    restored?.id === lesson.id ? Math.min(restored.step, steps.length - 1) : 0,
+  );
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
   const [levelUp, setLevelUp] = useState<CefrLevel | null>(null);
@@ -42,6 +53,14 @@ function Player({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     setLastActive("lesson", lesson.id);
   }, [setLastActive, lesson.id]);
+
+  useEffect(() => {
+    if (done) {
+      clearSessionValue(LESSON_DRAFT_KEY);
+      return;
+    }
+    saveSessionValue(LESSON_DRAFT_KEY, { id: lesson.id, step });
+  }, [done, lesson.id, step]);
 
   const totalSteps = steps.length;
   const current = steps[step];
@@ -52,6 +71,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   }
 
   function finishQuiz(finalCorrect: number) {
+    clearSessionValue(LESSON_DRAFT_KEY);
     const unlocked = newlyCompletedLevel(lesson.id, useProgress.getState().completed);
     setCorrectCount(finalCorrect);
     persistCompletion(lesson.id, finalCorrect, lesson.quiz.length);

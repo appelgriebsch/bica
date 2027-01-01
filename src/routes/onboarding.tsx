@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Bell, Home, Plane, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { DetailScreen } from "@/components/detail-header";
 import { Pt } from "@/components/pt";
 import { isStandaloneDisplay } from "@/components/pwa-display";
@@ -11,15 +12,25 @@ import { announce } from "@/lib/online";
 import type { Persona } from "@/lib/progress-store";
 import { useProgress } from "@/lib/progress-store";
 import { enableOnboardingReminder, loadReminderPrefs, saveReminderPrefs } from "@/lib/reminder";
+import { clearSessionValue, loadSessionValue, saveSessionValue } from "@/lib/session-storage";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/onboarding")({
   component: OnboardingPage,
-  validateSearch: (search: Record<string, unknown>): { step: number } => {
+  validateSearch: (search: Record<string, unknown>): { step: number; explicit?: boolean } => {
     const raw = search.step;
     const n = typeof raw === "number" ? raw : typeof raw === "string" ? parseInt(raw, 10) : 0;
-    return { step: Number.isFinite(n) ? Math.max(0, Math.min(2, Math.floor(n))) : 0 };
+    return {
+      step: Number.isFinite(n) ? Math.max(0, Math.min(2, Math.floor(n))) : 0,
+      explicit: raw !== undefined,
+    };
   },
+});
+
+const ONBOARDING_DRAFT_KEY = "bica.onboarding.draft.v1";
+const onboardingDraftSchema = z.object({
+  step: z.number().int().min(0).max(2),
+  persona: z.enum(["resident", "traveller", "social"]).nullable(),
 });
 
 const PERSONAS: {
@@ -57,13 +68,21 @@ function OnboardingPage() {
   const search = Route.useSearch();
   const setOnboarded = useProgress((s) => s.setOnboarded);
   const setPersona = useProgress((s) => s.setPersona);
-  const [step, setStep] = useState(search.step);
-  const [persona, setLocalPersona] = useState<Persona | null>(null);
+  const [restored] = useState(() =>
+    search.explicit ? null : loadSessionValue(ONBOARDING_DRAFT_KEY, onboardingDraftSchema),
+  );
+  const [step, setStep] = useState(restored?.step ?? search.step);
+  const [persona, setLocalPersona] = useState<Persona | null>(restored?.persona ?? null);
   const [reminderTime, setReminderTime] = useState(() => loadReminderPrefs().time);
+  const lastSearchStep = useRef(search.step);
 
-  // #328 review: sync step from the URL so returning from /placement?from=onboarding
-  // lands on the right step instead of restarting the flow.
   useEffect(() => {
+    saveSessionValue(ONBOARDING_DRAFT_KEY, { step, persona });
+  }, [step, persona]);
+
+  useEffect(() => {
+    if (lastSearchStep.current === search.step) return;
+    lastSearchStep.current = search.step;
     setStep(search.step);
   }, [search.step]);
 
@@ -75,11 +94,13 @@ function OnboardingPage() {
       announce(message);
     }
     if (persona) setPersona(persona);
+    clearSessionValue(ONBOARDING_DRAFT_KEY);
     setOnboarded();
     void navigate({ to: "/" });
   }
 
   function skip() {
+    clearSessionValue(ONBOARDING_DRAFT_KEY);
     setOnboarded();
     void navigate({ to: "/" });
   }
@@ -88,6 +109,7 @@ function OnboardingPage() {
     if (step < 2) {
       const nextStep = step + 1;
       setStep(nextStep);
+      void navigate({ to: "/onboarding", search: { step: nextStep }, replace: true });
       announce(`Step ${nextStep + 1} of 3`);
     } else {
       void finish();
@@ -132,7 +154,7 @@ function OnboardingPage() {
 
             <div className="mt-6">
               <Button asChild className="w-full" size="lg">
-                <Link to="/placement" search={{ from: "onboarding" }} className="no-underline">
+                <Link to="/placement" search={{ from: "onboarding", fresh: true }} className="no-underline">
                   Take the five-minute check
                   <ArrowRight />
                 </Link>

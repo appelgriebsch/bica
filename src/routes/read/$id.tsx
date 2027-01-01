@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DoneCard } from "@/components/lesson-player";
 import { OnlineOnly } from "@/components/online-only";
@@ -12,7 +13,14 @@ import { getReading, readingPieces } from "@/data/curriculum";
 import type { ReadingPiece, ReadingTask } from "@/data/types";
 import { useProgress } from "@/lib/progress-store";
 import { persistCompletion } from "@/lib/record-progress";
+import { loadSessionValue, saveSessionValue } from "@/lib/session-storage";
 import { READ_RATE } from "@/lib/tts";
+
+const taskDraftSchema = z.object({
+  draft: z.string().max(20_000),
+  showModel: z.boolean(),
+  checked: z.record(z.string(), z.boolean()),
+});
 
 export const Route = createFileRoute("/read/$id")({ component: ReadPage });
 
@@ -125,7 +133,7 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
 
           {piece.ptNote && <PortugalNote note={piece.ptNote} />}
 
-          {piece.task && <TaskBlock task={piece.task} />}
+          {piece.task && <TaskBlock task={piece.task} draftKey={piece.id} />}
 
           <Button className="mt-8 w-full" onClick={() => setPhase("quiz")}>
             Check what stuck
@@ -137,20 +145,28 @@ function ReadPlayer({ piece }: { piece: ReadingPiece }) {
 }
 
 /** #178 (gap P1, plan #210): written-task block — prompt, local-only draft textarea,
- * model-answer reveal with Speak, self-check checklist. No network, no storage, no AI:
- * the draft lives in component state and never leaves the device. */
+ * model-answer reveal with Speak, self-check checklist. No network or AI:
+ * the draft stays on this device. */
 export function TaskBlock({
   task,
+  draftKey,
   onCheckedChange,
 }: {
   task: ReadingTask;
+  draftKey: string;
   /** #226: the CIPLE set reads self-check progress to name the weaker part. */
   onCheckedChange?: (done: number, total: number) => void;
 }) {
-  const [draft, setDraft] = useState("");
-  const [showModel, setShowModel] = useState(false);
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const key = `bica.reading-draft.v1:${draftKey}`;
+  const [restored] = useState(() => loadSessionValue(key, taskDraftSchema));
+  const [draft, setDraft] = useState(restored?.draft ?? "");
+  const [showModel, setShowModel] = useState(restored?.showModel ?? false);
+  const [checked, setChecked] = useState<Record<number, boolean>>(restored?.checked ?? {});
   const words = draft.trim() ? draft.trim().split(/\s+/).length : 0;
+
+  useEffect(() => {
+    saveSessionValue(key, { draft, showModel, checked });
+  }, [key, draft, showModel, checked]);
   return (
     <section className="mt-6 rounded-[var(--radius-lg)] bg-surface p-4 shadow-[var(--shadow-border)]">
       <p className="text-xs font-medium uppercase tracking-wider text-accent">

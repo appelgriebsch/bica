@@ -260,7 +260,7 @@ function Home() {
           {!showPicker && (
             <>
               <Button asChild className="w-full sm:w-auto">
-                <Link to="/placement" className="no-underline">
+                <Link to="/placement" search={{ fresh: true }} className="no-underline">
                   Take the five-minute check
                   <ArrowRight />
                 </Link>

@@ -76,6 +76,17 @@ test("server-function middleware stops a chunked body at the byte cap", async ()
   assert.ok(pulls() <= 20, `read ${pulls()} chunks`);
 });
 
+test("#433: a 100 KiB text/plain server-function POST is rejected before next", async () => {
+  const request = new Request("https://bica.test/_serverFn/test", {
+    method: "POST",
+    headers: { "content-type": "text/plain" },
+    body: "x".repeat(100 * 1024),
+  });
+  const { response, called } = await run(request);
+  assert.equal(response.status, 415);
+  assert.equal(called, false);
+});
+
 test("server-function middleware passes a small JSON body to the next handler", async () => {
   const request = new Request("https://bica.test/_serverFn/test", {
     method: "POST",

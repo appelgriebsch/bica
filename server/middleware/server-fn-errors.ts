@@ -28,7 +28,11 @@ export default async function serverFnErrorsMiddleware(
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
   if (!event.url.pathname.includes("/_serverFn/")) return next();
-  if (event.req.method === "POST" && event.req.headers.get("content-type")?.includes("json")) {
+  if (event.req.method === "POST") {
+    const contentType = event.req.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+    if (contentType !== "application/json") {
+      return jsonError(415, "unsupported_media_type");
+    }
     const declared = Number(event.req.headers.get("content-length"));
     if (declared > MAX_BODY_BYTES) return jsonError(413, "payload_too_large");
     const text = await readCapped(event.req.clone(), MAX_BODY_BYTES);

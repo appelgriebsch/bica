@@ -452,6 +452,7 @@ async function send({
   now = T0,
   env = ENV,
   siteverify = verifyOk,
+  mistralReply = reply,
   bindings,
 } = {}) {
   const calls = [];
@@ -459,7 +460,7 @@ async function send({
   globalThis.fetch = async (url, init) => {
     calls.push(String(url));
     if (String(url) === m.SITEVERIFY_URL) return siteverify(url, init);
-    if (String(url) === MISTRAL) return reply();
+    if (String(url) === MISTRAL) return mistralReply(url, init);
     return assert.fail(`unexpected fetch ${url}`);
   };
   if (bindings) globalThis.__env__ = bindings;
@@ -489,6 +490,17 @@ const refuseLimiter = {
   CHAT_BUDGET: { idFromName: () => assert.fail("budget reached") },
 };
 
+async function captureErrors(run) {
+  const logs = [];
+  const original = console.error;
+  console.error = (...args) => logs.push(args);
+  try {
+    return { value: await run(), logs };
+  } finally {
+    console.error = original;
+  }
+}
+
 test("sendChat: no MISTRAL_API_KEY or no TURNSTILE_SECRET_KEY → unavailable, nothing called", async () => {
   for (const env of [
     { ...ENV, MISTRAL_API_KEY: undefined },
@@ -509,7 +521,43 @@ test("sendChat: a non-Mistral MISTRAL_API_BASE fails closed before gate, limiter
   });
   assert.deepEqual(r.result, { ok: false, error: m.UNAVAILABLE });
   assert.deepEqual(r.calls, []);
-  assert.equal(r.status, 200);
+  assert.equal(r.status, 503);
+});
+
+test("#433: Conversas upstream failures log one safe structured line and return 502", async () => {
+  const { value: r, logs } = await captureErrors(() =>
+    send({
+      token: "good",
+      mistralReply: async () => new Response("{}", { status: 500 }),
+    }),
+  );
+  assert.deepEqual(r.result, { ok: false, error: m.BUSY });
+  assert.equal(r.status, 502);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0][0], "[bica] chat-turn-failed");
+  assert.deepEqual(JSON.parse(logs[0][1]), { status: 502, error: m.BUSY });
+  assert.doesNotMatch(logs.flat().join(" "), /Olá|sk-test|limiter-private/);
+});
+
+test("#433: limiter exceptions become a closed 503 refusal with a safe log", async () => {
+  const { value: r, logs } = await captureErrors(() =>
+    send({
+      token: "good",
+      bindings: {
+        CHAT_RATE: {
+          limit: async () => {
+            throw new Error("limiter-private");
+          },
+        },
+      },
+    }),
+  );
+  assert.deepEqual(r.result, { ok: false, error: m.UNAVAILABLE });
+  assert.equal(r.status, 503);
+  assert.equal(r.mistral, 0);
+  assert.equal(logs.length, 1);
+  assert.deepEqual(JSON.parse(logs[0][1]), { status: 503, error: m.UNAVAILABLE });
+  assert.doesNotMatch(logs.flat().join(" "), /Olá|limiter-private/);
 });
 
 test("sendChat: missing token → 403, no limiter, no Mistral", async () => {
@@ -828,6 +876,27 @@ test("chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw",
     json({ choices: [{ message: { content: " Olá! \n(Hi!) " } }] }),
   );
   assert.deepEqual(good, { ok: true, text: "Olá! \n(Hi!)" });
+});
+
+test("#433: Mistral response bodies are capped and unread error bodies are cancelled", async () => {
+  assert.equal(m.CHAT_MAX_UPSTREAM_BYTES, 64 * 1024);
+  const oversized = await turn(async () =>
+    json({ choices: [{ message: { content: "x".repeat(m.CHAT_MAX_UPSTREAM_BYTES) } }] }),
+  );
+  assert.deepEqual(oversized, { ok: false, error: m.BAD_REPLY });
+
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("{}"));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const failed = await turn(async () => new Response(body, { status: 500 }));
+  assert.deepEqual(failed, { ok: false, error: m.BUSY });
+  assert.equal(cancelled, true);
 });
 
 test("chatTurn enforces the same message cap used by Corrections", async () => {

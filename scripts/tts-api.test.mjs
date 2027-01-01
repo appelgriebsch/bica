@@ -98,6 +98,33 @@ test("TTS endpoint: rejects empty, whitespace-only, over-long, and malformed inp
   }
 });
 
+test("#433: TTS rejects text/plain with 415 before spending a limit or calling Mistral", async () => {
+  let burstCalls = 0;
+  let upstreamCalls = 0;
+  const response = await api.handleTtsRequest(
+    request({ text: "Bom dia" }, { "content-type": "text/plain" }),
+    keyEnv,
+    {
+      now: T0,
+      limiter: {
+        burst: async () => {
+          burstCalls += 1;
+          return true;
+        },
+        budget: async () => ({ ok: true }),
+        limits: { perMinute: 30, dailyGlobal: 100, dailyPerIp: 10 },
+      },
+      fetch: async () => {
+        upstreamCalls += 1;
+        return audioResponse();
+      },
+    },
+  );
+  assert.equal(response.status, 415);
+  assert.equal(burstCalls, 0);
+  assert.equal(upstreamCalls, 0);
+});
+
 test("TTS endpoint: rejects oversized declared and chunked bodies before upstream", async () => {
   const payload = JSON.stringify({ text: "Bom dia", padding: "x".repeat(20_000) });
   const chunked = new Request("https://bica.test/api/tts", {

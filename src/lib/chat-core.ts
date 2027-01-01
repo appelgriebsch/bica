@@ -7,6 +7,7 @@ import { z } from "zod";
 import { speakScenarios } from "@/data/curriculum";
 import type { Register, SpeakScenario } from "@/data/types";
 import { checkGate, parseHostnames, sessionSecretOk } from "@/lib/chat-gate";
+import { readCapped } from "@/lib/csp-report.mjs";
 import {
   chatLimiter,
   checkChatLimit,
@@ -22,6 +23,7 @@ export const MAX_MESSAGE_CHARS = 2000;
 export const MAX_REVIEW_MESSAGES = MAX_CHAT_MESSAGES + 1;
 export const MAX_REVIEW_TOTAL_CHARS = MAX_TOTAL_CHARS + MAX_MESSAGE_CHARS;
 export const CHAT_TIMEOUT_MS = 20_000;
+export const CHAT_MAX_UPSTREAM_BYTES = 64 * 1024;
 /** Mistral global endpoint (ADR 0006); the plain var MISTRAL_API_BASE overrides it. */
 export const CHAT_API_BASE = "https://api.mistral.ai/v1";
 /** ADR 0006; the plain var MISTRAL_MODEL overrides it. */
@@ -165,20 +167,24 @@ async function prelude(
   if (!mistralApiBaseOk(apiBase)) return { refusal: { ok: false, error: UNAVAILABLE } };
   const scenario = speakScenarios.find((s) => s.id === data.scenarioId);
   if (!scenario) return { refusal: { ok: false, error: "Unknown scene." } };
-  // Before the limiter: an unverified caller can't use up an IP's turns.
-  if (!(await gate())) return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
-  // Taken before the upstream call on purpose: a turn that then fails upstream
-  // still counts, so retrying a timeout can't bypass the cap (each attempt may bill).
-  const verdict = await limit();
-  if (!verdict.ok) {
-    return {
-      refusal: {
-        ok: false,
-        error: "rate_limited",
-        retryAfter: verdict.retryAfter,
-        scope: verdict.scope,
-      },
-    };
+  try {
+    // Before the limiter: an unverified caller can't use up an IP's turns.
+    if (!(await gate())) return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
+    // Taken before the upstream call on purpose: a turn that then fails upstream
+    // still counts, so retrying a timeout can't bypass the cap (each attempt may bill).
+    const verdict = await limit();
+    if (!verdict.ok) {
+      return {
+        refusal: {
+          ok: false,
+          error: "rate_limited",
+          retryAfter: verdict.retryAfter,
+          scope: verdict.scope,
+        },
+      };
+    }
+  } catch {
+    return { refusal: { ok: false, error: UNAVAILABLE } };
   }
   return { scenario, apiKey };
 }
@@ -214,11 +220,16 @@ async function mistralChat({
   } catch {
     return { ok: false, error: BUSY };
   }
-  if (!res.ok) return { ok: false, error: BUSY };
+  if (!res.ok) {
+    if (res.body) await res.body.cancel().catch(() => {});
+    return { ok: false, error: BUSY };
+  }
   // An HTML or otherwise non-JSON body fails here, whatever its content-type says.
   let body: { choices?: { message?: { content?: unknown } }[] } | null;
   try {
-    body = await res.json();
+    const text = await readCapped(res, CHAT_MAX_UPSTREAM_BYTES);
+    if (text === null) return { ok: false, error: signal.aborted ? BUSY : BAD_REPLY };
+    body = JSON.parse(text);
   } catch {
     return { ok: false, error: signal.aborted ? BUSY : BAD_REPLY };
   }
@@ -394,6 +405,11 @@ function applyTurnOutcome(
   if (!result.ok && result.error === CHALLENGE_REQUIRED) req.setStatus(403);
   if (!result.ok && "retryAfter" in result) {
     req.setStatus(429, { "retry-after": String(result.retryAfter) });
+  }
+  if (!result.ok && result.error !== CHALLENGE_REQUIRED && !refusedByLimit) {
+    const status = result.error === UNAVAILABLE ? 503 : 502;
+    req.setStatus(status);
+    console.error("[bica] chat-turn-failed", JSON.stringify({ status, error: result.error }));
   }
 }
 

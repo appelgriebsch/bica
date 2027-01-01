@@ -110,6 +110,10 @@ export async function handleTtsRequest(
   env: TtsEnv,
   options: TtsHandlerOptions = {},
 ): Promise<Response> {
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return json({ error: "unsupported_media_type" }, 415);
+  }
   const apiKey = env.MISTRAL_API_KEY;
   if (!apiKey) return json({ error: "tts_unavailable" }, 503);
 

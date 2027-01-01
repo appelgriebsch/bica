@@ -11,6 +11,90 @@ export const WINDOW_MS = 60_000;
 export const MAX_PER_WINDOW = 20;
 export const MAX_BODY_BYTES = 8 * 1024;
 
+const CONTENT_TYPES = new Set(["application/csp-report", "application/reports+json"]);
+const STRING_LIMITS = new Map(
+  Object.entries({
+    "document-uri": 512,
+    referrer: 512,
+    "violated-directive": 256,
+    "effective-directive": 256,
+    "blocked-uri": 512,
+    "source-file": 512,
+    disposition: 32,
+  }),
+);
+const NUMBER_FIELDS = new Set(["line-number", "column-number", "status-code"]);
+const URL_FIELDS = new Set(["document-uri", "referrer", "blocked-uri", "source-file"]);
+const FIELD_ALIASES = new Map([
+  ["document-url", "document-uri"],
+  ["blocked-url", "blocked-uri"],
+]);
+
+function sanitizeUrl(value, limit) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return `${url.origin}${url.pathname}`.slice(0, limit);
+  } catch {
+    return null;
+  }
+}
+
+function parseReport(body) {
+  let parsed;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    const report = parsed["csp-report"];
+    return report && typeof report === "object" && !Array.isArray(report) ? report : null;
+  }
+  if (Array.isArray(parsed)) {
+    const entry = parsed.find(
+      (candidate) =>
+        candidate &&
+        typeof candidate === "object" &&
+        candidate.type === "csp-violation" &&
+        candidate.body &&
+        typeof candidate.body === "object" &&
+        !Array.isArray(candidate.body),
+    );
+    return entry?.body ?? null;
+  }
+  return null;
+}
+
+function serializeReport(body) {
+  const report = parseReport(body);
+  if (!report) return null;
+  const clean = {};
+  for (const [key, value] of Object.entries(report)) {
+    const outputKey = FIELD_ALIASES.get(key) ?? key;
+    if (NUMBER_FIELDS.has(outputKey)) {
+      if (typeof value === "number" && Number.isFinite(value)) clean[outputKey] = value;
+      continue;
+    }
+    const limit = STRING_LIMITS.get(outputKey);
+    if (!limit || typeof value !== "string") continue;
+    const sanitized = URL_FIELDS.has(outputKey) ? sanitizeUrl(value, limit) : value.slice(0, limit);
+    if (sanitized) clean[outputKey] = sanitized;
+  }
+  if (Object.keys(clean).length === 0) return null;
+  let serialized = JSON.stringify(clean);
+  if (serialized.length > 2048) {
+    const compact = Object.fromEntries(
+      Object.entries(clean).map(([key, value]) => [
+        key,
+        typeof value === "string" ? value.slice(0, 64) : value,
+      ]),
+    );
+    serialized = JSON.stringify(compact);
+  }
+  return serialized;
+}
+
 const noContent = () =>
   new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 const tooLarge = () =>
@@ -59,7 +143,10 @@ export function createCspReportHandler({ log = console.warn, now = Date.now } = 
     const body = await readCapped(request).catch(() => "");
     if (body === null) return tooLarge();
     if (++count > MAX_PER_WINDOW) return noContent();
-    log("[bica] csp-report", body.slice(0, 2048));
+    const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+    if (!CONTENT_TYPES.has(contentType)) return noContent();
+    const serialized = serializeReport(body);
+    if (serialized) log("[bica] csp-report", serialized);
     return noContent();
   };
 }

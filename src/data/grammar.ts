@@ -351,7 +351,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], optionsSegments: [[{ text: "Eu o compro", lang: "pt-BR" }], [{ text: "Compro-o", lang: "pt-PT" }], [{ text: "Compro ele", lang: "pt-PT" }], [{ text: "Eu compro-o", lang: "pt-PT" }]], answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
       { id: "q2", kind: "choice", prompt: "After -r, -s, -z the pronoun becomes -lo/-la: comprar + o →…", options: ["comprar-o", "comprá-lo", "compro-lo", "compra-lo"], answer: 1, explain: "Drop the final -r/-s/-z and add -lo/-la with an accent on the stem: comprá-lo, lê-lo, fá-lo." },
-      { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo", "vou comprar-o"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
+      { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
       { id: "q4", kind: "truefalse", prompt: "After a nasal ending (-m, -ão) the pronoun becomes -no/-na: compram-no, dão-na.", options: ["True", "False"], answer: 0, explain: "Nasal ending → -no/-na." },
       { id: "q5", kind: "choice", prompt: "'Dou-lhe o troco' — lhe means…", options: ["to me", "to him / her / polite you", "to us", "to them"], answer: 1, explain: "lhe = to him / her / polite you; to me is me." },
       { id: "q6", kind: "choice", prompt: "After não the pronoun moves in front: 'I don't buy it'…", options: ["Não compro-o", "Não o compro", "Não compro ele", "Compro não-o"], answer: 1, explain: "Não o compro — proclise after não." },
@@ -500,7 +500,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "Personal infinitive of ir, tu…", options: ["ir", "ires", "vai", "fores"], optionsLang: "pt-PT", answer: 1, explain: "Para tu ires." },
       { id: "q2", kind: "choice", prompt: "Nós of falar in the personal infinitive…", options: ["falar", "falarmos", "falamos", "falemos"], answer: 1, explain: "Para nós falarmos." },
-      { id: "q3", kind: "type", prompt: "Type 'for me to go' with para.", accept: ["para eu ir", "para mim ir"], explain: "Para eu ir — subject in the nominative." },
+      { id: "q3", kind: "type", prompt: "Type 'for me to go' with para.", accept: ["para eu ir"], explain: "Para eu ir — subject in the nominative." },
       { id: "q4", kind: "truefalse", prompt: "Same subject can stay in the plain infinitive: quero sair.", options: ["True", "False"], answer: 0, explain: "No new subject, no inflection needed." },
       { id: "q5", kind: "choice", prompt: "“Ao chegarmos” means roughly…", options: ["We will arrive", "When we arrived / on arriving", "Don't arrive", "They arrived without us"], answer: 1, explain: "Ao + personal infinitive = on doing." },
       { id: "q6", kind: "listen", prompt: "What should you do?", speak: "Antes de saíres, fecha a porta.", options: ["Leave now", "Close the door before you leave", "Open the window", "Stay forever"], answer: 1, explain: "Antes de saíres." },
@@ -692,7 +692,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Custa-me” literally hangs the pronoun…", options: ["Before the verb always", "On the verb: custa-me", "In a separate word 'para mim' only", "Never in Portugal"], answer: 1, explain: "European enclitic: verb-me." },
       { id: "q2", kind: "choice", prompt: "Polite 'with you' is…", options: ["com tu", "consigo", "convosco always", "com você-te"], answer: 1, explain: "Falar consigo." },
-      { id: "q3", kind: "type", prompt: "Type 'I remember you' (European, informal).", accept: ["lembro-me de ti", "lembro-me de você"], explain: "Lembrar-se de + ti." },
+      { id: "q3", kind: "type", prompt: "Type 'I remember you' (European, informal).", accept: ["lembro-me de ti"], explain: "Lembrar-se de + ti." },
       { id: "q4", kind: "truefalse", prompt: "“O que te apetece?” is a natural 'what do you feel like?'.", options: ["True", "False"], answer: 0, explain: "Apetecer with a clitic." },
       { id: "q5", kind: "choice", prompt: "“Diz-me lá” — lá here is…", options: ["There (location)", "A softener", "The past", "A negation"], answer: 1, explain: "Particle, not a place." },
       { id: "q6", kind: "listen", prompt: "What's hard?", speak: "Custa-me acordar cedo.", options: ["Going to bed", "Waking up early", "Coffee", "The tram"], answer: 1, explain: "Acordar cedo." },
@@ -767,7 +767,7 @@ export const grammarDrills: GrammarDrill[] = [
     title: "If I had \u2014 se eu tivesse",
     titlePt: "Se eu tivesse \u2014 imperfeito do conjuntivo + condicional",
     focus: "Hypotheses in the present and future, and quem me dera",
-    body: "Se + imperfeito do conjuntivo opens a hypothesis: se eu tivesse tempo, ia contigo. The other half is the condicional: ia, poderias, havia de ir. The imperfeito do conjuntivo ends in -sse: tivesse, fizesse, potesse, viesse. For a future if-clause European Portuguese also has the futuro do conjuntivo (se chover, fico), but se + condicional stays the everyday 'if\u2026 would'. Quem me dera! is a fixed wish about right now: I wish!",
+    body: "Se + imperfeito do conjuntivo opens a hypothesis: se eu tivesse tempo, ia contigo. The other half is the condicional: ia, poderias, havia de ir. The imperfeito do conjuntivo ends in -sse: tivesse, fizesse, pudesse, viesse. For a future if-clause European Portuguese also has the futuro do conjuntivo (se chover, fico), but se + condicional stays the everyday 'if\u2026 would'. Quem me dera! is a fixed wish about right now: I wish!",
     examples: [
       { pt: "Se eu tivesse mais tempo, aprendia mais portugu\u00eas.", en: "If I had more time, I would learn more Portuguese." },
       { pt: "Quem me dera ter uma casa no campo!", en: "I wish I had a house in the countryside!" },
@@ -797,11 +797,11 @@ export const grammarDrills: GrammarDrill[] = [
     title: "Dir-lhe-ei, dou-lho \u2014 the pronoun in the middle",
     titlePt: "Mes\u00f3clise \u2014 dir-lhe-ei, dou-lho",
     focus: "Pronoun placement in the future and conditional; the pairs lho/lha/mo/to",
-    body: "In the future and the conditional, European Portuguese puts the pronoun inside the verb: dir-lhe-ei (I will tell him/her), dar-lho-ia (I would give it to him), far-to-ei (I will do it for you). That is mes\u00f3clise \u2014 you mostly read it in books, letters and formal writing; in speech people often say vou-lhe dizer instead. In the present the pronoun stays after the verb: dou-lho o livro hoje. The pairs combine two pronouns: lho = lhe + o, lha = lhe + a, mo = me + o, to = te + o.",
+    body: "In the future and the conditional, European Portuguese puts the pronoun inside the verb: dir-lhe-ei (I will tell him/her), dar-lho-ia (I would give it to him), far-to-ei (I will do it for you). That is mes\u00f3clise \u2014 you mostly read it in books, letters and formal writing; in speech people often say vou-lhe dizer instead. In the present the pronoun stays after the verb: dou-lhe o livro hoje. The pairs combine two pronouns: lho = lhe + o, lha = lhe + a, mo = me + o, to = te + o.",
     examples: [
       { pt: "Dir-lhe-ei amanh\u00e3 que cheguei.", en: "I will tell him/her tomorrow that I arrived." },
       { pt: "Dar-lho-ia se tivesse dinheiro.", en: "I would give it to him/her if I had money." },
-      { pt: "Dou-lho o livro hoje.", en: "I'm giving him/her the book today." },
+      { pt: "Dou-lhe o livro hoje.", en: "I'm giving him/her the book today." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "dir-lhe-ei means\u2026", options: ["I will tell him/her", "I told him/her", "Tell him/her! (imperative)", "I have told him/her"], answer: 0, explain: "Future of dizer + lhe inside the verb." },
@@ -809,9 +809,9 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q3", kind: "choice", prompt: "dou-lho \u2014 this is\u2026", options: ["mes\u00f3clise (wrong)", "after the present-tense verb: dou-lho", "proclise only", "an imperative"], answer: 1, explain: "Present keeps the pronoun after the verb (\u00e9nclise)." },
       { id: "q4", kind: "choice", prompt: "lho =\u2026", options: ["lhe + o (to him/her + it, masc.)", "lo + a", "me + te", "nos + os"], answer: 0, explain: "lho = lhe + o; lha = lhe + a." },
       { id: "q5", kind: "choice", prompt: "The pairs mo, to, lha are\u2026", options: ["me+o, te+o, lhe+a", "Brazilian only", "imperative only", "plural we-forms"], answer: 0, explain: "mo = me+o, to = te+o, lha = lhe+a." },
-      { id: "q6", kind: "listen", prompt: "What will I do tomorrow?", speak: "Dir-lhe-ei amanha que cheguei.", options: ["Tell him/her that I arrived", "I already told him/her", "Ask him/her a question", "Give him/her a book"], answer: 0, explain: "Dir-lhe-ei = I will tell him/her (future + lhe inside the verb)." },
+      { id: "q6", kind: "listen", prompt: "What will I do tomorrow?", speak: "Dir-lhe-ei amanhã que cheguei.", options: ["Tell him/her that I arrived", "I already told him/her", "Ask him/her a question", "Give him/her a book"], answer: 0, explain: "Dir-lhe-ei = I will tell him/her (future + lhe inside the verb)." },
       { id: "q7", kind: "truefalse", prompt: "In speech, 'vou-lhe dizer' is often used instead of the mesoclitic 'dir-lhe-ei'.", options: ["True", "False"], answer: 0, explain: "Mesoclise is mostly written/formal." },
-      { id: "q8", kind: "type", prompt: "Type 'I would give it to her' (dar, condicional, lha).", accept: ["dar-lha-ia", "dar lhe a ia"], explain: "dar-lha-ia \u2014 condicional + lha inside the verb." },
+      { id: "q8", kind: "type", prompt: "Type 'I would give it to her' (dar, condicional, lha).", accept: ["dar-lha-ia"], explain: "dar-lha-ia \u2014 condicional + lha inside the verb." },
     ],
     srsItems: [
       { prompt: "Mesóclise: dizer + lhe (futuro, eu) → ___", answer: "dir-lhe-ei", en: "Future + pronoun inside the verb." },
@@ -1044,7 +1044,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q3", kind: "choice", prompt: "All these phrases take the…", options: ["Indicative", "Subjunctive", "Infinitive", "Imperative"], answer: 1, explain: "Conjunctive phrases take the conjuntivo." },
       { id: "q4", kind: "truefalse", prompt: "“Desde que” can mean 'provided that'.", options: ["True", "False"], answer: 0, explain: "Desde que o devolvas = provided you return it." },
       { id: "q5", kind: "choice", prompt: "“A menos que” is synonymous with…", options: ["Desde que", "Salvo se", "Ainda que", "Porque"], answer: 1, explain: "A menos que = salvo se = unless." },
-      { id: "q6", kind: "type", prompt: "Type 'unless there is a problem' (salvo se).", accept: ["salvo se houver um problema", "salvo se haja um problema"], explain: "Salvo se houver." },
+      { id: "q6", kind: "type", prompt: "Type 'unless there is a problem' (salvo se).", accept: ["salvo se houver um problema"], explain: "Salvo se houver." },
       { id: "q7", kind: "choice", prompt: "“Caso” + subjunctive introduces…", options: ["A result", "A possibility / 'in case'", "A certainty", "A past event"], answer: 1, explain: "Caso chova = in case it rains." },
       { id: "q8", kind: "listen", prompt: "What is the condition?", speak: "Empresto-te o livro, desde que o devolvas.", options: ["No condition", "You must return it", "It is a gift", "You must buy it"], answer: 1, explain: "Desde que o devolvas = provided you return it." },
     ],
@@ -1119,7 +1119,7 @@ export const grammarDrills: GrammarDrill[] = [
     title: "Advanced conjunctive phrases",
     titlePt: "Conjunções avançadas",
     focus: "Desde que, contanto que, a menos que, por mais que — nuance and register",
-    body: "C1 introduced ainda que and por mais que. C2 adds the full concessive and conditional arsenal: contanto que (provided that), desde que (as long as / since), a menos que (unless), sem que (without), em que (in which). Each takes the subjunctive, but the nuance differs: contanto que sets a condition, desde que can mean 'since' (causal) or 'as long as' (conditional), a menos que is a negative condition. Choosing among them is a C2 precision skill.",
+    body: "C1 introduced ainda que and por mais que. C2 adds the full concessive and conditional arsenal: contanto que (provided that), desde que (as long as / since), a menos que (unless), sem que (without). These conjunctions take the subjunctive, but the nuance differs: contanto que sets a condition, desde que can mean 'since' (causal) or 'as long as' (conditional), a menos que is a negative condition. The relative em que (in which) is different: it normally takes the indicative when it states a fact. Choosing among them is a C2 precision skill.",
     examples: [
       { pt: "Aceito, contanto que me expliquem as condições.", en: "I accept, provided that you explain the conditions to me." },
       { pt: "Desde que haja vontade, encontra-se solução.", en: "As long as there is will, a solution is found." },

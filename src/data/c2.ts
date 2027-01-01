@@ -113,7 +113,7 @@ export const c2Lessons: Lesson[] = [
           { pt: "a premissa", hint: "preh-MEE-za", en: "premise", examplePt: "Aceito a premissa, não a conclusão.", exampleEn: "I accept the premise, not the conclusion." },
           { pt: "pressupor", hint: "preh-soo-POR", en: "to presuppose", examplePt: "A tese pressupõe o que quer provar.", exampleEn: "The thesis presupposes what it wants to prove." },
           { pt: "a falácia", hint: "fa-LA-sya", en: "fallacy", examplePt: "Isso é uma falácia de circularidade.", exampleEn: "That is a circularity fallacy." },
-          { pt: "em abstração", hint: "ap-stra-SOW̃", en: "in the abstract", examplePt: "Em abstrato, concordo; em concreto, não.", exampleEn: "In the abstract I agree; in concrete terms, no." },
+          { pt: "em abstrato", hint: "aiñ ap-stra-TOO", en: "in the abstract", examplePt: "Em abstrato, concordo; em concreto, não.", exampleEn: "In the abstract I agree; in concrete terms, no." },
           { pt: "a contradição", hint: "kon-tra-dee-SOW̃", en: "contradiction", examplePt: "Há uma contradição no cerne da tese.", exampleEn: "There is a contradiction at the core of the thesis." },
         ],
       },

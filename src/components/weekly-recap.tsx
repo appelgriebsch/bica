@@ -46,7 +46,7 @@ export function WeeklyRecap({ status }: { status: "loading" | "failed" | "ok" })
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {stat("Lessons finished", recap.lessons)}
-        {stat("Palabras reviews", recap.reviews)}
+        {stat("Palavras reviews", recap.reviews)}
         {stat("Streak", `${streak}d`)}
       </div>
 

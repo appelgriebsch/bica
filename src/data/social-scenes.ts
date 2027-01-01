@@ -25,7 +25,7 @@ export const socialScenes: SocialScene[] = [
     lines: [
       {
         speaker: "Host",
-        pt: "Boa tarde! Entra, entra. Quer beber alguma coisa?",
+        pt: "Boa tarde! Entre, entre. Quer beber alguma coisa?",
         en: "Good afternoon! Come in, come in. Would you like something to drink?",
       },
       {

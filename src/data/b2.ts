@@ -27,11 +27,11 @@ export const b2Lessons: Lesson[] = [
         items: [
           { pt: "ter saudades de", hint: "SAW-dah-desh", en: "to miss (someone / something)", examplePt: "Tenho saudades tuas.", exampleEn: "I miss you." },
           { pt: "tenho pena", hint: "PEH-nuh", en: "I'm sorry / I feel bad (about a situation)", examplePt: "Tenho pena que não possas vir.", exampleEn: "I'm sorry you can't come." },
-          { pt: "estou farto de", hint: "FAR-too", en: "I'm fed up with", examplePt: "Estou farto deste ruído.", exampleEn: "I'm fed up with this noise." },
-          { pt: "faz-me confusão", hint: "kon-foo-ZOW̃", en: "it puzzles / bothers me", examplePt: "Essa regra faz-me confusão.", exampleEn: "That rule throws me." },
+          { pt: "estou farto de", hint: "shtoh FAR-too duh", en: "I'm fed up with", examplePt: "Estou farto deste ruído.", exampleEn: "I'm fed up with this noise." },
+          { pt: "faz-me confusão", hint: "fash-meh kon-foo-ZOW̃", en: "it puzzles / bothers me", examplePt: "Essa regra faz-me confusão.", exampleEn: "That rule throws me." },
           { pt: "à-vontade", hint: "ah von-TAH-de", en: "at ease", examplePt: "Sinto-me à-vontade aqui.", exampleEn: "I feel at ease here." },
           { pt: "comovente / banal", hint: "koo-moo-VEN-te", en: "moving / ordinary", examplePt: "O filme é comovente sem ser piegas.", exampleEn: "The film is moving without being soppy." },
-          { pt: "não é fácil de explicar", hint: "", en: "it's not easy to explain", examplePt: "Saudade não é fácil de explicar.", exampleEn: "Saudade isn't easy to explain." },
+          { pt: "não é fácil de explicar", hint: "now̃ eh FAH-see duh esh-plee-KAR", en: "it's not easy to explain", examplePt: "Saudade não é fácil de explicar.", exampleEn: "Saudade isn't easy to explain." },
         ],
       },
       {
@@ -162,12 +162,12 @@ export const b2Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "concordo / discordo", hint: "kon-KOR-doo / dish-KOR-doo", en: "I agree / I disagree", examplePt: "Discordo em parte.", exampleEn: "I disagree in part." },
-          { pt: "por um lado / por outro", hint: "", en: "on one hand / on the other", examplePt: "Por um lado, traz dinheiro.", exampleEn: "On one hand, it brings money." },
-          { pt: "em parte / de todo", hint: "", en: "in part / entirely", examplePt: "Não concordo de todo.", exampleEn: "I don't agree at all." },
+          { pt: "por um lado / por outro", hint: "poor oong LAH-doo / poor OH-troo", en: "on one hand / on the other", examplePt: "Por um lado, traz dinheiro.", exampleEn: "On one hand, it brings money." },
+          { pt: "em parte / de todo", hint: "aiñ PAR-te / duh TOH-doo", en: "in part / entirely", examplePt: "Não concordo de todo.", exampleEn: "I don't agree at all." },
           { pt: "há quem diga que", hint: "ah kaiñ DEE-guh", en: "some people say that", examplePt: "Há quem diga que a cidade perdeu a alma.", exampleEn: "Some say the city has lost its soul." },
           { pt: "o que está em causa", hint: "em KOW-zuh", en: "what's at stake", examplePt: "O que está em causa é a habitação.", exampleEn: "What's at stake is housing." },
-          { pt: "ainda assim", hint: "", en: "even so / still", examplePt: "Ainda assim, vale a pena discutir.", exampleEn: "Still, it's worth discussing." },
-          { pt: "vamos deixar isso", hint: "day-SHAR", en: "let's leave that (for now)", examplePt: "Vamos deixar isso para depois.", exampleEn: "Let's leave that for later." },
+          { pt: "ainda assim", hint: "aiñ-DA uh-SEEÑ", en: "even so / still", examplePt: "Ainda assim, vale a pena discutir.", exampleEn: "Still, it's worth discussing." },
+          { pt: "vamos deixar isso", hint: "VAH-moosh day-SHAR EES-hoo", en: "let's leave that (for now)", examplePt: "Vamos deixar isso para depois.", exampleEn: "Let's leave that for later." },
         ],
       },
       {
@@ -453,11 +453,11 @@ export const b2Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "o médico de família", hint: "MEH-dee-koo", en: "the family doctor / GP", examplePt: "O meu médico de família é no centro de saúde.", exampleEn: "My GP is at the health centre." },
+          { pt: "o médico de família", hint: "oo MEH-dee-koo duh fah-MEE-lyuh", en: "the family doctor / GP", examplePt: "O meu médico de família é no centro de saúde.", exampleEn: "My GP is at the health centre." },
           { pt: "a consulta", hint: "kon-SOOL-tah", en: "the appointment / consultation", examplePt: "Tenho uma consulta na quinta.", exampleEn: "I have an appointment on Thursday." },
           { pt: "o utente", hint: "oo-TEEN-te", en: "the patient / service user (SNS term)", examplePt: "O utente deve levar o cartão.", exampleEn: "The patient must bring the card." },
           { pt: "a receita", hint: "reh-SAY-tah", en: "the prescription", examplePt: "O médico passou-me uma receita.", exampleEn: "The doctor gave me a prescription." },
-          { pt: "o seguro de saúde", hint: "seh-GOO-roo", en: "health insurance", examplePt: "O meu seguro cobre o especialista.", exampleEn: "My insurance covers the specialist." },
+          { pt: "o seguro de saúde", hint: "oo seh-GOO-roo duh sah-OO-duh", en: "health insurance", examplePt: "O meu seguro cobre o especialista.", exampleEn: "My insurance covers the specialist." },
           { pt: "marcar / desmarcar", hint: "mar-KAR / desh-mar-KAR", en: "to book / to cancel (an appointment)", examplePt: "Preciso de desmarcar a consulta.", exampleEn: "I need to cancel the appointment." },
           { pt: "os sintomas", hint: "seeng-TOH-mash", en: "the symptoms", examplePt: "Quais são os sintomas?", exampleEn: "What are the symptoms?" },
         ],

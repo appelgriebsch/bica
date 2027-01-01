@@ -424,7 +424,7 @@ export const a1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "eu sou", hint: "eh-oo soh", en: "I am (identity)", examplePt: "Eu sou professor.", exampleEn: "I am a teacher." },
-          { pt: "sou de…", hint: "soh de", en: "I'm from…", examplePt: "Sou de Frankfurt.", exampleEn: "I'm from Frankfurt." },
+          { pt: "sou de…", hint: "soh duh", en: "I'm from…", examplePt: "Sou de Frankfurt.", exampleEn: "I'm from Frankfurt." },
           { pt: "meu / minha", hint: "meh-oo / MEEN-yuh", en: "my (m / f)", examplePt: "A minha irmã.", exampleEn: "My sister." },
           { pt: "marido / mulher", hint: "muh-REE-doo / moo-LYER", en: "husband / wife", examplePt: "O meu marido.", exampleEn: "My husband." },
           { pt: "filho / filha", hint: "FEEL-yoo / FEEL-yuh", en: "son / daughter", examplePt: "Tenho uma filha.", exampleEn: "I have a daughter." },
@@ -961,7 +961,7 @@ export const a1Lessons: Lesson[] = [
           { pt: "verde", hint: "VER-deh", en: "green (same masc/fem)", examplePt: "A camisola é verde.", exampleEn: "The sweater is green." },
           { pt: "preto / preta", hint: "PREH-too / PREH-tuh", en: "black (masc / fem)", examplePt: "Os sapatos são pretos. A saia é preta.", exampleEn: "The shoes are black. The skirt is black." },
           { pt: "cinzento / cinzenta", hint: "sin-ZEN-too / sin-ZEN-tuh", en: "grey (PT)", examplePt: "O casaco é cinzento.", exampleEn: "The coat is grey." },
-          { pt: "cor-de-rosa", hint: "kohr jee ROH-zuh", en: "pink (invariable)", examplePt: "O vestido é cor-de-rosa.", exampleEn: "The dress is pink." },
+          { pt: "cor-de-rosa", hint: "kohr duh ROH-zuh", en: "pink (invariable)", examplePt: "O vestido é cor-de-rosa.", exampleEn: "The dress is pink." },
           { pt: "a camisola / as calças", hint: "kah-mee-ZOH-luh / as KAL-sush", en: "the sweater / the trousers", examplePt: "Uso camisola no inverno.", exampleEn: "I wear a sweater in winter." },
           { pt: "o vestido / os sapatos", hint: "veh-STEE-doo / oosh sah-PAH-toosh", en: "the dress / the shoes", examplePt: "Ela leva um vestido novo.", exampleEn: "She's wearing a new dress." },
           { pt: "o casaco / o fato", hint: "kah-ZAH-koo / fah-too", en: "the coat / the suit", examplePt: "Trouxe o casaco, está frio.", exampleEn: "I brought the coat, it's cold." },
@@ -1035,7 +1035,7 @@ export const a1Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "uma mesa para dois", hint: "MEH-zuh", en: "a table for two", examplePt: "Uma mesa para dois, se faz favor.", exampleEn: "A table for two, please." },
+          { pt: "uma mesa para dois", hint: "oo-MEH-zuh puh-ruh DOYSH", en: "a table for two", examplePt: "Uma mesa para dois, se faz favor.", exampleEn: "A table for two, please." },
           { pt: "a ementa / o prato do dia", hint: "i-MEN-tuh", en: "the menu / today's dish", examplePt: "Qual é o prato do dia?", exampleEn: "What's today's dish?" },
           { pt: "queria / para mim", hint: "kuh-REE-uh", en: "I'd like / for me", examplePt: "Queria o peixe, para mim.", exampleEn: "I'd like the fish, for me." },
           { pt: "água / vinho da casa", hint: "AH-gwuh / VEEN-yoo", en: "water / house wine", examplePt: "Uma água e um vinho da casa, se faz favor.", exampleEn: "A water and a house wine, please." },

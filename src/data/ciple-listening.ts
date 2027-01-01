@@ -51,7 +51,7 @@ export const cipleListeningSet: CipleListeningSet = {
       kind: "dialogue",
       title: "At the chemist's",
       titlePt: "Na farmácia",
-      text: "Bom dia. Preciso de um medicamento para a dor de cabeça. — De acordo. Toma um comprimido de manhã e outro à noite, depois das refeições.",
+      text: "Bom dia. Preciso de um medicamento para a dor de cabeça. — De acordo. Tome um comprimido de manhã e outro à noite, depois das refeições.",
       translation:
         "Good morning. I need something for a headache. — All right. Take one tablet in the morning and one at night, after meals.",
       question: {

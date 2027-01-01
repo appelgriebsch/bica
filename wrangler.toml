@@ -27,6 +27,15 @@ not_found_handling = "none"
 
 [observability]
 enabled = true
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 0.0
 
 # #35: the daily chat budget (global + per-IP counters) lives in one Durable
 # Object. The class is exported by the generated entry (write-cf-entry.mjs).

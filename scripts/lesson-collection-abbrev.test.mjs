@@ -78,18 +78,18 @@ test("a1-horas: vocab items do not abbreviate the week as 'segunda … domingo'"
   }
 });
 
-test("a1-dias: vocab items do not abbreviate collections (weekdays, months)", () => {
-  const lesson = lessons.find((l) => l.id === "a1-dias");
-  assert.ok(lesson, "a1-dias missing");
+test("a1-estacoes: vocab items do not abbreviate collections (months)", () => {
+  const lesson = lessons.find((l) => l.id === "a1-estacoes");
+  assert.ok(lesson, "a1-estacoes missing");
   const items = collectVocabItems(lesson);
   for (const item of items) {
     assert.ok(
       !isCollectionAbbrev(item.pt),
-      `a1-dias vocab pt "${item.pt}" abbreviates a collection with " … " — list all items instead`,
+      `a1-estacoes vocab pt "${item.pt}" abbreviates a collection with " … " — list all items instead`,
     );
     assert.ok(
       !isCollectionAbbrev(item.en),
-      `a1-dias vocab en "${item.en}" abbreviates a collection with " … " — list all items instead`,
+      `a1-estacoes vocab en "${item.en}" abbreviates a collection with " … " — list all items instead`,
     );
   }
 });

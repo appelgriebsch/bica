@@ -44,7 +44,7 @@ export function OfflineStatus() {
 
   const showLine = !online && !hidden;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4 md:bottom-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-chrome,0px)+env(safe-area-inset-bottom))] z-40 px-4 md:bottom-4">
       {showLine && (
         <div className="pointer-events-auto mx-auto flex max-w-2xl items-center gap-3 rounded-[var(--radius-md)] bg-fg px-3 py-1 text-sm text-bg shadow-[var(--shadow-border)] motion-safe:transition-opacity">
           <CloudOff aria-hidden className="size-4 shrink-0" />

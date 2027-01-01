@@ -20,6 +20,7 @@ import { useProgress } from "@/lib/progress-store";
 import { useSpeechInputSupport } from "@/lib/speech-input";
 import { createTurnstile } from "@/lib/turnstile";
 import { sceneImageFor } from "@/lib/scene-image";
+import { useVisualViewportKeyboardOffset } from "@/lib/visual-viewport";
 import { cn } from "@/lib/utils";
 import { OnlineOnly } from "@/components/online-only";
 
@@ -35,6 +36,7 @@ function SpeakScene() {
   const { id } = Route.useParams();
   const scenario = useMemo(() => speakScenarios.find((s) => s.id === id), [id]);
   const online = useOnline();
+  const keyboardOffset = useVisualViewportKeyboardOffset();
   const [turns, setTurns] = useState<Turn[]>(() =>
     scenario
       ? [
@@ -431,7 +433,10 @@ function SpeakScene() {
       )}
 
       {!reviewing && (
-        <div className="sticky bottom-0 mt-6 bg-bg py-3">
+        <div
+          className="sticky bottom-0 mt-6 bg-bg py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          style={{ bottom: keyboardOffset }}
+        >
           <form
             className="flex items-center gap-2"
             onSubmit={(e) => {

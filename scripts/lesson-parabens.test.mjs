@@ -1,12 +1,13 @@
 /** #236 (Camões A1 "felicitar"): guard pin for the new A1 lesson
- * `a1-parabens` "Parabéns!". The lesson sits at order 13 in unit a1-city
- * (appended after a1-rotina — display-only order, progress is keyed by
- * lesson id, no migration), with a vocab section of wishes and invitation
- * words (the vocab feeds Palavras via catalogVocab on completion), a grammar
- * section on the fixed wish/invitation frames, a culture section carrying the
- * Portugal note on customs (consoada, Dia de Reis, bolo-rei), an existing
- * precached image, and a 7-question quiz of only the four existing kinds.
- * Run with `bun run test` (node --test scripts/*.test.mjs). */
+ * `a1-parabens` "Parabéns!". The lesson sits at order 14 in unit a1-city
+ * (renumbered 13→14 when a1-estacoes was inserted at order 9 in #421 —
+ * display-only order, progress is keyed by lesson id, no migration), with a
+ * vocab section of wishes and invitation words (the vocab feeds Palavras via
+ * catalogVocab on completion), a grammar section on the fixed wish/invitation
+ * frames, a culture section carrying the Portugal note on customs (consoada,
+ * Dia de Reis, bolo-rei), an existing precached image, and a 7-question quiz
+ * of only the four existing kinds. Run with `bun run test` (node --test
+ * scripts/*.test.mjs). */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -39,13 +40,13 @@ const load = (file) => import(pathToFileURL(compile(file)).href);
 
 const { lessons, catalogVocab } = await load("src/data/curriculum.ts");
 
-test("#236: a1-parabens — A1, unitId a1-city, appended at order 13, 12 min, skill speak, image exists", () => {
+test("#236: a1-parabens — A1, unitId a1-city, order 14, 12 min, skill speak, image exists", () => {
   const lesson = lessons.find((l) => l.id === "a1-parabens");
   assert.ok(lesson, "a1-parabens missing");
   assert.equal(lesson.level, "A1");
   assert.equal(lesson.unitId, "a1-city");
   assert.equal(lesson.unit, "In the city");
-  assert.equal(lesson.order, 13, "appended after a1-rotina (order 12) — no existing lesson renumbered");
+  assert.equal(lesson.order, 14, "renumbered 13→14 when a1-estacoes inserted at order 9 (#421) — display-only, progress is id-keyed");
   assert.equal(lesson.minutes, 12);
   assert.equal(lesson.skill, "speak");
   assert.ok(existsSync(join(root, "public", lesson.image)), "lesson image must exist under public/");

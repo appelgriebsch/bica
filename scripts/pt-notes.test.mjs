@@ -380,14 +380,14 @@ test("a2-casa (#171, plan #199): appended at max a2-life order + 1, 12 min, skil
   }
 });
 
-test("a1-roupa (#174, plan #205): order 10 in a1-city after a1-metro, a1-mesa renumbered 11, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage", () => {
+test("a1-roupa (#174, plan #205): order 11 in a1-city after a1-metro, a1-mesa renumbered 12, 12 min, skill mix, vocab >= 5, image exists, quiz kinds, coverage", () => {
   const lesson = lessons.find((l) => l.id === "a1-roupa");
   assert.ok(lesson, "a1-roupa missing");
   assert.equal(lesson.level, "A1");
   assert.equal(lesson.unitId, "a1-city");
-  assert.equal(lesson.order, 10, "inserted after a1-metro (order 9)");
-  assert.equal(lessons.find((l) => l.id === "a1-metro")?.order, 9, "a1-metro stays at 9");
-  assert.equal(lessons.find((l) => l.id === "a1-mesa")?.order, 11, "a1-mesa renumbered 10→11 (display-only, progress is id-keyed)");
+  assert.equal(lesson.order, 11, "renumbered 10→11 when a1-estacoes inserted at order 9 (#421)");
+  assert.equal(lessons.find((l) => l.id === "a1-metro")?.order, 10, "a1-metro renumbered 9→10 (#421)");
+  assert.equal(lessons.find((l) => l.id === "a1-mesa")?.order, 12, "a1-mesa renumbered 11→12 (#421, display-only, progress is id-keyed)");
   assert.equal(lesson.minutes, 12);
   assert.equal(lesson.skill, "mix");
   assert.equal(lesson.image, "/scenes/market.jpg");

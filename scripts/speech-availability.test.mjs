@@ -306,14 +306,20 @@ test("#309: subscribe() + start run available() exactly once; re-subscribing doe
   assert.deepEqual(MockRecognition.availableCalls[0], AVAILABLE_ARGS);
 });
 
-test("#309: install() NotAllowedError does not flip support and does not start", async () => {
+test("#309: install() NotAllowedError reports the block, does not flip support and does not start", async () => {
   MockRecognition.availableResult = "downloadable";
   MockRecognition.install = () =>
     Promise.reject(Object.assign(new Error("no activation"), { name: "NotAllowedError" }));
-  const result = await startSession();
+  const errors = [];
+  const result = await si.startSpeechInput({
+    ...callbacks,
+    onError: (code) => errors.push(code),
+  });
+  await tick();
   assert.equal(MockRecognition.events.includes("start"), false);
   assert.equal(si.getSpeechInputSupport(), "supported", "no flip: the mic stays");
-  assert.notEqual(result?.kind, "offline-install-failed");
+  assert.equal(result?.kind, "start-failed");
+  assert.deepEqual(errors, ["not-allowed"]);
 });
 
 test("#309: install() true -> no start, result 'ready', and the next call starts without a second install()", async () => {

@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { NO_VOICE_NOTE, PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
 import { announce, useOnline } from "@/lib/online";
@@ -63,6 +63,14 @@ export function useSpeakPlayback(text: string, rate: number) {
         failed();
       });
   }
+
+  useEffect(
+    () => () => {
+      turn.current += 1;
+      stopSpeaking();
+    },
+    [],
+  );
 
   return { playing, activate, reset, none, loading, cloudLoading, cloudAvailable };
 }

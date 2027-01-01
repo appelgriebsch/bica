@@ -297,7 +297,7 @@ test("mic-button.tsx follows the no-on-device-recognition pattern (#222): mic hi
   assert.match(btn, /if \(session\.current !== s\) return;/);
   // #309 review: a gen-bumped (superseded) start releases the pending lock, so
   // the mic can never be left permanently inert
-  assert.match(btn, /if \(myGen !== gen\.current\) \{\s*return;/);
+  assert.match(btn, /if \(myGen !== gen\.current\) \{\s*(?:if \(result\.kind === "session"\) result\.session\.stop\(\);\s*)?return;/);
   assert.match(btn, /finally\s*\{[\s\S]*?pending\.current = false;/);
   assert.match(btn, /result\.kind === "start-failed"/);
 });

@@ -40,13 +40,18 @@ function PlacementPage() {
   const [scores, setScores] = useState<Partial<Record<CefrLevel, number>>>({});
   const [showPicker, setShowPicker] = useState(false);
   const [readingPreferred, setReadingPreferred] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const voiceStatus = usePtVoiceStatus();
   const engine = useProgress((s) => s.ttsEngine);
   const online = useOnline();
   const noVoice = voiceStatus === "none" && !(engine === "cloud" && online);
-  const useReading = readingPreferred || noVoice || voiceStatus === "loading";
+  const [bandModes, setBandModes] = useState<Record<number, boolean>>(() => ({
+    0: readingPreferred || noVoice || voiceStatus === "loading",
+  }));
+  const useReading =
+    bandModes[bandIndex] ?? (readingPreferred || noVoice || voiceStatus === "loading");
 
   const running = bandIndex < placementBands.length;
   const band = placementBands[bandIndex];
@@ -57,8 +62,14 @@ function PlacementPage() {
 
   function finishBand(correct: number) {
     const level = band.level;
+    const nextIndex = bandIndex + 1;
     setScores((prev) => ({ ...prev, [level]: correct }));
-    setBandIndex((i) => i + 1);
+    setBandModes((prev) => ({
+      ...prev,
+      [nextIndex]: readingPreferred || noVoice || voiceStatus === "loading",
+    }));
+    setAttempt(0);
+    setBandIndex(nextIndex);
   }
 
   // #328 review: when the learner came from onboarding, return them to onboarding
@@ -120,24 +131,27 @@ function PlacementPage() {
           <div className="mt-2">
             {voiceStatus === "loading" && (
               <p role="status" className="mb-3 text-sm text-muted">
-                Checking audio availability… Reading questions are shown until the check finishes.
+                Checking audio availability… Reading questions are used for this band. You can
+                restart it with listening questions when audio is ready.
               </p>
             )}
             <QuizBlock
-              key={`${band.level}:${useReading}`}
+              key={`${band.level}:${bandIndex}:${attempt}`}
               questions={placementQuestions(band, useReading)}
               onFinished={finishBand}
               lastLabel={bandIndex === placementBands.length - 1 ? "See results" : "Next band"}
               autoFocusOnMount={bandIndex > 0}
             />
-            {voiceStatus !== "loading" && !noVoice && (
+            {voiceStatus !== "loading" && (!noVoice || !useReading) && (
               <Button
                 type="button"
                 variant="ghost"
                 className="mt-3 w-full"
                 onClick={() => {
-                  const next = !readingPreferred;
+                  const next = !useReading;
                   setReadingPreferred(next);
+                  setBandModes((prev) => ({ ...prev, [bandIndex]: next }));
+                  setAttempt((current) => current + 1);
                   announce(
                     next
                       ? "Reading questions. This band restarts."

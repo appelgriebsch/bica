@@ -279,7 +279,8 @@ export async function startSpeechInput(cb: StartSpeechInputOptions): Promise<Spe
           err !== null &&
           (err as { name?: string }).name === "NotAllowedError"
         ) {
-          return { kind: "unsupported" };
+          cb.onError("not-allowed");
+          return { kind: "start-failed" };
         }
         if (await onlineNow()) {
           setForcedUnsupported();

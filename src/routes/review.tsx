@@ -13,7 +13,7 @@ import { announce } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
 import { useStoreReady } from "@/lib/transfer-merge";
 import { REVIEW_SESSION_CAP, type Grade } from "@/lib/srs";
-import { SPEAK_RATE, speakPt } from "@/lib/tts";
+import { SPEAK_RATE, speakPt, stopSpeaking } from "@/lib/tts";
 import { answersMatch, cn, todayKey } from "@/lib/utils";
 
 export const Route = createFileRoute("/review")({ component: ReviewPage });
@@ -66,13 +66,17 @@ function ReviewPage() {
   const gradeVocab = useProgress((s) => s.gradeVocab);
   const touchStudy = useProgress((s) => s.touchStudy);
   const setLastActive = useProgress((s) => s.setLastActive);
+  const clearLastActive = useProgress((s) => s.clearLastActive);
   const ready = useStoreReady();
   const today = todayKey();
 
-  // #333: record the review session as the last active content item for the Today "Continue" card.
-  useEffect(() => {
-    setLastActive("review", "review");
-  }, [setLastActive]);
+  useEffect(
+    () => () => {
+      clearLastActive("review", "review");
+      stopSpeaking();
+    },
+    [clearLastActive],
+  );
   const doneIds = useMemo(() => Object.keys(completed), [completed]);
 
   const pool = useMemo(() => reviewPool(doneIds, cards, savedWords), [doneIds, cards, savedWords]);
@@ -117,6 +121,7 @@ function ReviewPage() {
   function start(mode: Mode) {
     const next = buildQueue(due, mode);
     if (next.length === 0) return;
+    setLastActive("review", "review");
     setQueue(next);
     setIndex(0);
     setFlipped(false);
@@ -127,6 +132,8 @@ function ReviewPage() {
   }
 
   function finishSession(knewCount: number) {
+    clearLastActive("review", "review");
+    stopSpeaking();
     touchStudy(4 + knewCount);
     setPhase("done");
   }
@@ -157,14 +164,20 @@ function ReviewPage() {
   // #331: cloze cards never auto-speak — that would reveal the answer.
   useEffect(() => {
     if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null) return;
+    let live = true;
     void speakPt(cardPt, SPEAK_RATE)
       .catch(() => "failed" as const)
       .then((result) => {
+        if (!live) return;
         if (result === "failed") {
           toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
           announce(PLAYBACK_ERROR_NOTE);
         }
       });
+    return () => {
+      live = false;
+      stopSpeaking();
+    };
   }, [phase, cardId, cardKind, cardPt, flipped]);
 
   return (

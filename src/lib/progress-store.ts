@@ -113,6 +113,7 @@ export type ProgressState = {
   setPersona: (persona: Persona | null) => void;
   /** #333: record the last content item opened; invalid types are ignored. */
   setLastActive: (type: LastActiveType, id: string) => void;
+  clearLastActive: (type: LastActiveType, id: string) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -296,6 +297,11 @@ export const useProgress = create<ProgressState>()(
       setLastActive: (type, id) => {
         if (get().hydrationFailed || !isLastActiveType(type)) return;
         set({ lastActive: { type, id, timestamp: new Date().toISOString() } });
+      },
+      clearLastActive: (type, id) => {
+        if (get().hydrationFailed) return;
+        const current = get().lastActive;
+        if (current?.type === type && current.id === id) set({ lastActive: null });
       },
       completeLesson: (lessonId, result) => {
         const today = todayKey();

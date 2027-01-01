@@ -119,7 +119,10 @@ export async function queryDue(
   reminderUtc: string,
   maxLocalDay: string,
   limit = 100,
+  page?: { cursor: string | null },
 ): Promise<PushSubscription[]> {
+  const cursorFilter = page ? "AND (?4 IS NULL OR id > ?4)" : "";
+  const order = page ? "ORDER BY id" : "ORDER BY last_sent_date, reminder_utc, created_at, id";
   const result = await db
     .prepare(
       `SELECT id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, last_sent_date, occurrence_utc
@@ -132,12 +135,13 @@ export async function queryDue(
          FROM push_subscriptions
          WHERE enabled = 1
            AND (last_sent_date IS NULL OR last_sent_date < ?2)
+           ${cursorFilter}
        )
        WHERE datetime(occurrence_utc) >= datetime(date(?2,'-1 day') || ' ' || ?1, '-60 minutes')
-       ORDER BY last_sent_date, reminder_utc, created_at, id
+       ${order}
        LIMIT ?3`,
     )
-    .bind(reminderUtc, maxLocalDay, limit)
+    .bind(reminderUtc, maxLocalDay, limit, ...(page ? [page.cursor] : []))
     .all();
   return (result.results as PushSubscriptionRow[]).map(fromRow);
 }

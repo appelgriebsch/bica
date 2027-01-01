@@ -59,8 +59,17 @@ function fakeD1(rows = [], runResult = { meta: { changes: 1 } }) {
         },
         async all() {
           calls.push({ sql, params: this.params, method: "all" });
+          let selected = [...rows];
+          const cursor = this.params[3];
+          if (/id > \?4/i.test(sql) && typeof cursor === "string") {
+            selected = selected.filter((candidate) => candidate.id > cursor);
+          }
+          if (/ORDER BY id/i.test(sql)) {
+            selected.sort((a, b) => a.id.localeCompare(b.id));
+          }
           const limited = /LIMIT \?/i.test(sql);
-          const results = limited ? rows.slice(0, this.params.at(-1)) : rows;
+          const limit = /LIMIT \?3/i.test(sql) ? this.params[2] : this.params.at(-1);
+          const results = limited ? selected.slice(0, limit) : selected;
           return { results };
         },
       };
@@ -491,7 +500,7 @@ test("#316 review: cron fails a stalled send at the configured timeout", async (
   assert.equal(result.errors.timeout, 1);
 });
 
-test("#316 review: cron caps the batch and uses bounded concurrency", async () => {
+test("Daily reminder drains bounded batches with bounded concurrency", async () => {
   const db = fakeD1([row("one"), row("two"), row("three")]);
   let active = 0;
   let maximum = 0;
@@ -508,12 +517,73 @@ test("#316 review: cron caps the batch and uses bounded concurrency", async () =
     },
     { batchSize: 2, concurrency: 2, timeoutMs: 100 },
   );
-  assert.equal(attempted.length, 2);
+  assert.deepEqual(new Set(attempted), new Set(["one", "two", "three"]));
+  assert.equal(attempted.length, 3);
   assert.equal(maximum, 2);
-  assert.equal(result.hasMore, true);
+  assert.equal(result.sent, 3);
+  assert.equal(result.hasMore, false);
   assert.match(db.calls[0].sql, /LIMIT \?/i);
-  assert.match(db.calls[0].sql, /ORDER BY last_sent_date/i);
-  assert.equal(db.calls[0].params.at(-1), 2);
+  assert.match(db.calls[0].sql, /ORDER BY id/i);
+  assert.equal(db.calls[0].params[2], 2);
+});
+
+test("Daily reminder processes 101 due subscribers across batches", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(read("migrations/0005-push-subscriptions.sql"));
+  sqlite.exec(read("migrations/0006-push-time-zone.sql"));
+  const calls = [];
+  const db = {
+    prepare(sql) {
+      return {
+        params: [],
+        bind(...params) {
+          this.params = params;
+          return this;
+        },
+        async run() {
+          calls.push({ sql, params: this.params, method: "run" });
+          const result = sqlite.prepare(sql).run(...this.params);
+          return { meta: { changes: Number(result.changes) } };
+        },
+        async all() {
+          calls.push({ sql, params: this.params, method: "all" });
+          return { results: sqlite.prepare(sql).all(...this.params) };
+        },
+      };
+    },
+  };
+  try {
+    const insert = sqlite.prepare(
+      `INSERT INTO push_subscriptions
+      (id, endpoint, p256dh, auth, reminder_utc, time_zone, enabled, created_at)
+      VALUES (?, ?, ?, ?, '07:30', 'UTC', 1, '2026-12-19T00:00:00Z')`,
+    );
+    for (let index = 0; index < 101; index += 1) {
+      const id = String(index).padStart(3, "0");
+      insert.run(id, `${ENDPOINT}/${id}`, VALID_P256DH, VALID_AUTH);
+    }
+    const attempted = [];
+    const result = await modules.cron.runPushCron(
+      { DB: db },
+      new Date("2026-12-19T08:00:00Z"),
+      async (subscription) => attempted.push(subscription.id),
+      { batchSize: 100, concurrency: 5, timeoutMs: 100 },
+    );
+    assert.equal(attempted.length, 101);
+    assert.equal(new Set(attempted).size, 101);
+    assert.equal(result.sent, 101);
+    assert.equal(result.failed, 0);
+    assert.equal(result.hasMore, false);
+    assert.ok(calls.filter((call) => call.method === "all").length >= 2);
+    const unsent = sqlite
+      .prepare("SELECT COUNT(*) AS count FROM push_subscriptions WHERE last_sent_date IS NULL")
+      .get();
+    assert.equal(Number(unsent.count), 0);
+    const nextHour = await modules.store.queryDue(db, "09:00", "2026-12-20", 100);
+    assert.deepEqual(nextHour, []);
+  } finally {
+    sqlite.close();
+  }
 });
 
 test("#316 review: the final tip guard precedes every remote deploy mutation", () => {

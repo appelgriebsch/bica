@@ -836,4 +836,24 @@ export const speakScenarios: SpeakScenario[] = [
     image: "/scenes/stairwell.jpg",
     register: "você",
   },
+  {
+    id: "c2-seminario-filosofico",
+    level: "C2",
+    topic: "leisure",
+    minutes: 16,
+    title: "The seminar beyond agreement",
+    titlePt: "O seminário filosófico",
+    setting:
+      "A graduate philosophy seminar in Lisbon. Define the terms of the disagreement, concede the strongest opposing premise, and test whether the conclusion still follows. Falam de você.",
+    partner: "The seminar moderator",
+    openerPt: "Antes de discordar, convém definir os termos do desacordo. Qual é o seu pressuposto?",
+    openerEn: "Before disagreeing, it is worth defining the terms of the disagreement. What is your premise?",
+    goals: [
+      "Define a term before using it in an argument",
+      "Accept a premissa without accepting the conclusion",
+      "Test the argument with se esse pressuposto fosse falso",
+    ],
+    image: "/scenes/shared-table.jpg",
+    register: "você",
+  },
 ];

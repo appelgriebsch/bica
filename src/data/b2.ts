@@ -67,6 +67,7 @@ export const b2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "How does he feel about home?", speak: "Ainda tenho saudades de casa, mas já menos.", options: ["He doesn't miss it", "He still misses it, but less", "He's moving tomorrow", "He hates Lisbon"], answer: 1, explain: "Ainda… mas já menos." },
       { id: "q4", kind: "truefalse", prompt: "“Faz-me confusão” can mean something is confusing / bothersome.", options: ["True", "False"], answer: 0, explain: "Very common." },
       { id: "q5", kind: "choice", prompt: "“Estou farto de” is…", options: ["I'm full of food only", "I'm fed up with", "I'm in love with", "I'm late for"], answer: 1, explain: "Fed up." },
+      { id: "q6", kind: "type", prompt: "Type 'I still miss home, but less.'", accept: ["ainda tenho saudades de casa, mas já menos"], explain: "Ainda tenho saudades de casa, mas já menos." },
     ],
   },
   {
@@ -203,6 +204,7 @@ export const b2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's at stake?", speak: "O que está em causa é a habitação.", options: ["Dessert", "Housing", "Football", "The tram timetable"], answer: 1, explain: "Habitação." },
       { id: "q4", kind: "truefalse", prompt: "“Não concordo de todo” is a total disagreement.", options: ["True", "False"], answer: 0, explain: "De todo = at all." },
       { id: "q5", kind: "choice", prompt: "A graceful pause is…", options: ["Cala-te", "Vamos deixar isso", "Estás errado sempre", "Não falo mais nunca"], optionsLang: "pt-PT", answer: 1, explain: "Leave it for later." },
+      { id: "q6", kind: "type", prompt: "Type 'I see what you mean.'", accept: ["percebo o que dizes"], explain: "Percebo o que dizes." },
     ],
   },
   {
@@ -272,6 +274,7 @@ export const b2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "Why stop talking?", speak: "Fico por aqui — é a minha vez.", options: ["They're angry", "It's their turn (in the queue)", "The shop is closed", "They missed the tram"], answer: 1, explain: "My turn." },
       { id: "q4", kind: "truefalse", prompt: "“Falar consigo” is a polite 'talk with you'.", options: ["True", "False"], answer: 0, explain: "Consigo = with you (polite)." },
       { id: "q5", kind: "choice", prompt: "A natural exit is…", options: ["Tenho de ir andando", "Tu és chato, adeus", "Não falo português", "Silêncio"], optionsLang: "pt-PT", answer: 0, explain: "I should be getting along." },
+      { id: "q6", kind: "type", prompt: "Type 'I had not seen that.'", accept: ["não tinha visto"], explain: "Não tinha visto." },
     ],
   },
   {

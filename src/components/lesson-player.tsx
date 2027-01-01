@@ -147,28 +147,41 @@ function Player({ lesson }: { lesson: Lesson }) {
       ) : current?.type === "quiz" ? (
         <QuizBlock questions={lesson.quiz} onFinished={(n) => finishQuiz(n)} />
       ) : (
-        <SectionStep section={current as LessonSection} />
+        <SectionStep section={current as LessonSection} goals={lesson.goals} />
       )}
     </DetailScreen>
   );
 }
 
-function SectionStep({ section }: { section: LessonSection }) {
+function SectionStep({ section, goals }: { section: LessonSection; goals: string[] }) {
   return (
     <>
-      <SectionView section={section} />
+      <SectionView section={section} goals={goals} />
       {section.ptNote && <PortugalNote note={section.ptNote} />}
     </>
   );
 }
 
-function SectionView({ section }: { section: LessonSection }) {
+function SectionView({ section, goals }: { section: LessonSection; goals: string[] }) {
   if (section.type === "intro") {
     return (
       <article>
         <p className="text-xs font-medium uppercase tracking-wider text-accent">{section.kicker}</p>
         <h1 className="mt-2 font-display text-3xl font-medium tracking-tight">{section.title}</h1>
         <p className="mt-3 text-muted">{section.body}</p>
+        {goals.length > 0 && (
+          <section aria-label="Lesson goals" className="mt-5">
+            <h2 className="text-sm font-medium">Lesson goals</h2>
+            <ul className="mt-2 space-y-1 text-sm text-muted">
+              {goals.map((goal) => (
+                <li key={goal} className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <span>{goal}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <div className="mt-6 rounded-[var(--radius-xl)] bg-accent p-5 text-accent-fg">
           <div className="flex items-start justify-between gap-2">
             <p className="font-display text-2xl font-medium">
@@ -186,7 +199,7 @@ function SectionView({ section }: { section: LessonSection }) {
     return (
       <article>
         <h2 className="font-display text-2xl font-medium">Words that work</h2>
-        <p className="mt-1 text-sm text-muted">Tap a card. Play the sound. Say it back.</p>
+        <p className="mt-1 text-sm text-muted">Press Speak to hear the example. Say it back.</p>
         <ul className="mt-4 space-y-2">
           {section.items.map((item) => (
             <li

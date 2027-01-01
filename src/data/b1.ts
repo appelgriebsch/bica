@@ -67,6 +67,7 @@ export const b1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What is the scene?", speak: "Era tarde e havia pouca gente na rua.", options: ["Morning rush hour", "Late, few people in the street", "A party", "The beach at noon"], answer: 1, explain: "Era tarde, pouca gente." },
       { id: "q4", kind: "truefalse", prompt: "“De repente” often introduces a pretérito event.", options: ["True", "False"], answer: 0, explain: "Suddenly + cut." },
       { id: "q5", kind: "choice", prompt: "“Costumava ir a pé” means…", options: ["I will walk", "I used to walk", "I never walk", "Walk now"], answer: 1, explain: "Past habit." },
+      { id: "q6", kind: "type", prompt: "Type 'She walked me to the tram.'", accept: ["levou-me até ao eléctrico"], explain: "Levou-me até ao eléctrico." },
     ],
   },
   {
@@ -411,6 +412,7 @@ export const b1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the wish?", speak: "Que corra tudo bem.", options: ["Everything went badly", "Hope it all goes well", "Come here now", "It's raining"], answer: 1, explain: "Set phrase of goodwill." },
       { id: "q4", kind: "truefalse", prompt: "“Talvez” often takes the subjunctive in Portuguese.", options: ["True", "False"], answer: 0, explain: "Talvez vá, talvez haja." },
       { id: "q5", kind: "choice", prompt: "Subjunctive of estar (eu/ele) is…", options: ["está", "esteja", "esteve", "estava"], optionsLang: "pt-PT", answer: 1, explain: "Esteja." },
+      { id: "q6", kind: "type", prompt: "Type 'I hope it goes well for you.'", accept: ["espero que te saia bem"], explain: "Espero que te saia bem." },
     ],
   },
   {

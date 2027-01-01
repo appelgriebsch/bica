@@ -57,7 +57,7 @@ function ListenPlayer({ bulletin }: { bulletin: RadioBulletin }) {
   const playingRef = useRef(false);
   const playbackGeneration = useRef(0);
   const [twice, setTwice] = useState(false);
-  const [slow, setSlow] = useState(bulletin.level !== "C1");
+  const [slow, setSlow] = useState(bulletin.level !== "C1" && bulletin.level !== "C2");
   const [showScript, setShowScript] = useState(false);
   const [correct, setCorrect] = useState(0);
   const next = radioBulletins[radioBulletins.findIndex((b) => b.id === bulletin.id) + 1];

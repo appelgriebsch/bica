@@ -104,6 +104,61 @@ export const readingPieces: ReadingPiece[] = [
     ],
   },
   {
+    id: "read-postal-a2",
+    level: "A2",
+    minutes: 8,
+    kind: "message",
+    source: "A postcard from a friend after a weekend in Évora",
+    title: "A weekend in Évora",
+    titlePt: "Postal de Évora",
+    paragraphs: [
+      {
+        pt: "Olá, Miguel. Estou em Évora com a minha família. Ontem visitámos o centro histórico e caminhámos pelas ruas estreitas.",
+        en: "Hi, Miguel. I am in Évora with my family. Yesterday we visited the historic center and walked through the narrow streets.",
+      },
+      {
+        pt: "Hoje o tempo está quente. Almoçámos numa tasca pequena e provámos o queijo da região. À noite, vamos ouvir música na praça.",
+        en: "The weather is hot today. We had lunch at a small tasca and tried the local cheese. Tonight we are going to listen to music in the square.",
+      },
+      {
+        pt: "Amanhã regressamos a Lisboa e telefono-te à noite. Beijos, Ana.",
+        en: "Tomorrow we are returning to Lisbon and I will phone you in the evening. Kisses, Ana.",
+      },
+    ],
+    notes: [
+      { pt: "as ruas estreitas", en: "the narrow streets" },
+      { pt: "provar", en: "to taste / to try (food)" },
+      { pt: "regressar", en: "to return / to go back" },
+    ],
+    image: "/scenes/miradouro.jpg",
+    quiz: [
+      {
+        id: "q1",
+        kind: "choice",
+        prompt: "Where is Ana now?",
+        options: ["Lisbon", "Évora", "Porto", "Gaia"],
+        answer: 1,
+        explain: "Estou em Évora com a minha família.",
+      },
+      {
+        id: "q2",
+        kind: "choice",
+        prompt: "What did they do yesterday?",
+        options: ["They visited the historic center", "They returned to Lisbon", "They phoned Miguel", "They listened to music"],
+        answer: 0,
+        explain: "Ontem visitámos o centro histórico.",
+      },
+      {
+        id: "q3",
+        kind: "truefalse",
+        prompt: "Ana will phone Miguel tomorrow evening.",
+        options: ["True", "False"],
+        answer: 0,
+        explain: "Amanhã regressamos a Lisboa e telefono-te à noite.",
+      },
+    ],
+  },
+  {
     id: "read-mensagem",
     level: "A2",
     minutes: 8,

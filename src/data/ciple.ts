@@ -1,6 +1,6 @@
 import type { CefrLevel } from "./types";
 
-/** #226: one CIPLE A2 practice set — reading (notices + two short texts) and
+/** #226: one CIPLE A2 practice set — reading (notices and short texts) and
  * writing (two `task` items), offline, labelled as practice. Unlocks after
  * Level A2 (checked on the route via `isLevelComplete`). #279 adds the DEPLE B1
  * set on the same pattern. */
@@ -17,7 +17,7 @@ export type CipleSet = {
   title: string;
   /** Listening-set route for this level. */
   listeningRoute: string;
-  /** Reading part: two notices + two short texts (existing Uma página pieces). */
+  /** Reading part: notices and short texts (existing Uma página pieces). */
   readingIds: string[];
   /** Writing part: two `task` items with model answer and self-check. */
   taskIds: string[];
@@ -30,7 +30,7 @@ export const cipleSet: CipleSet = {
   practiceLabel: "Prática, não é o exame oficial",
   title: "CIPLE A2 practice",
   listeningRoute: "/ciple/listening",
-  readingIds: ["read-talho", "read-aviso-horario", "read-mensagem", "read-postal"],
+  readingIds: ["read-talho", "read-aviso-horario", "read-mensagem", "read-postal-a2"],
   taskIds: ["read-tarefa-mensagem", "read-tarefa-postal"],
 };
 

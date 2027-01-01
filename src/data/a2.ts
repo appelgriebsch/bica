@@ -141,6 +141,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What happened?", speak: "Ontem fui a Belém e comi um pastel.", options: ["Tomorrow I'll go", "Yesterday I went to Belém and ate a tart", "I never eat tarts", "I'm in Belém now"], answer: 1, explain: "Ontem + fui + comi." },
       { id: "q4", kind: "truefalse", prompt: "“Fui” can mean I went or I was.", options: ["True", "False"], answer: 0, explain: "Ir and ser share the form." },
       { id: "q5", kind: "choice", prompt: "“Não gostei” is…", options: ["I didn't like it", "I don't want it", "I'm leaving", "I'm lost"], answer: 0, explain: "Negated past of gostar." },
+      { id: "q6", kind: "type", prompt: "Type 'On Saturday I went to Belém and saw the monastery.'", accept: ["no sábado fui a belém e vi o mosteiro"], explain: "No sábado fui a Belém e vi o Mosteiro." },
     ],
   },
   {
@@ -209,6 +210,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the preference?", speak: "Gosto de fado, mas prefiro jazz.", options: ["Only fado", "Prefers jazz", "Hates both", "Doesn't know"], answer: 1, explain: "Prefiro jazz." },
       { id: "q4", kind: "truefalse", prompt: "“Também não” means 'me neither'.", options: ["True", "False"], answer: 0, explain: "Negative agreement." },
       { id: "q5", kind: "choice", prompt: "“Acho que sim” means…", options: ["I refuse", "I think so", "I don't know you", "See you"], answer: 1, explain: "I think that yes." },
+      { id: "q6", kind: "type", prompt: "Type 'I prefer it live, in a small place.'", accept: ["eu prefiro ao vivo, num sítio pequeno"], explain: "Eu prefiro ao vivo, num sítio pequeno." },
     ],
   },
   {
@@ -511,6 +513,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the plan?", speak: "Vamos jantar amanhã à noite?", options: ["Lunch today", "Dinner tomorrow night", "Breakfast now", "Cancel dinner"], answer: 1, explain: "Jantar amanhã à noite." },
       { id: "q4", kind: "truefalse", prompt: "“Não dá” can mean it doesn't work (for plans).", options: ["True", "False"], answer: 0, explain: "Very common decline." },
       { id: "q5", kind: "choice", prompt: "“Que tal às oito?” proposes…", options: ["A place", "A time", "A dish", "A person"], answer: 1, explain: "Que tal + time." },
+      { id: "q6", kind: "type", prompt: "Type 'How about half past eight?'", accept: ["que tal às oito e meia"], explain: "Que tal às oito e meia?" },
     ],
   },
   {
@@ -584,6 +587,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "Advice?", speak: "Tome de manhã e à noite.", options: ["Only at night", "Morning and night", "Don't take it", "Take with wine"], answer: 1, explain: "De manhã e à noite." },
       { id: "q4", kind: "truefalse", prompt: "“Sem receita” means you need a prescription.", options: ["True", "False"], answer: 1, explain: "Sem = without." },
       { id: "q5", kind: "choice", prompt: "Urgent care is called…", options: ["farmácia", "urgências", "pastelaria", "estação"], optionsLang: "pt-PT", answer: 1, explain: "Urgências." },
+      { id: "q6", kind: "type", prompt: "Type 'My throat hurts and I have a cough.'", accept: ["dói-me a garganta e tenho tosse"], explain: "Dói-me a garganta e tenho tosse." },
     ],
   },
   {

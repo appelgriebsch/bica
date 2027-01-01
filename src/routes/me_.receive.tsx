@@ -90,6 +90,7 @@ function ReceivePage() {
   const session = useRef<ReceiveSession | null>(null);
   const expiresAt = useRef(restoredValue?.expiresAt ?? 0);
   const initialized = useRef(false);
+  const mounted = useRef(false);
   if (!initialized.current) {
     initialized.current = true;
     if (restoredValue?.session) {
@@ -124,7 +125,15 @@ function ReceivePage() {
   }, []);
 
   // Leaving the page drops every transient part, code and snapshot.
-  useEffect(() => reset, [reset]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      queueMicrotask(() => {
+        if (!mounted.current) reset();
+      });
+    };
+  }, [reset]);
 
   useEffect(() => {
     if (view === "scanning" || view === "stalled" || view === "code") {

@@ -104,3 +104,39 @@ test("#439 W36: Turnstile token requests reject after their deadline", async () 
   assert.ok(outcome instanceof Error);
   assert.match(outcome.message, /turnstile-timeout/);
 });
+
+test("#439 W36: a late Turnstile script does not execute after the deadline", async () => {
+  const { createTurnstile } = await load("src/lib/turnstile.ts");
+  let onload;
+  let renders = 0;
+  let executions = 0;
+  globalThis.window = {};
+  globalThis.document = {
+    createElement: () => ({}),
+    head: {
+      appendChild: (script) => {
+        onload = script.onload;
+      },
+    },
+  };
+  const turnstile = createTurnstile("EL", "site-key", 20);
+  const outcome = await turnstile.token().then(
+    () => null,
+    (error) => error,
+  );
+  assert.match(outcome.message, /turnstile-timeout/);
+  window.turnstile = {
+    render: () => {
+      renders += 1;
+      return "widget";
+    },
+    execute: () => {
+      executions += 1;
+    },
+    reset: () => {},
+  };
+  onload();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(renders, 0);
+  assert.equal(executions, 0);
+});

@@ -114,14 +114,18 @@ export async function getSubscription(
   return row ? fromRow(row) : null;
 }
 
-export async function queryDue(
+export async function queryDuePage(
   db: D1Database,
   reminderUtc: string,
   maxLocalDay: string,
   limit = 100,
   page?: { cursor: string | null },
   onRowError?: (error: unknown) => void,
-): Promise<PushSubscription[]> {
+): Promise<{
+  subscriptions: PushSubscription[];
+  rowCount: number;
+  nextCursor: string | null;
+}> {
   const cursorFilter = page ? "AND (?4 IS NULL OR id > ?4)" : "";
   const order = page ? "ORDER BY id" : "ORDER BY last_sent_date, reminder_utc, created_at, id";
   const result = await db
@@ -144,8 +148,9 @@ export async function queryDue(
     )
     .bind(reminderUtc, maxLocalDay, limit, ...(page ? [page.cursor] : []))
     .all();
+  const rows = result.results as PushSubscriptionRow[];
   const subscriptions: PushSubscription[] = [];
-  for (const row of result.results as PushSubscriptionRow[]) {
+  for (const row of rows) {
     try {
       subscriptions.push(fromRow(row));
     } catch (error) {
@@ -153,7 +158,23 @@ export async function queryDue(
       onRowError(error);
     }
   }
-  return subscriptions;
+  return {
+    subscriptions,
+    rowCount: rows.length,
+    nextCursor: rows.at(-1)?.id ?? null,
+  };
+}
+
+export async function queryDue(
+  db: D1Database,
+  reminderUtc: string,
+  maxLocalDay: string,
+  limit = 100,
+  page?: { cursor: string | null },
+  onRowError?: (error: unknown) => void,
+): Promise<PushSubscription[]> {
+  const result = await queryDuePage(db, reminderUtc, maxLocalDay, limit, page, onRowError);
+  return result.subscriptions;
 }
 
 export async function markSent(db: D1Database, id: string, today: string): Promise<boolean> {

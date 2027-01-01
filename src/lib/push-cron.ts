@@ -6,7 +6,7 @@ import {
   claimSent,
   deleteExpiredUnused,
   deleteSubscription,
-  queryDue,
+  queryDuePage,
   type PushSubscription,
 } from "@/lib/push-store";
 
@@ -213,7 +213,7 @@ export async function runPushCron(
 
   let pageCursor: string | null = null;
   for (;;) {
-    const candidates = await queryDue(
+    const page = await queryDuePage(
       db,
       reminderUtc,
       maxLocalDay,
@@ -221,9 +221,10 @@ export async function runPushCron(
       { cursor: pageCursor },
       () => recordError("row"),
     );
-    result.hasMore = candidates.length === batchSize;
-    if (candidates.length === 0) break;
-    pageCursor = candidates[candidates.length - 1].id;
+    const candidates = page.subscriptions;
+    result.hasMore = page.rowCount === batchSize;
+    if (page.rowCount === 0) break;
+    pageCursor = page.nextCursor;
     let cursor = 0;
     const worker = async () => {
       while (cursor < candidates.length) {

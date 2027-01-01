@@ -60,8 +60,10 @@ export function createTurnstile(
   return {
     async token(): Promise<string> {
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let cancelled = false;
       const deadline = new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
+          cancelled = true;
           pending = undefined;
           const ts = (window as W).turnstile;
           if (ts && id !== undefined && issued) ts.reset(id);
@@ -71,6 +73,7 @@ export function createTurnstile(
       });
       const request = (async () => {
         const ts = await load();
+        if (cancelled) return "";
         const out = new Promise<string>((resolve, reject) => (pending = { resolve, reject }));
         id ??= ts.render(el, {
           sitekey: siteKey,
@@ -89,6 +92,7 @@ export function createTurnstile(
       try {
         return await Promise.race([request, deadline]);
       } catch (error) {
+        cancelled = true;
         pending = undefined;
         throw error;
       } finally {

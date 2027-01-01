@@ -287,6 +287,57 @@ test("#435: one malformed row does not abort valid deliveries", async () => {
   assert.equal(result.errors.row, 1);
 });
 
+test("#435: a malformed full batch does not hide later valid pages", async () => {
+  const row = (id, occurrenceUtc) => ({
+    id,
+    endpoint: `${ENDPOINT}/${id}`,
+    p256dh: VALID_P256DH,
+    auth: VALID_AUTH,
+    reminder_utc: "07:30",
+    time_zone: "UTC",
+    enabled: 1,
+    last_sent_date: null,
+    occurrence_utc: occurrenceUtc,
+  });
+  const rows = [
+    row("a-good", "2026-12-19 07:30"),
+    row("z-bad", "not-a-date"),
+    row("zz-bad-a", "not-a-date"),
+    row("zz-bad-b", "not-a-date"),
+    row("zzz-good", "2026-12-19 07:30"),
+  ];
+  const db = {
+    prepare(_sql) {
+      return {
+        params: [],
+        bind(...params) {
+          this.params = params;
+          return this;
+        },
+        async run() {
+          return { meta: { changes: 1 } };
+        },
+        async all() {
+          const cursor = this.params[3];
+          const start = cursor ? rows.findIndex((row) => row.id === cursor) + 1 : 0;
+          return { results: rows.slice(start, start + this.params[2]) };
+        },
+      };
+    },
+  };
+  const attempted = [];
+  const result = await modules.cron.runPushCron(
+    { DB: db },
+    new Date("2026-12-19T08:00:00Z"),
+    async (subscription) => attempted.push(subscription.id),
+    { batchSize: 2, concurrency: 1, timeoutMs: 100 },
+  );
+  assert.deepEqual(attempted, ["a-good", "zzz-good"]);
+  assert.equal(result.sent, 2);
+  assert.equal(result.failed, 3);
+  assert.equal(result.errors.row, 3);
+});
+
 test("#435: the scheduled plugin contains a final structured-error barrier", () => {
   const plugin = read("server/plugins/push-cron.ts");
   assert.match(plugin, /try\s*\{/);

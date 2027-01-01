@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -123,4 +125,159 @@ test("#439 W36: writing drafts and self-checks restore per reading task", () => 
   assert.match(source, /saveSessionValue\(key, \{ draft, showModel, checked \}\)/);
   assert.match(source, /<TaskBlock task=\{piece\.task\} draftKey=\{piece\.id\} \/>/);
   assert.match(read("src/components/ciple-set-page.tsx"), /draftKey=\{taskPiece\.id\}/);
+});
+
+test("#439 W36: Onboarding and QR transfer keep work after refresh", { timeout: 180_000 }, async (t) => {
+  let browser;
+  try {
+    const { chromium } = await import("playwright");
+    browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    });
+  } catch {
+    t.skip("Chromium is not installed in this environment");
+    return;
+  }
+  const port = await new Promise((resolve) => {
+    const server = createServer().listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+  const base = `http://127.0.0.1:${port}`;
+  const server = spawn(
+    process.execPath,
+    [
+      join(root, "node_modules/vite/bin/vite.js"),
+      "dev",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
+    { cwd: root, stdio: ["ignore", "pipe", "pipe"], detached: true },
+  );
+  try {
+    const deadline = Date.now() + 30_000;
+    for (;;) {
+      const ready = await fetch(base, { signal: AbortSignal.timeout(2000) }).then(
+        (response) => response.status === 200,
+        () => false,
+      );
+      if (ready) break;
+      if (Date.now() > deadline) throw new Error("Persistence test server did not start");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    try {
+      await page.goto(`${base}/onboarding`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.getByRole("button", { name: /Resident/ }).click();
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.waitForURL(/step=2/);
+      const before = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.onboarding.draft.v1") || "null"),
+      );
+      assert.equal(before.persona, "resident");
+      await page.reload({ waitUntil: "networkidle" });
+      const after = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.onboarding.draft.v1") || "null"),
+      );
+      assert.equal(after.step, 2);
+      assert.equal(after.persona, "resident");
+
+      await page.evaluate(() => {
+        localStorage.setItem(
+          "bica.progress.v1",
+          JSON.stringify({
+            state: {
+              completed: {},
+              xp: 0,
+              streak: 0,
+              lastStudyDate: null,
+              floor: "A1",
+              floorUpdatedAt: null,
+              cards: {},
+              savedWords: {},
+              weeklyGoal: null,
+              theme: "system",
+              onboarded: true,
+              persona: null,
+            },
+            version: 0,
+          }),
+        );
+        const expiresAt = Date.now() + 60_000;
+        sessionStorage.setItem(
+          "bica.transfer-send.v1",
+          JSON.stringify({
+            session: {
+              frames: ["frame-one", "frame-two"],
+              code: "ABCD2345",
+              summary: "0 lessons · 0 cards · streak 0",
+              expiresAt,
+            },
+            part: 1,
+            paused: true,
+          }),
+        );
+      });
+      await page.goto(`${base}/me/send`, { waitUntil: "networkidle" });
+      const sendBefore = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.transfer-send.v1") || "null"),
+      );
+      assert.equal(sendBefore.session.code, "ABCD2345");
+      await page.reload({ waitUntil: "networkidle" });
+      const sendAfter = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.transfer-send.v1") || "null"),
+      );
+      assert.equal(sendAfter.session.code, "ABCD2345");
+      assert.equal(sendAfter.part, 1);
+      assert.equal(sendAfter.paused, true);
+
+      await page.evaluate(() => {
+        const expiresAt = Date.now() + 60_000;
+        sessionStorage.setItem(
+          "bica.transfer-receive.v1",
+          JSON.stringify({
+            view: "scanning",
+            paused: true,
+            foreign: false,
+            expiresAt,
+            session: { collection: null, failures: 0, expiresAt },
+            remote: null,
+            codeDraft: "",
+          }),
+        );
+      });
+      await page.goto(`${base}/me/receive`, { waitUntil: "networkidle" });
+      const receiveBefore = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.transfer-receive.v1") || "null"),
+      );
+      assert.equal(receiveBefore.paused, true);
+      assert.ok(receiveBefore.session);
+      await page.reload({ waitUntil: "networkidle" });
+      const receiveAfter = await page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem("bica.transfer-receive.v1") || "null"),
+      );
+      assert.equal(receiveAfter.paused, true);
+      assert.ok(receiveAfter.session);
+      await page.getByRole("link", { name: "Back to You" }).first().click();
+      await page.waitForURL(`${base}/me`);
+      await page.waitForFunction(
+        () => sessionStorage.getItem("bica.transfer-receive.v1") === null,
+      );
+    } finally {
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    try {
+      process.kill(-server.pid, "SIGTERM");
+    } catch {
+      server.kill("SIGTERM");
+    }
+  }
 });

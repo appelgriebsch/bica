@@ -69,9 +69,11 @@ function OnboardingPage() {
   const setOnboarded = useProgress((s) => s.setOnboarded);
   const setPersona = useProgress((s) => s.setPersona);
   const [restored] = useState(() =>
-    search.explicit ? null : loadSessionValue(ONBOARDING_DRAFT_KEY, onboardingDraftSchema),
+    loadSessionValue(ONBOARDING_DRAFT_KEY, onboardingDraftSchema),
   );
-  const [step, setStep] = useState(restored?.step ?? search.step);
+  const [step, setStep] = useState(
+    search.explicit ? search.step : (restored?.step ?? search.step),
+  );
   const [persona, setLocalPersona] = useState<Persona | null>(restored?.persona ?? null);
   const [reminderTime, setReminderTime] = useState(() => loadReminderPrefs().time);
   const lastSearchStep = useRef(search.step);

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Redeploy resolution for Deploy. Env: ARTIFACT_RUN_ID, REPOSITORY, GITHUB_OUTPUT, GH_TOKEN.
-# Optional: BICA_CONFIG_MIGRATION=<reviewed-migration-sha> overrides the rename barrier.
+# Optional: BICA_CONFIG_MIGRATION=<reviewed-migration-sha> applies a verified config migration.
 set -euo pipefail
 
 # ADR 0055 / #394/#395: production Worker rename barrier. Artifacts built from
@@ -47,6 +47,7 @@ if [ "$status" != "identical" ] && [ "$status" != "ahead" ]; then
   exit 1
 fi
 
+config_migration=""
 if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; then
   rename_status=$(gh api "repos/$REPOSITORY/compare/${sha}...${PRODUCTION_RENAME_SHA}" | jq -r .status)
   if [ "$rename_status" = "behind" ] || [ "$rename_status" = "diverged" ]; then
@@ -58,7 +59,18 @@ if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; t
       echo "::error::BICA_CONFIG_MIGRATION must match ^[0-9a-f]{40}$, got $BICA_CONFIG_MIGRATION"
       exit 1
     fi
-    echo "config migration override: $BICA_CONFIG_MIGRATION"
+    migration_status=$(gh api "repos/$REPOSITORY/compare/${BICA_CONFIG_MIGRATION}...main" | jq -r .status)
+    if [ "$migration_status" != "identical" ] && [ "$migration_status" != "ahead" ]; then
+      echo "::error::BICA_CONFIG_MIGRATION $BICA_CONFIG_MIGRATION is not on main's history (compare status=$migration_status)"
+      exit 1
+    fi
+    migration_config=$(gh api "repos/$REPOSITORY/contents/wrangler.toml?ref=$BICA_CONFIG_MIGRATION" | jq -r .content | base64 --decode)
+    if ! grep -q '^name = "bica-inert"$' <<<"$migration_config" || ! grep -q '^name = "bica"$' <<<"$migration_config"; then
+      echo "::error::BICA_CONFIG_MIGRATION must contain explicit Worker names (bica-inert and bica)"
+      exit 1
+    fi
+    config_migration=$BICA_CONFIG_MIGRATION
+    echo "config migration verified: $BICA_CONFIG_MIGRATION"
   fi
 fi
 
@@ -67,5 +79,6 @@ fi
   echo "sha=$sha"
   echo "artifact=$artifact"
   echo "run_id=$ARTIFACT_RUN_ID"
+  echo "config_migration=$config_migration"
 } >> "$GITHUB_OUTPUT"
 echo "redeploy $artifact from run $ARTIFACT_RUN_ID"

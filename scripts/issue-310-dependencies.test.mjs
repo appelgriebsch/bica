@@ -143,3 +143,27 @@ test("review warning: the BOM records the nf3 bundle remediation", () => {
   assert.match(row, /Range parsing and glob are absent/);
   assert.doesNotMatch(row, /none found/);
 });
+
+test("#436: undici and Wrangler clear the vulnerable CLI fetch stack", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.equal(pkg.overrides.undici, "7.30.4");
+  assert.equal(lockedVersion("undici"), "7.30.4");
+  assert.equal(JSON.parse(read("node_modules/undici/package.json")).version, "7.30.4");
+  assert.ok(versionAtLeast(lockedVersion("wrangler"), "4.177.0"));
+  const wrangler = JSON.parse(read("node_modules/wrangler/package.json"));
+  assert.equal(typeof wrangler.dependencies.undici, "string");
+  assert.ok(versionAtLeast(wrangler.dependencies.undici, "7.30.4"));
+  const cli = read("node_modules/wrangler/wrangler-dist/cli.js");
+  const vendored = [...cli.matchAll(/undici@(\d+\.\d+\.\d+)/g)].map((match) => match[1]);
+  for (const version of vendored) assert.ok(versionAtLeast(version, "7.30.4"), version);
+  if (vendored.length === 0) assert.match(cli, /require\("undici"\)/);
+  const row = read("THIRD-PARTY.md")
+    .split("\n")
+    .find((line) => line.startsWith("| wrangler "));
+  assert.ok(row, "wrangler has a BOM row");
+  assert.equal(row.split("|")[2].trim(), lockedVersion("wrangler"), row);
+  assert.match(row, /7\.30\.4/);
+  assert.match(row, /13 NVD CVE entries/);
+  assert.match(row, /CVE-2026-141997/);
+  assert.match(row, /CVE-2026-133890/);
+});

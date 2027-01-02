@@ -20,6 +20,7 @@ import { useProgress } from "@/lib/progress-store";
 import { useSpeechInputSupport } from "@/lib/speech-input";
 import { createTurnstile } from "@/lib/turnstile";
 import { sceneImageFor } from "@/lib/scene-image";
+import { useVisualViewportKeyboardOffset } from "@/lib/visual-viewport";
 import { cn } from "@/lib/utils";
 import { OnlineOnly } from "@/components/online-only";
 
@@ -35,6 +36,7 @@ function SpeakScene() {
   const { id } = Route.useParams();
   const scenario = useMemo(() => speakScenarios.find((s) => s.id === id), [id]);
   const online = useOnline();
+  const keyboardOffset = useVisualViewportKeyboardOffset();
   const [turns, setTurns] = useState<Turn[]>(() =>
     scenario
       ? [
@@ -66,6 +68,7 @@ function SpeakScene() {
   const [phase, setPhase] = useState<MicPhase>("idle");
   // #35: the Turnstile widget (invisible unless Cloudflare wants an interaction).
   const challengeEl = useRef<HTMLDivElement>(null);
+  const micStop = useRef<(() => void) | null>(null);
   const turnstile = useRef<ReturnType<typeof createTurnstile> | null>(null);
   const token = () => {
     turnstile.current ??= createTurnstile(challengeEl.current!);
@@ -145,6 +148,7 @@ function SpeakScene() {
   async function onSend() {
     const text = draft.trim();
     if (!text || busy || reviewing || !scenario || !online) return;
+    micStop.current?.();
     setDraft("");
     setBusy(true);
     setError(null);
@@ -159,6 +163,11 @@ function SpeakScene() {
       setTurns(result.turns);
       setDraft((current) => current || result.draft);
       setError(result.error);
+      if (result.error) announce(result.error);
+    } catch {
+      const message = "Could not send. Try again.";
+      setError(message);
+      announce(message);
     } finally {
       // Turnstile tokens are single-use: reset after every chat request.
       turnstile.current?.reset();
@@ -171,6 +180,7 @@ function SpeakScene() {
   async function onFinish() {
     if (!scenario || !online || busy || reviewing) return;
     if (!turns.some((t) => t.role === "user")) return;
+    micStop.current?.();
     setReview({ status: "loading" });
     const sendReview = (turnstileToken?: string) =>
       reviewScene({ data: { scenarioId: scenario.id, messages: turns, turnstileToken } });
@@ -423,7 +433,10 @@ function SpeakScene() {
       )}
 
       {!reviewing && (
-        <div className="sticky bottom-0 mt-6 bg-bg py-3">
+        <div
+          className="sticky bottom-0 mt-6 bg-bg py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          style={{ bottom: keyboardOffset }}
+        >
           <form
             className="flex items-center gap-2"
             onSubmit={(e) => {
@@ -456,6 +469,7 @@ function SpeakScene() {
               onChange={setDraft}
               onListeningChange={setListening}
               onPhaseChange={setPhase}
+              stopRef={micStop}
               disabled={busy || reviewing}
             />
             <OnlineOnly feature="conversas" placement="badge">

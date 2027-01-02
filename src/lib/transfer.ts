@@ -297,16 +297,31 @@ export const isComplete = (c: Collection) => received(c) === c.n;
 export const joined = (c: Collection) => c.parts.join("");
 
 /**
- * The receiver's transient session: collected parts and unlock attempts, in
- * memory only. Five failed unlocks or five minutes discard it. A UX guard, not
- * protection for ciphertext someone already captured.
+ * The receiver's transient session: collected parts and unlock attempts.
+ * Five failed unlocks or five minutes discard it. A UX guard, not protection
+ * for ciphertext someone already captured.
  */
+export type ReceiveSessionSnapshot = {
+  collection: Collection | null;
+  failures: number;
+  expiresAt: number;
+};
+
 export class ReceiveSession {
-  collection: Collection | null = null;
-  failures = 0;
+  collection: Collection | null;
+  failures: number;
   readonly expiresAt: number;
-  constructor(now = Date.now()) {
-    this.expiresAt = now + SESSION_MS;
+  constructor(now = Date.now(), snapshot?: ReceiveSessionSnapshot) {
+    this.collection = snapshot?.collection ?? null;
+    this.failures = snapshot?.failures ?? 0;
+    this.expiresAt = snapshot?.expiresAt ?? now + SESSION_MS;
+  }
+  snapshot(): ReceiveSessionSnapshot {
+    return {
+      collection: this.collection,
+      failures: this.failures,
+      expiresAt: this.expiresAt,
+    };
   }
   add(text: string): CollectResult {
     const { result, collection } = collect(this.collection, text);

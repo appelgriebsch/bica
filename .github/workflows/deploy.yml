@@ -254,6 +254,17 @@ jobs:
           test -s "$RUNNER_TEMP/release/worker/wrangler.toml"
           grep -q '^name = "bica-inert"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
           grep -q '^name = "bica"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
+          for required in \
+            '[[env.production.previews.d1_databases]]' \
+            'database_name = "bica-push-staging"' \
+            '[[env.production.previews.ratelimits]]' \
+            '[[env.production.previews.durable_objects.bindings]]' \
+            '[env.production.previews.version_metadata]'; do
+            grep -qF "$required" "$RUNNER_TEMP/release/worker/wrangler.toml" || {
+              echo "::error::Config migration must preserve the dedicated Preview topology (missing $required)"
+              exit 1
+            }
+          done
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -308,6 +319,12 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: |
+          for name in TURNSTILE_SECRET_KEY CHAT_SESSION_SECRET MISTRAL_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Preview secret $name is empty"
+              exit 1
+            fi
+          done
           secrets_file="$RUNNER_TEMP/preview-secrets.env"
           umask 077
           {
@@ -553,6 +570,17 @@ jobs:
           test -s "$RUNNER_TEMP/release/worker/wrangler.toml"
           grep -q '^name = "bica-inert"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
           grep -q '^name = "bica"$' "$RUNNER_TEMP/release/worker/wrangler.toml"
+          for required in \
+            '[[env.production.previews.d1_databases]]' \
+            'database_name = "bica-push-staging"' \
+            '[[env.production.previews.ratelimits]]' \
+            '[[env.production.previews.durable_objects.bindings]]' \
+            '[env.production.previews.version_metadata]'; do
+            grep -qF "$required" "$RUNNER_TEMP/release/worker/wrangler.toml" || {
+              echo "::error::Config migration must preserve the dedicated Preview topology (missing $required)"
+              exit 1
+            }
+          done
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -611,8 +639,9 @@ jobs:
             if [ -f wrangler.ci.toml ]; then config=wrangler.ci.toml; fi
             node "$GITHUB_WORKSPACE/node_modules/wrangler/bin/wrangler.js" deployments list --env production --json --config "$config" |
             jq -r 'sort_by(.created_on) | last | .versions[0].version_id // empty'
-          ) || true
-          echo "previous=${previous:-}" >> "$GITHUB_OUTPUT"
+          )
+          test -n "$previous" || { echo "::error::Could not read the live production version id"; exit 1; }
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
       - name: Deploy bica
         id: deploy
         env:

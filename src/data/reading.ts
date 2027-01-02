@@ -104,6 +104,61 @@ export const readingPieces: ReadingPiece[] = [
     ],
   },
   {
+    id: "read-postal-a2",
+    level: "A2",
+    minutes: 8,
+    kind: "message",
+    source: "A postcard from a friend after a weekend in Évora",
+    title: "A weekend in Évora",
+    titlePt: "Postal de Évora",
+    paragraphs: [
+      {
+        pt: "Olá, Miguel. Estou em Évora com a minha família. Ontem visitámos o centro histórico e caminhámos pelas ruas estreitas.",
+        en: "Hi, Miguel. I am in Évora with my family. Yesterday we visited the historic center and walked through the narrow streets.",
+      },
+      {
+        pt: "Hoje o tempo está quente. Almoçámos numa tasca pequena e provámos o queijo da região. À noite, vamos ouvir música na praça.",
+        en: "The weather is hot today. We had lunch at a small tasca and tried the local cheese. Tonight we are going to listen to music in the square.",
+      },
+      {
+        pt: "Amanhã regressamos a Lisboa e telefono-te à noite. Beijos, Ana.",
+        en: "Tomorrow we are returning to Lisbon and I will phone you in the evening. Kisses, Ana.",
+      },
+    ],
+    notes: [
+      { pt: "as ruas estreitas", en: "the narrow streets" },
+      { pt: "provar", en: "to taste / to try (food)" },
+      { pt: "regressar", en: "to return / to go back" },
+    ],
+    image: "/scenes/miradouro.jpg",
+    quiz: [
+      {
+        id: "q1",
+        kind: "choice",
+        prompt: "Where is Ana now?",
+        options: ["Lisbon", "Évora", "Porto", "Gaia"],
+        answer: 1,
+        explain: "Estou em Évora com a minha família.",
+      },
+      {
+        id: "q2",
+        kind: "choice",
+        prompt: "What did they do yesterday?",
+        options: ["They visited the historic center", "They returned to Lisbon", "They phoned Miguel", "They listened to music"],
+        answer: 0,
+        explain: "Ontem visitámos o centro histórico.",
+      },
+      {
+        id: "q3",
+        kind: "truefalse",
+        prompt: "Ana will phone Miguel tomorrow evening.",
+        options: ["True", "False"],
+        answer: 0,
+        explain: "Amanhã regressamos a Lisboa e telefono-te à noite.",
+      },
+    ],
+  },
+  {
     id: "read-mensagem",
     level: "A2",
     minutes: 8,
@@ -729,7 +784,7 @@ export const readingPieces: ReadingPiece[] = [
         en: "Write a short message to your landlord (formal você): the air conditioning in the room doesn't work. State the problem, what you need, and close politely.",
       },
       model: {
-        pt: "Boa tarde, senhor Silva. Escrevo-lhe sobre o ar condicionado do meu quarto, que continua sem funcionar desde a semana passada. Já falei consigo na visita, mas até agora ainda não há novedade. O quarto fica muito quente à tarde, por isso não consigo descansar. Podia mandar alguém esta semana, se faz favor? Fico à espera da sua resposta e agradeço desde já a atenção. Cumprimentos, Ana",
+        pt: "Boa tarde, senhor Silva. Escrevo-lhe sobre o ar condicionado do meu quarto, que continua sem funcionar desde a semana passada. Já falei consigo na visita, mas até agora ainda não há novidade. O quarto fica muito quente à tarde, por isso não consigo descansar. Podia mandar alguém esta semana, se faz favor? Fico à espera da sua resposta e agradeço desde já a atenção. Cumprimentos, Ana",
         en: "Good afternoon, Mr Silva. I'm writing about the air conditioning in my room, which has still not worked since last week. I already spoke to you at the viewing, but so far there is no news. The room gets very hot in the afternoon, so I can't rest. Could you send someone this week, please? I look forward to your reply and thank you in advance for your attention. Best regards, Ana",
       },
       checklist: [
@@ -874,7 +929,7 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/phone.jpg",
     task: {
       prompt: {
-        pt: "Escreva um postal de 40–60 palavras a um amigo português (informal, tu): conte uma novedade, faça uma pergunta e despeça-se.",
+        pt: "Escreva um postal de 40–60 palavras a um amigo português (informal, tu): conte uma novidade, faça uma pergunta e despeça-se.",
         en: "Write a 40–60-word postcard to a Portuguese friend (informal tu): share some news, ask a question, and say goodbye.",
       },
       model: {
@@ -884,7 +939,7 @@ export const readingPieces: ReadingPiece[] = [
       checklist: [
         { pt: "Cumpri a tarefa: postal de 40–60 palavras", en: "Task done: a 40–60-word postcard" },
         { pt: "Usei o registo informal (tu)", en: "Informal register (tu)" },
-        { pt: "Conteia uma novedade e fiz uma pergunta", en: "Shared news and asked a question" },
+        { pt: "Incluí uma novidade e fiz uma pergunta", en: "Shared news and asked a question" },
         { pt: "Despedi-me com um abraço", en: "Said goodbye with um abraço" },
       ],
       minWords: 40,
@@ -1047,7 +1102,7 @@ export const readingPieces: ReadingPiece[] = [
     titlePt: "Carta a um amigo",
     paragraphs: [
       {
-        pt: "No DEPLE B1, a escrita tem duas partes. A Parte I é um texto — por exemplo, sobre acontecimientos, situações ou opiniões — ou uma carta, pessoal ou para uma instituição. A Parte II é uma mensagem ou um postal. Aqui pratica a Parte I: convide um amigo para passar um fim de semana na sua casa.",
+        pt: "No DEPLE B1, a escrita tem duas partes. A Parte I é um texto — por exemplo, sobre acontecimentos, situações ou opiniões — ou uma carta, pessoal ou para uma instituição. A Parte II é uma mensagem ou um postal. Aqui pratica a Parte I: convide um amigo para passar um fim de semana na sua casa.",
         en: "In the DEPLE B1, writing has two parts. Part I is a text — for example about events, situations or opinions — or a letter, personal or to an institution. Part II is a message or a postcard. Here you practise Part I: invite a friend to spend a weekend at your place.", 
       },
       {
@@ -1064,7 +1119,7 @@ export const readingPieces: ReadingPiece[] = [
     image: "/scenes/friends.jpg",
     task: {
       prompt: {
-        pt: "Escreva uma carta informal a um amigo (tu): convide-o para passar o fim de semana na sua casa. Diga quando, o que vão fazer e como ele chega.",
+        pt: "Escreva uma carta informal a um amigo (tu): convida-o para passar o fim de semana na sua casa. Diga quando, o que vão fazer e como ele chega.",
         en: "Write an informal letter to a friend (tu): invite them to spend the weekend at your place. Say when, what you'll do, and how they get there.", 
       },
       model: {

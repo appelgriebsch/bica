@@ -351,7 +351,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "In Portugal, 'I buy it' (o bilhete) is…", options: ["Eu o compro", "Compro-o", "Compro ele", "Eu compro-o"], optionsSegments: [[{ text: "Eu o compro", lang: "pt-BR" }], [{ text: "Compro-o", lang: "pt-PT" }], [{ text: "Compro ele", lang: "pt-PT" }], [{ text: "Eu compro-o", lang: "pt-PT" }]], answer: 1, explain: "Énclise — the pronoun rides the verb: compro-o (Brazil: eu o compro)." },
       { id: "q2", kind: "choice", prompt: "After -r, -s, -z the pronoun becomes -lo/-la: comprar + o →…", options: ["comprar-o", "comprá-lo", "compro-lo", "compra-lo"], answer: 1, explain: "Drop the final -r/-s/-z and add -lo/-la with an accent on the stem: comprá-lo, lê-lo, fá-lo." },
-      { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo", "vou comprar-o"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
+      { id: "q3", kind: "type", prompt: "Type 'I'm going to buy it' (o livro).", accept: ["vou comprá-lo"], explain: "Vou comprá-lo — after -r the pronoun is -lo." },
       { id: "q4", kind: "truefalse", prompt: "After a nasal ending (-m, -ão) the pronoun becomes -no/-na: compram-no, dão-na.", options: ["True", "False"], answer: 0, explain: "Nasal ending → -no/-na." },
       { id: "q5", kind: "choice", prompt: "'Dou-lhe o troco' — lhe means…", options: ["to me", "to him / her / polite you", "to us", "to them"], answer: 1, explain: "lhe = to him / her / polite you; to me is me." },
       { id: "q6", kind: "choice", prompt: "After não the pronoun moves in front: 'I don't buy it'…", options: ["Não compro-o", "Não o compro", "Não compro ele", "Compro não-o"], answer: 1, explain: "Não o compro — proclise after não." },
@@ -490,20 +490,22 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive",
     titlePt: "Infinitivo pessoal",
     focus: "Para eu ir, para tu ires — Europe's favourite trick",
-    body: "Portuguese inflects the infinitive when the subject is named or changes: para eu ir, para tu ires, para ele ir, para nós irmos, para vocês irem, para eles irem. After para, até, ao, sem, por. English hides this in 'for me to go'. Get it right and you sound like the radio.",
+    body: "Portuguese inflects the infinitive when the subject is named or changes: para eu ir, para tu ires, para ele ir, para nós irmos, para vós irdes, para vocês irem, para eles irem. After para, até, ao, sem, por. English hides this in 'for me to go'. Get it right and you sound like the radio.",
     examples: [
       { pt: "Trouxe o guarda-chuva para não nos molharmos.", en: "I brought the umbrella so we wouldn't get wet." },
       { pt: "Antes de saíres, fecha a porta.", en: "Before you leave, close the door." },
       { pt: "Ao chegarmos, o café já estava cheio.", en: "When we arrived, the café was already full." },
+      { pt: "Para vós irdes, precisais de bilhetes.", en: "For you all to go, you need tickets." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "Personal infinitive of ir, tu…", options: ["ir", "ires", "vai", "fores"], optionsLang: "pt-PT", answer: 1, explain: "Para tu ires." },
       { id: "q2", kind: "choice", prompt: "Nós of falar in the personal infinitive…", options: ["falar", "falarmos", "falamos", "falemos"], answer: 1, explain: "Para nós falarmos." },
-      { id: "q3", kind: "type", prompt: "Type 'for me to go' with para.", accept: ["para eu ir", "para mim ir"], explain: "Para eu ir — subject in the nominative." },
+      { id: "q3", kind: "type", prompt: "Type 'for me to go' with para.", accept: ["para eu ir"], explain: "Para eu ir — subject in the nominative." },
       { id: "q4", kind: "truefalse", prompt: "Same subject can stay in the plain infinitive: quero sair.", options: ["True", "False"], answer: 0, explain: "No new subject, no inflection needed." },
       { id: "q5", kind: "choice", prompt: "“Ao chegarmos” means roughly…", options: ["We will arrive", "When we arrived / on arriving", "Don't arrive", "They arrived without us"], answer: 1, explain: "Ao + personal infinitive = on doing." },
       { id: "q6", kind: "listen", prompt: "What should you do?", speak: "Antes de saíres, fecha a porta.", options: ["Leave now", "Close the door before you leave", "Open the window", "Stay forever"], answer: 1, explain: "Antes de saíres." },
       { id: "q7", kind: "choice", prompt: "Eles of ir (personal infinitive)…", options: ["irem", "vão", "foram", "iriam"], answer: 0, explain: "Para eles irem." },
+      { id: "q8", kind: "choice", prompt: "Vós of ir (personal infinitive)…", options: ["ir", "irdes", "idis", "indo"], answer: 1, explain: "Para vós irdes." },
     ],
     srsItems: [
       { prompt: "Infinitivo pessoal: 'for me to go' → ___", answer: "para eu ir", en: "Para eu ir — subject in the nominative." },
@@ -690,7 +692,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Custa-me” literally hangs the pronoun…", options: ["Before the verb always", "On the verb: custa-me", "In a separate word 'para mim' only", "Never in Portugal"], answer: 1, explain: "European enclitic: verb-me." },
       { id: "q2", kind: "choice", prompt: "Polite 'with you' is…", options: ["com tu", "consigo", "convosco always", "com você-te"], answer: 1, explain: "Falar consigo." },
-      { id: "q3", kind: "type", prompt: "Type 'I remember you' (European, informal).", accept: ["lembro-me de ti", "lembro-me de você"], explain: "Lembrar-se de + ti." },
+      { id: "q3", kind: "type", prompt: "Type 'I remember you' (European, informal).", accept: ["lembro-me de ti"], explain: "Lembrar-se de + ti." },
       { id: "q4", kind: "truefalse", prompt: "“O que te apetece?” is a natural 'what do you feel like?'.", options: ["True", "False"], answer: 0, explain: "Apetecer with a clitic." },
       { id: "q5", kind: "choice", prompt: "“Diz-me lá” — lá here is…", options: ["There (location)", "A softener", "The past", "A negation"], answer: 1, explain: "Particle, not a place." },
       { id: "q6", kind: "listen", prompt: "What's hard?", speak: "Custa-me acordar cedo.", options: ["Going to bed", "Waking up early", "Coffee", "The tram"], answer: 1, explain: "Acordar cedo." },
@@ -765,7 +767,7 @@ export const grammarDrills: GrammarDrill[] = [
     title: "If I had \u2014 se eu tivesse",
     titlePt: "Se eu tivesse \u2014 imperfeito do conjuntivo + condicional",
     focus: "Hypotheses in the present and future, and quem me dera",
-    body: "Se + imperfeito do conjuntivo opens a hypothesis: se eu tivesse tempo, ia contigo. The other half is the condicional: ia, poderias, havia de ir. The imperfeito do conjuntivo ends in -sse: tivesse, fizesse, potesse, viesse. For a future if-clause European Portuguese also has the futuro do conjuntivo (se chover, fico), but se + condicional stays the everyday 'if\u2026 would'. Quem me dera! is a fixed wish about right now: I wish!",
+    body: "Se + imperfeito do conjuntivo opens a hypothesis: se eu tivesse tempo, ia contigo. The other half is the condicional: ia, poderias, havia de ir. The imperfeito do conjuntivo ends in -sse: tivesse, fizesse, pudesse, viesse. For a future if-clause European Portuguese also has the futuro do conjuntivo (se chover, fico), but se + condicional stays the everyday 'if\u2026 would'. Quem me dera! is a fixed wish about right now: I wish!",
     examples: [
       { pt: "Se eu tivesse mais tempo, aprendia mais portugu\u00eas.", en: "If I had more time, I would learn more Portuguese." },
       { pt: "Quem me dera ter uma casa no campo!", en: "I wish I had a house in the countryside!" },
@@ -795,11 +797,11 @@ export const grammarDrills: GrammarDrill[] = [
     title: "Dir-lhe-ei, dou-lho \u2014 the pronoun in the middle",
     titlePt: "Mes\u00f3clise \u2014 dir-lhe-ei, dou-lho",
     focus: "Pronoun placement in the future and conditional; the pairs lho/lha/mo/to",
-    body: "In the future and the conditional, European Portuguese puts the pronoun inside the verb: dir-lhe-ei (I will tell him/her), dar-lho-ia (I would give it to him), far-to-ei (I will do it for you). That is mes\u00f3clise \u2014 you mostly read it in books, letters and formal writing; in speech people often say vou-lhe dizer instead. In the present the pronoun stays after the verb: dou-lho o livro hoje. The pairs combine two pronouns: lho = lhe + o, lha = lhe + a, mo = me + o, to = te + o.",
+    body: "In the future and the conditional, European Portuguese puts the pronoun inside the verb: dir-lhe-ei (I will tell him/her), dar-lho-ia (I would give it to him), far-to-ei (I will do it for you). That is mes\u00f3clise \u2014 you mostly read it in books, letters and formal writing; in speech people often say vou-lhe dizer instead. In the present the pronoun stays after the verb: dou-lhe o livro hoje. The pairs combine two pronouns: lho = lhe + o, lha = lhe + a, mo = me + o, to = te + o.",
     examples: [
       { pt: "Dir-lhe-ei amanh\u00e3 que cheguei.", en: "I will tell him/her tomorrow that I arrived." },
       { pt: "Dar-lho-ia se tivesse dinheiro.", en: "I would give it to him/her if I had money." },
-      { pt: "Dou-lho o livro hoje.", en: "I'm giving him/her the book today." },
+      { pt: "Dou-lhe o livro hoje.", en: "I'm giving him/her the book today." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "dir-lhe-ei means\u2026", options: ["I will tell him/her", "I told him/her", "Tell him/her! (imperative)", "I have told him/her"], answer: 0, explain: "Future of dizer + lhe inside the verb." },
@@ -807,9 +809,9 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q3", kind: "choice", prompt: "dou-lho \u2014 this is\u2026", options: ["mes\u00f3clise (wrong)", "after the present-tense verb: dou-lho", "proclise only", "an imperative"], answer: 1, explain: "Present keeps the pronoun after the verb (\u00e9nclise)." },
       { id: "q4", kind: "choice", prompt: "lho =\u2026", options: ["lhe + o (to him/her + it, masc.)", "lo + a", "me + te", "nos + os"], answer: 0, explain: "lho = lhe + o; lha = lhe + a." },
       { id: "q5", kind: "choice", prompt: "The pairs mo, to, lha are\u2026", options: ["me+o, te+o, lhe+a", "Brazilian only", "imperative only", "plural we-forms"], answer: 0, explain: "mo = me+o, to = te+o, lha = lhe+a." },
-      { id: "q6", kind: "listen", prompt: "What will I do tomorrow?", speak: "Dir-lhe-ei amanha que cheguei.", options: ["Tell him/her that I arrived", "I already told him/her", "Ask him/her a question", "Give him/her a book"], answer: 0, explain: "Dir-lhe-ei = I will tell him/her (future + lhe inside the verb)." },
+      { id: "q6", kind: "listen", prompt: "What will I do tomorrow?", speak: "Dir-lhe-ei amanhã que cheguei.", options: ["Tell him/her that I arrived", "I already told him/her", "Ask him/her a question", "Give him/her a book"], answer: 0, explain: "Dir-lhe-ei = I will tell him/her (future + lhe inside the verb)." },
       { id: "q7", kind: "truefalse", prompt: "In speech, 'vou-lhe dizer' is often used instead of the mesoclitic 'dir-lhe-ei'.", options: ["True", "False"], answer: 0, explain: "Mesoclise is mostly written/formal." },
-      { id: "q8", kind: "type", prompt: "Type 'I would give it to her' (dar, condicional, lha).", accept: ["dar-lha-ia", "dar lhe a ia"], explain: "dar-lha-ia \u2014 condicional + lha inside the verb." },
+      { id: "q8", kind: "type", prompt: "Type 'I would give it to her' (dar, condicional, lha).", accept: ["dar-lha-ia"], explain: "dar-lha-ia \u2014 condicional + lha inside the verb." },
     ],
     srsItems: [
       { prompt: "Mesóclise: dizer + lhe (futuro, eu) → ___", answer: "dir-lhe-ei", en: "Future + pronoun inside the verb." },
@@ -1042,7 +1044,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q3", kind: "choice", prompt: "All these phrases take the…", options: ["Indicative", "Subjunctive", "Infinitive", "Imperative"], answer: 1, explain: "Conjunctive phrases take the conjuntivo." },
       { id: "q4", kind: "truefalse", prompt: "“Desde que” can mean 'provided that'.", options: ["True", "False"], answer: 0, explain: "Desde que o devolvas = provided you return it." },
       { id: "q5", kind: "choice", prompt: "“A menos que” is synonymous with…", options: ["Desde que", "Salvo se", "Ainda que", "Porque"], answer: 1, explain: "A menos que = salvo se = unless." },
-      { id: "q6", kind: "type", prompt: "Type 'unless there is a problem' (salvo se).", accept: ["salvo se houver um problema", "salvo se haja um problema"], explain: "Salvo se houver." },
+      { id: "q6", kind: "type", prompt: "Type 'unless there is a problem' (salvo se).", accept: ["salvo se houver um problema"], explain: "Salvo se houver." },
       { id: "q7", kind: "choice", prompt: "“Caso” + subjunctive introduces…", options: ["A result", "A possibility / 'in case'", "A certainty", "A past event"], answer: 1, explain: "Caso chova = in case it rains." },
       { id: "q8", kind: "listen", prompt: "What is the condition?", speak: "Empresto-te o livro, desde que o devolvas.", options: ["No condition", "You must return it", "It is a gift", "You must buy it"], answer: 1, explain: "Desde que o devolvas = provided you return it." },
     ],
@@ -1059,11 +1061,12 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive — para eu fazer, antes de eles saírem",
     titlePt: "O infinitivo pessoal",
     focus: "Infinitive with its own subject: para eu, antes de eles, depois de nós",
-    body: "The infinitivo pessoal is an infinitive that carries its own subject: para eu poder (for me to be able), antes de eles saírem (before they leave), depois de nós assinarmos (after we sign). Use it when the subject of the infinitive differs from the main verb. It appears in contracts, instructions, and any sentence that assigns responsibility. The endings: -∅, -es, -∅, -mos, -em, -em.",
+    body: "The infinitivo pessoal is an infinitive that carries its own subject: para eu poder (for me to be able), antes de eles saírem (before they leave), depois de nós assinarmos (after we sign). Use it when the subject of the infinitive differs from the main verb. It appears in contracts, instructions, and any sentence that assigns responsibility. The endings by person: eu -∅, tu -es, ele/ela/você -∅, nós -mos, vós -des, eles/elas/vocês -em.",
     examples: [
       { pt: "É importante para eu chegar cedo.", en: "It is important for me to arrive early." },
       { pt: "Antes de eles saírem, devem fechar as janelas.", en: "Before they leave, they must close the windows." },
       { pt: "Depois de nós assinarmos, o contrato entra em vigor.", en: "After we sign, the contract comes into force." },
+      { pt: "É melhor para vós partirdes agora.", en: "It is better for you all to leave now." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Para eu fazer” uses the personal infinitive because…", options: ["The subject is the same as the main verb", "The infinitive has its own subject (eu)", "It is always mandatory", "It is Brazilian only"], answer: 1, explain: "Different subject → infinitivo pessoal." },
@@ -1087,8 +1090,8 @@ export const grammarDrills: GrammarDrill[] = [
     minutes: 12,
     title: "Mesóclise — the clitic inside the verb",
     titlePt: "A mesóclise",
-    focus: "Dar-se-á, fá-se-ia, dir-se-ia — formal writing, not speech",
-    body: "The mesóclise places the unstressed clitic inside the verb form, between the stem and the ending: dar-se-á (not se dará), fá-se-ia (not se faria). It belongs to formal and literary writing — contracts, official letters, opinion pieces — and is rare in speech. The trigger: the verb is in the future of the indicative or the conditional, and no word before the verb attracts the clitic (não, que, se, relative pronouns all block mesóclise and force próclise instead).",
+    focus: "Dar-se-á, far-se-á, far-se-ia, dir-se-ia — formal writing, not speech",
+    body: "The mesóclise places the unstressed clitic inside the verb form, between the stem and the ending: dar-se-á (not se dará), far-se-á (not se fará), far-se-ia (not se faria). It belongs to formal and literary writing — contracts, official letters, opinion pieces — and is rare in speech. The trigger: the verb is in the future of the indicative or the conditional, and no word before the verb attracts the clitic (não, que, se, relative pronouns all block mesóclise and force próclise instead).",
     examples: [
       { pt: "Informar-se-á o interessado até sexta-feira.", en: "The interested party will be informed by Friday." },
       { pt: "Dir-se-ia que o processo está em curso.", en: "One might say the process is underway." },
@@ -1096,7 +1099,7 @@ export const grammarDrills: GrammarDrill[] = [
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "Mesóclise places the clitic…", options: ["Before the verb", "After the verb", "Inside the verb, between stem and ending", "In a separate clause"], answer: 2, explain: "Dar-se-á — the clitic sits mid-verb.", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " — the clitic sits mid-verb." }] },
-      { id: "q2", kind: "choice", prompt: "Which verb forms allow mesóclise?", options: ["Present indicative only", "Future of the indicative and conditional", "The infinitive only", "The gerund only"], answer: 1, explain: "Dar-se-á (future), fá-se-ia (conditional).", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " (future), " }, { text: "fá-se-ia", lang: "pt-PT" }, { text: " (conditional)." }] },
+      { id: "q2", kind: "choice", prompt: "Which verb forms allow mesóclise?", options: ["Present indicative only", "Future of the indicative and conditional", "The infinitive only", "The gerund only"], answer: 1, explain: "Dar-se-á (future), far-se-ia (conditional).", explainSegments: [{ text: "Dar-se-á", lang: "pt-PT" }, { text: " (future), " }, { text: "far-se-ia", lang: "pt-PT" }, { text: " (conditional)." }] },
       { id: "q3", kind: "choice", prompt: "“Não ___ os interessados.” (informar, future) — why próclise not mesóclise?", options: ["Não attracts the clitic before the verb", "Mesóclise is impossible with informar", "The future does not allow clitics", "Interessados is plural"], answer: 0, explain: "Não se informarão — não forces próclise." },
       { id: "q4", kind: "truefalse", prompt: "Mesóclise is common in everyday spoken Portuguese.", options: ["True", "False"], answer: 1, explain: "It belongs to formal and literary writing." },
       { id: "q5", kind: "type", prompt: "Type 'it will be done' with mesóclise (fazer, ele, future).", accept: ["far-se-á", "far-se-a", "far-se-á."], explain: "Far-se-á.", explainSegments: [{ text: "Far-se-á.", lang: "pt-PT" }] },
@@ -1116,7 +1119,7 @@ export const grammarDrills: GrammarDrill[] = [
     title: "Advanced conjunctive phrases",
     titlePt: "Conjunções avançadas",
     focus: "Desde que, contanto que, a menos que, por mais que — nuance and register",
-    body: "C1 introduced ainda que and por mais que. C2 adds the full concessive and conditional arsenal: contanto que (provided that), desde que (as long as / since), a menos que (unless), sem que (without), em que (in which). Each takes the subjunctive, but the nuance differs: contanto que sets a condition, desde que can mean 'since' (causal) or 'as long as' (conditional), a menos que is a negative condition. Choosing among them is a C2 precision skill.",
+    body: "C1 introduced ainda que and por mais que. C2 adds the full concessive and conditional arsenal: contanto que (provided that), desde que (as long as / since), a menos que (unless), sem que (without). These conjunctions take the subjunctive, but the nuance differs: contanto que sets a condition, desde que can mean 'since' (causal) or 'as long as' (conditional), a menos que is a negative condition. The relative em que (in which) is different: it normally takes the indicative when it states a fact. Choosing among them is a C2 precision skill.",
     examples: [
       { pt: "Aceito, contanto que me expliquem as condições.", en: "I accept, provided that you explain the conditions to me." },
       { pt: "Desde que haja vontade, encontra-se solução.", en: "As long as there is will, a solution is found." },
@@ -1125,7 +1128,7 @@ export const grammarDrills: GrammarDrill[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Contanto que” is closest to…", promptSegments: [{ text: "“Contanto que”", lang: "pt-PT" }, { text: " is closest to…" }], options: ["Although", "Provided that", "Because", "When"], answer: 1, explain: "Contanto que = provided that (+ subjunctive).", explainSegments: [{ text: "Contanto que", lang: "pt-PT" }, { text: " = provided that (+ subjunctive)." }] },
       { id: "q2", kind: "choice", prompt: "“A menos que” means…", promptSegments: [{ text: "“A menos que”", lang: "pt-PT" }, { text: " means…" }], options: ["At least", "Unless", "Even if", "Since"], answer: 1, explain: "A menos que = unless (+ subjunctive).", explainSegments: [{ text: "A menos que", lang: "pt-PT" }, { text: " = unless (+ subjunctive)." }] },
-      { id: "q3", kind: "type", prompt: "Type 'provided that' in Portuguese.", accept: ["contanto que", "desde que", "desde que"], explain: "Contanto que (or desde que).", explainSegments: [{ text: "Contanto que", lang: "pt-PT" }, { text: " (or " }, { text: "desde que", lang: "pt-PT" }, { text: ")." }] },
+      { id: "q3", kind: "type", prompt: "Type 'provided that' in Portuguese.", accept: ["contanto que"], explain: "Contanto que sets a condition. Desde que means 'as long as' or 'since' — a different nuance.", explainSegments: [{ text: "Contanto que", lang: "pt-PT" }, { text: " sets a condition. " }, { text: "Desde que", lang: "pt-PT" }, { text: " means 'as long as' or 'since' — a different nuance." }] },
       { id: "q4", kind: "truefalse", prompt: "“Desde que” can mean both 'since' (causal) and 'as long as' (conditional).", promptSegments: [{ text: "“Desde que”", lang: "pt-PT" }, { text: " can mean both 'since' (causal) and 'as long as' (conditional)." }], options: ["True", "False"], answer: 0, explain: "Context decides — a C2 ambiguity to master." },
       { id: "q5", kind: "choice", prompt: "All of these take the subjunctive EXCEPT…", options: ["contanto que", "a menos que", "porque", "sem que"], optionsLang: "pt-PT", answer: 2, explain: "Porque takes the indicative — it states a fact, not a hypothesis.", explainSegments: [{ text: "Porque", lang: "pt-PT" }, { text: " takes the indicative — it states a fact, not a hypothesis." }] },
       { id: "q6", kind: "listen", prompt: "What is the condition?", speak: "Aceito, contanto que me expliquem as condições.", options: ["No condition", "They must explain the conditions", "She refuses", "It is already done"], answer: 1, explain: "Contanto que me expliquem.", explainSegments: [{ text: "Contanto que me expliquem.", lang: "pt-PT" }] },
@@ -1144,11 +1147,12 @@ export const grammarDrills: GrammarDrill[] = [
     title: "The personal infinitive in complex constructions",
     titlePt: "O infinitivo pessoal",
     focus: "É importante nós sabermos, para eles poderem — when the infinitive inflects",
-    body: "The personal (inflected) infinitive is a Portuguese signature: the infinitive takes personal endings when it has its own subject, different from the main clause. É importante nós sabermos (not sabemos) — the sabermos marks nós as the subject of the infinitive. Common triggers: para + personal infinitive (para eles poderem), ao + personal infinitive (ao nós chegarmos), and after certain adjectives (é fácil tu fazeres). At C2 you choose it deliberately for clarity and elegance, not by accident.",
+    body: "The personal (inflected) infinitive is a Portuguese signature: the infinitive takes personal endings when it has its own subject, different from the main clause. É importante nós sabermos (not sabemos) — the sabermos marks nós as the subject of the infinitive. Common triggers: para + personal infinitive (para eles poderem), ao + personal infinitive (ao nós chegarmos), and after certain adjectives (é fácil tu fazeres). The same system includes vós: para vós fazerdes, not para vós fazeis. At C2 you choose it deliberately for clarity and elegance, not by accident.",
     examples: [
       { pt: "É importante nós sabermos a verdade.", en: "It is important that we know the truth." },
       { pt: "Veio para eles poderem decidir.", en: "He came so that they could decide." },
       { pt: "Ao nós chegarmos, já tinha chovido.", en: "When we arrived, it had already rained." },
+      { pt: "É importante para vós fazerdes a vossa parte.", en: "It is important for you all to do your part." },
     ],
     quiz: [
       { id: "q1", kind: "choice", prompt: "The personal infinitive inflects when…", options: ["Always", "It has its own subject, different from the main clause", "Never", "Only in questions"], answer: 1, explain: "Nós sabermos — the ending marks the subject.", explainSegments: [{ text: "Nós sabermos", lang: "pt-PT" }, { text: " — the ending marks the subject." }] },
@@ -1157,6 +1161,7 @@ export const grammarDrills: GrammarDrill[] = [
       { id: "q4", kind: "truefalse", prompt: "The personal infinitive is unique to Portuguese among Romance languages.", options: ["True", "False"], answer: 0, explain: "A Portuguese (and Galician) signature." },
       { id: "q5", kind: "choice", prompt: "‘Ao ___ , já tinha chovido.’ (nós / chegar)", promptSegments: [{ text: "‘Ao ___ , já tinha chovido.’", lang: "pt-PT" }, { text: " (nós / chegar)" }], options: ["chegar", "chegamos", "chegarmos", "chegássemos"], optionsLang: "pt-PT", answer: 2, explain: "Ao chegarmos — personal infinitive after ao.", explainSegments: [{ text: "Ao chegarmos", lang: "pt-PT" }, { text: " — personal infinitive after " }, { text: "ao", lang: "pt-PT" }, { text: "." }] },
       { id: "q6", kind: "listen", prompt: "Which form is the personal infinitive?", speak: "É importante nós sabermos a verdade.", options: ["saber", "sabemos", "sabermos", "soubemos"], optionsLang: "pt-PT", answer: 2, explain: "Sabermos — inflected for nós.", explainSegments: [{ text: "Sabermos", lang: "pt-PT" }, { text: " — inflected for " }, { text: "nós", lang: "pt-PT" }, { text: "." }] },
+      { id: "q7", kind: "choice", prompt: "‘Para vós _____ a vossa parte.’ (fazer)", options: ["fazer", "fazerdes", "fazeis", "fazendo"], optionsLang: "pt-PT", answer: 1, explain: "Para vós fazerdes — the vós ending is -des." },
     ],
     srsItems: [
       { prompt: "Infinitivo pessoal: 'it is important that we know' (saber, nós) → ___", answer: "é importante nós sabermos", en: "Sabermos — personal infinitive." },

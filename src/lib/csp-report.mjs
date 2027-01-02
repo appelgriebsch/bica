@@ -28,9 +28,32 @@ const URL_FIELDS = new Set(["document-uri", "referrer", "blocked-uri", "source-f
 const FIELD_ALIASES = new Map([
   ["document-url", "document-uri"],
   ["blocked-url", "blocked-uri"],
+  ["documentURL", "document-uri"],
+  ["blockedURL", "blocked-uri"],
+  ["effectiveDirective", "effective-directive"],
+  ["sourceFile", "source-file"],
+  ["statusCode", "status-code"],
+  ["lineNumber", "line-number"],
+  ["columnNumber", "column-number"],
+]);
+
+const CSP_KEYWORDS = new Set([
+  "inline",
+  "eval",
+  "wasm-eval",
+  "self",
+  "unsafe-inline",
+  "unsafe-eval",
+  "none",
+  "data",
+  "blob",
+  "filesystem",
+  "mediastream",
 ]);
 
 function sanitizeUrl(value, limit) {
+  const trimmed = value.trim();
+  if (CSP_KEYWORDS.has(trimmed.toLowerCase())) return trimmed.slice(0, limit);
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
@@ -40,34 +63,34 @@ function sanitizeUrl(value, limit) {
   }
 }
 
-function parseReport(body) {
+function parseReports(body) {
   let parsed;
   try {
     parsed = JSON.parse(body);
   } catch {
-    return null;
+    return [];
   }
   if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
     const report = parsed["csp-report"];
-    return report && typeof report === "object" && !Array.isArray(report) ? report : null;
+    return report && typeof report === "object" && !Array.isArray(report) ? [report] : [];
   }
   if (Array.isArray(parsed)) {
-    const entry = parsed.find(
-      (candidate) =>
-        candidate &&
-        typeof candidate === "object" &&
-        candidate.type === "csp-violation" &&
-        candidate.body &&
-        typeof candidate.body === "object" &&
-        !Array.isArray(candidate.body),
-    );
-    return entry?.body ?? null;
+    return parsed
+      .filter(
+        (candidate) =>
+          candidate &&
+          typeof candidate === "object" &&
+          candidate.type === "csp-violation" &&
+          candidate.body &&
+          typeof candidate.body === "object" &&
+          !Array.isArray(candidate.body),
+      )
+      .map((candidate) => candidate.body);
   }
-  return null;
+  return [];
 }
 
-function serializeReport(body) {
-  const report = parseReport(body);
+function serializeReport(report) {
   if (!report) return null;
   const clean = {};
   for (const [key, value] of Object.entries(report)) {
@@ -93,6 +116,12 @@ function serializeReport(body) {
     serialized = JSON.stringify(compact);
   }
   return serialized;
+}
+
+function serializeReports(body) {
+  return parseReports(body)
+    .map((report) => serializeReport(report))
+    .filter((serialized) => serialized !== null);
 }
 
 const noContent = () =>
@@ -136,17 +165,22 @@ export function createCspReportHandler({ log = console.warn, now = Date.now } = 
       windowStart = t;
       count = 0;
     }
-    // Don't read once the window is full. The slot is taken only after the
-    // body is within the cap; the increment is after the await so overlap
-    // still logs at most MAX_PER_WINDOW.
+    // Fast path: a full window answers without reading the body.
     if (count >= MAX_PER_WINDOW) return noContent();
     const body = await readCapped(request).catch(() => "");
     if (body === null) return tooLarge();
-    if (++count > MAX_PER_WINDOW) return noContent();
+    // Re-check and increment with no await in between: concurrent requests
+    // cannot both pass. Every accepted request counts, even an invalid body.
+    if (count >= MAX_PER_WINDOW) return noContent();
+    count += 1;
     const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
     if (!CONTENT_TYPES.has(contentType)) return noContent();
-    const serialized = serializeReport(body);
-    if (serialized) log("[bica] csp-report", serialized);
+    let logged = 0;
+    for (const serialized of serializeReports(body)) {
+      if (logged >= MAX_PER_WINDOW) break;
+      logged += 1;
+      log("[bica] csp-report", serialized);
+    }
     return noContent();
   };
 }

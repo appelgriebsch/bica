@@ -59,7 +59,11 @@ in Public Preview with no GA stability guarantee.
   local TTS pitch-shift behavior per ADR 0013; superseded by ADR 0056:
   `preservesPitch = true`, the local pitch-shift premise was false).
 - **Routing** in `speakPt()`: cloud + online → try cloud first; cloud failure
-  or offline → silent fallback to local Web Speech API. Local path unchanged.
+  or offline → silent fallback to local Web Speech API. Cloud text is grouped at
+  sentence boundaries up to 500 UTF-16 code units per request. A longer sentence
+  wraps at whitespace, then at the hard cap. Chunks play sequentially with one
+  `AbortSignal`; a cloud failure falls back locally only for the unplayed remainder.
+  The local engine still speaks the full text as one utterance.
 - **All Speak buttons** use the same engine — single choke point at `speakPt()`.
 
 ### 3. Cost ceiling (accepted risk)

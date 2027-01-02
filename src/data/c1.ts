@@ -114,7 +114,7 @@ export const c1Lessons: Lesson[] = [
           { pt: "à primeira vista", hint: "ah pree-MAY-ra VEESH-ta", en: "at first glance", examplePt: "À primeira vista, parece simples.", exampleEn: "At first glance it looks simple." },
           { pt: "no fundo", hint: "noo FOON-doo", en: "deep down / in the end", examplePt: "No fundo, ninguém se espanta.", exampleEn: "Deep down, nobody is surprised." },
           { pt: "um lugar-comum", hint: "loo-GAR koo-MOOÑ", en: "a commonplace / cliché", examplePt: "É um lugar-comum, e mesmo assim é verdade.", exampleEn: "It's a commonplace, and still true." },
-          { pt: "não deixa de ser", hint: "DAY-sha de ser", en: "it remains / it is still", examplePt: "Não deixa de ser a mesma rua.", exampleEn: "It remains the same street." },
+          { pt: "não deixa de ser", hint: "DAY-sha duh ser", en: "it remains / it is still", examplePt: "Não deixa de ser a mesma rua.", exampleEn: "It remains the same street." },
         ],
       },
       {
@@ -340,7 +340,7 @@ export const c1Lessons: Lesson[] = [
           { pt: "a tese", hint: "TEH-ze", en: "the thesis", examplePt: "A tese do artigo é clara.", exampleEn: "The article's thesis is clear." },
           { pt: "a concessão", hint: "kon-seh-SOW̃", en: "concession", examplePt: "Faz uma concessão e depois refuta.", exampleEn: "He makes a concession and then refutes." },
           { pt: "a refutação", hint: "reh-foo-TAH-sow̃", en: "refutation", examplePt: "A refutação vem no segundo parágrafo.", exampleEn: "The refutation comes in the second paragraph." },
-          { pt: "Apesar de / não obstante", hint: "uh-PEH-zar de", en: "despite / notwithstanding", examplePt: "Não obstante as críticas, o livro vendeu.", exampleEn: "Notwithstanding the criticism, the book sold." },
+          { pt: "Apesar de / não obstante", hint: "uh-PEH-zar duh", en: "despite / notwithstanding", examplePt: "Não obstante as críticas, o livro vendeu.", exampleEn: "Notwithstanding the criticism, the book sold." },
           { pt: "por consequência", hint: "por kon-seh-KWEN-sha", en: "consequently", examplePt: "Por consequência, o prazo foi alargado.", exampleEn: "Consequently, the deadline was extended." },
           { pt: "em suma", hint: "aiñ SOO-muh", en: "in sum / in short", examplePt: "Em suma, o argumento não se sustenta.", exampleEn: "In sum, the argument does not hold." },
           { pt: "sustentar-se", hint: "soos-ten-TAR-se", en: "to hold up / stand (an argument)", examplePt: "A tese não se sustenta.", exampleEn: "The thesis does not hold up." },
@@ -351,7 +351,7 @@ export const c1Lessons: Lesson[] = [
         title: "Mesóclise in formal writing, and the connectors that signal structure",
         body: "Formal writing brings out the mesóclise: dir-lhe-ei, dar-se-á, fá-lo-ão. It also runs on connectors that announce the logical move: apesar de (concession), por consequência (result), em suma (conclusion), não obstante (contrast). Learn to spot them and you can skeletonise any essay you read.",
         examples: [
-          { pt: "Dir-lhe-ei amanha os resultados, apesar de ainda não serem definitivos.", en: "I will tell him/her the results tomorrow, although they are not yet final." },
+          { pt: "Dir-lhe-ei amanhã os resultados, apesar de ainda não serem definitivos.", en: "I will tell him/her the results tomorrow, although they are not yet final." },
           { pt: "O estudo foi contestado; por consequência, a lei foi revista.", en: "The study was challenged; consequently, the law was revised." },
           { pt: "Em suma, não obstante as boas intenções, o plano falhou.", en: "In sum, notwithstanding the good intentions, the plan failed." },
         ],
@@ -488,13 +488,13 @@ export const c1Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "a ordem de trabalhos", hint: "OR-deng de tra-BAL-yos", en: "the agenda (of a meeting)", examplePt: "O primeiro ponto da ordem de trabalhos.", exampleEn: "The first item on the agenda." },
+          { pt: "a ordem de trabalhos", hint: "OR-deng duh tra-BAL-yos", en: "the agenda (of a meeting)", examplePt: "O primeiro ponto da ordem de trabalhos.", exampleEn: "The first item on the agenda." },
           { pt: "o ponto", hint: "PON-too", en: "the point / item (on an agenda)", examplePt: "Passamos ao próximo ponto.", exampleEn: "We move to the next item." },
           { pt: "a perspetiva", hint: "persh-pesh-TEE-vuh", en: "perspective", examplePt: "Uma perspetiva diferente.", exampleEn: "A different perspective." },
           { pt: "ficou decidido que", hint: "fee-KOH dee-see-DOO ke", en: "it was decided that", examplePt: "Ficou decidido que a reunião seria adiada.", exampleEn: "It was decided that the meeting would be postponed." },
           { pt: "dar seguimento a", hint: "seh-ghee-MEN-too", en: "to follow up on", examplePt: "Vou dar seguimento a esse assunto.", exampleEn: "I'll follow up on that matter." },
-          { pt: "à atenção de", hint: "ah a-ten-SOW̃ de", en: "for the attention of (email header)", examplePt: "À atenção do Sr. Director.", exampleEn: "For the attention of the Director." },
-          { pt: "sem outro assunto", hint: "", en: "with no further business, (email close)", examplePt: "Sem outro assunto, subscrevo-me com os melhores cumprimentos.", exampleEn: "With no further business, I remain yours sincerely." },
+          { pt: "à atenção de", hint: "ah a-ten-SOW̃ duh", en: "for the attention of (email header)", examplePt: "À atenção do Sr. Director.", exampleEn: "For the attention of the Director." },
+          { pt: "sem outro assunto", hint: "seng OH-troo ah-SOON-too", en: "with no further business, (email close)", examplePt: "Sem outro assunto, subscrevo-me com os melhores cumprimentos.", exampleEn: "With no further business, I remain yours sincerely." },
         ],
       },
       {
@@ -568,9 +568,9 @@ export const c1Lessons: Lesson[] = [
           { pt: "carregado / tendencioso", hint: "ten-den-syoo-SOH-zoo", en: "loaded / biased", examplePt: "A linguagem é tendenciosa.", exampleEn: "The language is biased." },
           { pt: "a fonte", hint: "FON-te", en: "the source", examplePt: "A fonte não é identificada.", exampleEn: "The source is not identified." },
           { pt: "o título sensacionalista", hint: "sen-suh-syoo-na-LEES-ta", en: "clickbait / sensational headline", examplePt: "O título sensacionalista esconde a falta de conteúdo.", exampleEn: "The clickbait headline hides the lack of content." },
-          { pt: "distinguir facto de opinião", hint: "dees-TING-geer FAH-too", en: "to distinguish fact from opinion", examplePt: "É importante distinguir facto de opinião.", exampleEn: "It is important to distinguish fact from opinion." },
+          { pt: "distinguir facto de opinião", hint: "dees-TING-geer FAH-too duh oh-pee-nee-OW̃", en: "to distinguish fact from opinion", examplePt: "É importante distinguir facto de opinião.", exampleEn: "It is important to distinguish fact from opinion." },
           { pt: "a retórica", hint: "reh-TOO-ree-kuh", en: "rhetoric", examplePt: "A retórica do artigo é alarmista.", exampleEn: "The article's rhetoric is alarmist." },
-          { pt: "ler nas entrelinhas", hint: "", en: "to read between the lines", examplePt: "Temos de ler nas entrelinhas.", exampleEn: "We have to read between the lines." },
+          { pt: "ler nas entrelinhas", hint: "ler nahsh ayn-treh-LEE-nyash", en: "to read between the lines", examplePt: "Temos de ler nas entrelinhas.", exampleEn: "We have to read between the lines." },
         ],
       },
       {

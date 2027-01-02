@@ -6,14 +6,24 @@
 import { z } from "zod";
 import { speakScenarios } from "@/data/curriculum";
 import type { Register, SpeakScenario } from "@/data/types";
-import { checkGate, parseHostnames, sessionSecretOk } from "@/lib/chat-gate";
+import { checkGate, parseHostnames, sessionSecretOk, type GateResult } from "@/lib/chat-gate";
+import { readCapped } from "@/lib/csp-report.mjs";
 import {
   chatLimiter,
+  chatSessionStore,
   checkChatLimit,
   ipKey,
   type LimitScope,
   type Verdict,
 } from "@/lib/chat-limit";
+
+/** Non-enumerable side channel for W#25: log detail that never reaches the client. */
+const LOG_DETAIL = Symbol("logDetail");
+
+function withLogDetail<T extends { ok: false; error: string }>(refusal: T, detail: string): T {
+  Object.defineProperty(refusal, LOG_DETAIL, { value: detail, enumerable: false });
+  return refusal;
+}
 
 export const MAX_TOTAL_CHARS = 8000;
 /** #383: surfaced in the Conversas composer so the learner sees remaining capacity. */
@@ -22,6 +32,7 @@ export const MAX_MESSAGE_CHARS = 2000;
 export const MAX_REVIEW_MESSAGES = MAX_CHAT_MESSAGES + 1;
 export const MAX_REVIEW_TOTAL_CHARS = MAX_TOTAL_CHARS + MAX_MESSAGE_CHARS;
 export const CHAT_TIMEOUT_MS = 20_000;
+export const CHAT_MAX_UPSTREAM_BYTES = 64 * 1024;
 /** Mistral global endpoint (ADR 0006); the plain var MISTRAL_API_BASE overrides it. */
 export const CHAT_API_BASE = "https://api.mistral.ai/v1";
 /** ADR 0006; the plain var MISTRAL_MODEL overrides it. */
@@ -143,7 +154,8 @@ type TurnInput = {
 /**
  * The preamble every chat-like turn shares (#131, ADR 0017): fail closed without
  * a key or against a non-Mistral base, resolve the scenario, then the gate,
- * then the limit — before any upstream call, so a retry can't bypass a cap.
+ * the limit and the atomic session commit — before any upstream call, so a
+ * retry can't bypass a cap or race the same cookie.
  */
 async function prelude(
   data: TurnInput,
@@ -152,33 +164,45 @@ async function prelude(
     apiBase,
     gate,
     limit,
+    commit,
   }: {
     apiKey: string | undefined;
     apiBase: string;
     gate: () => Promise<boolean>;
     limit: () => Promise<Verdict>;
+    commit?: () => Promise<boolean>;
   },
 ): Promise<{ scenario: SpeakScenario; apiKey: string } | { refusal: TurnRefusal }> {
-  if (!apiKey) return { refusal: { ok: false, error: UNAVAILABLE } };
+  if (!apiKey)
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "missing_api_key") };
   // Fails closed before the gate and limiter: a bad base is a config error and
   // must neither spend a turn nor send the key anywhere but a Mistral host.
-  if (!mistralApiBaseOk(apiBase)) return { refusal: { ok: false, error: UNAVAILABLE } };
+  if (!mistralApiBaseOk(apiBase))
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "bad_api_base") };
   const scenario = speakScenarios.find((s) => s.id === data.scenarioId);
   if (!scenario) return { refusal: { ok: false, error: "Unknown scene." } };
-  // Before the limiter: an unverified caller can't use up an IP's turns.
-  if (!(await gate())) return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
-  // Taken before the upstream call on purpose: a turn that then fails upstream
-  // still counts, so retrying a timeout can't bypass the cap (each attempt may bill).
-  const verdict = await limit();
-  if (!verdict.ok) {
-    return {
-      refusal: {
-        ok: false,
-        error: "rate_limited",
-        retryAfter: verdict.retryAfter,
-        scope: verdict.scope,
-      },
-    };
+  try {
+    // Before the limiter: an unverified caller can't use up an IP's turns.
+    if (!(await gate())) return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
+    // Taken before the upstream call on purpose: a turn that then fails upstream
+    // still counts, so retrying a timeout can't bypass the cap (each attempt may bill).
+    const verdict = await limit();
+    if (!verdict.ok) {
+      return {
+        refusal: {
+          ok: false,
+          error: "rate_limited",
+          retryAfter: verdict.retryAfter,
+          scope: verdict.scope,
+        },
+      };
+    }
+    if (commit && !(await commit())) {
+      return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
+    }
+  } catch {
+    // W#25: log a categorical detail, never the raw error (it may hold secrets).
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "prelude_error") };
   }
   return { scenario, apiKey };
 }
@@ -214,11 +238,16 @@ async function mistralChat({
   } catch {
     return { ok: false, error: BUSY };
   }
-  if (!res.ok) return { ok: false, error: BUSY };
+  if (!res.ok) {
+    if (res.body) await res.body.cancel().catch(() => {});
+    return { ok: false, error: BUSY };
+  }
   // An HTML or otherwise non-JSON body fails here, whatever its content-type says.
   let body: { choices?: { message?: { content?: unknown } }[] } | null;
   try {
-    body = await res.json();
+    const text = await readCapped(res, CHAT_MAX_UPSTREAM_BYTES);
+    if (text === null) return { ok: false, error: signal.aborted ? BUSY : BAD_REPLY };
+    body = JSON.parse(text);
   } catch {
     return { ok: false, error: signal.aborted ? BUSY : BAD_REPLY };
   }
@@ -232,6 +261,7 @@ export async function chatTurn({
   model = CHAT_MODEL,
   gate,
   limit,
+  commit,
   fetch: f = fetch,
   timeoutMs = CHAT_TIMEOUT_MS,
 }: {
@@ -248,10 +278,11 @@ export async function chatTurn({
   /** Turnstile token or session cookie; false → challenge_required, no limiter, no upstream. */
   gate: () => Promise<boolean>;
   limit: () => Promise<Verdict>;
+  commit?: () => Promise<boolean>;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }): Promise<ChatResult> {
-  const pre = await prelude(data, { apiKey, apiBase, gate, limit });
+  const pre = await prelude(data, { apiKey, apiBase, gate, limit, commit });
   if ("refusal" in pre) return pre.refusal;
   const { scenario } = pre;
 
@@ -309,6 +340,7 @@ export async function reviewTurn({
   model = CHAT_MODEL,
   gate,
   limit,
+  commit,
   fetch: f = fetch,
   timeoutMs = CHAT_TIMEOUT_MS,
 }: {
@@ -318,10 +350,11 @@ export async function reviewTurn({
   model?: string;
   gate: () => Promise<boolean>;
   limit: () => Promise<Verdict>;
+  commit?: () => Promise<boolean>;
   fetch?: typeof fetch;
   timeoutMs?: number;
 }): Promise<ReviewResult> {
-  const pre = await prelude(data, { apiKey, apiBase, gate, limit });
+  const pre = await prelude(data, { apiKey, apiBase, gate, limit, commit });
   if ("refusal" in pre) return pre.refusal;
   const { scenario } = pre;
 
@@ -395,6 +428,19 @@ function applyTurnOutcome(
   if (!result.ok && "retryAfter" in result) {
     req.setStatus(429, { "retry-after": String(result.retryAfter) });
   }
+  if (!result.ok && result.error !== CHALLENGE_REQUIRED && !refusedByLimit) {
+    const status = result.error === UNAVAILABLE ? 503 : 502;
+    req.setStatus(status);
+    const detail = (result as Record<symbol, unknown>)[LOG_DETAIL];
+    console.error(
+      "[bica] chat-turn-failed",
+      JSON.stringify({
+        status,
+        error: result.error,
+        ...(typeof detail === "string" ? { detail } : {}),
+      }),
+    );
+  }
 }
 
 async function chatRequestTurn<R extends ChatResult | ReviewResult>(
@@ -409,6 +455,7 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
     model?: string;
     gate: () => Promise<boolean>;
     limit: () => Promise<Verdict>;
+    commit: () => Promise<boolean>;
   }) => Promise<R>,
 ): Promise<R> {
   const secret = env.TURNSTILE_SECRET_KEY;
@@ -418,6 +465,7 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
   // Set only once the turn gets past the limiter (S4): a refused turn neither
   // renews the cookie nor spends one of its turns.
   let pendingCookie: string | undefined;
+  let pendingCommit: (() => Promise<GateResult>) | undefined;
   const result = await run({
     data: input,
     // Fails closed without the Turnstile secret or a 32-byte session secret.
@@ -429,18 +477,26 @@ async function chatRequestTurn<R extends ChatResult | ReviewResult>(
       const g = await checkGate({
         token: turnstileToken,
         cookie: req.cookie,
-        firstTurn: input.messages.filter((m) => m.role === "user").length <= 1,
         secret: secret!,
         sessionSecret,
         ip: req.ip && req.ip !== "unknown" ? req.ip : undefined,
         bind: key,
         hostnames: parseHostnames(env.TURNSTILE_HOSTNAMES),
         now,
+        sessions: chatSessionStore(env),
+        scenarioId: input.scenarioId,
       });
       pendingCookie = g.cookie;
+      pendingCommit = g.commit;
       return g.ok;
     },
     limit: () => checkChatLimit(key, now, chatLimiter(env)),
+    commit: async () => {
+      if (!pendingCommit) return true;
+      const committed = await pendingCommit();
+      pendingCookie = committed.cookie;
+      return committed.ok;
+    },
   });
   applyTurnOutcome(result, pendingCookie, req);
   return result;

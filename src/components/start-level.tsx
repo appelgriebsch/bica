@@ -1,4 +1,4 @@
-import { levels } from "@/data/curriculum";
+import { levels } from "@/data/curriculum-meta";
 import type { CefrLevel } from "@/data/types";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";

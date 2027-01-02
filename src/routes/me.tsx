@@ -35,7 +35,6 @@ function MePage() {
   const xp = useProgress((s) => s.xp);
   const streak = useProgress((s) => s.streak);
   const floor = useProgress((s) => s.floor);
-  const hydrationFailed = useProgress((s) => s.hydrationFailed);
   const ready = useStoreReady();
   const doneIds = Object.keys(completed);
   const doneSet = new Set(doneIds);
@@ -62,7 +61,7 @@ function MePage() {
       <p className="mt-2 text-muted">A quiet record. No leagues. Show up, sip, leave.</p>
 
       <p className="mt-6 text-sm text-subtle">
-        {hydrationFailed
+        {ready === "failed"
           ? HYDRATION_FAILED
           : "Your progress is saved on this device. It is shared only when you choose Send progress. Spoken answers are recognised on this device only — no audio is ever uploaded."}
       </p>
@@ -70,15 +69,15 @@ function MePage() {
       <section className="mt-4 grid grid-cols-3 gap-2">
         <div className="rounded-[var(--radius-lg)] bg-surface p-3 shadow-[var(--shadow-border)]">
           <p className="text-xs text-muted">Streak</p>
-          <p className="font-display text-2xl tabular-nums">{streak}</p>
+          <p className="font-display text-2xl tabular-nums">{ready === "ok" ? streak : "–"}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] bg-surface p-3 shadow-[var(--shadow-border)]">
           <p className="text-xs text-muted">Around</p>
-          <p className="font-display text-2xl">{estimated}</p>
+          <p className="font-display text-2xl">{ready === "ok" ? estimated : "–"}</p>
         </div>
         <div className="rounded-[var(--radius-lg)] bg-surface p-3 shadow-[var(--shadow-border)]">
           <p className="text-xs text-muted">Sips</p>
-          <p className="font-display text-2xl tabular-nums">{xp}</p>
+          <p className="font-display text-2xl tabular-nums">{ready === "ok" ? xp : "–"}</p>
         </div>
       </section>
 
@@ -118,7 +117,7 @@ function MePage() {
           Today will offer the next unfinished lesson from this level up.
         </p>
         <Button asChild variant="outline" size="sm" className="mt-3">
-          <Link to="/placement" className="no-underline">
+          <Link to="/placement" search={{ fresh: true }} className="no-underline">
             Find my level with a short check
           </Link>
         </Button>

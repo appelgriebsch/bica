@@ -63,12 +63,9 @@ test("#17: default build is the Cloudflare Nitro build", () => {
   assert.doesNotMatch(readFileSync(join(root, "scripts/build-output.mjs"), "utf8"), /vercel/i);
 });
 
-test("#397: the staging deploy script targets the Preview", () => {
-  assert.match(
-    pkg.scripts["deploy:staging"],
-    /wrangler preview --env production --worker-name bica --name staging --json/,
-  );
-  assert.doesNotMatch(pkg.scripts["deploy:staging"], /wrangler deploy --env staging/);
+test("#431: local deploy scripts are removed and Deploy remains the only publish path", () => {
+  assert.equal(pkg.scripts["deploy:staging"], undefined);
+  assert.equal(pkg.scripts["deploy:staging:preview"], undefined);
   assert.equal(pkg.scripts.deploy, undefined);
   assert.match(
     deploy,
@@ -155,7 +152,6 @@ test("#52: release build, then staging smoke, then production", () => {
     String(order),
   );
   assert.doesNotMatch(deploy, /DATABASE_URL/);
-  assert.match(pkg.scripts["deploy:staging"], /wrangler preview --env production --worker-name bica --name staging --json/);
   assert.match(smokeHealth, /test "\$\(jq -r \.stage <<<"\$body"\)" = "\$stage"/);
 });
 
@@ -183,8 +179,6 @@ test("#311: D1 is limited to the anonymous push subscription table", () => {
   assert.match(deploy, /d1 migrations apply PREVIEW_DB/);
   assert.match(deploy, /d1 migrations apply bica-push-production/);
   assert.doesNotMatch(deploy, /ci-d1-provision/);
-  assert.match(pkg.scripts["deploy:staging"], /d1 migrations apply PREVIEW_DB/);
-  assert.doesNotMatch(pkg.scripts["deploy:staging"], /ci-d1-provision/);
   assert.doesNotMatch(ci, /\bd1\b/i);
   const migration = readFileSync(join(root, "migrations/0005-push-subscriptions.sql"), "utf8");
   assert.match(migration, /CREATE TABLE IF NOT EXISTS push_subscriptions/i);
@@ -711,12 +705,28 @@ test("#35: CHAT_RATE and the ChatBudget DO binding for staging Preview, one sqli
   );
   assert.match(
     previews,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "TTS_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    previews,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "PUSH_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    previews,
     /\[\[env\.production\.previews\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    previews,
+    /\[\[env\.production\.previews\.durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.match(
     top,
     /\[\[durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    top,
+    /\[\[durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   assert.match(
     top,
@@ -845,7 +855,19 @@ test("#8/#311: production has its custom domain, chat bindings and push D1, but 
   assert.notEqual(rate[1], stagingNs);
   assert.match(
     prod,
+    /\[\[env\.production\.ratelimits\]\]\nname = "TTS_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    prod,
+    /\[\[env\.production\.ratelimits\]\]\nname = "PUSH_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    prod,
     /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    prod,
+    /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   assert.match(
     prod,
@@ -1620,7 +1642,9 @@ esac
     const one = (name, expired = false) => ({ artifacts: [{ name, expired }] });
     const migration = "c".repeat(40);
     const config = (text) => ({ content: Buffer.from(text).toString("base64") });
-    const migratedConfig = config('name = "bica-inert"\n[env.production]\nname = "bica"\n');
+    const migratedConfig = config(
+      'name = "bica-inert"\n[env.production]\nname = "bica"\n[[env.production.previews.d1_databases]]\ndatabase_name = "bica-push-staging"\n[[env.production.previews.ratelimits]]\n[[env.production.previews.durable_objects.bindings]]\n[env.production.previews.version_metadata]\n',
+    );
     const oldConfig = config('name = "bica"\n[env.production]\nname = "bica-production"\n');
 
     // The committed script records the production rename SHA, so the barrier
@@ -1699,7 +1723,7 @@ esac
       assert.equal(before.status, 1, before.stdout + before.stderr);
       assert.match(before.stdout + before.stderr, /::error::/);
       assert.match(before.stdout + before.stderr, /rename/i);
-      assert.match(before.calls, new RegExp(`compare/${sha}\\.\\.\\.${recordedSha}`));
+      assert.match(before.calls, new RegExp(`compare/${recordedSha}\\.\\.\\.${sha}`));
 
       // Active barrier, diverged: also refused.
       const diverged = run(
@@ -1793,3 +1817,56 @@ esac
     }
   },
 );
+
+test("#431: an empty Preview secret fails before the secrets file is written", () => {
+  const st = step("staging", "Write Preview secrets file");
+  const at = st.indexOf("\n        run: |\n");
+  assert.ok(at >= 0);
+  const script = st
+    .slice(at + "\n        run: |\n".length)
+    .split("\n")
+    .map((line) => (line.startsWith("          ") ? line.slice(10) : line))
+    .join("\n");
+  const dir = mkdtempSync(join(tmpdir(), "preview-secrets-"));
+  try {
+    const result = spawnSync("bash", ["-euo", "pipefail", "-c", script], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        RUNNER_TEMP: dir,
+        TURNSTILE_SECRET_KEY: "test",
+        CHAT_SESSION_SECRET: "test",
+        MISTRAL_API_KEY: "",
+        VAPID_PUBLIC_KEY: "test",
+        VAPID_PRIVATE_KEY: "test",
+      },
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, /MISTRAL_API_KEY/);
+    assert.equal(existsSync(join(dir, "preview-secrets.env")), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("#431: reviewed config migrations must preserve the complete Preview topology", () => {
+  const resolve = readFileSync(join(root, "scripts/resolve-redeploy.sh"), "utf8");
+  const configs = [
+    resolve,
+    step("staging", "Apply reviewed config migration"),
+    step("production", "Apply reviewed config migration"),
+  ];
+  for (const config of configs) {
+    assert.match(config, /env\.production\.previews\.d1_databases/);
+    assert.match(config, /bica-push-staging/);
+    assert.match(config, /env\.production\.previews\.ratelimits/);
+    assert.match(config, /env\.production\.previews\.durable_objects\.bindings/);
+    assert.match(config, /env\.production\.previews\.version_metadata/);
+  }
+});
+
+test("#431: Record live version fails when no live version id can be read", () => {
+  const st = step("production", "Record live version");
+  assert.doesNotMatch(st, /\|\| true/);
+  assert.match(st, /test -n "\$previous"/);
+});

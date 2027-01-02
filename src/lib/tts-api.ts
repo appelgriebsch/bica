@@ -6,12 +6,14 @@ import {
   ttsLimiter,
   type TtsLimitEnv,
 } from "@/lib/chat-limit";
+import { readCapped } from "@/lib/csp-report.mjs";
 
 export const TTS_API_BASE = "https://api.mistral.ai/v1";
 export const TTS_MODEL = "voxtral-mini-tts-3-1";
 export const TTS_VOICE_ID = "voice_480";
 export const TTS_TIMEOUT_MS = 15_000;
 export const TTS_MAX_BODY_BYTES = 16_384;
+export const TTS_MAX_UPSTREAM_BYTES = 256 * 1024;
 
 export const ttsInput = z.object({
   text: z.string().trim().min(1).max(500),
@@ -110,6 +112,10 @@ export async function handleTtsRequest(
   env: TtsEnv,
   options: TtsHandlerOptions = {},
 ): Promise<Response> {
+  const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
+    return json({ error: "unsupported_media_type" }, 415);
+  }
   const apiKey = env.MISTRAL_API_KEY;
   if (!apiKey) return json({ error: "tts_unavailable" }, 503);
 
@@ -156,8 +162,18 @@ export async function handleTtsRequest(
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!upstream.ok) return json({ error: "tts_upstream" }, 502);
-    const body: unknown = await upstream.json();
+    if (!upstream.ok) {
+      if (upstream.body) await upstream.body.cancel().catch(() => undefined);
+      return json({ error: "tts_upstream" }, 502);
+    }
+    const text = await readCapped(upstream, TTS_MAX_UPSTREAM_BYTES);
+    if (text === null) return json({ error: "tts_upstream" }, 502);
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return json({ error: "tts_upstream" }, 502);
+    }
     const bytes = audioBytes(
       body && typeof body === "object" ? (body as { audio_data?: unknown }).audio_data : null,
     );

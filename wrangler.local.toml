@@ -31,6 +31,10 @@ new_sqlite_classes = ["ChatBudget"]
 name = "CHAT_BUDGET"
 class_name = "ChatBudget"
 
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
+class_name = "ChatBudget"
+
 [[rules]]
 type = "ESModule"
 globs = ["**/*.mjs", "**/*.js"]

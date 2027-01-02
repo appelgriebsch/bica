@@ -16,6 +16,8 @@ import {
   type BudgetVerdict,
   type DailyLimits,
 } from "@/lib/chat-budget.mjs";
+import type { SessionState } from "@/lib/chat-budget.mjs";
+import type { SessionStore } from "@/lib/chat-gate";
 
 export type Limits = { perMinute: number; dailyGlobal: number; dailyPerIp: number };
 export type LimitScope = "burst" | "ip_day" | "global_day";
@@ -136,6 +138,20 @@ export type BudgetNamespace = {
     take(ip: string, now: number, l: DailyLimits, prefix?: string): Promise<BudgetVerdict>;
   };
 };
+
+export type SessionNamespace = {
+  idFromName(name: string): unknown;
+  get(id: unknown): {
+    getSession(key: string, now: number): Promise<SessionState | null>;
+    takeSession(
+      key: string,
+      expected: SessionState,
+      next: SessionState,
+      now: number,
+    ): Promise<boolean>;
+    resetSession(key: string, value: SessionState, now: number): Promise<void>;
+  };
+};
 /** Every request goes to the one global ChatBudget instance. */
 export const bindingBudget =
   (ns: BudgetNamespace): Budget =>
@@ -154,6 +170,37 @@ export function memoryBudget(): Budget {
   const b = new Local();
   return (key, now, l, prefix) =>
     prefix === undefined ? b.take(key, now, l) : b.take(key, now, l, prefix);
+}
+
+let memorySessions: SessionStore | undefined;
+
+export function chatSessionStore(
+  vars: Record<string, string | undefined> = process.env,
+): SessionStore {
+  const namespace = g.__env__?.CHAT_SESSION;
+  if (namespace) {
+    const target = () => namespace.get(namespace.idFromName("global"));
+    return {
+      get: (key, now) => target().getSession(key, now),
+      take: (key, expected, next, now) => target().takeSession(key, expected, next, now),
+      reset: (key, value, now) => target().resetSession(key, value, now),
+    };
+  }
+  if (vars.BICA_STAGE) throw new Error("chat_session_unavailable");
+  if (!memorySessions) {
+    const Local = makeChatBudget(
+      class {
+        ctx = { storage: memoryStorage() };
+      },
+    );
+    const local = new Local();
+    memorySessions = {
+      get: (key, now) => local.getSession(key, now),
+      take: (key, expected, next, now) => local.takeSession(key, expected, next, now),
+      reset: (key, value, now) => local.resetSession(key, value, now),
+    };
+  }
+  return memorySessions;
 }
 
 export async function checkChatLimit(
@@ -181,14 +228,23 @@ export async function checkTtsLimit(
   return r.ok ? { ok: true } : { ok: false, retryAfter: r.retryAfter, scope: r.scope };
 }
 
-type ChatEnv = { CHAT_RATE?: RateLimitBinding; CHAT_BUDGET?: BudgetNamespace };
+type ChatEnv = {
+  CHAT_RATE?: RateLimitBinding;
+  CHAT_BUDGET?: BudgetNamespace;
+  CHAT_SESSION?: SessionNamespace;
+  TTS_RATE?: RateLimitBinding;
+};
 const g = globalThis as typeof globalThis & { __env__?: ChatEnv };
 let memory: { burst: Burst; budget: Budget } | undefined;
 
 /** The CHAT_RATE / CHAT_BUDGET bindings when this request has them, else this isolate's memory. */
 export function chatLimiter(vars: Record<string, string | undefined> = process.env) {
-  memory ??= { burst: memoryBurst(DEFAULT_LIMITS.perMinute), budget: memoryBudget() };
   const env = g.__env__;
+  if (vars.BICA_STAGE) {
+    if (!env?.CHAT_RATE) throw new Error("chat_rate_unavailable");
+    if (!env?.CHAT_BUDGET) throw new Error("chat_budget_unavailable");
+  }
+  memory ??= { burst: memoryBurst(DEFAULT_LIMITS.perMinute), budget: memoryBudget() };
   return {
     burst: env?.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memory.burst,
     budget: env?.CHAT_BUDGET ? bindingBudget(env.CHAT_BUDGET) : memory.budget,
@@ -200,18 +256,28 @@ export type TtsLimitEnv = {
   TTS_DAILY_GLOBAL?: string;
   TTS_DAILY_PER_IP?: string;
   CHAT_BUDGET?: BudgetNamespace;
+  TTS_RATE?: RateLimitBinding;
 };
 
 let ttsMemory: { burst: Burst; budget: Budget } | undefined;
 
 export function ttsLimiter(vars: TtsLimitEnv = process.env as TtsLimitEnv) {
+  const binding = vars.CHAT_BUDGET ?? g.__env__?.CHAT_BUDGET;
+  const rate = vars.TTS_RATE ?? g.__env__?.TTS_RATE;
+  const staged = (vars as Record<string, string | undefined>).BICA_STAGE;
+  if (staged) {
+    if (!rate) throw new Error("tts_rate_unavailable");
+    if (!binding) throw new Error("tts_budget_unavailable");
+  }
   ttsMemory ??= {
     burst: memoryBurst(DEFAULT_TTS_LIMITS.perMinute),
     budget: memoryBudget(),
   };
-  const binding = vars.CHAT_BUDGET ?? g.__env__?.CHAT_BUDGET;
+  const bindingBurstLimit = rate ? bindingBurst(rate) : null;
   return {
-    burst: ttsMemory.burst,
+    burst: bindingBurstLimit
+      ? (key: string, now: number) => bindingBurstLimit(`tts:burst:${key}`, now)
+      : ttsMemory.burst,
     budget: binding ? bindingBudget(binding) : ttsMemory.budget,
     limits: ttsLimitsFromEnv(vars),
   };

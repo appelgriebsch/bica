@@ -78,6 +78,73 @@ export async function takeBudget(storage, ip, now, limits, prefix = "chat:") {
   return { ok: true };
 }
 
+const SESSION_CLEANUP_KEY = "session:cleanup";
+const SESSION_CLEANUP_INTERVAL_MS = 60_000;
+
+function sessionEntries(listed) {
+  return listed && typeof listed.entries === "function"
+    ? [...listed.entries()]
+    : Object.entries(listed ?? {});
+}
+
+function sessionState(value) {
+  if (!value || typeof value !== "object") return null;
+  const { exp, n, nonce, scenarioId } = value;
+  if (
+    !Number.isSafeInteger(exp) ||
+    !Number.isSafeInteger(n) ||
+    typeof nonce !== "string" ||
+    typeof scenarioId !== "string"
+  ) {
+    return null;
+  }
+  return { exp, n, nonce, scenarioId };
+}
+
+export async function cleanupExpiredSessions(storage, now) {
+  const last = await storage.get(SESSION_CLEANUP_KEY);
+  if (typeof last === "number" && now - last < SESSION_CLEANUP_INTERVAL_MS) return;
+  const listed =
+    typeof storage.list === "function" ? await storage.list({ prefix: "session:" }) : new Map();
+  for (const [key, value] of sessionEntries(listed)) {
+    if (key === SESSION_CLEANUP_KEY) continue;
+    const state = sessionState(value);
+    if (!state || state.exp <= now) await storage.delete(key);
+  }
+  await storage.put(SESSION_CLEANUP_KEY, now);
+}
+
+export async function getSessionState(storage, key, now) {
+  await cleanupExpiredSessions(storage, now);
+  const state = sessionState(await storage.get(key));
+  if (!state) return null;
+  if (state.exp <= now) {
+    await storage.delete(key);
+    return null;
+  }
+  return state;
+}
+
+export async function takeSessionState(storage, key, expected, next, now) {
+  const current = await getSessionState(storage, key, now);
+  if (
+    !current ||
+    current.exp !== expected.exp ||
+    current.n !== expected.n ||
+    current.nonce !== expected.nonce ||
+    current.scenarioId !== expected.scenarioId
+  ) {
+    return false;
+  }
+  await storage.put(key, sessionState(next));
+  return true;
+}
+
+export async function resetSessionState(storage, key, value, now) {
+  await cleanupExpiredSessions(storage, now);
+  await storage.put(key, sessionState(value));
+}
+
 /** In-memory storage with the same async API (local / tests). */
 export function memoryStorage() {
   const map = new Map();
@@ -106,6 +173,32 @@ export function makeChatBudget(Base) {
       const run = this.#queue.then(() =>
         takeBudget(this.ctx.storage, String(ip), now, limits, prefix),
       );
+      this.#queue = run.then(
+        () => {},
+        () => {},
+      );
+      return run;
+    }
+    getSession(key, now) {
+      const run = this.#queue.then(() => getSessionState(this.ctx.storage, key, now));
+      this.#queue = run.then(
+        () => {},
+        () => {},
+      );
+      return run;
+    }
+    takeSession(key, expected, next, now) {
+      const run = this.#queue.then(() =>
+        takeSessionState(this.ctx.storage, key, expected, next, now),
+      );
+      this.#queue = run.then(
+        () => {},
+        () => {},
+      );
+      return run;
+    }
+    resetSession(key, value, now) {
+      const run = this.#queue.then(() => resetSessionState(this.ctx.storage, key, value, now));
       this.#queue = run.then(
         () => {},
         () => {},

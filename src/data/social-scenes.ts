@@ -25,7 +25,7 @@ export const socialScenes: SocialScene[] = [
     lines: [
       {
         speaker: "Host",
-        pt: "Boa tarde! Entra, entra. Quer beber alguma coisa?",
+        pt: "Boa tarde! Entre, entre. Quer beber alguma coisa?",
         en: "Good afternoon! Come in, come in. Would you like something to drink?",
       },
       {
@@ -210,7 +210,7 @@ export const socialScenes: SocialScene[] = [
       "You are on the phone with a Portuguese friend. Fix a day and a time to meet — propose, adjust, close. Falam de tu.",
     partner: "Inês, a friend",
     lines: [
-      { speaker: "Inês", pt: "Alô? Sou a Inês. Tudo bem?", en: "Hello? It's Inês. All good?" },
+      { speaker: "Inês", pt: "Está? Sou a Inês. Tudo bem?", en: "Hello? It's Inês. All good?" },
       {
         speaker: "You",
         pt: "Olá, Inês! Tudo. Olha, vamos jantar na sexta-feira às oito?",

@@ -9,6 +9,7 @@ import { useProgress } from "@/lib/progress-store";
 import { HYDRATION_FAILED, summary, useStoreReady } from "@/lib/transfer-merge";
 import { HOLD_DISTANCE } from "@/lib/qr-scan";
 import { codecSupported, encodeTransfer, newCode, SESSION_MS, TransferError } from "@/lib/transfer";
+import { clearSendResume, loadSendResume, saveSendResume } from "@/lib/transfer-resume";
 
 export const Route = createFileRoute("/me_/send")({ component: SendPage });
 
@@ -19,13 +20,21 @@ const FRAME_MS = 333; // ~3 fps
 
 function SendPage() {
   const ready = useStoreReady();
-  const [view, setView] = useState<View>("making");
-  const [session, setSession] = useState<Session | null>(null);
-  const [part, setPart] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [restored] = useState(() => loadSendResume());
+  const [view, setView] = useState<View>(
+    restored === "expired" ? "expired" : restored ? "showing" : "making",
+  );
+  const [session, setSession] = useState<Session | null>(
+    restored && restored !== "expired" ? restored.session : null,
+  );
+  const [part, setPart] = useState(restored && restored !== "expired" ? restored.part : 0);
+  const [paused, setPaused] = useState(
+    restored && restored !== "expired" ? restored.paused : false,
+  );
   const [now, setNow] = useState(() => Date.now());
 
   const make = useCallback(async () => {
+    clearSendResume();
     setSession(null);
     setPart(0);
     setPaused(false);
@@ -46,11 +55,19 @@ function SendPage() {
   }, []);
 
   useEffect(() => {
-    if (ready === "ok") void make();
-  }, [ready, make]);
+    if (ready === "ok" && view === "making" && !session) void make();
+  }, [ready, make, view, session]);
+
+  const n = session?.frames.length ?? 0;
+  useEffect(() => {
+    if (view === "showing" && session) {
+      saveSendResume({ session, part, paused });
+    } else if (view !== "making") {
+      clearSendResume();
+    }
+  }, [view, session, part, paused]);
 
   // Cycle parts; tick the countdown; expire.
-  const n = session?.frames.length ?? 0;
   useEffect(() => {
     if (!session) return;
     const cycle = n > 1 && !paused ? setInterval(() => setPart((p) => (p + 1) % n), FRAME_MS) : 0;

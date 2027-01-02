@@ -39,7 +39,7 @@ export const a2Lessons: Lesson[] = [
         title: "Está a + infinitive",
         body: "The European Portuguese continuous: está a chover, está a fazer sol, estou a aprender. Not the Brazilian está chovendo in these lessons. Tag questions: não está?, não é? — they invite agreement, which is the whole point of weather talk.",
         examples: [
-          { pt: "Está a chover desde de manhã.", en: "It's been raining since morning." },
+          { pt: "Está a chover desde manhã.", en: "It's been raining since morning." },
           { pt: "Estou a gostar deste tempo.", en: "I'm enjoying this weather." },
           { pt: "Amanhã vai estar melhor.", en: "Tomorrow it'll be better." },
         ],
@@ -141,6 +141,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What happened?", speak: "Ontem fui a Belém e comi um pastel.", options: ["Tomorrow I'll go", "Yesterday I went to Belém and ate a tart", "I never eat tarts", "I'm in Belém now"], answer: 1, explain: "Ontem + fui + comi." },
       { id: "q4", kind: "truefalse", prompt: "“Fui” can mean I went or I was.", options: ["True", "False"], answer: 0, explain: "Ir and ser share the form." },
       { id: "q5", kind: "choice", prompt: "“Não gostei” is…", options: ["I didn't like it", "I don't want it", "I'm leaving", "I'm lost"], answer: 0, explain: "Negated past of gostar." },
+      { id: "q6", kind: "type", prompt: "Type 'On Saturday I went to Belém and saw the monastery.'", accept: ["no sábado fui a belém e vi o mosteiro"], explain: "No sábado fui a Belém e vi o Mosteiro." },
     ],
   },
   {
@@ -167,7 +168,7 @@ export const a2Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "gosto de / não gosto de", hint: "GOSH-too de", en: "I like / I don't like", examplePt: "Gosto de vinho verde.", exampleEn: "I like vinho verde." },
+          { pt: "gosto de / não gosto de", hint: "GOSH-too duh", en: "I like / I don't like", examplePt: "Gosto de vinho verde.", exampleEn: "I like vinho verde." },
           { pt: "adoro / detesto", hint: "uh-DO-roo / duh-TESH-too", en: "I love / I can't stand", examplePt: "Adoro esta cidade.", exampleEn: "I love this city." },
           { pt: "prefiro", hint: "pre-FEE-roo", en: "I prefer", examplePt: "Prefiro o Porto no inverno.", exampleEn: "I prefer Porto in winter." },
           { pt: "acho que", hint: "AH-shoo kuh", en: "I think that", examplePt: "Acho que sim.", exampleEn: "I think so." },
@@ -209,6 +210,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the preference?", speak: "Gosto de fado, mas prefiro jazz.", options: ["Only fado", "Prefers jazz", "Hates both", "Doesn't know"], answer: 1, explain: "Prefiro jazz." },
       { id: "q4", kind: "truefalse", prompt: "“Também não” means 'me neither'.", options: ["True", "False"], answer: 0, explain: "Negative agreement." },
       { id: "q5", kind: "choice", prompt: "“Acho que sim” means…", options: ["I refuse", "I think so", "I don't know you", "See you"], answer: 1, explain: "I think that yes." },
+      { id: "q6", kind: "type", prompt: "Type 'I prefer it live, in a small place.'", accept: ["eu prefiro ao vivo, num sítio pequeno"], explain: "Eu prefiro ao vivo, num sítio pequeno." },
     ],
   },
   {
@@ -239,7 +241,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "trabalho em / trabalho com", hint: "truh-BAH-lyoo", en: "I work in / I work with", examplePt: "Trabalho em informática.", exampleEn: "I work in IT." },
           { pt: "estudo / estou reformado", hint: "shtoo-doo / heh-for-MAH-doo", en: "I study / I'm retired", examplePt: "Estou reformado.", exampleEn: "I'm retired." },
           { pt: "estou de férias", hint: "DEH FEH-ryush", en: "I'm on holiday", examplePt: "Estou de férias em Lisboa.", exampleEn: "I'm on holiday in Lisbon." },
-          { pt: "trabalho a partir de casa", hint: "ah pur-TEER de KAH-zuh", en: "I work from home", examplePt: "Trabalho a partir de casa.", exampleEn: "I work from home." },
+          { pt: "trabalho a partir de casa", hint: "ah pur-TEER duh KAH-zuh", en: "I work from home", examplePt: "Trabalho a partir de casa.", exampleEn: "I work from home." },
           { pt: "gosto do que faço", hint: "GOSH-too doo kuh FAH-soo", en: "I like what I do", examplePt: "Gosto do que faço, na maior parte dos dias.", exampleEn: "I like what I do, most days." },
           { pt: "é complicado explicar", hint: "kom-plee-KAH-doo", en: "it's complicated to explain", examplePt: "É um pouco complicado de explicar.", exampleEn: "It's a bit complicated to explain." },
         ],
@@ -402,7 +404,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "apresentar-se", hint: "ah-pre-zen-TAR-se", en: "to introduce yourself", examplePt: "Vou-me apresentar.", exampleEn: "I'll introduce myself." },
           { pt: "prazer", hint: "prah-ZEHR", en: "pleasure — nice to meet you", examplePt: "Prazer!", exampleEn: "Nice to meet you!" },
           { pt: "uma rodada", hint: "hoo-DAH-dah", en: "a round (of drinks)", examplePt: "Vamos pedir uma rodada.", exampleEn: "Let's get a round." },
-          { pt: "de onde és?", hint: "jee on-deh esh", en: "where are you from (tu)", examplePt: "Tu és de onde?", exampleEn: "Where are you from?" },
+          { pt: "de onde és?", hint: "duh on-deh esh", en: "where are you from (tu)", examplePt: "Tu és de onde?", exampleEn: "Where are you from?" },
         ],
       },
       {
@@ -470,7 +472,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "pode ser", hint: "PAW-de sehr", en: "that works / maybe", examplePt: "Às nove pode ser.", exampleEn: "Nine could work." },
           { pt: "não posso", hint: "now̃ PAW-soo", en: "I can't", examplePt: "Hoje não posso.", exampleEn: "I can't today." },
           { pt: "marcar / desmarcar", hint: "mar-KAR", en: "to book / to cancel", examplePt: "Posso marcar mesa?", exampleEn: "Can I book a table?" },
-          { pt: "à noite / de manhã / à tarde", hint: "uh NOY-te", en: "in the evening / morning / afternoon", examplePt: "À tarde estou livre.", exampleEn: "I'm free in the afternoon." },
+          { pt: "à noite / de manhã / à tarde", hint: "uh NOY-te / duh muhn-YONG / uh TAR-de", en: "in the evening / morning / afternoon", examplePt: "À tarde estou livre.", exampleEn: "I'm free in the afternoon." },
         ],
       },
       {
@@ -511,6 +513,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the plan?", speak: "Vamos jantar amanhã à noite?", options: ["Lunch today", "Dinner tomorrow night", "Breakfast now", "Cancel dinner"], answer: 1, explain: "Jantar amanhã à noite." },
       { id: "q4", kind: "truefalse", prompt: "“Não dá” can mean it doesn't work (for plans).", options: ["True", "False"], answer: 0, explain: "Very common decline." },
       { id: "q5", kind: "choice", prompt: "“Que tal às oito?” proposes…", options: ["A place", "A time", "A dish", "A person"], answer: 1, explain: "Que tal + time." },
+      { id: "q6", kind: "type", prompt: "Type 'How about half past eight?'", accept: ["que tal às oito e meia"], explain: "Que tal às oito e meia?" },
     ],
   },
   {
@@ -541,8 +544,8 @@ export const a2Lessons: Lesson[] = [
           { pt: "a cabeça / a garganta / a tosse", hint: "kuh-BEH-suh / gar-GAN-tuh", en: "head / throat / cough", examplePt: "Tenho tosse há dois dias.", exampleEn: "I've had a cough for two days." },
           { pt: "tenho febre / estou constipado", hint: "FEH-bre / kon-stee-PAH-doo", en: "I have a fever / I have a cold", examplePt: "Estou constipado.", exampleEn: "I've got a cold." },
           { pt: "sem receita", hint: "saiñ ruh-SAY-tuh", en: "without a prescription", examplePt: "Isto é sem receita?", exampleEn: "Is this over the counter?" },
-          { pt: "de manhã e à noite", hint: "", en: "morning and night (dosage)", examplePt: "Tome de manhã e à noite.", exampleEn: "Take it morning and night." },
-          { pt: "preciso de um médico", hint: "pre-SEE-zoo", en: "I need a doctor", examplePt: "Preciso de um médico hoje?", exampleEn: "Do I need a doctor today?" },
+          { pt: "de manhã e à noite", hint: "duh muhn-YONG ee uh NOY-te", en: "morning and night (dosage)", examplePt: "Tome de manhã e à noite.", exampleEn: "Take it morning and night." },
+          { pt: "preciso de um médico", hint: "pre-SEE-zoo duh oong MEH-dee-koo", en: "I need a doctor", examplePt: "Preciso de um médico hoje?", exampleEn: "Do I need a doctor today?" },
           { pt: "o seguro / o cartão europeu", hint: "suh-GOO-roo", en: "insurance / EHIC-style card", examplePt: "Tenho o cartão europeu.", exampleEn: "I have the European health card." },
         ],
       },
@@ -584,6 +587,7 @@ export const a2Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "Advice?", speak: "Tome de manhã e à noite.", options: ["Only at night", "Morning and night", "Don't take it", "Take with wine"], answer: 1, explain: "De manhã e à noite." },
       { id: "q4", kind: "truefalse", prompt: "“Sem receita” means you need a prescription.", options: ["True", "False"], answer: 1, explain: "Sem = without." },
       { id: "q5", kind: "choice", prompt: "Urgent care is called…", options: ["farmácia", "urgências", "pastelaria", "estação"], optionsLang: "pt-PT", answer: 1, explain: "Urgências." },
+      { id: "q6", kind: "type", prompt: "Type 'My throat hurts and I have a cough.'", accept: ["dói-me a garganta e tenho tosse"], explain: "Dói-me a garganta e tenho tosse." },
     ],
   },
   {
@@ -610,13 +614,13 @@ export const a2Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "o centro de saúde", hint: "SEN-troo jee sah-OO-jee", en: "the health centre", examplePt: "Fica perto de casa.", exampleEn: "It's near my home." },
+          { pt: "o centro de saúde", hint: "SEN-troo duh sah-OO-duh", en: "the health centre", examplePt: "Fica perto de casa.", exampleEn: "It's near my home." },
           { pt: "o utente / a utente", hint: "oo-TEN-tay", en: "the registered patient (SNS)", examplePt: "Sou utente deste centro.", exampleEn: "I'm registered at this centre." },
           { pt: "a inscrição", hint: "in-skree-SOWN", en: "registration", examplePt: "A inscrição é na receção.", exampleEn: "Registration is at reception." },
           { pt: "marcar uma consulta", hint: "mar-KAR oo-muh kon-SOOL-tuh", en: "to book an appointment (with a doctor)", examplePt: "Queria marcar uma consulta para amanhã.", exampleEn: "I'd like an appointment for tomorrow." },
-          { pt: "a febre / a tosse / a dor de garganta", hint: "FEH-bre / TO-sseh / door jee gar-GAN-tuh", en: "fever / cough / sore throat", examplePt: "Tenho febre e dor de garganta.", exampleEn: "I have a fever and a sore throat." },
+          { pt: "a febre / a tosse / a dor de garganta", hint: "FEH-bre / TO-sseh / door duh gar-GAN-tuh", en: "fever / cough / sore throat", examplePt: "Tenho febre e dor de garganta.", exampleEn: "I have a fever and a sore throat." },
           { pt: "a emergência / o 112", hint: "ee-mer-ZHEN-see-uh / cem e doze", en: "emergency / 112 (EU emergency number)", examplePt: "Em caso de emergência, ligue 112.", exampleEn: "In an emergency, call 112." },
-          { pt: "a SNS 24", hint: "SNS vente-e-quatro", en: "the non-emergency health line (808 24 24 24)", examplePt: "Para advice, ligue SNS 24.", exampleEn: "For non-urgent advice, call SNS 24." },
+          { pt: "o SNS 24", hint: "ess-ehn-ess VEEN-teh ee KWAH-troo", en: "the non-emergency health line (808 24 24 24)", examplePt: "Para aconselhamento, ligue o SNS 24.", exampleEn: "For non-urgent advice, call SNS 24." },
         ],
         ptNote: {
           pt: "Vou marcar uma consulta no centro de saúde. Sou utente.",
@@ -999,7 +1003,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "o apartamento", hint: "ah-par-tah-MEN-too", en: "a flat / apartment (the whole place)", examplePt: "Procuro um apartamento perto do metro.", exampleEn: "I'm looking for a flat near the metro." },
           { pt: "a renda", hint: "HEN-dah", en: "the rent", examplePt: "Quanto é a renda por mês?", exampleEn: "How much is the rent per month?" },
           { pt: "a caução", hint: "kow-SOWN", en: "the deposit", examplePt: "A caução é de dois meses de renda.", exampleEn: "The deposit is two months' rent." },
-          { pt: "o contrato de arrendamento", hint: "kon-TRAH-too je ah-ren-dah-MEN-too", en: "the rental contract", examplePt: "Leio o contrato de arrendamento antes de assinar.", exampleEn: "I read the rental contract before signing." },
+          { pt: "o contrato de arrendamento", hint: "kon-TRAH-too duh ah-ren-dah-MEN-too", en: "the rental contract", examplePt: "Leio o contrato de arrendamento antes de assinar.", exampleEn: "I read the rental contract before signing." },
           { pt: "o senhorio / a senhoria", hint: "sin-YOR-yoo", en: "the landlord / landlady", examplePt: "O senhorio vive no primeiro andar.", exampleEn: "The landlord lives on the first floor." },
           { pt: "os electrodomésticos", hint: "e-lek-tro-do-MES-ti-kosh", en: "the appliances", examplePt: "O apartamento inclui os electrodomésticos?", exampleEn: "Does the flat include the appliances?" },
           { pt: "a avaria", hint: "ah-VEE-ah", en: "the breakdown / fault", examplePt: "Há uma avaria no frigorífico.", exampleEn: "There's a fault with the fridge." },
@@ -1007,7 +1011,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "urgente", hint: "oor-ZHEN-te", en: "urgent", examplePt: "É um problema urgente.", exampleEn: "It's an urgent problem." },
           { pt: "não funciona", hint: "nowng foo-see-OH-nuh", en: "it doesn't work", examplePt: "O aquecedor não funciona.", exampleEn: "The heater doesn't work." },
           { pt: "está avariado / estragado", hint: "es-TAH ah-vee-ah-REE-doo", en: "it's broken", examplePt: "O chuveiro está avariado.", exampleEn: "The shower is broken." },
-          { pt: "a fuga de água", hint: "FOO-guh je AH-gwah", en: "the water leak", examplePt: "Há uma fuga de água na casa de banho.", exampleEn: "There's a water leak in the bathroom." },
+          { pt: "a fuga de água", hint: "FOO-guh duh AH-gwah", en: "the water leak", examplePt: "Há uma fuga de água na casa de banho.", exampleEn: "There's a water leak in the bathroom." },
         ],
         ptNote: {
           pt: "Contrato de arrendamento, a renda, o senhorio.",
@@ -1099,10 +1103,10 @@ export const a2Lessons: Lesson[] = [
           { pt: "o NIF (número de identificação fiscal)", hint: "neef", en: "the NIF — tax number", examplePt: "Qual é o seu NIF?", exampleEn: "What's your NIF?" },
           { pt: "as Finanças", hint: "fee-NAN-sahsh", en: "the tax office (Portugal)", examplePt: "Vou às Finanças tirar o NIF.", exampleEn: "I'm going to the tax office to get my NIF." },
           { pt: "a Segurança Social", hint: "se-goo-RAHN-sah so-see-AL", en: "social security", examplePt: "Qual é o meu número da Segurança Social?", exampleEn: "What's my social security number?" },
-          { pt: "o Cartão de Cidadão", hint: "kar-TONG je see-dah-DAWN", en: "the Citizen Card (ID)", examplePt: "Tem o Cartão de Cidadão consigo?", exampleEn: "Do you have your Citizen Card with you?" },
-          { pt: "a Loja do Cidadão", hint: "LO-zhuh je see-dah-DAWN", en: "the one-stop citizen shop", examplePt: "Na Loja do Cidadão trata de tudo.", exampleEn: "At the Loja do Cidadão you can sort everything out." },
+          { pt: "o Cartão de Cidadão", hint: "kar-TONG duh see-dah-DAWN", en: "the Citizen Card (ID)", examplePt: "Tem o Cartão de Cidadão consigo?", exampleEn: "Do you have your Citizen Card with you?" },
+          { pt: "a Loja do Cidadão", hint: "LO-zhuh duh see-dah-DAWN", en: "the one-stop citizen shop", examplePt: "Na Loja do Cidadão trata de tudo.", exampleEn: "At the Loja do Cidadão you can sort everything out." },
           { pt: "a marca", hint: "MAR-kuh", en: "the brand", examplePt: "Gosto mais desta marca.", exampleEn: "I like this brand better." },
-          { pt: "o guichê", hint: "gee-SHEH", en: "the counter (service window)", examplePt: "É no guichê três.", exampleEn: "It's at counter three." },
+          { pt: "o guiché", hint: "gee-SHEH", en: "the counter (service window)", examplePt: "É no guiché três.", exampleEn: "It's at counter three." },
           { pt: "a senha", hint: "SEH-nyuh", en: "the queue ticket", examplePt: "Tire uma senha, por favor.", exampleEn: "Take a queue ticket, please." },
         ],
         ptNote: {
@@ -1130,7 +1134,7 @@ export const a2Lessons: Lesson[] = [
           { speaker: "You", pt: "Sim, aqui está. Também queria saber o meu número da Segurança Social.", en: "Yes, here it is. I'd also like to know my social security number." },
           { speaker: "Clerk", pt: "Muito bem. O seu NIF é este aqui. A Segurança Social manda a carta para casa.", en: "Very well. Your NIF is this one. Social security sends the letter home." },
           { speaker: "You", pt: "E o Cartão de Cidadão? É aqui na Loja do Cidadão?", en: "And the Citizen Card? Is that here at the Loja do Cidadão?" },
-          { speaker: "Clerk", pt: "Sim. Vá ao guichê quatro e tire uma senha, por favor.", en: "Yes. Go to counter four and take a ticket, please." },
+          { speaker: "Clerk", pt: "Sim. Vá ao guiché quatro e tire uma senha, por favor.", en: "Yes. Go to counter four and take a ticket, please." },
           { speaker: "You", pt: "Obrigado. Quanto tempo demora?", en: "Thank you. How long does it take?" },
           { speaker: "Clerk", pt: "Uma semana, mais ou menos.", en: "About a week." },
         ],
@@ -1142,7 +1146,7 @@ export const a2Lessons: Lesson[] = [
       },
     ],
     quiz: [
-      { id: "q1", kind: "choice", prompt: "“My tax number” is…", options: ["o meu NIF", "a minha marca", "o meu guichê", "a minha senha"], optionsLang: "pt-PT", answer: 0, explain: "NIF = número de identificação fiscal." },
+      { id: "q1", kind: "choice", prompt: "“My tax number” is…", options: ["o meu NIF", "a minha marca", "o meu guiché", "a minha senha"], optionsLang: "pt-PT", answer: 0, explain: "NIF = número de identificação fiscal." },
       { id: "q2", kind: "choice", prompt: "In Portugal the tax office is…", options: ["a Receita Federal", "as Finanças", "a Segurança Social", "a Loja do Cidadão"], answer: 1, explain: "As Finanças (Brazil: a Receita Federal)." },
       { id: "q3", kind: "listen", prompt: "What does the customer ask for?", speak: "Bom dia. Queria pedir o meu NIF, por favor.", options: ["His NIF", "A parcel", "A coffee", "The beach"], answer: 0, explain: "Queria pedir o meu NIF." },
       { id: "q4", kind: "truefalse", prompt: "At a Portuguese office counter, the clerk says tu to you.", options: ["True", "False"], answer: 1, explain: "Officials use você: tem… consigo?, o seu…" },
@@ -1179,8 +1183,8 @@ export const a2Lessons: Lesson[] = [
         items: [
           { pt: "a matrícula", hint: "muh-TREE-koo-luh", en: "the school enrolment", examplePt: "A matrícula é na secretaria até sexta.", exampleEn: "Enrolment is at the school office until Friday." },
           { pt: "a secretaria", hint: "seh-kreh-tuh-REE-uh", en: "the school office", examplePt: "Vou à secretaria tratar da matrícula.", exampleEn: "I'm going to the office to do the enrolment." },
-          { pt: "o encarregado de educação", hint: "en-kah-heh-GAH-doo je e-doo-kuh-SOW", en: "the education guardian (parent on record)", examplePt: "O encarregado de educação sou eu.", exampleEn: "I am the education guardian." },
-          { pt: "a reunião de pais", hint: "heh-oo-nee-OW je PYEZH", en: "the parents' evening", examplePt: "A reunião de pais é na quinta às 18:00.", exampleEn: "The parents' evening is Thursday at 18:00." },
+          { pt: "o encarregado de educação", hint: "en-kah-heh-GAH-doo duh e-doo-kuh-SOW", en: "the education guardian (parent on record)", examplePt: "O encarregado de educação sou eu.", exampleEn: "I am the education guardian." },
+          { pt: "a reunião de pais", hint: "heh-oo-nee-OW duh PYEZH", en: "the parents' evening", examplePt: "A reunião de pais é na quinta às 18:00.", exampleEn: "The parents' evening is Thursday at 18:00." },
           { pt: "a falta", hint: "FAHL-tuh", en: "the absence", examplePt: "O meu filho faltou hoje por doença.", exampleEn: "My son was absent today due to illness." },
           { pt: "justificar uma falta", hint: "zhoosh-tee-fi-KAR", en: "to justify an absence", examplePt: "Como justifico a falta?", exampleEn: "How do I justify the absence?" },
           { pt: "o boletim / as notas", hint: "boh-leh-CHEEN / NO-tush", en: "the report card / the grades", examplePt: "As notas saem no fim do período.", exampleEn: "Grades come out at the end of the term." },
@@ -1261,7 +1265,7 @@ export const a2Lessons: Lesson[] = [
           { pt: "ida e volta / só de ida", hint: "EE-duh ee VOL-tuh", en: "return / one-way (ticket)", examplePt: "Quero um bilhete de ida e volta.", exampleEn: "I want a return ticket." },
           { pt: "o cais / a linha", hint: "KY / LEE-nyuh", en: "the platform / the (train) line", examplePt: "De que cais parte o comboio?", exampleEn: "Which platform does the train leave from?" },
           { pt: "as portagens", hint: "por-TA-zhens", en: "the toll booths (motorways)", examplePt: "Na autoestrada há portagens.", exampleEn: "There are tolls on the motorway." },
-          { pt: "a Via Verde", hint: "VEE-uh VER-je", en: "the electronic toll lane (green lane)", examplePt: "Com Via Verde não paro nas portagens.", exampleEn: "With Via Verde I don't stop at the toll booths." },
+          { pt: "a Via Verde", hint: "VEE-uh VER-duh", en: "the electronic toll lane (green lane)", examplePt: "Com Via Verde não paro nas portagens.", exampleEn: "With Via Verde I don't stop at the toll booths." },
           { pt: "alugar um carro (rent-a-car)", hint: "uh-loo-GAR", en: "to rent a car", examplePt: "Queria alugar um carro por três dias.", exampleEn: "I'd like to rent a car for three days." },
         ],
         ptNote: {
@@ -1339,21 +1343,21 @@ export const a2Lessons: Lesson[] = [
         items: [
           {
             pt: "o atestado de residência",
-            hint: "a-tesh-TA-doo je re-zee-DEN-see-uh",
+            hint: "a-tesh-TA-doo duh re-zee-DEN-see-uh",
             en: "the certificate of residence (from the junta de freguesia)",
             examplePt: "Vou pedir o atestado de residência amanhã.",
             exampleEn: "I'm going to ask for the certificate of residence tomorrow.",
           },
           {
             pt: "a junta de freguesia",
-            hint: "ZHOON-tuh je fre-ge-ZEE-uh",
+            hint: "ZHOON-tuh duh fre-ge-ZEE-uh",
             en: "the parish council (office)",
             examplePt: "A junta de freguesia fica no centro da vila.",
             exampleEn: "The parish council is in the town centre.",
           },
           {
             pt: "o comprovativo de morada",
-            hint: "kom-pro-va-TEE-voo je mo-RA-dah",
+            hint: "kom-pro-va-TEE-voo duh mo-RA-dah",
             en: "proof of address",
             examplePt: "Tem um comprovativo de morada?",
             exampleEn: "Do you have proof of address?",
@@ -1367,7 +1371,7 @@ export const a2Lessons: Lesson[] = [
           },
           {
             pt: "o contrato de arrendamento",
-            hint: "kon-TRA-too je a-ren-da-MEN-too",
+            hint: "kon-TRA-too duh a-ren-da-MEN-too",
             en: "the rental contract",
             examplePt: "Tenho o contrato de arrendamento aqui.",
             exampleEn: "I have the rental contract here.",
@@ -1548,7 +1552,7 @@ export const a2Lessons: Lesson[] = [
         items: [
           {
             pt: "a carta de condução",
-            hint: "KAR-tuh je kon-doo-ZOWN",
+            hint: "KAR-tuh duh kon-doo-ZOWN",
             en: "the driving licence",
             examplePt: "A minha carta de condução é alemã.",
             exampleEn: "My driving licence is German.",
@@ -1638,7 +1642,7 @@ export const a2Lessons: Lesson[] = [
           { speaker: "You", pt: "Sim, tenho os dois aqui.", en: "Yes, I have both here." },
           {
             speaker: "Clerk",
-            pt: "Então preenche este formulário. O prazo é de cerca de um mês.",
+            pt: "Então preencha este formulário. O prazo é de cerca de um mês.",
             en: "Then fill in this form. The processing time is about a month.",
           },
           {
@@ -1952,7 +1956,7 @@ export const a2Lessons: Lesson[] = [
           },
           {
             pt: "o subsídio de desemprego",
-            hint: "soob-ZEE-dyoo de dez-em-PRE-goo",
+            hint: "soob-ZEE-dyoo duh dez-em-PRE-goo",
             en: "the unemployment benefit",
             examplePt: "Queria pedir o subsídio de desemprego.",
             exampleEn: "I'd like to apply for unemployment benefit.",
@@ -1966,14 +1970,14 @@ export const a2Lessons: Lesson[] = [
           },
           {
             pt: "o n.º de beneficiário",
-            hint: "NOO-me-roo de be-ne-fi-see-A-ree-oo",
+            hint: "NOO-me-roo duh be-ne-fi-see-A-ree-oo",
             en: "the beneficiary number (Segurança Social)",
             examplePt: "Qual é o seu número de beneficiário?",
             exampleEn: "What's your beneficiary number?",
           },
           {
             pt: "o documento de identificação",
-            hint: "do-koo-MEN-too je i-den-ti-fi-ka-SOWN",
+            hint: "do-koo-MEN-too duh i-den-ti-fi-ka-SOWN",
             en: "the ID document",
             examplePt: "Traga o documento de identificação.",
             exampleEn: "Bring your ID document.",

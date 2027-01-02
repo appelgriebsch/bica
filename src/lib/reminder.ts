@@ -183,6 +183,30 @@ export async function updatePushTime(reminderUtc: string): Promise<PushSubscript
   return subscription;
 }
 
+export async function enableOnboardingReminder(
+  time: string,
+  installed: boolean,
+  now = new Date(),
+): Promise<boolean> {
+  const prefs = { ...loadReminderPrefs(), time, enabled: false };
+  saveReminderPrefs(prefs);
+  if (!installed || !notificationsSupported()) return false;
+  const permission = await requestNotificationPermission();
+  if (permission !== "granted") return false;
+  try {
+    const push = pushSupported();
+    if (push) await subscribeToPush(localTimeToUtc(time, now));
+    saveReminderPrefs({
+      ...prefs,
+      enabled: true,
+      utcOffset: push ? now.getTimezoneOffset() : null,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function syncPushTimeOnOpen(
   prefs: ReminderPrefs,
   now = new Date(),

@@ -55,6 +55,7 @@ function fakeD1(rows = [], runResult = { meta: { changes: 1 } }) {
         },
         async run() {
           calls.push({ sql, params: this.params, method: "run" });
+          if (/created_at < datetime/i.test(sql)) return { meta: { changes: 0 } };
           return runResult;
         },
         async all() {
@@ -165,7 +166,7 @@ test("#316 review: study suppression uses the subscriber local day across UTC mi
   assert.equal(response.status, 200);
   const update = db.calls.find((call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql));
   assert.ok(update, "the study report updates the subscription");
-  assert.deepEqual(update.params, ["2026-12-19", VALID_HASH]);
+  assert.deepEqual(update.params, ["2026-12-19", VALID_HASH, "2026-12-19"]);
 });
 
 test("#316 review: cron filters each candidate by its own local day", async () => {
@@ -193,7 +194,7 @@ test("#316 review: cron filters each candidate by its own local day", async () =
   assert.deepEqual(kiSent, ["ki"]);
   assert.equal(kiResult.sent, 1);
   const update = kiDb.calls.find((call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql));
-  assert.deepEqual(update.params, ["2026-12-21", "ki"]);
+  assert.deepEqual(update.params, ["2026-12-21", "ki", "2026-12-21"]);
 });
 
 test("#316 review: subscribe rejects unapproved and local endpoint hosts", async () => {
@@ -225,7 +226,7 @@ test("#316 review: subscribe accepts only the exact official Helium autopush hos
     1000,
   );
   assert.equal(valid.status, 200);
-  assert.equal(validDb.calls.length, 1);
+  assert.equal(validDb.calls.length, 2);
 
   const lookalikeDb = fakeD1();
   const lookalike = await modules.api.handlePushSubscribe(
@@ -337,7 +338,7 @@ test("#339: cron marks the occurrence local day for late catch-up", async () => 
   const update = db.calls.find(
     (call) => call.method === "run" && /UPDATE push_subscriptions/i.test(call.sql),
   );
-  assert.deepEqual(update.params, ["2026-12-22", "late"]);
+  assert.deepEqual(update.params, ["2026-12-22", "late", "2026-12-22"]);
 });
 
 test("#383: occurrenceToIso parses D1 datetime formats defensively", async () => {
@@ -522,9 +523,9 @@ test("Daily reminder drains bounded batches with bounded concurrency", async () 
   assert.equal(maximum, 2);
   assert.equal(result.sent, 3);
   assert.equal(result.hasMore, false);
-  assert.match(db.calls[0].sql, /LIMIT \?/i);
-  assert.match(db.calls[0].sql, /ORDER BY id/i);
-  assert.equal(db.calls[0].params[2], 2);
+  const query = db.calls.find((call) => /LIMIT \?/i.test(call.sql));
+  assert.match(query.sql, /ORDER BY id/i);
+  assert.equal(query.params[2], 2);
 });
 
 test("Daily reminder processes 101 due subscribers across batches", async () => {

@@ -1,17 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
 import { PLAYBACK_ERROR_NOTE } from "@/components/pt-voice-notice";
+import { ProgressLoading } from "@/components/progress-state";
 import { SpeakButton } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { dueVocab, levels, reviewPool, type ReviewItem } from "@/data/curriculum";
 import type { CefrLevel } from "@/data/types";
 import { announce } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { REVIEW_SESSION_CAP, type Grade } from "@/lib/srs";
-import { SPEAK_RATE, speakPt } from "@/lib/tts";
+import { SPEAK_RATE, speakPt, stopSpeaking } from "@/lib/tts";
 import { answersMatch, cn, todayKey } from "@/lib/utils";
 
 export const Route = createFileRoute("/review")({ component: ReviewPage });
@@ -64,12 +66,20 @@ function ReviewPage() {
   const gradeVocab = useProgress((s) => s.gradeVocab);
   const touchStudy = useProgress((s) => s.touchStudy);
   const setLastActive = useProgress((s) => s.setLastActive);
+  const clearLastActive = useProgress((s) => s.clearLastActive);
+  const ready = useStoreReady();
   const today = todayKey();
+  const phaseRef = useRef<"hub" | "session" | "done">("hub");
 
-  // #333: record the review session as the last active content item for the Today "Continue" card.
-  useEffect(() => {
-    setLastActive("review", "review");
-  }, [setLastActive]);
+  useEffect(
+    () => () => {
+      // Keep the Continue marker when a session is left unfinished so the learner
+      // can resume; only clear it from the hub or after a finished session.
+      if (phaseRef.current !== "session") clearLastActive("review", "review");
+      stopSpeaking();
+    },
+    [clearLastActive],
+  );
   const doneIds = useMemo(() => Object.keys(completed), [completed]);
 
   const pool = useMemo(() => reviewPool(doneIds, cards, savedWords), [doneIds, cards, savedWords]);
@@ -96,6 +106,9 @@ function ReviewPage() {
   );
 
   const [phase, setPhase] = useState<"hub" | "session" | "done">("hub");
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
   const [queue, setQueue] = useState<QueueCard[]>([]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -114,6 +127,7 @@ function ReviewPage() {
   function start(mode: Mode) {
     const next = buildQueue(due, mode);
     if (next.length === 0) return;
+    setLastActive("review", "review");
     setQueue(next);
     setIndex(0);
     setFlipped(false);
@@ -124,6 +138,8 @@ function ReviewPage() {
   }
 
   function finishSession(knewCount: number) {
+    clearLastActive("review", "review");
+    stopSpeaking();
     touchStudy(4 + knewCount);
     setPhase("done");
   }
@@ -154,14 +170,20 @@ function ReviewPage() {
   // #331: cloze cards never auto-speak — that would reveal the answer.
   useEffect(() => {
     if (phase !== "session" || !cardId || cardKind !== "flip" || flipped || cardPt == null) return;
+    let live = true;
     void speakPt(cardPt, SPEAK_RATE)
       .catch(() => "failed" as const)
       .then((result) => {
+        if (!live) return;
         if (result === "failed") {
           toast(PLAYBACK_ERROR_NOTE, { id: "playback-error" });
           announce(PLAYBACK_ERROR_NOTE);
         }
       });
+    return () => {
+      live = false;
+      stopSpeaking();
+    };
   }, [phase, cardId, cardKind, cardPt, flipped]);
 
   return (
@@ -174,7 +196,9 @@ function ReviewPage() {
         finished drills. Due today come back. New ones join the pile. Flip, or type the Portuguese.
       </p>
 
-      {pool.length === 0 ? (
+      {ready === "loading" ? (
+        <ProgressLoading />
+      ) : pool.length === 0 ? (
         <div className="mt-8 rounded-[var(--radius-lg)] bg-surface p-5 shadow-[var(--shadow-border)]">
           <p className="font-medium">Nothing to review yet.</p>
           <p className="mt-1 text-sm text-muted">Finish a lesson on the path first.</p>

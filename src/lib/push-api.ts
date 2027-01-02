@@ -1,9 +1,12 @@
 import {
+  bindingBudget,
   bindingBurst,
   clientIp,
   DEFAULT_LIMITS,
   ipKey,
+  memoryBudget,
   memoryBurst,
+  type BudgetNamespace,
   type RateLimitBinding,
 } from "@/lib/chat-limit";
 import { readCapped } from "@/lib/csp-report.mjs";
@@ -19,6 +22,7 @@ import {
   getSubscription,
   insertSubscription,
   markSent,
+  MAX_PUSH_SUBSCRIPTIONS,
   type D1Database,
 } from "@/lib/push-store";
 
@@ -27,14 +31,21 @@ export type PushEnv = {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  BICA_STAGE?: string;
   CHAT_RATE?: RateLimitBinding;
+  CHAT_BUDGET?: BudgetNamespace;
+  PUSH_RATE?: RateLimitBinding;
 };
 
 const INVALID_JSON = Symbol("invalid_json");
 const TOO_LARGE = Symbol("too_large");
 export const PUSH_MAX_BODY_BYTES = 16_384;
+export const PUSH_SUBSCRIBE_DAILY_PER_IP = 20;
+export const PUSH_STUDY_PER_MINUTE = 30;
 const memorySubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
 const memoryUnsubscribeLimit = memoryBurst(DEFAULT_LIMITS.perMinute);
+const memoryStudyLimit = memoryBurst(PUSH_STUDY_PER_MINUTE);
+const memorySubscribeBudget = memoryBudget();
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -99,12 +110,32 @@ function validEndpointHash(value: unknown): value is string {
 
 async function subscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
   const key = `push:subscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.CHAT_RATE) throw new Error("push_rate_unavailable");
   const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memorySubscribeLimit;
+  return limit(key, now);
+}
+
+function subscribeDailyAllowed(key: string, env: PushEnv, now: number) {
+  if (env.BICA_STAGE && !env.CHAT_BUDGET) throw new Error("push_budget_unavailable");
+  const budget = env.CHAT_BUDGET ? bindingBudget(env.CHAT_BUDGET) : memorySubscribeBudget;
+  return budget(
+    key,
+    now,
+    { global: MAX_PUSH_SUBSCRIPTIONS, perIp: PUSH_SUBSCRIBE_DAILY_PER_IP },
+    "push:subscribe:",
+  );
+}
+
+async function studyAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
+  const key = `push:studied:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.PUSH_RATE) throw new Error("push_rate_unavailable");
+  const limit = env.PUSH_RATE ? bindingBurst(env.PUSH_RATE) : memoryStudyLimit;
   return limit(key, now);
 }
 
 async function unsubscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
   const key = `push:unsubscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.CHAT_RATE) throw new Error("push_rate_unavailable");
   const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memoryUnsubscribeLimit;
   return limit(key, now);
 }
@@ -147,6 +178,21 @@ export async function handlePushSubscribe(
       return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
     }
     const id = await endpointHash(endpoint);
+    const existing = await getSubscription(env.DB, id);
+    if (!existing) {
+      const daily = await subscribeDailyAllowed(
+        ipKey(clientIp((name) => request.headers.get(name))),
+        env,
+        now,
+      );
+      if (!daily.ok) {
+        return json(
+          { error: "rate_limited" },
+          429,
+          { "retry-after": String(daily.retryAfter) },
+        );
+      }
+    }
     const accepted = await insertSubscription(env.DB, {
       id,
       endpoint,
@@ -207,6 +253,9 @@ export async function handlePushStudied(
     return json({ error: "invalid_study_report" }, 400);
   }
   try {
+    if (!(await studyAllowed(request, env, now.getTime()))) {
+      return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+    }
     const subscription = await getSubscription(env.DB, endpointHash);
     if (!subscription) return json({ error: "push_unavailable" }, 503);
     const localToday = dayKeyInTimeZone(now, subscription.timeZone);

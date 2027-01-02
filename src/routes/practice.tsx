@@ -15,8 +15,9 @@ import {
 import { OnlineOnly } from "@/components/online-only";
 import { Pt } from "@/components/pt";
 import { AppShell } from "@/components/app-shell";
+import { ProgressLoading } from "@/components/progress-state";
 import {
-  dueVocab,
+  dueVocabCount,
   firstIncompleteOf,
   getLesson,
   grammarDrills,
@@ -30,17 +31,18 @@ import {
   travelScenes,
   verbDesks,
   workingLevel,
-} from "@/data/curriculum";
+} from "@/data/curriculum-meta";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { cn, todayKey } from "@/lib/utils";
 
 export const Route = createFileRoute("/practice")({ component: PracticePage });
 
 function PracticePage() {
-  const completed = useProgress((s) => s.completed);
-  const cards = useProgress((s) => s.cards);
-  const savedWords = useProgress((s) => s.savedWords);
-  const floor = useProgress((s) => s.floor);
+  const store = useProgress();
+  const ready = useStoreReady();
+  const { completed, cards, savedWords, floor } =
+    ready === "ok" ? store : useProgress.getInitialState();
   const doneIds = new Set(Object.keys(completed));
   const level = workingLevel(doneIds, floor);
   const nextRadio = firstIncompleteOf(radioBulletins, doneIds, level);
@@ -51,13 +53,13 @@ function PracticePage() {
   const readDone = readingPieces.filter((p) => doneIds.has(p.id)).length;
   const gramDone = grammarDrills.filter((d) => doneIds.has(d.id)).length;
   const verbDone = verbDesks.filter((d) => doneIds.has(d.id)).length;
-  const dueCount = dueVocab(
+  const dueCount = dueVocabCount(
     Object.keys(completed),
     cards,
     todayKey(),
     undefined,
     savedWords,
-  ).length;
+  );
   const cipleUnlocked = isLevelComplete(completed, "A2");
   const depleB1Unlocked = isLevelComplete(completed, "B1");
   const depleC1Unlocked = isLevelComplete(completed, "C1");
@@ -68,6 +70,8 @@ function PracticePage() {
       <p className="mt-2 text-muted">
         The path teaches. This page is the country, grouped by skill: listen, read, speak, review.
       </p>
+
+      {ready === "loading" && <ProgressLoading />}
 
       <section aria-label="Listen" className="mt-6">
         <h2 className="flex items-center gap-2 font-display text-2xl font-medium">
@@ -91,7 +95,7 @@ function PracticePage() {
                   <Headphones className="mt-0.5 size-5 shrink-0 text-accent" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                      {radioDone}/{radioBulletins.length} bulletins
+                      {ready === "ok" ? radioDone : "–"}/{radioBulletins.length} bulletins
                     </p>
                     <h3 className="mt-1 font-display text-xl font-medium">
                       <Pt>Rádio</Pt>
@@ -163,7 +167,7 @@ function PracticePage() {
                   <BookOpen className="mt-0.5 size-5 shrink-0 text-accent" />
                   <div className="min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                      {readDone}/{readingPieces.length} pages
+                      {ready === "ok" ? readDone : "–"}/{readingPieces.length} pages
                     </p>
                     <h3 className="mt-1 font-display text-xl font-medium">
                       <Pt>Uma página</Pt>
@@ -436,15 +440,21 @@ function PracticePage() {
               <RotateCcw className="mt-0.5 size-5 shrink-0 text-accent" />
               <span>
                 <span className="block text-xs font-medium uppercase tracking-wider text-accent">
-                  {dueCount > 0 ? `${dueCount} due` : "None due"}
+                  {ready === "loading"
+                    ? "Loading reviews…"
+                    : dueCount > 0
+                      ? `${dueCount} due`
+                      : "None due"}
                 </span>
                 <span className="mt-1 block font-display text-xl font-medium text-fg">
                   <Pt>Palavras</Pt>
                 </span>
                 <span className="mt-1 block text-sm text-muted">
-                  {dueCount > 0
-                    ? "Flip, listen, type. Due today, then tomorrow, a week, a month."
-                    : "Finish a lesson and new words join the pile."}
+                  {ready === "loading"
+                    ? "Your saved review queue appears after this device is read."
+                    : dueCount > 0
+                      ? "Flip, listen, type. Due today, then tomorrow, a week, a month."
+                      : "Finish a lesson and new words join the pile."}
                 </span>
               </span>
             </Link>
@@ -457,7 +467,7 @@ function PracticePage() {
               <PenLine className="mt-0.5 size-5 shrink-0 text-accent" />
               <span>
                 <span className="block text-xs font-medium uppercase tracking-wider text-accent">
-                  {gramDone}/{grammarDrills.length} drills
+                  {ready === "ok" ? gramDone : "–"}/{grammarDrills.length} drills
                 </span>
                 <span className="mt-1 block font-display text-xl font-medium text-fg">
                   <Pt>Gramática</Pt>
@@ -477,7 +487,7 @@ function PracticePage() {
               <WholeWord className="mt-0.5 size-5 shrink-0 text-accent" />
               <span>
                 <span className="block text-xs font-medium uppercase tracking-wider text-accent">
-                  {verbDone}/{verbDesks.length} desks
+                  {ready === "ok" ? verbDone : "–"}/{verbDesks.length} desks
                 </span>
                 <span className="mt-1 block font-display text-xl font-medium text-fg">
                   <Pt>Verbos</Pt>
@@ -499,7 +509,7 @@ function PracticePage() {
             return (
               <div key={lv.id}>
                 <p className="mb-2 text-xs font-medium uppercase tracking-wider text-accent">
-                  {lv.id} · {done}/{drills.length}
+                  {lv.id} · {ready === "ok" ? done : "–"}/{drills.length}
                 </p>
                 <ul className="grid min-w-0 gap-2">
                   {drills.map((d) => (
@@ -548,7 +558,7 @@ function PracticePage() {
             return (
               <div key={lv.id}>
                 <p className="mb-2 text-xs font-medium uppercase tracking-wider text-accent">
-                  {lv.id} · {done}/{desks.length}
+                  {lv.id} · {ready === "ok" ? done : "–"}/{desks.length}
                 </p>
                 <ul className="grid min-w-0 gap-2">
                   {desks.map((d) => (

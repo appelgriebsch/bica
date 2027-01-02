@@ -104,6 +104,63 @@ test("Reporting API violations use the same URL sanitization", async () => {
   assert.equal(parsed["effective-directive"], "script-src");
 });
 
+test("#433: Chrome Reporting API field names retain every sanitized CSP field", async () => {
+  const { logged, handle } = setup();
+  const res = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "application/reports+json" },
+      body: JSON.stringify([
+        {
+          type: "csp-violation",
+          body: {
+            documentURL: "https://bica.test/me?code=private#fragment",
+            blockedURL: "https://cdn.test/lib.js?token=secret#fragment",
+            effectiveDirective: "script-src",
+            sourceFile: "https://bica.test/assets/app.js?map=private",
+            statusCode: 200,
+            lineNumber: 12,
+            columnNumber: 34,
+            disposition: "enforce",
+          },
+        },
+      ]),
+    }),
+  );
+  assert.equal(res.status, 204);
+  assert.equal(logged.length, 1);
+  assert.deepEqual(JSON.parse(logged[0][1]), {
+    "document-uri": "https://bica.test/me",
+    "blocked-uri": "https://cdn.test/lib.js",
+    "effective-directive": "script-src",
+    "source-file": "https://bica.test/assets/app.js",
+    "status-code": 200,
+    "line-number": 12,
+    "column-number": 34,
+    disposition: "enforce",
+  });
+});
+
+test("#433: a batched Reporting API body logs each violation up to the rate cap", async () => {
+  const { logged, handle } = setup();
+  const res = await handle(
+    new Request(URL_, {
+      method: "POST",
+      headers: { "content-type": "application/reports+json" },
+      body: JSON.stringify(
+        Array.from({ length: 25 }, (_, index) => ({
+          type: "csp-violation",
+          body: { "effective-directive": `script-src-${index}` },
+        })),
+      ),
+    }),
+  );
+  assert.equal(res.status, 204);
+  assert.equal(logged.length, 20);
+  assert.equal(JSON.parse(logged[0][1])["effective-directive"], "script-src-0");
+  assert.equal(JSON.parse(logged[19][1])["effective-directive"], "script-src-19");
+});
+
 test("only 20 reports per 60 s window are logged; the window resets", async () => {
   const { logged, handle, advance } = setup();
   for (let i = 0; i < 25; i++) assert.equal((await handle(report())).status, 204);

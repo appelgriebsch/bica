@@ -30,7 +30,7 @@ export const b1Lessons: Lesson[] = [
           { pt: "de repente", hint: "duh ruh-PEN-te", en: "suddenly", examplePt: "De repente, apagaram-se as luzes.", exampleEn: "Suddenly the lights went out." },
           { pt: "ainda / já não", hint: "AYN-duh / zhah now̃", en: "still / no longer", examplePt: "Ainda morava no Porto.", exampleEn: "I still lived in Porto." },
           { pt: "naquela altura", hint: "nuh-KEH-luh AL-too-ruh", en: "at that time", examplePt: "Naquela altura não falava português.", exampleEn: "At that time I didn't speak Portuguese." },
-          { pt: "lembro-me de", hint: "LEM-broo-muh de", en: "I remember", examplePt: "Lembro-me do cheiro a sardinhas.", exampleEn: "I remember the smell of sardines." },
+          { pt: "lembro-me de", hint: "LEM-broo-muh duh", en: "I remember", examplePt: "Lembro-me do cheiro a sardinhas.", exampleEn: "I remember the smell of sardines." },
           { pt: "aconteceu", hint: "uh-kon-te-SEH-oo", en: "it happened", examplePt: "Aconteceu no verão passado.", exampleEn: "It happened last summer." },
         ],
       },
@@ -67,6 +67,7 @@ export const b1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What is the scene?", speak: "Era tarde e havia pouca gente na rua.", options: ["Morning rush hour", "Late, few people in the street", "A party", "The beach at noon"], answer: 1, explain: "Era tarde, pouca gente." },
       { id: "q4", kind: "truefalse", prompt: "“De repente” often introduces a pretérito event.", options: ["True", "False"], answer: 0, explain: "Suddenly + cut." },
       { id: "q5", kind: "choice", prompt: "“Costumava ir a pé” means…", options: ["I will walk", "I used to walk", "I never walk", "Walk now"], answer: 1, explain: "Past habit." },
+      { id: "q6", kind: "type", prompt: "Type 'She walked me to the tram.'", accept: ["levou-me até ao eléctrico"], explain: "Levou-me até ao eléctrico." },
     ],
   },
   {
@@ -161,7 +162,7 @@ export const b1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "em destaque", hint: "desh-TA-ke", en: "headline / featured", examplePt: "Em destaque, as eleições.", exampleEn: "Headlines: the elections." },
-          { pt: "segundo as últimas informações", hint: "", en: "according to the latest information", examplePt: "Segundo as últimas informações, o trânsito está condicionado.", exampleEn: "Latest: traffic is restricted." },
+          { pt: "segundo as últimas informações", hint: "suh-GOON-doo uhz OOL-tee-muh-zish in-for-mah-SOYN-shush", en: "according to the latest information", examplePt: "Segundo as últimas informações, o trânsito está condicionado.", exampleEn: "Latest: traffic is restricted." },
           { pt: "portanto / ou seja", hint: "poor-TAN-too / oh SAY-uh", en: "so / that is to say", examplePt: "Portanto, evitem a ponte.", exampleEn: "So, avoid the bridge." },
           { pt: "condicionado / cortado", hint: "kon-dee-syo-NAH-doo", en: "restricted / closed (traffic)", examplePt: "O trânsito está cortado.", exampleEn: "The road is closed." },
           { pt: "prevê-se que", hint: "pre-VEH-suh kuh", en: "it is forecast that", examplePt: "Prevê-se que chova à tarde.", exampleEn: "Rain is forecast for the afternoon." },
@@ -411,6 +412,7 @@ export const b1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What's the wish?", speak: "Que corra tudo bem.", options: ["Everything went badly", "Hope it all goes well", "Come here now", "It's raining"], answer: 1, explain: "Set phrase of goodwill." },
       { id: "q4", kind: "truefalse", prompt: "“Talvez” often takes the subjunctive in Portuguese.", options: ["True", "False"], answer: 0, explain: "Talvez vá, talvez haja." },
       { id: "q5", kind: "choice", prompt: "Subjunctive of estar (eu/ele) is…", options: ["está", "esteja", "esteve", "estava"], optionsLang: "pt-PT", answer: 1, explain: "Esteja." },
+      { id: "q6", kind: "type", prompt: "Type 'I hope it goes well for you.'", accept: ["espero que te saia bem"], explain: "Espero que te saia bem." },
     ],
   },
   {
@@ -454,7 +456,7 @@ export const b1Lessons: Lesson[] = [
       {
         type: "grammar",
         title: "Dar-se bem com, estar próximo de — reflexive and prepositional verbs",
-        body: "Portuguese relationships use reflexive and prepositional verbs: dar-se bem/mal com (to get along well/badly with), estar próximo de (to be close to), estar longe de (to be distant from), contar com (to count on). The reflexive pronoun changes with the person: dou-me, dás-se, dá-se, damos-nos, dão-se. Compare: gosto do meu irmão (I like my brother) vs dou-me bem com ele (I get along with him) — the second is about the relationship, not the feeling.",
+        body: "Portuguese relationships use reflexive and prepositional verbs: dar-se bem/mal com (to get along well/badly with), estar próximo de (to be close to), estar longe de (to be distant from), contar com (to count on). The reflexive pronoun changes with the person: dou-me, dás-te, dá-se, damos-nos, dão-se. Compare: gosto do meu irmão (I like my brother) vs dou-me bem com ele (I get along with him) — the second is about the relationship, not the feeling.",
         examples: [
           { pt: "Dou-me bem com a minha cunhada.", en: "I get along well with my sister-in-law." },
           { pt: "Ele está distante da família.", en: "He is distant from his family." },
@@ -519,7 +521,7 @@ export const b1Lessons: Lesson[] = [
           { pt: "o plano / a intenção", hint: "PLAH-noo", en: "the plan / the intention", examplePt: "Qual é o teu plano para o próximo ano?", exampleEn: "What's your plan for next year?" },
           { pt: "espero que…", hint: "sh-PEH-roo", en: "I hope that…", examplePt: "Espero que corra tudo bem.", exampleEn: "I hope everything goes well." },
           { pt: "gostaria de…", hint: "gosh-ta-REE-uh", en: "I would like to…", examplePt: "Gostaria de viajar mais.", exampleEn: "I would like to travel more." },
-          { pt: "se eu pudesse…", hint: "seh", en: "if I could…", examplePt: "Se eu pudesse, mudava de cidade.", exampleEn: "If I could, I'd move city." },
+          { pt: "se eu pudesse…", hint: "seh eh-oo poo-DEH-shuh", en: "if I could…", examplePt: "Se eu pudesse, mudava de cidade.", exampleEn: "If I could, I'd move city." },
           { pt: "um dia", hint: "oon DEE-uh", en: "one day / someday", examplePt: "Um dia quero correr a maratona.", exampleEn: "One day I want to run the marathon." },
           { pt: "a hipótese", hint: "ee-PO-tenn-ze", en: "the hypothesis", examplePt: "Essa é apenas uma hipótese.", exampleEn: "That's just a hypothesis." },
           { pt: "realizar / concretizar", hint: "heh-ah-lee-ZAR", en: "to fulfil / to make happen", examplePt: "Quero realizar este projecto.", exampleEn: "I want to make this project happen." },
@@ -590,11 +592,11 @@ export const b1Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "a entrevista de emprego", hint: "en-treh-VIS-tuh jee em-PREH-goo", en: "the job interview", examplePt: "Tenho uma entrevista na segunda-feira.", exampleEn: "I have a job interview on Monday." },
+          { pt: "a entrevista de emprego", hint: "en-treh-VIS-tuh duh em-PREH-goo", en: "the job interview", examplePt: "Tenho uma entrevista na segunda-feira.", exampleEn: "I have a job interview on Monday." },
           { pt: "o candidato / a candidata", hint: "kan-di-DAH-too", en: "the candidate", examplePt: "Há muitos candidatos para esta vaga.", exampleEn: "There are many candidates for this position." },
           { pt: "o currículo / o CV", hint: "koo-REE-koo-loo", en: "the CV / résumé", examplePt: "Mandei o meu currículo por email.", exampleEn: "I sent my CV by email." },
           { pt: "a experiência profissional", hint: "esh-peh-ry-EN-see-uh pro-fi-see-oh-NOWL", en: "work experience", examplePt: "Tenho cinco anos de experiência.", exampleEn: "I have five years of experience." },
-          { pt: "o contrato de trabalho", hint: "kon-TRAH-too jee trah-BA-lyoo", en: "the employment contract", examplePt: "Assinei o contrato de trabalho ontem.", exampleEn: "I signed the employment contract yesterday." },
+          { pt: "o contrato de trabalho", hint: "kon-TRAH-too duh trah-BA-lyoo", en: "the employment contract", examplePt: "Assinei o contrato de trabalho ontem.", exampleEn: "I signed the employment contract yesterday." },
           { pt: "o salário", hint: "suh-LAH-ree-oo", en: "the salary", examplePt: "O salário é bom, mas o horário é longo.", exampleEn: "The salary is good, but the hours are long." },
           { pt: "Exmo. Senhor / Exma. Senhora", hint: "ESH-moo sin-YOR", en: "Dear Sir / Madam (formal email opener)", examplePt: "Exmo. Senhor, venho por este meio…", exampleEn: "Dear Sir, I am writing to…" },
           { pt: "com os melhores cumprimentos", hint: "kong ooz mel-YOR-ish kong-pree-MEN-tush", en: "best regards (formal email closer)", examplePt: "Com os melhores cumprimentos, Ana", exampleEn: "Best regards, Ana" },
@@ -751,8 +753,8 @@ export const b1Lessons: Lesson[] = [
           { pt: "o porteiro", hint: "por-TAY-roo", en: "the porter / caretaker", examplePt: "O porteiro mora no rés-do-chão.", exampleEn: "The porter lives on the ground floor." },
           { pt: "as obras", hint: "AW-brush", en: "the (building) works", examplePt: "Há obras no 3.º andar até sexta.", exampleEn: "There are works on the 3rd floor until Friday." },
           { pt: "o barulho", hint: "buh-RU-lyoo", en: "the noise", examplePt: "O barulho começa sempre depois das dez.", exampleEn: "The noise always starts after ten." },
-          { pt: "a reclameção / a reclamação", hint: "hekluh-muh-SOW", en: "the complaint", examplePt: "Fiz uma reclamação à administração.", exampleEn: "I made a complaint to the management." },
-          { pt: "a reunião de condomínio", hint: "he-oo-nee-OW je kon-doo-MEE-nee-oo", en: "the annual owners' meeting", examplePt: "A reunião de condomínio é em março.", exampleEn: "The owners' meeting is in March." },
+          { pt: "a reclamação", hint: "reh-klah-mah-SOW̃", en: "the complaint", examplePt: "Fiz uma reclamação à administração.", exampleEn: "I made a complaint to the management." },
+          { pt: "a reunião de condomínio", hint: "he-oo-nee-OW duh kon-doo-MEE-nee-oo", en: "the annual owners' meeting", examplePt: "A reunião de condomínio é em março.", exampleEn: "The owners' meeting is in March." },
         ],
         ptNote: {
           pt: "O porteiro limpa as escadas.",
@@ -829,7 +831,7 @@ export const b1Lessons: Lesson[] = [
           { pt: "o incêndio", hint: "in-SEN-dee-oo", en: "the (wild)fire", examplePt: "Há um incêndio na serra de Sintra.", exampleEn: "There's a wildfire in the Sintra hills." },
           { pt: "a seca", hint: "SEH-kuh", en: "the drought", examplePt: "A seca deste ano foi muito grave.", exampleEn: "This year's drought was very severe." },
           { pt: "o clima", hint: "KLEE-muh", en: "the climate", examplePt: "O clima de Portugal está a mudar.", exampleEn: "Portugal's climate is changing." },
-          { pt: "a vaga de calor", hint: "VAH-guh je ka-LOR", en: "the heatwave", examplePt: "A vaga de calor chegou mais cedo este ano.", exampleEn: "The heatwave arrived earlier this year." },
+          { pt: "a vaga de calor", hint: "VAH-guh duh ka-LOR", en: "the heatwave", examplePt: "A vaga de calor chegou mais cedo este ano.", exampleEn: "The heatwave arrived earlier this year." },
           { pt: "a proteção civil", hint: "proo-teh-SOW see-VEEL", en: "civil protection (emergency service)", examplePt: "A Proteção Civil pede para não fazer fogos.", exampleEn: "Civil protection asks people not to light fires." },
         ],
         ptNote: {
@@ -901,13 +903,13 @@ export const b1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "o SNS (Serviço Nacional de Saúde)", hint: "ess-ehn-ess", en: "the National Health Service", examplePt: "O SNS é público e universal.", exampleEn: "The NHS is public and universal." },
-          { pt: "o médico de família", hint: "MEH-dee-koo", en: "the family doctor / GP", examplePt: "O meu médico de família é no centro de saúde.", exampleEn: "My GP is at the health centre." },
+          { pt: "o médico de família", hint: "oo MEH-dee-koo duh fah-MEE-lyuh", en: "the family doctor / GP", examplePt: "O meu médico de família é no centro de saúde.", exampleEn: "My GP is at the health centre." },
           { pt: "a referenciação", hint: "heh-feh-ren-see-ah-SOW", en: "the referral (to a specialist)", examplePt: "Preciso de uma referenciação para o cardiologista.", exampleEn: "I need a referral to the cardiologist." },
-          { pt: "a consulta de especialidade", hint: "esh-peh-see-ah-lee-DAH-de", en: "the specialty appointment (hospital)", examplePt: "A consulta de especialidade é no hospital.", exampleEn: "The specialty appointment is at the hospital." },
+          { pt: "a consulta de especialidade", hint: "kuhn-SOOL-tuh duh esh-peh-see-ah-lee-DAH-duh", en: "the specialty appointment (hospital)", examplePt: "A consulta de especialidade é no hospital.", exampleEn: "The specialty appointment is at the hospital." },
           { pt: "as urgências", hint: "oor-ZHEN-see-uhss", en: "the emergency department (A&E)", examplePt: "Fui às urgências com dor no peito.", exampleEn: "I went to A&E with chest pain." },
           { pt: "o internamento", hint: "een-ter-na-MEN-too", en: "hospital admission / stay", examplePt: "O internamento foi de três dias.", exampleEn: "The hospital stay was three days." },
-          { pt: "a lista de espera", hint: "LEE-shuh", en: "the waiting list", examplePt: "Estou na lista de espera há seis meses.", exampleEn: "I've been on the waiting list for six months." },
-          { pt: "o número de utente", hint: "oo-TEN-tay", en: "the patient number (SNS)", examplePt: "Qual é o seu número de utente?", exampleEn: "What's your patient number?" },
+          { pt: "a lista de espera", hint: "uh LEE-shuh duh ish-PEH-ruh", en: "the waiting list", examplePt: "Estou na lista de espera há seis meses.", exampleEn: "I've been on the waiting list for six months." },
+          { pt: "o número de utente", hint: "oo NOO-meh-roo duh oo-TEN-tay", en: "the patient number (SNS)", examplePt: "Qual é o seu número de utente?", exampleEn: "What's your patient number?" },
         ],
       },
       {

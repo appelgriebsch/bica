@@ -268,10 +268,12 @@ test("read route: sets lastActive on mount", () => {
   assert.match(src, /["']reading["']/, "read route must use type 'reading'");
 });
 
-test("review route: sets lastActive on mount", () => {
+test("review route: sets lastActive when a Palavras session starts", () => {
   const src = readFileSync(join(root, "src/routes/review.tsx"), "utf8");
-  assert.match(src, /setLastActive/, "review route must call setLastActive");
-  assert.match(src, /["']review["']/, "review route must use type 'review'");
+  const start = src.slice(src.indexOf("function start("), src.indexOf("function finishSession"));
+  assert.match(start, /setLastActive\("review", "review"\)/);
+  const mount = src.slice(0, src.indexOf("const doneIds"));
+  assert.doesNotMatch(mount, /setLastActive\("review", "review"\)/);
 });
 
 // ---------------------------------------------------------------- GLOSSARY.md

@@ -1,15 +1,26 @@
-import { sendNotification, setVapidDetails } from "web-push";
+import { generateRequestDetails, setVapidDetails } from "web-push";
 import type { PushEnv } from "@/lib/push-api";
 import { validEndpoint } from "@/lib/push-shared";
 import { dayKeyInTimeZone, shiftDayKey } from "@/lib/push-time";
-import { deleteSubscription, markSent, queryDue, type PushSubscription } from "@/lib/push-store";
+import {
+  claimSent,
+  deleteExpiredUnused,
+  deleteSubscription,
+  queryDuePage,
+  unclaimSent,
+  type PushSubscription,
+} from "@/lib/push-store";
 
 export type PushPayload = {
   title: string;
   body: string;
 };
 
-export type PushSender = (subscription: PushSubscription, payload: PushPayload) => Promise<unknown>;
+export type PushSender = (
+  subscription: PushSubscription,
+  payload: PushPayload,
+  signal?: AbortSignal,
+) => Promise<unknown>;
 export type CronResult = {
   sent: number;
   deleted: number;
@@ -27,27 +38,40 @@ export type CronOptions = {
 const DEFAULT_BATCH_SIZE = 100;
 const DEFAULT_CONCURRENCY = 5;
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** Stay well under wrangler.toml's `limits.subrequests = 1000` per cron run. */
+const MAX_PAGES_PER_RUN = 4;
 
 class PushTimeoutError extends Error {}
 
-export function createWebPushSender(env: PushEnv): PushSender {
-  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
-    throw new Error("push_unavailable");
+class PushHttpError extends Error {
+  constructor(readonly statusCode: number) {
+    super(`push_http_${statusCode}`);
   }
-  setVapidDetails(
-    env.VAPID_SUBJECT ?? "https://bica.appelgriebsch.org",
-    env.VAPID_PUBLIC_KEY,
-    env.VAPID_PRIVATE_KEY,
-  );
-  return async (subscription, payload) => {
-    await sendNotification(
+}
+
+export function createWebPushSender(env: PushEnv): PushSender {
+  const publicKey = env.VAPID_PUBLIC_KEY;
+  const privateKey = env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey) throw new Error("push_unavailable");
+  const subject = env.VAPID_SUBJECT ?? "https://bica.appelgriebsch.org";
+  setVapidDetails(subject, publicKey, privateKey);
+  return async (subscription, payload, signal) => {
+    const details = generateRequestDetails(
       {
         endpoint: subscription.endpoint,
         keys: { p256dh: subscription.p256dh, auth: subscription.auth },
       },
       JSON.stringify(payload),
-      { timeout: DEFAULT_TIMEOUT_MS },
+      { vapidDetails: { subject, publicKey, privateKey }, TTL: 60 },
     );
+    const response = await fetch(details.endpoint, {
+      method: details.method,
+      headers: details.headers as Record<string, string>,
+      body: Uint8Array.from(details.body),
+      signal,
+    });
+    if (response.body) await response.body.cancel().catch(() => undefined);
+    if (!response.ok) throw new PushHttpError(response.status);
   };
 }
 
@@ -66,13 +90,23 @@ function errorCategory(error: unknown): string {
   return "network";
 }
 
-async function withinTimeout(value: Promise<unknown>, timeoutMs: number): Promise<unknown> {
+async function withinTimeout(
+  start: (signal: AbortSignal) => Promise<unknown>,
+  timeoutMs: number,
+): Promise<unknown> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const pending = Promise.resolve().then(() => start(controller.signal));
+  pending.catch(() => undefined);
   try {
     return await Promise.race([
-      value,
+      pending,
       new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new PushTimeoutError("push_timeout")), timeoutMs);
+        timer = setTimeout(() => {
+          const error = new PushTimeoutError("push_timeout");
+          controller.abort(error);
+          reject(error);
+        }, timeoutMs);
       }),
     ]);
   } finally {
@@ -116,63 +150,97 @@ export async function runPushCron(
     result.failed += 1;
     result.errors[category] = (result.errors[category] ?? 0) + 1;
   };
+  try {
+    result.deleted += await deleteExpiredUnused(db, now);
+  } catch {
+    recordError("database");
+  }
 
   const process = async (subscription: PushSubscription) => {
-    if (!validEndpoint(subscription.endpoint)) {
-      recordError("endpoint");
+    try {
+      if (!validEndpoint(subscription.endpoint)) {
+        recordError("endpoint");
+        try {
+          await deleteSubscription(db, subscription.id);
+          result.deleted += 1;
+        } catch {
+          recordError("database");
+        }
+        return;
+      }
+      const occurrenceDate = subscription.occurrenceUtc ? new Date(subscription.occurrenceUtc) : now;
+      const localOccurrenceDay = dayKeyInTimeZone(occurrenceDate, subscription.timeZone);
+      if (subscription.lastSentDate && subscription.lastSentDate >= localOccurrenceDay) {
+        result.skipped += 1;
+        return;
+      }
+      let claimed = false;
       try {
-        await deleteSubscription(db, subscription.id);
-        result.deleted += 1;
+        claimed = await claimSent(db, subscription.id, localOccurrenceDay);
       } catch {
         recordError("database");
+        return;
       }
-      return;
-    }
-    const occurrenceDate = subscription.occurrenceUtc ? new Date(subscription.occurrenceUtc) : now;
-    const localOccurrenceDay = dayKeyInTimeZone(occurrenceDate, subscription.timeZone);
-    if (subscription.lastSentDate && subscription.lastSentDate >= localOccurrenceDay) {
-      result.skipped += 1;
-      return;
-    }
-    try {
-      await withinTimeout(
-        Promise.resolve().then(() =>
-          send(subscription, {
-            title: "Bica",
-            body: "A bica is waiting. Five minutes is enough.",
-          }),
-        ),
-        timeoutMs,
-      );
-    } catch (error) {
-      if (errorStatus(error) !== 410) {
-        recordError(errorCategory(error));
+      if (!claimed) {
+        result.skipped += 1;
         return;
       }
       try {
-        await deleteSubscription(db, subscription.id);
-        result.deleted += 1;
-      } catch {
-        recordError("database");
+        await withinTimeout(
+          (signal) =>
+            send(
+              subscription,
+              {
+                title: "Bica",
+                body: "A bica is waiting. Five minutes is enough.",
+              },
+              signal,
+            ),
+          timeoutMs,
+        );
+        result.sent += 1;
+      } catch (error) {
+        if (errorStatus(error) !== 410) {
+          recordError(errorCategory(error));
+          try {
+            await unclaimSent(db, subscription.id, localOccurrenceDay);
+          } catch {
+            recordError("database");
+          }
+          return;
+        }
+        try {
+          await deleteSubscription(db, subscription.id);
+          result.deleted += 1;
+        } catch {
+          recordError("database");
+        }
       }
-      return;
-    }
-    try {
-      await markSent(db, subscription.id, localOccurrenceDay);
-      result.sent += 1;
     } catch {
-      recordError("database");
+      recordError("row");
     }
   };
 
   let pageCursor: string | null = null;
+  let pages = 0;
   for (;;) {
-    const candidates = await queryDue(db, reminderUtc, maxLocalDay, batchSize, {
-      cursor: pageCursor,
-    });
-    result.hasMore = candidates.length === batchSize;
-    if (candidates.length === 0) break;
-    pageCursor = candidates[candidates.length - 1].id;
+    if (pages >= MAX_PAGES_PER_RUN) {
+      result.hasMore = true;
+      break;
+    }
+    pages += 1;
+    const page = await queryDuePage(
+      db,
+      reminderUtc,
+      maxLocalDay,
+      batchSize,
+      { cursor: pageCursor },
+      () => recordError("row"),
+    );
+    const candidates = page.subscriptions;
+    result.hasMore = page.rowCount === batchSize;
+    if (page.rowCount === 0) break;
+    pageCursor = page.nextCursor;
     let cursor = 0;
     const worker = async () => {
       while (cursor < candidates.length) {

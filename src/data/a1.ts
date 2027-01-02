@@ -424,7 +424,7 @@ export const a1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "eu sou", hint: "eh-oo soh", en: "I am (identity)", examplePt: "Eu sou professor.", exampleEn: "I am a teacher." },
-          { pt: "sou de…", hint: "soh de", en: "I'm from…", examplePt: "Sou de Frankfurt.", exampleEn: "I'm from Frankfurt." },
+          { pt: "sou de…", hint: "soh duh", en: "I'm from…", examplePt: "Sou de Frankfurt.", exampleEn: "I'm from Frankfurt." },
           { pt: "meu / minha", hint: "meh-oo / MEEN-yuh", en: "my (m / f)", examplePt: "A minha irmã.", exampleEn: "My sister." },
           { pt: "marido / mulher", hint: "muh-REE-doo / moo-LYER", en: "husband / wife", examplePt: "O meu marido.", exampleEn: "My husband." },
           { pt: "filho / filha", hint: "FEEL-yoo / FEEL-yuh", en: "son / daughter", examplePt: "Tenho uma filha.", exampleEn: "I have a daughter." },
@@ -466,6 +466,7 @@ export const a1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What did you hear?", speak: "Estou sozinho em Lisboa.", options: ["I live in Lisbon", "I'm alone in Lisbon", "I have a son in Lisbon", "I'm from Lisbon"], answer: 1, explain: "Sozinho = alone." },
       { id: "q4", kind: "truefalse", prompt: "“Estou cansado” describes a temporary state.", options: ["True", "False"], answer: 0, explain: "Estar for states." },
       { id: "q5", kind: "choice", prompt: "“Gosto muito” means…", options: ["I don't like it", "I like it a lot", "I'm leaving", "I'm tired"], answer: 1, explain: "Gostar + muito." },
+      { id: "q6", kind: "type", prompt: "Type 'I am here for a week'.", accept: ["estou cá uma semana"], explain: "Estou cá uma semana." },
     ],
   },
   {
@@ -540,6 +541,7 @@ export const a1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What was ordered?", speak: "Uma bica e um pastel de nata, se faz favor.", options: ["Tea and cake", "Espresso and a custard tart", "A galão only", "The bill"], answer: 1, explain: "Bica + pastel de nata." },
       { id: "q4", kind: "truefalse", prompt: "“Queria” is softer than “quero”.", options: ["True", "False"], answer: 0, explain: "Conditional = more polite." },
       { id: "q5", kind: "choice", prompt: "Still water is…", options: ["água com gás", "água sem gás", "um sumo", "um galão"], optionsLang: "pt-PT", answer: 1, explain: "Sem gás = without gas." },
+      { id: "q6", kind: "type", prompt: "Type 'An espresso and a custard tart, please'.", accept: ["uma bica e um pastel de nata, se faz favor"], explain: "Uma bica e um pastel de nata, se faz favor." },
     ],
   },
   {
@@ -614,6 +616,7 @@ export const a1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "What direction?", speak: "Siga sempre em frente e depois à direita.", options: ["Turn around", "Straight, then right", "Left, then down", "Take the bus"], answer: 1, explain: "Em frente then à direita." },
       { id: "q4", kind: "truefalse", prompt: "In Portugal a city bus is an “autocarro”.", options: ["True", "False"], answer: 0, explain: "Not ônibus." },
       { id: "q5", kind: "choice", prompt: "“É perto, a pé” means…", options: ["It's far by car", "It's nearby on foot", "It's closed", "It's upstairs"], answer: 1, explain: "Perto = near, a pé = walking." },
+      { id: "q6", kind: "type", prompt: "Type 'Excuse me, where is tram 28?'", accept: ["desculpe, onde fica o eléctrico 28"], explain: "Desculpe, onde fica o eléctrico 28?" },
     ],
   },
   {
@@ -776,7 +779,7 @@ export const a1Lessons: Lesson[] = [
       { id: "q3", kind: "listen", prompt: "When are they meeting?", speak: "Pode ser na sexta-feira, dia 20, às oito e meia.", options: ["Friday the 20th, 8:30", "Friday the 20th, 20:00", "Saturday the 20th, 8:30", "Friday, 8:15"], answer: 0, explain: "Sexta-feira, dia 20, às oito e meia — Friday the 20th at half past eight." },
       { id: "q4", kind: "truefalse", prompt: "“O 15 de maio” — dates after the 1st are cardinals.", options: ["True", "False"], answer: 0, explain: "From the 2nd on, cardinals; only o primeiro de maio is an ordinal (a1-ordinais)." },
       { id: "q5", kind: "choice", prompt: "“Às três e meia” is…", options: ["15:15", "15:30", "14:30", "15:45"], answer: 1, explain: "Meia = half: às três e meia = 15:30." },
-      { id: "q6", kind: "type", prompt: "Type the Portuguese for “on Tuesday”.", accept: ["à terça-feira", "às terças"], explain: "À terça-feira — or às terças if every Tuesday." },
+      { id: "q6", kind: "type", prompt: "Type 'Could it be on Thursday the 12th, at half past ten?'", accept: ["pode ser na quinta-feira, dia 12, às dez e meia"], explain: "Pode ser na quinta-feira, dia 12, às dez e meia?" },
       { id: "q7", kind: "choice", prompt: "To book an appointment you say…", options: ["marcar um horário", "marcar uma hora", "pedir um dia", "tomar uma hora"], answer: 1, explain: "Marcar uma hora in Portugal; marcar um horário is the Brazilian form." },
     ],
   },
@@ -961,7 +964,7 @@ export const a1Lessons: Lesson[] = [
           { pt: "verde", hint: "VER-deh", en: "green (same masc/fem)", examplePt: "A camisola é verde.", exampleEn: "The sweater is green." },
           { pt: "preto / preta", hint: "PREH-too / PREH-tuh", en: "black (masc / fem)", examplePt: "Os sapatos são pretos. A saia é preta.", exampleEn: "The shoes are black. The skirt is black." },
           { pt: "cinzento / cinzenta", hint: "sin-ZEN-too / sin-ZEN-tuh", en: "grey (PT)", examplePt: "O casaco é cinzento.", exampleEn: "The coat is grey." },
-          { pt: "cor-de-rosa", hint: "kohr jee ROH-zuh", en: "pink (invariable)", examplePt: "O vestido é cor-de-rosa.", exampleEn: "The dress is pink." },
+          { pt: "cor-de-rosa", hint: "kohr duh ROH-zuh", en: "pink (invariable)", examplePt: "O vestido é cor-de-rosa.", exampleEn: "The dress is pink." },
           { pt: "a camisola / as calças", hint: "kah-mee-ZOH-luh / as KAL-sush", en: "the sweater / the trousers", examplePt: "Uso camisola no inverno.", exampleEn: "I wear a sweater in winter." },
           { pt: "o vestido / os sapatos", hint: "veh-STEE-doo / oosh sah-PAH-toosh", en: "the dress / the shoes", examplePt: "Ela leva um vestido novo.", exampleEn: "She's wearing a new dress." },
           { pt: "o casaco / o fato", hint: "kah-ZAH-koo / fah-too", en: "the coat / the suit", examplePt: "Trouxe o casaco, está frio.", exampleEn: "I brought the coat, it's cold." },
@@ -1035,7 +1038,7 @@ export const a1Lessons: Lesson[] = [
       {
         type: "vocab",
         items: [
-          { pt: "uma mesa para dois", hint: "MEH-zuh", en: "a table for two", examplePt: "Uma mesa para dois, se faz favor.", exampleEn: "A table for two, please." },
+          { pt: "uma mesa para dois", hint: "oo-MEH-zuh puh-ruh DOYSH", en: "a table for two", examplePt: "Uma mesa para dois, se faz favor.", exampleEn: "A table for two, please." },
           { pt: "a ementa / o prato do dia", hint: "i-MEN-tuh", en: "the menu / today's dish", examplePt: "Qual é o prato do dia?", exampleEn: "What's today's dish?" },
           { pt: "queria / para mim", hint: "kuh-REE-uh", en: "I'd like / for me", examplePt: "Queria o peixe, para mim.", exampleEn: "I'd like the fish, for me." },
           { pt: "água / vinho da casa", hint: "AH-gwuh / VEEN-yoo", en: "water / house wine", examplePt: "Uma água e um vinho da casa, se faz favor.", exampleEn: "A water and a house wine, please." },
@@ -1114,7 +1117,7 @@ export const a1Lessons: Lesson[] = [
         type: "vocab",
         items: [
           { pt: "levanto-me", hint: "luh-VAN-too-muh", en: "I get up", examplePt: "Levanto-me às sete.", exampleEn: "I get up at seven." },
-          { pt: "acordo-me", hint: "uh-KOR-doo-muh", en: "I wake up", examplePt: "Acordo-me cedo.", exampleEn: "I wake up early." },
+          { pt: "acordo", hint: "uh-KOR-doo", en: "I wake up", examplePt: "Acordo cedo.", exampleEn: "I wake up early." },
           { pt: "tomo o pequeno-almoço", hint: "TOH-moo oo peh-KAY-noo al-MOH-soo", en: "I have breakfast", examplePt: "Tomo o pequeno-almoço às oito.", exampleEn: "I have breakfast at eight." },
           { pt: "visto-me", hint: "VEESH-too-muh", en: "I get dressed", examplePt: "Visto-me depressa.", exampleEn: "I get dressed quickly." },
           { pt: "saio de casa", hint: "SIGH-oo duh KAH-zuh", en: "I leave home", examplePt: "Saio de casa às nove.", exampleEn: "I leave home at nine." },
@@ -1252,7 +1255,8 @@ export const a1Lessons: Lesson[] = [
       { id: "q4", kind: "truefalse", prompt: "To decline an invitation politely you can say “Não posso, outra vez.”", options: ["True", "False"], answer: 0, explain: "Não posso + outra vez = I can't, another time." },
       { id: "q5", kind: "choice", prompt: "“Queres vir…?” means…", options: ["Do you want to come…?", "Do you want to eat…?", "Where are you…?", "What time is it…?"], answer: 0, explain: "Queres vir…? = do you want to come…?" },
       { id: "q6", kind: "type", prompt: "Type 'Congratulations!'", accept: ["parabéns", "parabens", "parabéns!"], explain: "Parabéns!" },
-      { id: "q7", kind: "choice", prompt: "On 6 January (Dia de Reis) in Portugal, people eat…", options: ["o bolo-rei", "os pastéis de nata", "o bacalhau", "as sardinhas"], optionsLang: "pt-PT", answer: 0, explain: "Dia de Reis: o bolo-rei, with a fava hidden inside." },
+      { id: "q7", kind: "type", prompt: "Type 'Can you bring the cake?'", accept: ["podes levar o bolo"], explain: "Podes levar o bolo?" },
+      { id: "q8", kind: "choice", prompt: "On 6 January (Dia de Reis) in Portugal, people eat…", options: ["o bolo-rei", "os pastéis de nata", "o bacalhau", "as sardinhas"], optionsLang: "pt-PT", answer: 0, explain: "Dia de Reis: o bolo-rei, with a fava hidden inside." },
     ],
   },
 ];

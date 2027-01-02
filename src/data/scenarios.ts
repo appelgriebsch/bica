@@ -102,7 +102,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "You are on the phone with a Portuguese friend. Fix a day and a time to meet — propose a weekday and an hour, adjust, close with combinado. Falam de tu.",
     partner: "Inês, a friend",
-    openerPt: "Alô! Aqui é a Inês. Vamos marcar alguma coisa?",
+    openerPt: "Estou! Aqui é a Inês. Vamos marcar alguma coisa?",
     openerEn: "Hi! It's Inês. Shall we fix a time for something?",
     goals: [
       "Propose a day with na + weekday (na sexta-feira)",
@@ -233,7 +233,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "A balcony at dusk after a month in Portugal. A host asks how you really are. Be precise about feeling. Not a postcard. Falam de você.",
     partner: "Miguel, your host",
-    openerPt: "Já te sentes à-vontade, ou ainda tens saudades de casa?",
+    openerPt: "Já se sente à-vontade, ou ainda tem saudades de casa?",
     openerEn: "Do you feel at ease yet, or do you still miss home?",
     goals: ["Use ter saudades de", "Qualify with já menos", "Ask them something back"],
     image: "/scenes/balcony.jpg",
@@ -265,7 +265,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "Sunday lunch at Inês's parents' house in Almada. The table is full and the food is already on it. You are the guest. Falam de você.",
     partner: "Dona Celeste, Inês's mother",
-    openerPt: "Boa tarde! Entra, entra. Quer beber alguma coisa?",
+    openerPt: "Boa tarde! Entre, entre. Quer beber alguma coisa?",
     openerEn: "Good afternoon! Come in, come in. Would you like something to drink?",
     goals: [
       "Greet the parents with você forms",
@@ -388,7 +388,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "An online chat with your Portuguese teacher. You have written one short message — for example the task in Uma página — and you want it reviewed before you really send it. Paste it or write it here. Falam de você.",
     partner: "Professora Marta, your Portuguese teacher",
-    openerPt: "Boa tarde! Mostra-me a mensagem que escreveu, que eu corrijo.",
+    openerPt: "Boa tarde! Mostre-me a mensagem que escreveu, que eu corrijo.",
     openerEn: "Good afternoon! Show me the message you wrote and I'll correct it.",
     goals: [
       "Write or paste one short message in Portuguese (formal você)",
@@ -449,7 +449,7 @@ export const speakScenarios: SpeakScenario[] = [
     setting:
       "An online chat with your Portuguese teacher. You need to write a short work email — for example asking to move a meeting or explaining a delay — and you want it checked first. Paste it or write it here. Falam de você.",
     partner: "Professora Marta, your Portuguese teacher",
-    openerPt: "Boa tarde. Mostra-me o e-mail que quer mandar.",
+    openerPt: "Boa tarde. Mostre-me o e-mail que quer mandar.",
     openerEn: "Good afternoon. Show me the email you want to send.",
     goals: [
       "Write or paste one short email in Portuguese (formal você)",
@@ -834,6 +834,26 @@ export const speakScenarios: SpeakScenario[] = [
       "Vote and express agreement or disagreement politely",
     ],
     image: "/scenes/stairwell.jpg",
+    register: "você",
+  },
+  {
+    id: "c2-seminario-filosofico",
+    level: "C2",
+    topic: "leisure",
+    minutes: 16,
+    title: "The seminar beyond agreement",
+    titlePt: "O seminário filosófico",
+    setting:
+      "A graduate philosophy seminar in Lisbon. Define the terms of the disagreement, concede the strongest opposing premise, and test whether the conclusion still follows. Falam de você.",
+    partner: "The seminar moderator",
+    openerPt: "Antes de discordar, convém definir os termos do desacordo. Qual é o seu pressuposto?",
+    openerEn: "Before disagreeing, it is worth defining the terms of the disagreement. What is your presupposition?",
+    goals: [
+      "Define a term before using it in an argument",
+      "Accept a premissa without accepting the conclusion",
+      "Test the argument with se esse pressuposto fosse falso",
+    ],
+    image: "/scenes/shared-table.jpg",
     register: "você",
   },
 ];

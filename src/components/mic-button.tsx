@@ -44,12 +44,14 @@ export function MicButton({
   onChange,
   onListeningChange,
   onPhaseChange,
+  stopRef,
   disabled = false,
 }: {
   value: string;
   onChange: (text: string) => void;
   onListeningChange?: (listening: boolean) => void;
   onPhaseChange?: (phase: MicPhase) => void;
+  stopRef?: { current: (() => void) | null };
   disabled?: boolean;
 }) {
   const support = useSpeechInputSupport();
@@ -74,12 +76,15 @@ export function MicButton({
   }
 
   function stop() {
+    const active = Boolean(session.current || listening);
     session.current?.stop();
     session.current = null;
     setListeningBoth(false);
     setPhase("idle");
-    announce("Stopped listening.");
+    if (active) announce("Stopped listening.");
   }
+
+  if (stopRef) stopRef.current = stop;
 
   async function start() {
     if (pending.current || listening) return;
@@ -106,6 +111,7 @@ export function MicButton({
             announce(NO_SPEECH_NOTE);
             return;
           }
+          if (code === "not-allowed") announce(errorNote(code));
           toast(errorNote(code), { id: "speech-input-error" });
         },
         onEnd() {
@@ -127,6 +133,7 @@ export function MicButton({
       // Release it here too, so a gen bump that does not clear the lock cannot
       // leave the mic inert.
       if (myGen !== gen.current) {
+        if (result.kind === "session") result.session.stop();
         return;
       }
       if (result.kind === "session") {
@@ -176,8 +183,11 @@ export function MicButton({
 
   useEffect(() => {
     gen.current++; // unmount: drop any in-flight start result
-    return () => session.current?.stop();
-  }, []);
+    return () => {
+      session.current?.stop();
+      if (stopRef) stopRef.current = null;
+    };
+  }, [stopRef]);
 
   // When the mic disappears while it has focus, move focus to the composer input
   // in the same render, only if focus is on the mic or nowhere, then the note

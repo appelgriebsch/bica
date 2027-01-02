@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { DialogueView } from "@/components/dialogue";
 import { Pt } from "@/components/pt";
@@ -14,6 +15,13 @@ import { getLesson, newlyCompletedLevel, nextLesson } from "@/data/curriculum";
 import type { CefrLevel, Lesson, LessonSection } from "@/data/types";
 import { persistCompletion } from "@/lib/record-progress";
 import { useProgress } from "@/lib/progress-store";
+import { clearSessionValue, loadSessionValue, saveSessionValue } from "@/lib/session-storage";
+
+const LESSON_DRAFT_KEY = "bica.lesson.draft.v1";
+const lessonDraftSchema = z.object({
+  id: z.string().min(1).max(128),
+  step: z.number().int().nonnegative(),
+});
 
 export function LessonPlayer({ id }: { id: string }) {
   const lesson = getLesson(id);
@@ -33,7 +41,10 @@ export function LessonPlayer({ id }: { id: string }) {
 function Player({ lesson }: { lesson: Lesson }) {
   const setLastActive = useProgress((s) => s.setLastActive);
   const steps = useMemo(() => [...lesson.sections, { type: "quiz" as const }], [lesson]);
-  const [step, setStep] = useState(0);
+  const [restored] = useState(() => loadSessionValue(LESSON_DRAFT_KEY, lessonDraftSchema));
+  const [step, setStep] = useState(() =>
+    restored?.id === lesson.id ? Math.min(restored.step, steps.length - 1) : 0,
+  );
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
   const [levelUp, setLevelUp] = useState<CefrLevel | null>(null);
@@ -42,6 +53,14 @@ function Player({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     setLastActive("lesson", lesson.id);
   }, [setLastActive, lesson.id]);
+
+  useEffect(() => {
+    if (done) {
+      clearSessionValue(LESSON_DRAFT_KEY);
+      return;
+    }
+    saveSessionValue(LESSON_DRAFT_KEY, { id: lesson.id, step });
+  }, [done, lesson.id, step]);
 
   const totalSteps = steps.length;
   const current = steps[step];
@@ -52,6 +71,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   }
 
   function finishQuiz(finalCorrect: number) {
+    clearSessionValue(LESSON_DRAFT_KEY);
     const unlocked = newlyCompletedLevel(lesson.id, useProgress.getState().completed);
     setCorrectCount(finalCorrect);
     persistCompletion(lesson.id, finalCorrect, lesson.quiz.length);
@@ -127,18 +147,36 @@ function Player({ lesson }: { lesson: Lesson }) {
       ) : current?.type === "quiz" ? (
         <QuizBlock questions={lesson.quiz} onFinished={(n) => finishQuiz(n)} />
       ) : (
-        <SectionStep section={current as LessonSection} />
+        <SectionStep section={current as LessonSection} goals={lesson.goals} />
       )}
     </DetailScreen>
   );
 }
 
-function SectionStep({ section }: { section: LessonSection }) {
+function SectionStep({ section, goals }: { section: LessonSection; goals: string[] }) {
   return (
     <>
       <SectionView section={section} />
+      {section.type === "intro" && <LessonGoals goals={goals} />}
       {section.ptNote && <PortugalNote note={section.ptNote} />}
     </>
+  );
+}
+
+function LessonGoals({ goals }: { goals: string[] }) {
+  if (goals.length === 0) return null;
+  return (
+    <section aria-label="Lesson goals" className="mt-5">
+      <h2 className="text-sm font-medium">Lesson goals</h2>
+      <ul className="mt-2 space-y-1 text-sm text-muted">
+        {goals.map((goal) => (
+          <li key={goal} className="flex items-start gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+            <span>{goal}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -166,7 +204,7 @@ function SectionView({ section }: { section: LessonSection }) {
     return (
       <article>
         <h2 className="font-display text-2xl font-medium">Words that work</h2>
-        <p className="mt-1 text-sm text-muted">Tap a card. Play the sound. Say it back.</p>
+        <p className="mt-1 text-sm text-muted">Press Speak to hear the example. Say it back.</p>
         <ul className="mt-4 space-y-2">
           {section.items.map((item) => (
             <li

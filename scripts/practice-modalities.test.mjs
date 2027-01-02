@@ -132,10 +132,10 @@ test("#334: GLOSSARY feature names stay as item labels", () => {
 
 test("#334: progress counts stay visible per item", () => {
   for (const marker of [
-    "{radioDone}/{radioBulletins.length}",
-    "{readDone}/{readingPieces.length}",
-    "{gramDone}/{grammarDrills.length}",
-    "{verbDone}/{verbDesks.length}",
+    '{ready === "ok" ? radioDone : "–"}/{radioBulletins.length}',
+    '{ready === "ok" ? readDone : "–"}/{readingPieces.length}',
+    '{ready === "ok" ? gramDone : "–"}/{grammarDrills.length}',
+    '{ready === "ok" ? verbDone : "–"}/{verbDesks.length}',
     "dueCount > 0",
   ]) {
     assert.ok(practice.includes(marker), `progress count ${marker} lost`);

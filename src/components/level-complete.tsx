@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, X } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Pt } from "@/components/pt";
 import { Button } from "@/components/ui/button";
 import { firstLessonOf, grammarDrills, nextCefr } from "@/data/curriculum";
 import { masteryFor } from "@/data/level-mastery";
 import type { CefrLevel } from "@/data/types";
+import { trapTabKey } from "@/lib/focus-trap";
 import { useProgress } from "@/lib/progress-store";
 import { cn } from "@/lib/utils";
 
@@ -25,16 +26,6 @@ export function LevelComplete({
   const nextLesson = nxt ? firstLessonOf(nxt) : undefined;
   const completed = useProgress((s) => s.completed);
   const nextGram = grammarDrills.find((d) => d.level === level && !completed[d.id]);
-
-  useEffect(() => {
-    if (!onClose) return;
-    const close = onClose;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") close();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   return (
     <article
@@ -151,9 +142,40 @@ export function LevelCompleteOverlay({
   level: CefrLevel;
   onClose: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previousFocus.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    dialog?.focus();
+    // Remove background chrome from the accessibility tree while the dialog is open.
+    const background = Array.from(
+      document.body.querySelectorAll<HTMLElement>("header, main, [data-bottom-nav]"),
+    ).filter((el) => dialog && !dialog.contains(el) && !el.contains(dialog));
+    for (const el of background) el.setAttribute("inert", "");
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (dialog) trapTabKey(event, dialog, document.activeElement);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      for (const el of background) el.removeAttribute("inert");
+      previousFocus.current?.focus();
+    };
+  }, [onClose]);
+
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-bg"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 overflow-y-auto bg-bg outline-none"
       role="dialog"
       aria-modal="true"
       aria-label={`${level} complete`}

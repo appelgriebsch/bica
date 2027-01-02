@@ -14,6 +14,7 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 # Nitro already bundled the server. Wrangler must not bundle it again.
 no_bundle = true
+limits = { subrequests = 1000 }
 
 [assets]
 binding = "ASSETS"
@@ -26,6 +27,15 @@ not_found_handling = "none"
 
 [observability]
 enabled = true
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 0.0
 
 # #35: the daily chat budget (global + per-IP counters) lives in one Durable
 # Object. The class is exported by the generated entry (write-cf-entry.mjs).
@@ -39,6 +49,10 @@ new_sqlite_classes = ["ChatBudget"]
 # the real Durable Object; bindings aren't inherited, each env repeats it.
 [[durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 [[rules]]
@@ -78,8 +92,22 @@ name = "CHAT_RATE"
 namespace_id = "1302"
 simple = { limit = 6, period = 60 }
 
+[[env.production.ratelimits]]
+name = "TTS_RATE"
+namespace_id = "1303"
+simple = { limit = 30, period = 60 }
+
+[[env.production.ratelimits]]
+name = "PUSH_RATE"
+namespace_id = "1305"
+simple = { limit = 30, period = 60 }
+
 [[env.production.durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[env.production.durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 # #73: the deployed Worker version id. /api/health reports it as `version`.
@@ -108,8 +136,22 @@ name = "CHAT_RATE"
 namespace_id = "1301"
 simple = { limit = 6, period = 60 }
 
+[[env.production.previews.ratelimits]]
+name = "TTS_RATE"
+namespace_id = "1304"
+simple = { limit = 30, period = 60 }
+
+[[env.production.previews.ratelimits]]
+name = "PUSH_RATE"
+namespace_id = "1306"
+simple = { limit = 30, period = 60 }
+
 [[env.production.previews.durable_objects.bindings]]
 name = "CHAT_BUDGET"
+class_name = "ChatBudget"
+
+[[env.production.previews.durable_objects.bindings]]
+name = "CHAT_SESSION"
 class_name = "ChatBudget"
 
 [env.production.previews.version_metadata]

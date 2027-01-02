@@ -1,10 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Headphones, House, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { updateBottomChrome } from "@/lib/bottom-chrome";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { cn } from "@/lib/utils";
 import { AzulejoMark } from "@/components/azulejo-mark";
 import { OfflineChip } from "@/components/offline-status";
+import { ProgressRecovery } from "@/components/progress-state";
 
 const nav = [
   { to: "/", label: "Today", icon: House, match: (p: string) => p === "/" },
@@ -35,6 +38,22 @@ export function AppShell({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const streak = useProgress((s) => s.streak);
+  const ready = useStoreReady();
+
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>("[data-bottom-nav]");
+    const update = () => updateBottomChrome(nav);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    if (nav) observer?.observe(nav);
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+      updateBottomChrome(null);
+    };
+  }, [pathname, hideNav]);
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-bg text-fg">
@@ -63,7 +82,7 @@ export function AppShell({
           </div>
           <div className="flex items-center gap-3">
             <OfflineChip />
-            {streak > 0 && (
+            {ready === "ok" && streak > 0 && (
               <p className="text-xs font-medium tabular-nums text-muted">{streak}d</p>
             )}
           </div>
@@ -76,11 +95,14 @@ export function AppShell({
           hideNav ? "pb-8" : "pb-28 md:pb-12",
         )}
       >
-        {children}
+        {ready === "failed" ? <ProgressRecovery /> : children}
       </main>
 
-      {!hideNav && (
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      {!hideNav && ready !== "failed" && (
+        <nav
+          data-bottom-nav
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        >
           <ul className="mx-auto grid max-w-2xl grid-cols-4">
             {nav.map((item) => {
               const active = item.match(pathname);

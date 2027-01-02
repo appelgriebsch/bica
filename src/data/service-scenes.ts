@@ -65,7 +65,7 @@ export const serviceScenes: ServiceScene[] = [
       { speaker: "You", pt: "Rua das Flores, doze, em Lisboa.", en: "Rua das Flores, number twelve, in Lisbon." },
       { speaker: "Clerk", pt: "O seu NIF é este aqui. A Segurança Social manda a carta para casa.", en: "Here is your NIF. Social security sends the letter home." },
       { speaker: "You", pt: "Obrigado. E o Cartão de Cidadão — é aqui?", en: "Thank you. And the Citizen Card — is that here?" },
-      { speaker: "Clerk", pt: "Sim, vá ao guichê três e tire uma senha.", en: "Yes, go to counter three and take a ticket." },
+      { speaker: "Clerk", pt: "Sim, vá ao guiché três e tire uma senha.", en: "Yes, go to counter three and take a ticket." },
     ],
     image: "/scenes/ticket.jpg",
     lessonId: "a2-papeis",
@@ -155,7 +155,7 @@ export const serviceScenes: ServiceScene[] = [
       { speaker: "You", pt: "Sim, tenho os dois aqui.", en: "Yes, I have both here." },
       {
         speaker: "Clerk",
-        pt: "Então preenche este formulário. O prazo é de cerca de um mês.",
+        pt: "Então preencha este formulário. O prazo é de cerca de um mês.",
         en: "Then fill in this form. The processing time is about a month.",
       },
       {

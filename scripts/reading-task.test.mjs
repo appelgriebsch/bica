@@ -98,7 +98,7 @@ test("#295: the word counter on read/$id.tsx shows the range only when minWords/
 
 test("read/$id.tsx renders the task block in the read phase, before the quiz CTA", () => {
   const src = readFileSync(new URL("../src/routes/read/$id.tsx", import.meta.url), "utf8");
-  const site = src.indexOf("{piece.task && <TaskBlock task={piece.task} />}");
+  const site = src.indexOf("{piece.task && <TaskBlock task={piece.task} draftKey={piece.id} />}");
   assert.ok(site !== -1, "task render site missing");
   const cta = src.indexOf("Check what stuck");
   assert.ok(cta !== -1 && site < cta, "task block must sit above the quiz CTA");

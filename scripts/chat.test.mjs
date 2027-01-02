@@ -267,20 +267,23 @@ const HOSTS = new Set([HOST]);
 const verifyOk = async () => Response.json({ success: true, action: "chat", hostname: HOST });
 const verifyNo = async () =>
   Response.json({ success: false, "error-codes": ["invalid-input-response"] });
-const gate = (o) =>
-  m.checkGate({
+const gate = async (o) => {
+  const result = await m.checkGate({
     token: undefined,
     cookie: undefined,
-    firstTurn: false,
     secret: SECRET,
     sessionSecret: SESSION,
     ip: IP,
     bind: IP,
     hostnames: HOSTS,
     now: T0,
+    sessions: m.chatSessionStore({}),
+    scenarioId: "pastelaria",
     fetch: () => assert.fail("siteverify called"),
     ...o,
   });
+  return result.commit ? result.commit() : result;
+};
 
 test("Turnstile test keys are Cloudflare's documented ones", () => {
   assert.deepEqual(
@@ -369,20 +372,22 @@ test("TURNSTILE_HOSTNAMES parsing: comma list, trimmed, lower-cased, empty → n
 });
 
 test("session cookie: signed, expires, tamper-proof", async () => {
-  const c = await m.signSession(SESSION, { exp: T0 + 1000, n: 3 }, IP);
-  assert.match(c, /^v1\.\d+\.3\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/);
-  assert.deepEqual(await m.readSession(SESSION, c, T0, IP), { exp: T0 + 1000, n: 3 });
+  const c = await m.signSession(SESSION, { exp: T0 + 1000, n: 3, nonce: "abc123def456" }, IP);
+  assert.match(c, /^v2\.\d+\.3\.[A-Za-z0-9_-]{12}\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/);
+  const read = await m.readSession(SESSION, c, T0, IP);
+  assert.equal(read.exp, T0 + 1000);
+  assert.equal(read.n, 3);
+  assert.equal(read.nonce, "abc123def456");
   assert.equal(await m.readSession(SESSION, c, T0 + 1000, IP), null); // expired
   assert.equal(await m.readSession("other", c, T0, IP), null);
   assert.equal(await m.readSession(SESSION, c.replace(".3.", ".1."), T0, IP), null); // n rewound
-  assert.equal(await m.readSession(SESSION, c.replace(/^v1\.\d+/, `v1.${T0 + 9e9}`), T0, IP), null);
-  for (const v of [undefined, "", "v1.1.1.x", "garbage"])
+  assert.equal(await m.readSession(SESSION, c.replace(/^v2\.\d+/, `v2.${T0 + 9e9}`), T0, IP), null);
+  for (const v of [undefined, "", "v2.1.1.x", "v1.1.1.x", "garbage"])
     assert.equal(await m.readSession(SESSION, v, T0, IP), null);
 });
 
 test("gate: no token and no cookie → refused, siteverify never called", async () => {
   assert.deepEqual(await gate({}), { ok: false });
-  assert.deepEqual(await gate({ firstTurn: true }), { ok: false });
 });
 
 test("gate: an invalid token → refused, no cookie", async () => {
@@ -390,44 +395,37 @@ test("gate: an invalid token → refused, no cookie", async () => {
 });
 
 test("gate: a valid token → a 30-min session covering 10 turns", async () => {
-  const g = await gate({ token: "good", firstTurn: true, fetch: verifyOk });
+  const g = await gate({ token: "good", fetch: verifyOk });
   assert.equal(g.ok, true);
-  assert.deepEqual(await m.readSession(SESSION, g.cookie, T0, IP), { exp: T0 + 30 * 60_000, n: 1 });
+  { const s = await m.readSession(SESSION, g.cookie, T0, IP); assert.equal(s.exp, T0 + 30 * 60_000); assert.equal(s.n, 1); assert.equal(typeof s.nonce, "string"); }
   assert.equal(m.SESSION_TTL_MS, 30 * 60_000);
   let cookie = g.cookie;
   for (let n = 2; n <= 10; n++) {
     const next = await gate({ cookie, now: T0 + n });
     assert.equal(next.ok, true, `turn ${n}`);
-    assert.deepEqual(await m.readSession(SESSION, next.cookie, T0, IP), {
-      exp: T0 + 30 * 60_000,
-      n,
-    });
+    { const s = await m.readSession(SESSION, next.cookie, T0, IP); assert.equal(s.exp, T0 + 30 * 60_000); assert.equal(s.n, n); assert.equal(typeof s.nonce, "string"); }
     cookie = next.cookie;
   }
   // the 11th turn needs a fresh token
   assert.deepEqual(await gate({ cookie, now: T0 + 11 }), { ok: false });
   const again = await gate({ cookie, token: "t2", now: T0 + 12, fetch: verifyOk });
-  assert.deepEqual(await m.readSession(SESSION, again.cookie, T0, IP), {
-    exp: T0 + 12 + 30 * 60_000,
-    n: 1,
-  });
+  { const s = await m.readSession(SESSION, again.cookie, T0, IP); assert.equal(s.exp, T0 + 12 + 30 * 60_000); assert.equal(s.n, 1); assert.equal(typeof s.nonce, "string"); }
   // and after 30 min the cookie alone is refused
   const fresh = (await gate({ token: "t", fetch: verifyOk })).cookie;
   assert.deepEqual(await gate({ cookie: fresh, now: T0 + 30 * 60_000 }), { ok: false });
 });
 
-test("gate: the first turn of a conversation needs a token even with a valid cookie", async () => {
+test("gate: a scene change needs a token even with a valid cookie", async () => {
   const cookie = (await gate({ token: "t", fetch: verifyOk })).cookie;
-  assert.deepEqual(await gate({ cookie, firstTurn: true }), { ok: false });
-  assert.equal((await gate({ cookie, firstTurn: false })).ok, true);
+  assert.deepEqual(await gate({ cookie, scenarioId: "planos" }), { ok: false });
+  assert.equal((await gate({ cookie })).ok, true);
 });
 
 test("gate: without CHAT_SESSION_SECRET every turn needs a token and no cookie is set", async () => {
-  const cookie = await m.signSession(SESSION, { exp: T0 + 1000, n: 1 }, IP);
+  const cookie = await m.signSession(SESSION, { exp: T0 + 1000, n: 1, nonce: "abc123def456" }, IP);
   assert.deepEqual(await gate({ sessionSecret: undefined, cookie }), { ok: false });
   assert.deepEqual(await gate({ sessionSecret: undefined, token: "t", fetch: verifyOk }), {
     ok: true,
-    cookie: undefined,
   });
 });
 
@@ -452,6 +450,7 @@ async function send({
   now = T0,
   env = ENV,
   siteverify = verifyOk,
+  mistralReply = reply,
   bindings,
 } = {}) {
   const calls = [];
@@ -459,7 +458,7 @@ async function send({
   globalThis.fetch = async (url, init) => {
     calls.push(String(url));
     if (String(url) === m.SITEVERIFY_URL) return siteverify(url, init);
-    if (String(url) === MISTRAL) return reply();
+    if (String(url) === MISTRAL) return mistralReply(url, init);
     return assert.fail(`unexpected fetch ${url}`);
   };
   if (bindings) globalThis.__env__ = bindings;
@@ -489,6 +488,17 @@ const refuseLimiter = {
   CHAT_BUDGET: { idFromName: () => assert.fail("budget reached") },
 };
 
+async function captureErrors(run) {
+  const logs = [];
+  const original = console.error;
+  console.error = (...args) => logs.push(args);
+  try {
+    return { value: await run(), logs };
+  } finally {
+    console.error = original;
+  }
+}
+
 test("sendChat: no MISTRAL_API_KEY or no TURNSTILE_SECRET_KEY → unavailable, nothing called", async () => {
   for (const env of [
     { ...ENV, MISTRAL_API_KEY: undefined },
@@ -509,7 +519,48 @@ test("sendChat: a non-Mistral MISTRAL_API_BASE fails closed before gate, limiter
   });
   assert.deepEqual(r.result, { ok: false, error: m.UNAVAILABLE });
   assert.deepEqual(r.calls, []);
-  assert.equal(r.status, 200);
+  assert.equal(r.status, 503);
+});
+
+test("#433: Conversas upstream failures log one safe structured line and return 502", async () => {
+  const { value: r, logs } = await captureErrors(() =>
+    send({
+      token: "good",
+      mistralReply: async () => new Response("{}", { status: 500 }),
+    }),
+  );
+  assert.deepEqual(r.result, { ok: false, error: m.BUSY });
+  assert.equal(r.status, 502);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0][0], "[bica] chat-turn-failed");
+  assert.deepEqual(JSON.parse(logs[0][1]), { status: 502, error: m.BUSY });
+  assert.doesNotMatch(logs.flat().join(" "), /Olá|sk-test|limiter-private/);
+});
+
+test("#433: limiter exceptions become a closed 503 refusal with a safe log", async () => {
+  const { value: r, logs } = await captureErrors(() =>
+    send({
+      token: "good",
+      bindings: {
+        CHAT_RATE: {
+          limit: async () => {
+            throw new Error("limiter-private");
+          },
+        },
+      },
+    }),
+  );
+  assert.deepEqual(r.result, { ok: false, error: m.UNAVAILABLE });
+  assert.equal(r.status, 503);
+  assert.equal(r.mistral, 0);
+  assert.equal(logs.length, 1);
+  // W#25: the log carries a categorical detail, never the raw error message.
+  assert.deepEqual(JSON.parse(logs[0][1]), {
+    status: 503,
+    error: m.UNAVAILABLE,
+    detail: "prelude_error",
+  });
+  assert.doesNotMatch(logs.flat().join(" "), /Olá|limiter-private/);
 });
 
 test("sendChat: missing token → 403, no limiter, no Mistral", async () => {
@@ -614,7 +665,7 @@ test("sendChat: valid token → cookie set, Mistral answers; later turns ride th
   assert.deepEqual(r.result, { ok: true, text: "Olá!" });
   assert.equal(r.status, 200);
   assert.deepEqual(r.calls, [m.SITEVERIFY_URL, MISTRAL]);
-  assert.deepEqual(await m.readSession(SESSION, r.cookie, T0, IP), { exp: T0 + 30 * 60_000, n: 1 });
+  { const s = await m.readSession(SESSION, r.cookie, T0, IP); assert.equal(s.exp, T0 + 30 * 60_000); assert.equal(s.n, 1); assert.equal(typeof s.nonce, "string"); }
   const turn2 = {
     ...data,
     messages: [
@@ -828,6 +879,27 @@ test("chatTurn: HTML, 500, bad JSON, odd shapes and network errors never throw",
     json({ choices: [{ message: { content: " Olá! \n(Hi!) " } }] }),
   );
   assert.deepEqual(good, { ok: true, text: "Olá! \n(Hi!)" });
+});
+
+test("#433: Mistral response bodies are capped and unread error bodies are cancelled", async () => {
+  assert.equal(m.CHAT_MAX_UPSTREAM_BYTES, 64 * 1024);
+  const oversized = await turn(async () =>
+    json({ choices: [{ message: { content: "x".repeat(m.CHAT_MAX_UPSTREAM_BYTES) } }] }),
+  );
+  assert.deepEqual(oversized, { ok: false, error: m.BAD_REPLY });
+
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("{}"));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const failed = await turn(async () => new Response(body, { status: 500 }));
+  assert.deepEqual(failed, { ok: false, error: m.BUSY });
+  assert.equal(cancelled, true);
 });
 
 test("chatTurn enforces the same message cap used by Corrections", async () => {
@@ -1073,11 +1145,11 @@ test("#17: clientIp uses CF-Connecting-IP only; never X-Forwarded-For or x-real-
 });
 
 test("S1: the session cookie is bound to the client IP (IPv4, or IPv6 /64)", async () => {
-  const c = await m.signSession(SESSION, { exp: T0 + 1000, n: 1 }, m.ipKey("2001:db8:1:2::a"));
+  const c = await m.signSession(SESSION, { exp: T0 + 1000, n: 1, nonce: "abc123def456" }, m.ipKey("2001:db8:1:2::a"));
   assert.ok(await m.readSession(SESSION, c, T0, m.ipKey("2001:db8:1:2:ffff::b"))); // same /64
   assert.equal(await m.readSession(SESSION, c, T0, m.ipKey("2001:db8:1:3::a")), null);
   // the tag can't be swapped: it's under the HMAC
-  const other = await m.signSession(SESSION, { exp: T0 + 1000, n: 1 }, "198.51.100.9");
+  const other = await m.signSession(SESSION, { exp: T0 + 1000, n: 1, nonce: "abc123def456" }, "198.51.100.9");
   const swapped = c.split(".").slice(0, 3).concat(other.split(".")[3], c.split(".")[4]).join(".");
   assert.equal(await m.readSession(SESSION, swapped, T0, "198.51.100.9"), null);
   // end to end: same IP accepted, a different IP → 403 challenge_required

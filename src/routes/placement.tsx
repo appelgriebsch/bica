@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { DetailHeader, DetailScreen } from "@/components/detail-header";
 import { QuizBlock } from "@/components/quiz-block";
 import { StartLevelPicker } from "@/components/start-level";
@@ -17,17 +18,36 @@ import {
 import type { CefrLevel } from "@/data/types";
 import { announce, useOnline } from "@/lib/online";
 import { useProgress } from "@/lib/progress-store";
+import { clearSessionValue, loadSessionValue, saveSessionValue } from "@/lib/session-storage";
 import { usePtVoiceStatus } from "@/lib/tts";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/placement")({
   component: PlacementPage,
-  validateSearch: (search: Record<string, unknown>): { from?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { from?: string; fresh: boolean } => ({
     from: typeof search.from === "string" ? search.from : undefined,
+    fresh: search.fresh === true || search.fresh === "true",
   }),
 });
 
 const ALL_ZERO: Record<CefrLevel, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
+const PLACEMENT_DRAFT_KEY = "bica.placement.draft.v1";
+const placementScore = z.number().int().min(0).max(PLACEMENT_PER_BAND).optional();
+const placementDraftSchema = z.object({
+  bandIndex: z.number().int().min(0).max(placementBands.length),
+  scores: z.object({
+    A1: placementScore,
+    A2: placementScore,
+    B1: placementScore,
+    B2: placementScore,
+    C1: placementScore,
+    C2: placementScore,
+  }),
+  showPicker: z.boolean(),
+  readingPreferred: z.boolean(),
+  attempt: z.number().int().nonnegative(),
+  bandModes: z.record(z.string(), z.boolean()),
+});
 
 const focusable =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -36,17 +56,32 @@ function PlacementPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const setFloor = useProgress((s) => s.setFloor);
-  const [bandIndex, setBandIndex] = useState(0);
-  const [scores, setScores] = useState<Partial<Record<CefrLevel, number>>>({});
-  const [showPicker, setShowPicker] = useState(false);
-  const [readingPreferred, setReadingPreferred] = useState(false);
-  const resultRef = useRef<HTMLHeadingElement>(null);
-  const pickerRef = useRef<HTMLDivElement>(null);
   const voiceStatus = usePtVoiceStatus();
   const engine = useProgress((s) => s.ttsEngine);
   const online = useOnline();
   const noVoice = voiceStatus === "none" && !(engine === "cloud" && online);
-  const useReading = readingPreferred || noVoice || voiceStatus === "loading";
+  const [restored] = useState(() =>
+    search.fresh ? null : loadSessionValue(PLACEMENT_DRAFT_KEY, placementDraftSchema),
+  );
+  const [bandIndex, setBandIndex] = useState(restored?.bandIndex ?? 0);
+  const [scores, setScores] = useState<Partial<Record<CefrLevel, number>>>(
+    restored?.scores ?? {},
+  );
+  const [showPicker, setShowPicker] = useState(restored?.showPicker ?? false);
+  const [readingPreferred, setReadingPreferred] = useState(restored?.readingPreferred ?? false);
+  const [attempt, setAttempt] = useState(restored?.attempt ?? 0);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const [bandModes, setBandModes] = useState<Record<number, boolean>>(() => {
+    const modes: Record<number, boolean> = { ...restored?.bandModes };
+    const index = restored?.bandIndex ?? 0;
+    if (!(index in modes)) {
+      modes[index] = readingPreferred || noVoice || voiceStatus === "loading";
+    }
+    return modes;
+  });
+  const useReading =
+    bandModes[bandIndex] ?? (readingPreferred || noVoice || voiceStatus === "loading");
 
   const running = bandIndex < placementBands.length;
   const band = placementBands[bandIndex];
@@ -55,10 +90,37 @@ function PlacementPage() {
   const meta = levels.find((l) => l.id === recommended)!;
   const fromOnboarding = search.from === "onboarding";
 
+  useEffect(() => {
+    if (search.fresh) {
+      void navigate({
+        to: "/placement",
+        search: { from: search.from, fresh: false },
+        replace: true,
+      });
+    }
+  }, [navigate, search.from, search.fresh]);
+
+  useEffect(() => {
+    saveSessionValue(PLACEMENT_DRAFT_KEY, {
+      bandIndex,
+      scores,
+      showPicker,
+      readingPreferred,
+      attempt,
+      bandModes,
+    });
+  }, [bandIndex, scores, showPicker, readingPreferred, attempt, bandModes]);
+
   function finishBand(correct: number) {
     const level = band.level;
+    const nextIndex = bandIndex + 1;
     setScores((prev) => ({ ...prev, [level]: correct }));
-    setBandIndex((i) => i + 1);
+    setBandModes((prev) => ({
+      ...prev,
+      [nextIndex]: readingPreferred || noVoice || voiceStatus === "loading",
+    }));
+    setAttempt(0);
+    setBandIndex(nextIndex);
   }
 
   // #328 review: when the learner came from onboarding, return them to onboarding
@@ -76,6 +138,7 @@ function PlacementPage() {
 
   // #158: accepting writes floor + floorUpdatedAt (setFloor) and leaves for Today.
   function accept() {
+    clearSessionValue(PLACEMENT_DRAFT_KEY);
     setFloor(recommended);
     // ponytail: #158 keeps both. The toast is the sighted line; announce() is the
     // live region. They use the same words, so a screen reader hears it twice.
@@ -100,6 +163,7 @@ function PlacementPage() {
             to: fromOnboarding ? "/onboarding" : "/",
             label: fromOnboarding ? "Back to onboarding" : "Back to Today",
             search: fromOnboarding ? { step: 0 } : undefined,
+            onClick: () => clearSessionValue(PLACEMENT_DRAFT_KEY),
           }}
         >
           <h1 className="truncate font-display text-3xl font-medium tracking-tight">
@@ -120,24 +184,27 @@ function PlacementPage() {
           <div className="mt-2">
             {voiceStatus === "loading" && (
               <p role="status" className="mb-3 text-sm text-muted">
-                Checking audio availability… Reading questions are shown until the check finishes.
+                Checking audio availability… Reading questions are used for this band. You can
+                restart it with listening questions when audio is ready.
               </p>
             )}
             <QuizBlock
-              key={`${band.level}:${useReading}`}
+              key={`${band.level}:${bandIndex}:${attempt}`}
               questions={placementQuestions(band, useReading)}
               onFinished={finishBand}
               lastLabel={bandIndex === placementBands.length - 1 ? "See results" : "Next band"}
               autoFocusOnMount={bandIndex > 0}
             />
-            {voiceStatus !== "loading" && !noVoice && (
+            {voiceStatus !== "loading" && (!noVoice || !useReading) && (
               <Button
                 type="button"
                 variant="ghost"
                 className="mt-3 w-full"
                 onClick={() => {
-                  const next = !readingPreferred;
+                  const next = !useReading;
                   setReadingPreferred(next);
+                  setBandModes((prev) => ({ ...prev, [bandIndex]: next }));
+                  setAttempt((current) => current + 1);
                   announce(
                     next
                       ? "Reading questions. This band restarts."
@@ -198,6 +265,7 @@ function PlacementPage() {
                 <Link
                   to={fromOnboarding ? "/onboarding" : "/"}
                   search={fromOnboarding ? { step: 1 } : undefined}
+                  onClick={() => clearSessionValue(PLACEMENT_DRAFT_KEY)}
                   className="no-underline"
                 >
                   Done

@@ -88,11 +88,11 @@ test("review, streak and floor persist locally too; nothing sync-related is stor
   const storage = (globalThis.localStorage = memoryStorage());
   const m = await load();
   const st = () => m.useProgress.getState();
-  st().gradeVocab("v-ola", true);
+  st().gradeVocab("chat:ola", true);
   st().touchStudy(5);
   st().setFloor("B1");
   const after = (await load()).useProgress.getState();
-  assert.equal(after.cards["v-ola"].reps, 1);
+  assert.equal(after.cards["chat:ola"].reps, 1);
   assert.equal(after.xp, 5);
   assert.equal(after.streak, 1);
   assert.equal(after.floor, "B1");
@@ -148,6 +148,66 @@ test("getItem throws on load: hydrated stays false and hydrationFailed is set", 
     );
   } finally {
     console.error = orig;
+  }
+});
+
+test("#432: a schema-invalid blob fails hydration and every progress write is refused", async () => {
+  const raw = JSON.stringify({
+    state: { ...snap(), completed: null },
+    version: 0,
+  });
+  const storage = memoryStorage({ [KEY]: raw });
+  globalThis.localStorage = storage;
+  const m = await load();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  const state = m.useProgress.getState();
+  assert.equal(state.hydrated, false);
+  assert.equal(state.hydrationFailed, true);
+  assert.equal(storage.getItem(KEY), raw);
+  const before = JSON.stringify(state.snapshot());
+
+  state.setFloor("C2");
+  state.setWeeklyGoal(3);
+  state.setTheme("dark");
+  state.setTtsEngine("cloud");
+  state.setOnboarded();
+  state.setPersona("resident");
+  state.setLastActive("lesson", "a1-ola");
+  state.completeLesson("a1-ola", { quizScore: 4, quizTotal: 5, xp: 16 });
+  state.gradeVocab("chat:ola", "knew");
+  state.saveToPalabras("chat:ola");
+  state.saveChatWord({ pt: "olá", en: "hello", level: "A1" });
+  state.touchStudy(5);
+  state.mergeRemote(snap({ xp: 50 }));
+
+  assert.equal(JSON.stringify(m.useProgress.getState().snapshot()), before);
+  assert.equal(storage.getItem(KEY), raw);
+});
+
+test("#432: malformed JSON keeps the raw blob when the failure state is recorded", async () => {
+  const raw = "{not-json";
+  const storage = memoryStorage({ [KEY]: raw });
+  globalThis.localStorage = storage;
+  const m = await load();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(m.useProgress.getState().hydrated, false);
+  assert.equal(m.useProgress.getState().hydrationFailed, true);
+  assert.equal(storage.getItem(KEY), raw);
+});
+
+test("#432: progress routes share the SSR loading state and recovery screen", () => {
+  const shell = readFileSync(join(root, "src/components/app-shell.tsx"), "utf8");
+  assert.match(shell, /useStoreReady/);
+  assert.match(shell, /ProgressRecovery/);
+  assert.match(shell, /ready === "failed"/);
+  const rootRoute = readFileSync(join(root, "src/routes/__root.tsx"), "utf8");
+  assert.match(rootRoute, /ready === "failed"/);
+  assert.match(rootRoute, /ProgressRecovery/);
+  for (const file of ["index.tsx", "path.tsx", "practice.tsx", "review.tsx"]) {
+    const source = readFileSync(join(root, "src/routes", file), "utf8");
+    assert.match(source, /useStoreReady/, file);
+    assert.match(source, /ProgressLoading/, file);
+    assert.match(source, /ready === "loading"/, file);
   }
 });
 

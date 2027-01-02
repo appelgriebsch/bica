@@ -1,10 +1,11 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type PersistStorage } from "zustand/middleware";
 import type { CefrLevel } from "@/data/types";
 import { chatCardId, MAX_CHAT_TEXT } from "@/lib/chat-words";
 import { reportStudied, retryStudyReport } from "@/lib/reminder";
 import { gradeCard, type Grade, type SrsCard } from "@/lib/srs";
 import { isThemePreference, type ThemePreference } from "@/lib/theme";
+import { transferSchema } from "@/lib/transfer-schema";
 import { isTtsEngine, type TtsEngine } from "@/lib/tts-engine";
 import { WEEK_DAYS } from "@/lib/weekly-recap";
 import { asDayKey, normalizePt, todayKey, yesterdayKey } from "@/lib/utils";
@@ -112,6 +113,7 @@ export type ProgressState = {
   setPersona: (persona: Persona | null) => void;
   /** #333: record the last content item opened; invalid types are ignored. */
   setLastActive: (type: LastActiveType, id: string) => void;
+  clearLastActive: (type: LastActiveType, id: string) => void;
   completeLesson: (lessonId: string, result: Omit<LessonResult, "completedAt">) => void;
   gradeVocab: (cardId: string, grade: Grade) => void;
   /** Save a Travel Phrasebook phrase (#77, ADR 0015) or any card id to Palavras: due today, no XP/streak. */
@@ -158,8 +160,8 @@ export function mergeProgress(
     const other = completed[id];
     if (!other || row.quizScore > other.quizScore) completed[id] = row;
   }
-  const cards = { ...(remote.cards ?? {}) };
-  for (const [id, row] of Object.entries(local.cards)) {
+  const cards = migrateCardIds({ ...(remote.cards ?? {}) });
+  for (const [id, row] of Object.entries(migrateCardIds(local.cards))) {
     const other = cards[id];
     if (!other || row.reps > other.reps || (row.reps === other.reps && row.due > other.due)) {
       cards[id] = row;
@@ -228,6 +230,47 @@ export function mergeProgress(
 
 export const PROGRESS_KEY = "bica.progress.v1";
 
+/**
+ * Card id migrations for content corrections (#437, #438). When a VocabItem's
+ * `pt` text changed, its `${lesson.id}:${normalizePt(pt)}` card id changed with
+ * it, orphaning the learner's SRS schedule. Map each old id to its replacement
+ * so existing review history carries over.
+ */
+const CARD_ID_MIGRATIONS: Readonly<Record<string, string>> = {
+  "a1-rotina:acordo-me": "a1-rotina:acordo",
+  "a2-saude:a sns 24": "a2-saude:o sns 24",
+  "b1-predio:a reclamecao / a reclamacao": "b1-predio:a reclamacao",
+  "c2-filosofica:em abstracao": "c2-filosofica:em abstrato",
+};
+
+function migrateCardIds(cards: Record<string, SrsCard>): Record<string, SrsCard> {
+  let migrated = cards;
+  for (const [oldId, newId] of Object.entries(CARD_ID_MIGRATIONS)) {
+    const oldCard = migrated[oldId];
+    if (!oldCard) continue;
+    if (migrated === cards) migrated = { ...cards };
+    const newCard = migrated[newId];
+    if (!newCard || oldCard.reps > newCard.reps) {
+      migrated[newId] = oldCard;
+    }
+    delete migrated[oldId];
+  }
+  return migrated;
+}
+
+let hydrationWriteBlocked = false;
+const jsonStorage = createJSONStorage<Partial<ProgressState>>(() => window.localStorage);
+const storage: PersistStorage<Partial<ProgressState>> | undefined = jsonStorage
+  ? {
+      getItem: (name) => jsonStorage.getItem(name),
+      setItem: (name, value) => {
+        if (hydrationWriteBlocked) return;
+        return jsonStorage.setItem(name, value);
+      },
+      removeItem: (name) => jsonStorage.removeItem(name),
+    }
+  : undefined;
+
 export const useProgress = create<ProgressState>()(
   persist(
     (set, get) => ({
@@ -248,35 +291,49 @@ export const useProgress = create<ProgressState>()(
       savedWords: {},
       hydrated: false,
       hydrationFailed: false,
-      markHydrated: () => set({ hydrated: true }),
-      setFloor: (level) =>
+      markHydrated: () => {
+        if (!get().hydrationFailed) set({ hydrated: true });
+      },
+      setFloor: (level) => {
+        if (get().hydrationFailed) return;
         set({
           floor: level,
           floorUpdatedAt: new Date().toISOString(),
-        }),
-      setWeeklyGoal: (goal) =>
+        });
+      },
+      setWeeklyGoal: (goal) => {
+        if (get().hydrationFailed) return;
         set({
           weeklyGoal: goal == null || goal <= 0 ? null : Math.min(WEEK_DAYS, Math.floor(goal)),
-        }),
+        });
+      },
       setTheme: (theme) => {
-        if (!isThemePreference(theme)) return;
+        if (get().hydrationFailed || !isThemePreference(theme)) return;
         set({ theme });
       },
       setTtsEngine: (engine) => {
-        if (!isTtsEngine(engine)) return;
+        if (get().hydrationFailed || !isTtsEngine(engine)) return;
         set({ ttsEngine: engine, ttsEngineExplicit: true });
       },
-      setOnboarded: () => set({ onboarded: true }),
+      setOnboarded: () => {
+        if (!get().hydrationFailed) set({ onboarded: true });
+      },
       setPersona: (persona) => {
-        if (persona !== null && !isPersona(persona)) return;
+        if (get().hydrationFailed || (persona !== null && !isPersona(persona))) return;
         set({ persona });
       },
       setLastActive: (type, id) => {
-        if (!isLastActiveType(type)) return;
+        if (get().hydrationFailed || !isLastActiveType(type)) return;
         set({ lastActive: { type, id, timestamp: new Date().toISOString() } });
+      },
+      clearLastActive: (type, id) => {
+        if (get().hydrationFailed) return;
+        const current = get().lastActive;
+        if (current?.type === type && current.id === id) set({ lastActive: null });
       },
       completeLesson: (lessonId, result) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         const existing = prev.completed[lessonId];
         const better =
@@ -298,6 +355,7 @@ export const useProgress = create<ProgressState>()(
       },
       gradeVocab: (cardId, grade) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         set({
           cards: {
@@ -307,6 +365,7 @@ export const useProgress = create<ProgressState>()(
         });
       },
       saveToPalabras: (cardId) => {
+        if (get().hydrationFailed) return;
         const prev = get();
         // Idempotent: never reset a card that already has review history.
         if (prev.cards[cardId]) return;
@@ -321,6 +380,7 @@ export const useProgress = create<ProgressState>()(
         const normalized = normalizePt(pt);
         // Reject empty or over-long input (the CARD_ID limit); no XP/streak (ADR 0016).
         if (!normalized || normalized.length > MAX_CHAT_TEXT || !en.trim()) return;
+        if (get().hydrationFailed) return;
         const prev = get();
         const id = chatCardId(pt);
         set({
@@ -336,6 +396,7 @@ export const useProgress = create<ProgressState>()(
       },
       touchStudy: (xp = 0) => {
         const today = todayKey();
+        if (get().hydrationFailed) return;
         const prev = get();
         const { streak, lastStudyDate } = applyStreak(prev.lastStudyDate, prev.streak, today);
         set({
@@ -344,7 +405,10 @@ export const useProgress = create<ProgressState>()(
           lastStudyDate,
         });
       },
-      mergeRemote: (remote) => set(mergeProgress(get(), remote)),
+      mergeRemote: (remote) => {
+        if (get().hydrationFailed) return;
+        set(mergeProgress(get(), remote));
+      },
       snapshot: () => {
         const s = get();
         return {
@@ -368,7 +432,8 @@ export const useProgress = create<ProgressState>()(
     }),
     {
       name: PROGRESS_KEY,
-      partialize: (s) => ({
+      storage,
+      partialize: (s): Partial<ProgressState> => ({
         completed: s.completed,
         xp: s.xp,
         streak: s.streak,
@@ -385,12 +450,36 @@ export const useProgress = create<ProgressState>()(
         persona: s.persona,
         lastActive: s.lastActive,
       }),
+      merge: (persisted, current) => {
+        hydrationWriteBlocked = false;
+        if (!persisted) return current;
+        const parsed = transferSchema(todayKey()).safeParse({ v: 1, snapshot: persisted });
+        if (!parsed.success) throw new Error("Saved progress does not match the transfer schema");
+        const snapshot = parsed.data.snapshot;
+        return {
+          ...current,
+          ...snapshot,
+          cards: migrateCardIds(snapshot.cards ?? {}),
+          savedWords: snapshot.savedWords ?? {},
+          floorUpdatedAt: snapshot.floorUpdatedAt ?? null,
+          weeklyGoal: snapshot.weeklyGoal ?? null,
+          theme: snapshot.theme ?? "system",
+          ttsEngine: snapshot.ttsEngine ?? "local",
+          ttsEngineExplicit: snapshot.ttsEngineExplicit ?? false,
+          onboarded: snapshot.onboarded ?? false,
+          persona: snapshot.persona ?? null,
+          lastActive: snapshot.lastActive ?? null,
+          hydrated: false,
+          hydrationFailed: false,
+        };
+      },
       // A failed hydration leaves `hydrated` false (#34's import must not merge into it).
       // Uses the callback's `state`: with synchronous storage this runs inside create(),
       // before `useProgress` is assigned. On error `state` is undefined and a throwing
       // synchronous getItem lands here inside create() too, so the flag is set later.
       onRehydrateStorage: () => (state, error) => {
         if (!error) return state?.markHydrated();
+        hydrationWriteBlocked = true;
         console.error("[bica] progress hydration failed:", error);
         queueMicrotask(() => useProgress.setState({ hydrationFailed: true }));
       },

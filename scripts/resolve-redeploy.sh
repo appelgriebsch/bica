@@ -49,7 +49,7 @@ fi
 
 config_migration=""
 if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; then
-  rename_status=$(gh api "repos/$REPOSITORY/compare/${sha}...${PRODUCTION_RENAME_SHA}" | jq -r .status)
+  rename_status=$(gh api "repos/$REPOSITORY/compare/${PRODUCTION_RENAME_SHA}...${sha}" | jq -r .status)
   if [ "$rename_status" = "behind" ] || [ "$rename_status" = "diverged" ]; then
     if [ -z "${BICA_CONFIG_MIGRATION:-}" ]; then
       echo "::error::$sha predates the production Worker rename ($PRODUCTION_RENAME_SHA) and carries the old Worker names. Refusing to redeploy. Supply BICA_CONFIG_MIGRATION=<reviewed-migration-sha> to override."
@@ -69,6 +69,17 @@ if [ "$PRODUCTION_RENAME_SHA" != "0000000000000000000000000000000000000000" ]; t
       echo "::error::BICA_CONFIG_MIGRATION must contain explicit Worker names (bica-inert and bica)"
       exit 1
     fi
+    for required in \
+      '[[env.production.previews.d1_databases]]' \
+      'database_name = "bica-push-staging"' \
+      '[[env.production.previews.ratelimits]]' \
+      '[[env.production.previews.durable_objects.bindings]]' \
+      '[env.production.previews.version_metadata]'; do
+      if ! grep -qF "$required" <<<"$migration_config"; then
+        echo "::error::BICA_CONFIG_MIGRATION must preserve the dedicated Preview topology (missing $required)"
+        exit 1
+      fi
+    done
     config_migration=$BICA_CONFIG_MIGRATION
     echo "config migration verified: $BICA_CONFIG_MIGRATION"
   fi

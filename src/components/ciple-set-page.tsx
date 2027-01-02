@@ -261,6 +261,7 @@ function SetRunner({ set }: { set: CipleSet }) {
           <TaskBlock
             key={taskPiece.id}
             task={taskPiece.task}
+            draftKey={taskPiece.id}
             onCheckedChange={(done, total) => {
               writingScore.current[taskPiece.id] = { done, total };
             }}

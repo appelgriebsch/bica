@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
 import { LevelCompleteOverlay } from "@/components/level-complete";
+import { ProgressLoading } from "@/components/progress-state";
 import {
   grammarDrills,
   isLevelComplete,
@@ -14,12 +15,15 @@ import {
 } from "@/data/curriculum";
 import type { CefrLevel } from "@/data/types";
 import { useProgress } from "@/lib/progress-store";
+import { useStoreReady } from "@/lib/transfer-merge";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/path")({ component: PathPage });
 
 function PathPage() {
-  const completed = useProgress((s) => s.completed);
+  const store = useProgress();
+  const ready = useStoreReady();
+  const { completed } = ready === "ok" ? store : useProgress.getInitialState();
   const [review, setReview] = useState<CefrLevel | null>(null);
 
   return (
@@ -29,6 +33,8 @@ function PathPage() {
         A1 through C2, in European Portuguese. Jump in anywhere — adults skip what they already
         know. After each level, grammar and a verb desk.
       </p>
+
+      {ready === "loading" && <ProgressLoading />}
 
       {review && <LevelCompleteOverlay level={review} onClose={() => setReview(null)} />}
 

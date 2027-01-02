@@ -181,6 +181,14 @@ export const units: Unit[] = [
     blurb: "Literary analysis, philosophical discourse, formal writing.",
     image: "/scenes/miradouro.jpg",
   },
+  {
+    id: "c2-craft",
+    level: "C2",
+    title: "Precision & style",
+    titlePt: "Precisão e estilo",
+    blurb: "Sources, narrative voice, public speech, and the edited sentence.",
+    image: "/scenes/books.jpg",
+  },
 ];
 
 export const lessons: Lesson[] = [

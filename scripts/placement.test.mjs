@@ -107,13 +107,14 @@ test("no-voice placement substitutes scored reading questions for every listenin
   }
 });
 
-test("the Placement check uses reading during voice loading and offers a restart", () => {
+test("the Placement check freezes each band's mode and offers an explicit restart", () => {
   const route = readFileSync(join(root, "src/routes/placement.tsx"), "utf8");
-  assert.match(route, /const useReading = readingPreferred \|\| noVoice \|\| voiceStatus === "loading"/);
-  assert.match(route, /Reading questions are shown until the check finishes/);
+  assert.match(route, /bandModes\[bandIndex\]/);
+  assert.match(route, /Reading questions are used for this band/);
   assert.match(route, /engine === "cloud" && online/);
   assert.match(route, /placementQuestions\(band, useReading\)/);
-  assert.match(route, /readingPreferred/);
+  assert.match(route, /key=\{`\$\{band\.level\}:\$\{bandIndex\}:\$\{attempt\}`\}/);
+  assert.doesNotMatch(route, /key=\{`\$\{band\.level\}:\$\{useReading\}`\}/);
   assert.match(route, /Restart band with reading questions/);
 });
 

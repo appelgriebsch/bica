@@ -603,12 +603,15 @@ test("#316: cron deletes 410 rows, claims each delivery and continues after fail
     hasMore: false,
     errors: { "5xx": 1 },
   });
-  assert.equal(db.calls.length, 6);
+  // 1 deleteExpired + 1 queryDuePage + 3 claimSent + 1 deleteSubscription + 1 unclaimSent
+  assert.equal(db.calls.length, 7);
   const deletion = db.calls.find((call) =>
     /DELETE FROM push_subscriptions WHERE id = \?/i.test(call.sql),
   );
   assert.deepEqual(deletion.params, ["gone"]);
-  const claims = db.calls.filter((call) => /UPDATE push_subscriptions SET last_sent_date/i.test(call.sql));
+  const claims = db.calls.filter((call) =>
+    /UPDATE push_subscriptions SET last_sent_date = \?/i.test(call.sql),
+  );
   assert.deepEqual(
     claims.map((call) => call.params),
     [
@@ -617,6 +620,11 @@ test("#316: cron deletes 410 rows, claims each delivery and continues after fail
       ["2026-12-19", "failed", "2026-12-19"],
     ],
   );
+  // W#3: the failed send's claim is cleared so the local day is not consumed.
+  const unclaim = db.calls.find((call) =>
+    /UPDATE push_subscriptions SET last_sent_date = NULL/i.test(call.sql),
+  );
+  assert.deepEqual(unclaim.params, ["failed", "2026-12-19"]);
 });
 
 test("#316: API failures never return internal error details", async () => {

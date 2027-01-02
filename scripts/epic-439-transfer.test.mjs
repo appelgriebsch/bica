@@ -129,7 +129,8 @@ test("#439 W36: send and receive routes restore before creating new work and cle
   assert.match(send, /restored === "expired" \? "expired" : restored \? "showing" : "making"/);
   assert.match(send, /view === "making" && !session/);
   assert.match(send, /saveSendResume\(\{ session, part, paused \}\)/);
-  assert.match(send, /useEffect\(\(\) => \(\) => clearSendResume\(\), \[\]\)/);
+  // W#14: no unmount cleanup — the resume survives a reload or remount.
+  assert.doesNotMatch(send, /useEffect\(\(\) => \(\) => clearSendResume\(\), \[\]\)/);
 
   const receive = read("src/routes/me_.receive.tsx");
   assert.match(receive, /loadReceiveResume\(todayKey\(\)\)/);

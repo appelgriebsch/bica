@@ -37,7 +37,23 @@ const FIELD_ALIASES = new Map([
   ["columnNumber", "column-number"],
 ]);
 
+const CSP_KEYWORDS = new Set([
+  "inline",
+  "eval",
+  "wasm-eval",
+  "self",
+  "unsafe-inline",
+  "unsafe-eval",
+  "none",
+  "data",
+  "blob",
+  "filesystem",
+  "mediastream",
+]);
+
 function sanitizeUrl(value, limit) {
+  const trimmed = value.trim();
+  if (CSP_KEYWORDS.has(trimmed.toLowerCase())) return trimmed.slice(0, limit);
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
@@ -149,14 +165,20 @@ export function createCspReportHandler({ log = console.warn, now = Date.now } = 
       windowStart = t;
       count = 0;
     }
+    // Fast path: a full window answers without reading the body.
     if (count >= MAX_PER_WINDOW) return noContent();
     const body = await readCapped(request).catch(() => "");
     if (body === null) return tooLarge();
+    // Re-check and increment with no await in between: concurrent requests
+    // cannot both pass. Every accepted request counts, even an invalid body.
+    if (count >= MAX_PER_WINDOW) return noContent();
+    count += 1;
     const contentType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
     if (!CONTENT_TYPES.has(contentType)) return noContent();
+    let logged = 0;
     for (const serialized of serializeReports(body)) {
-      if (count >= MAX_PER_WINDOW) break;
-      count += 1;
+      if (logged >= MAX_PER_WINDOW) break;
+      logged += 1;
       log("[bica] csp-report", serialized);
     }
     return noContent();

@@ -67,8 +67,6 @@ function SendPage() {
     }
   }, [view, session, part, paused]);
 
-  useEffect(() => () => clearSendResume(), []);
-
   // Cycle parts; tick the countdown; expire.
   useEffect(() => {
     if (!session) return;

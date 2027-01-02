@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Pt } from "@/components/pt";
@@ -69,10 +69,13 @@ function ReviewPage() {
   const clearLastActive = useProgress((s) => s.clearLastActive);
   const ready = useStoreReady();
   const today = todayKey();
+  const phaseRef = useRef<"hub" | "session" | "done">("hub");
 
   useEffect(
     () => () => {
-      clearLastActive("review", "review");
+      // Keep the Continue marker when a session is left unfinished so the learner
+      // can resume; only clear it from the hub or after a finished session.
+      if (phaseRef.current !== "session") clearLastActive("review", "review");
       stopSpeaking();
     },
     [clearLastActive],
@@ -103,6 +106,9 @@ function ReviewPage() {
   );
 
   const [phase, setPhase] = useState<"hub" | "session" | "done">("hub");
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
   const [queue, setQueue] = useState<QueueCard[]>([]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);

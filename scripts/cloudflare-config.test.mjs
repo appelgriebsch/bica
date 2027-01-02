@@ -705,12 +705,28 @@ test("#35: CHAT_RATE and the ChatBudget DO binding for staging Preview, one sqli
   );
   assert.match(
     previews,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "TTS_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    previews,
+    /\[\[env\.production\.previews\.ratelimits\]\]\nname = "PUSH_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    previews,
     /\[\[env\.production\.previews\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    previews,
+    /\[\[env\.production\.previews\.durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   const top = wrangler.slice(0, wrangler.indexOf("[env.production]"));
   assert.match(
     top,
     /\[\[durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    top,
+    /\[\[durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   assert.match(
     top,
@@ -839,7 +855,19 @@ test("#8/#311: production has its custom domain, chat bindings and push D1, but 
   assert.notEqual(rate[1], stagingNs);
   assert.match(
     prod,
+    /\[\[env\.production\.ratelimits\]\]\nname = "TTS_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    prod,
+    /\[\[env\.production\.ratelimits\]\]\nname = "PUSH_RATE"\nnamespace_id = "\d+"\nsimple = \{ limit = 30, period = 60 \}/,
+  );
+  assert.match(
+    prod,
     /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_BUDGET"\nclass_name = "ChatBudget"/,
+  );
+  assert.match(
+    prod,
+    /\[\[env\.production\.durable_objects\.bindings\]\]\nname = "CHAT_SESSION"\nclass_name = "ChatBudget"/,
   );
   assert.match(
     prod,

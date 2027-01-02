@@ -182,7 +182,7 @@ test("#434: ChatBudget atomically compares session counts and cleans expired sta
   const budget = localBudget();
   const storage = budget.ctx.storage;
   const key = "session:test";
-  const initial = { exp: T0 + 30 * 60_000, n: 1, scenarioId: "pastelaria" };
+  const initial = { exp: T0 + 30 * 60_000, n: 1, nonce: "testnonce123", scenarioId: "pastelaria" };
   await budget.resetSession(key, initial, T0);
   const attempts = await Promise.all(
     Array.from({ length: 12 }, () =>

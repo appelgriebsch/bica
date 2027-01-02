@@ -200,6 +200,16 @@ export async function claimSent(db: D1Database, id: string, today: string): Prom
   return result.meta?.changes === 1;
 }
 
+export async function unclaimSent(db: D1Database, id: string, today: string): Promise<void> {
+  await db
+    .prepare(
+      `UPDATE push_subscriptions SET last_sent_date = NULL
+       WHERE id = ? AND last_sent_date = ?`,
+    )
+    .bind(id, today)
+    .run();
+}
+
 export async function deleteExpiredUnused(db: D1Database, now: Date): Promise<number> {
   const result = await db
     .prepare(

@@ -146,7 +146,7 @@ test("#438 W29: hints keep the sounds of the full lemma and SNS 24 uses Portugue
     ["b2-saudade\u0000estou farto de", "shtoh FAR-too duh"],
     ["b2-saudade\u0000faz-me confusão", "fash-meh kon-foo-ZOW̃"],
     ["b2-debate\u0000vamos deixar isso", "VAH-moosh day-SHAR EES-hoo"],
-    ["c2-filosofica\u0000em abstrato", "aiñ ap-stra-TOO"],
+    ["c2-filosofica\u0000em abstrato", "aiñ ahp-STRUH-tuh"],
   ]);
   for (const [key, hint] of expected) {
     const [lessonId, pt] = key.split("\u0000");

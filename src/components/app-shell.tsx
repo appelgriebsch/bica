@@ -98,7 +98,7 @@ export function AppShell({
         {ready === "failed" ? <ProgressRecovery /> : children}
       </main>
 
-      {!hideNav && (
+      {!hideNav && ready !== "failed" && (
         <nav
           data-bottom-nav
           className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"

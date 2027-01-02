@@ -239,8 +239,12 @@ let memory: { burst: Burst; budget: Budget } | undefined;
 
 /** The CHAT_RATE / CHAT_BUDGET bindings when this request has them, else this isolate's memory. */
 export function chatLimiter(vars: Record<string, string | undefined> = process.env) {
-  memory ??= { burst: memoryBurst(DEFAULT_LIMITS.perMinute), budget: memoryBudget() };
   const env = g.__env__;
+  if (vars.BICA_STAGE) {
+    if (!env?.CHAT_RATE) throw new Error("chat_rate_unavailable");
+    if (!env?.CHAT_BUDGET) throw new Error("chat_budget_unavailable");
+  }
+  memory ??= { burst: memoryBurst(DEFAULT_LIMITS.perMinute), budget: memoryBudget() };
   return {
     burst: env?.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memory.burst,
     budget: env?.CHAT_BUDGET ? bindingBudget(env.CHAT_BUDGET) : memory.budget,
@@ -258,12 +262,17 @@ export type TtsLimitEnv = {
 let ttsMemory: { burst: Burst; budget: Budget } | undefined;
 
 export function ttsLimiter(vars: TtsLimitEnv = process.env as TtsLimitEnv) {
+  const binding = vars.CHAT_BUDGET ?? g.__env__?.CHAT_BUDGET;
+  const rate = vars.TTS_RATE ?? g.__env__?.TTS_RATE;
+  const staged = (vars as Record<string, string | undefined>).BICA_STAGE;
+  if (staged) {
+    if (!rate) throw new Error("tts_rate_unavailable");
+    if (!binding) throw new Error("tts_budget_unavailable");
+  }
   ttsMemory ??= {
     burst: memoryBurst(DEFAULT_TTS_LIMITS.perMinute),
     budget: memoryBudget(),
   };
-  const binding = vars.CHAT_BUDGET ?? g.__env__?.CHAT_BUDGET;
-  const rate = vars.TTS_RATE ?? g.__env__?.TTS_RATE;
   const bindingBurstLimit = rate ? bindingBurst(rate) : null;
   return {
     burst: bindingBurstLimit

@@ -86,7 +86,7 @@ const hmacKey = (secret: string) =>
     "verify",
   ]);
 
-export type Session = { exp: number; n: number };
+export type Session = { exp: number; n: number; nonce: string };
 
 /** Minimum CHAT_SESSION_SECRET length in bytes; shorter or missing → chat unavailable. */
 export const MIN_SESSION_SECRET_BYTES = 32;
@@ -98,13 +98,21 @@ async function ipTag(bind: string): Promise<string> {
   return b64url(await crypto.subtle.digest("SHA-256", enc.encode(bind))).slice(0, 22);
 }
 
+function newNonce(): string {
+  const bytes = new Uint8Array(9);
+  crypto.getRandomValues(bytes);
+  return b64url(bytes.buffer as ArrayBuffer);
+}
+
 /**
- * `v1.<exp>.<n>.<iptag>.<hmac>`. The HMAC covers the IP tag, so the cookie only
- * works from the same IPv4 address or IPv6 /64 it was issued to. The count is
- * a replay hint; ChatBudget remains authoritative.
+ * `v2.<exp>.<n>.<nonce>.<iptag>.<hmac>`. The HMAC covers the IP tag and nonce,
+ * so the cookie only works from the same IPv4 address or IPv6 /64 it was issued
+ * to. The nonce makes each verification's session row unique even when two
+ * Turnstile successes from one IP land in the same millisecond. The count is a
+ * replay hint; ChatBudget remains authoritative.
  */
 export async function signSession(secret: string, s: Session, bind: string): Promise<string> {
-  const payload = `v1.${s.exp}.${s.n}.${await ipTag(bind)}`;
+  const payload = `v2.${s.exp}.${s.n}.${s.nonce}.${await ipTag(bind)}`;
   const sig = await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(payload));
   return `${payload}.${b64url(sig)}`;
 }
@@ -116,14 +124,14 @@ export async function readSession(
   now: number,
   bind: string,
 ): Promise<Session | null> {
-  const m = /^v1\.(\d{1,15})\.(\d{1,4})\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(
+  const m = /^v2\.(\d{1,15})\.(\d{1,4})\.([A-Za-z0-9_-]{12})\.([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{43})$/.exec(
     value ?? "",
   );
   if (!m) return null;
-  if (m[3] !== (await ipTag(bind))) return null;
+  if (m[4] !== (await ipTag(bind))) return null;
   let sig: Uint8Array<ArrayBuffer>;
   try {
-    sig = fromB64url(m[4]);
+    sig = fromB64url(m[5]);
   } catch {
     return null;
   }
@@ -131,14 +139,14 @@ export async function readSession(
     "HMAC",
     await hmacKey(secret),
     sig,
-    enc.encode(`v1.${m[1]}.${m[2]}.${m[3]}`),
+    enc.encode(`v2.${m[1]}.${m[2]}.${m[3]}.${m[4]}`),
   );
-  const s = { exp: Number(m[1]), n: Number(m[2]) };
+  const s = { exp: Number(m[1]), n: Number(m[2]), nonce: m[3] };
   return ok && s.exp > now ? s : null;
 }
 
 async function sessionKey(session: Session, bind: string): Promise<string> {
-  return `session:${session.exp}:${await ipTag(bind)}`;
+  return `session:${session.exp}:${session.nonce}:${await ipTag(bind)}`;
 }
 
 export type SessionStore = {
@@ -191,7 +199,7 @@ export async function checkGate({
       stored.n === session.n &&
       stored.scenarioId === scenarioId
     ) {
-      const next = { exp: session.exp, n: session.n + 1, scenarioId };
+      const next = { exp: session.exp, n: session.n + 1, nonce: session.nonce, scenarioId };
       return {
         ok: true,
         commit: async () => {
@@ -202,7 +210,7 @@ export async function checkGate({
     }
   }
   if (!(await verifyTurnstile(token, secret, ip, hostnames, f))) return { ok: false };
-  const next = { exp: now + SESSION_TTL_MS, n: 1, scenarioId };
+  const next = { exp: now + SESSION_TTL_MS, n: 1, nonce: newNonce(), scenarioId };
   const key = await sessionKey(next, bind);
   return {
     ok: true,

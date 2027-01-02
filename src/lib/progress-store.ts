@@ -160,8 +160,8 @@ export function mergeProgress(
     const other = completed[id];
     if (!other || row.quizScore > other.quizScore) completed[id] = row;
   }
-  const cards = { ...(remote.cards ?? {}) };
-  for (const [id, row] of Object.entries(local.cards)) {
+  const cards = migrateCardIds({ ...(remote.cards ?? {}) });
+  for (const [id, row] of Object.entries(migrateCardIds(local.cards))) {
     const other = cards[id];
     if (!other || row.reps > other.reps || (row.reps === other.reps && row.due > other.due)) {
       cards[id] = row;
@@ -229,6 +229,34 @@ export function mergeProgress(
 }
 
 export const PROGRESS_KEY = "bica.progress.v1";
+
+/**
+ * Card id migrations for content corrections (#437, #438). When a VocabItem's
+ * `pt` text changed, its `${lesson.id}:${normalizePt(pt)}` card id changed with
+ * it, orphaning the learner's SRS schedule. Map each old id to its replacement
+ * so existing review history carries over.
+ */
+const CARD_ID_MIGRATIONS: Readonly<Record<string, string>> = {
+  "a1-rotina:acordo-me": "a1-rotina:acordo",
+  "a2-saude:a sns 24": "a2-saude:o sns 24",
+  "b1-predio:a reclamecao / a reclamacao": "b1-predio:a reclamacao",
+  "c2-filosofica:em abstracao": "c2-filosofica:em abstrato",
+};
+
+function migrateCardIds(cards: Record<string, SrsCard>): Record<string, SrsCard> {
+  let migrated = cards;
+  for (const [oldId, newId] of Object.entries(CARD_ID_MIGRATIONS)) {
+    const oldCard = migrated[oldId];
+    if (!oldCard) continue;
+    if (migrated === cards) migrated = { ...cards };
+    const newCard = migrated[newId];
+    if (!newCard || oldCard.reps > newCard.reps) {
+      migrated[newId] = oldCard;
+    }
+    delete migrated[oldId];
+  }
+  return migrated;
+}
 
 let hydrationWriteBlocked = false;
 const jsonStorage = createJSONStorage<Partial<ProgressState>>(() => window.localStorage);
@@ -431,6 +459,7 @@ export const useProgress = create<ProgressState>()(
         return {
           ...current,
           ...snapshot,
+          cards: migrateCardIds(snapshot.cards ?? {}),
           savedWords: snapshot.savedWords ?? {},
           floorUpdatedAt: snapshot.floorUpdatedAt ?? null,
           weeklyGoal: snapshot.weeklyGoal ?? null,

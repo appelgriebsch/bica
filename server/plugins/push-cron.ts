@@ -16,7 +16,7 @@ export default definePlugin((nitroApp) => {
           deleted: 0,
           failed: 1,
           skipped: 0,
-          hasMore: true,
+          hasMore: false,
           errors: { run: 1 },
         }),
       );

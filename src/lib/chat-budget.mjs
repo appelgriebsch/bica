@@ -89,11 +89,16 @@ function sessionEntries(listed) {
 
 function sessionState(value) {
   if (!value || typeof value !== "object") return null;
-  const { exp, n, scenarioId } = value;
-  if (!Number.isSafeInteger(exp) || !Number.isSafeInteger(n) || typeof scenarioId !== "string") {
+  const { exp, n, nonce, scenarioId } = value;
+  if (
+    !Number.isSafeInteger(exp) ||
+    !Number.isSafeInteger(n) ||
+    typeof nonce !== "string" ||
+    typeof scenarioId !== "string"
+  ) {
     return null;
   }
-  return { exp, n, scenarioId };
+  return { exp, n, nonce, scenarioId };
 }
 
 export async function cleanupExpiredSessions(storage, now) {
@@ -126,6 +131,7 @@ export async function takeSessionState(storage, key, expected, next, now) {
     !current ||
     current.exp !== expected.exp ||
     current.n !== expected.n ||
+    current.nonce !== expected.nonce ||
     current.scenarioId !== expected.scenarioId
   ) {
     return false;

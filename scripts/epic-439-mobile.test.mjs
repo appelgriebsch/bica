@@ -61,7 +61,7 @@ test("#439 W37: bottom chrome is measured without double-counting safe-area padd
 test("#439 W37: the offline line uses the measured chrome variable", () => {
   const offline = read("src/components/offline-status.tsx");
   const shell = read("src/components/app-shell.tsx");
-  assert.match(offline, /var\(--bottom-chrome,0px\)/);
+  assert.match(offline, /var\(--bottom-chrome,4\.5rem\)/);
   assert.match(shell, /data-bottom-nav/);
   assert.match(shell, /ResizeObserver/);
   assert.match(shell, /updateBottomChrome/);

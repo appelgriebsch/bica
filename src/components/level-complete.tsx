@@ -150,6 +150,11 @@ export function LevelCompleteOverlay({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = dialogRef.current;
     dialog?.focus();
+    // Remove background chrome from the accessibility tree while the dialog is open.
+    const background = Array.from(
+      document.body.querySelectorAll<HTMLElement>("header, main, [data-bottom-nav]"),
+    ).filter((el) => dialog && !dialog.contains(el) && !el.contains(dialog));
+    for (const el of background) el.setAttribute("inert", "");
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -161,6 +166,7 @@ export function LevelCompleteOverlay({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      for (const el of background) el.removeAttribute("inert");
       previousFocus.current?.focus();
     };
   }, [onClose]);

@@ -7,6 +7,7 @@ import {
   deleteExpiredUnused,
   deleteSubscription,
   queryDuePage,
+  unclaimSent,
   type PushSubscription,
 } from "@/lib/push-store";
 
@@ -37,6 +38,8 @@ export type CronOptions = {
 const DEFAULT_BATCH_SIZE = 100;
 const DEFAULT_CONCURRENCY = 5;
 const DEFAULT_TIMEOUT_MS = 10_000;
+/** Stay well under wrangler.toml's `limits.subrequests = 1000` per cron run. */
+const MAX_PAGES_PER_RUN = 4;
 
 class PushTimeoutError extends Error {}
 
@@ -93,9 +96,11 @@ async function withinTimeout(
 ): Promise<unknown> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const pending = Promise.resolve().then(() => start(controller.signal));
+  pending.catch(() => undefined);
   try {
     return await Promise.race([
-      Promise.resolve().then(() => start(controller.signal)),
+      pending,
       new Promise((_, reject) => {
         timer = setTimeout(() => {
           const error = new PushTimeoutError("push_timeout");
@@ -197,6 +202,11 @@ export async function runPushCron(
       } catch (error) {
         if (errorStatus(error) !== 410) {
           recordError(errorCategory(error));
+          try {
+            await unclaimSent(db, subscription.id, localOccurrenceDay);
+          } catch {
+            recordError("database");
+          }
           return;
         }
         try {
@@ -212,7 +222,13 @@ export async function runPushCron(
   };
 
   let pageCursor: string | null = null;
+  let pages = 0;
   for (;;) {
+    if (pages >= MAX_PAGES_PER_RUN) {
+      result.hasMore = true;
+      break;
+    }
+    pages += 1;
     const page = await queryDuePage(
       db,
       reminderUtc,

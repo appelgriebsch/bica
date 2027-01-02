@@ -31,6 +31,7 @@ export type PushEnv = {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  BICA_STAGE?: string;
   CHAT_RATE?: RateLimitBinding;
   CHAT_BUDGET?: BudgetNamespace;
   PUSH_RATE?: RateLimitBinding;
@@ -109,11 +110,13 @@ function validEndpointHash(value: unknown): value is string {
 
 async function subscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
   const key = `push:subscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.CHAT_RATE) throw new Error("push_rate_unavailable");
   const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memorySubscribeLimit;
   return limit(key, now);
 }
 
 function subscribeDailyAllowed(key: string, env: PushEnv, now: number) {
+  if (env.BICA_STAGE && !env.CHAT_BUDGET) throw new Error("push_budget_unavailable");
   const budget = env.CHAT_BUDGET ? bindingBudget(env.CHAT_BUDGET) : memorySubscribeBudget;
   return budget(
     key,
@@ -125,12 +128,14 @@ function subscribeDailyAllowed(key: string, env: PushEnv, now: number) {
 
 async function studyAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
   const key = `push:studied:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.PUSH_RATE) throw new Error("push_rate_unavailable");
   const limit = env.PUSH_RATE ? bindingBurst(env.PUSH_RATE) : memoryStudyLimit;
   return limit(key, now);
 }
 
 async function unsubscribeAllowed(request: Request, env: PushEnv, now: number): Promise<boolean> {
   const key = `push:unsubscribe:${ipKey(clientIp((name) => request.headers.get(name)))}`;
+  if (env.BICA_STAGE && !env.CHAT_RATE) throw new Error("push_rate_unavailable");
   const limit = env.CHAT_RATE ? bindingBurst(env.CHAT_RATE) : memoryUnsubscribeLimit;
   return limit(key, now);
 }

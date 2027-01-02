@@ -64,14 +64,9 @@ export function provision(envName, options = {}, env = process.env) {
   const input = options.input ?? "wrangler.toml";
   const output = options.output ?? "wrangler.ci.toml";
   let id = findDatabase(wrangler(["d1", "list", "--json"], env), config.name);
-  if (!id && envName === "production") {
-    throw new Error(`D1 ${config.name} not found; provision the existing production database first`);
-  }
   if (!id) {
-    wrangler(["d1", "create", config.name, "--location", "weur"], env);
-    id = findDatabase(wrangler(["d1", "list", "--json"], env), config.name);
+    throw new Error(`D1 ${config.name} not found; provision the existing ${envName} database first`);
   }
-  if (!id) throw new Error(`D1 ${config.name} was not found after creation`);
   writeFileSync(output, injectId(readFileSync(input, "utf8"), envName, config.marker, id));
   return id;
 }

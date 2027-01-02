@@ -148,14 +148,16 @@ test("#439 W34: clearLastActive clears only the matching resume target", async (
   assert.equal(useProgress.getState().lastActive, null);
 });
 
-test("#439 W34: Palavras marks only an active session and clears it on finish or unmount", () => {
+test("#439 W34: Palavras marks only an active session and clears it on finish; unmount keeps an unfinished session", () => {
   const source = read("src/routes/review.tsx");
   const start = source.slice(source.indexOf("function start("), source.indexOf("function finishSession"));
   const finish = source.slice(source.indexOf("function finishSession"), source.indexOf("function advance"));
   assert.match(start, /setLastActive\("review", "review"\)/);
   assert.match(finish, /clearLastActive\("review", "review"\)/);
   assert.match(finish, /stopSpeaking\(\)/);
-  assert.match(source, /useEffect\(\s*\(\) => \(\) => \{\s*clearLastActive\("review", "review"\);\s*stopSpeaking\(\);\s*\},\s*\[clearLastActive\],?\s*\)/);
+  // The unmount cleanup keeps the Continue marker when a session is unfinished.
+  assert.match(source, /phaseRef\.current !== "session"\) clearLastActive\("review", "review"\)/);
+  assert.match(source, /stopSpeaking\(\)/);
   const mountTracking = source.slice(0, source.indexOf("const doneIds"));
   assert.doesNotMatch(mountTracking, /setLastActive\("review", "review"\)/);
 });

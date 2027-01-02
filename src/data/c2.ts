@@ -123,7 +123,7 @@ export const c2Lessons: Lesson[] = [
           { pt: "a premissa", hint: "preh-MEE-za", en: "premise", examplePt: "Aceito a premissa, não a conclusão.", exampleEn: "I accept the premise, not the conclusion." },
           { pt: "pressupor", hint: "preh-soo-POR", en: "to presuppose", examplePt: "A tese pressupõe o que quer provar.", exampleEn: "The thesis presupposes what it wants to prove." },
           { pt: "a falácia", hint: "fa-LA-sya", en: "fallacy", examplePt: "Isso é uma falácia de circularidade.", exampleEn: "That is a circularity fallacy." },
-          { pt: "em abstrato", hint: "aiñ ap-stra-TOO", en: "in the abstract", examplePt: "Em abstrato, concordo; em concreto, não.", exampleEn: "In the abstract I agree; in concrete terms, no." },
+          { pt: "em abstrato", hint: "aiñ ahp-STRUH-tuh", en: "in the abstract", examplePt: "Em abstrato, concordo; em concreto, não.", exampleEn: "In the abstract I agree; in concrete terms, no." },
           { pt: "a contradição", hint: "kon-tra-dee-SOW̃", en: "contradiction", examplePt: "Há uma contradição no cerne da tese.", exampleEn: "There is a contradiction at the core of the thesis." },
         ],
       },
@@ -377,7 +377,7 @@ export const c2Lessons: Lesson[] = [
         items: [
           { pt: "o discurso indireto livre", hint: "dees-KOO-soo een-DEE-reh-too LEE-vruh", en: "free indirect discourse", examplePt: "O discurso indireto livre aproxima a voz da personagem.", exampleEn: "Free indirect discourse brings the character's voice closer." },
           { pt: "a focalização", hint: "foh-kah-lee-zah-SOW̃", en: "focalization / perspective", examplePt: "A focalização muda no segundo parágrafo.", exampleEn: "The perspective changes in the second paragraph." },
-          { pt: "o ponto de vista", hint: "PON-too duh VEE-zuh", en: "point of view", examplePt: "O ponto de vista limita o que sabemos.", exampleEn: "The point of view limits what we know." },
+          { pt: "o ponto de vista", hint: "PON-too duh VEESH-tuh", en: "point of view", examplePt: "O ponto de vista limita o que sabemos.", exampleEn: "The point of view limits what we know." },
           { pt: "a elipse", hint: "eh-LEEP-se", en: "ellipsis / omission", examplePt: "A elipse deixa uma relação por explicar.", exampleEn: "The omission leaves a relationship unexplained." },
           { pt: "sugerir", hint: "soo-zheh-REER", en: "to suggest", examplePt: "O ritmo sugere hesitação.", exampleEn: "The rhythm suggests hesitation." },
           { pt: "o narrador testemunha", hint: "na-ra-DOR tesh-teh-MOO-nyuh", en: "witness narrator", examplePt: "O narrador testemunha descreve o que viu.", exampleEn: "The witness narrator describes what they saw." },

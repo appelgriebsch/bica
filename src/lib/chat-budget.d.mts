@@ -1,7 +1,7 @@
 export type DailyLimits = { global: number; perIp: number };
 export type BudgetVerdict =
   { ok: true } | { ok: false; scope: "ip_day" | "global_day"; retryAfter: number };
-export type SessionState = { exp: number; n: number; scenarioId: string };
+export type SessionState = { exp: number; n: number; nonce: string; scenarioId: string };
 export type BudgetStorage = {
   get(key: string): Promise<unknown>;
   put(key: string, value: unknown): Promise<void>;

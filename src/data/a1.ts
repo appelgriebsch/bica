@@ -1256,6 +1256,7 @@ export const a1Lessons: Lesson[] = [
       { id: "q5", kind: "choice", prompt: "“Queres vir…?” means…", options: ["Do you want to come…?", "Do you want to eat…?", "Where are you…?", "What time is it…?"], answer: 0, explain: "Queres vir…? = do you want to come…?" },
       { id: "q6", kind: "type", prompt: "Type 'Congratulations!'", accept: ["parabéns", "parabens", "parabéns!"], explain: "Parabéns!" },
       { id: "q7", kind: "type", prompt: "Type 'Can you bring the cake?'", accept: ["podes levar o bolo"], explain: "Podes levar o bolo?" },
+      { id: "q8", kind: "choice", prompt: "On 6 January (Dia de Reis) in Portugal, people eat…", options: ["o bolo-rei", "os pastéis de nata", "o bacalhau", "as sardinhas"], optionsLang: "pt-PT", answer: 0, explain: "Dia de Reis: o bolo-rei, with a fava hidden inside." },
     ],
   },
 ];

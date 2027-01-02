@@ -847,7 +847,7 @@ export const speakScenarios: SpeakScenario[] = [
       "A graduate philosophy seminar in Lisbon. Define the terms of the disagreement, concede the strongest opposing premise, and test whether the conclusion still follows. Falam de você.",
     partner: "The seminar moderator",
     openerPt: "Antes de discordar, convém definir os termos do desacordo. Qual é o seu pressuposto?",
-    openerEn: "Before disagreeing, it is worth defining the terms of the disagreement. What is your premise?",
+    openerEn: "Before disagreeing, it is worth defining the terms of the disagreement. What is your presupposition?",
     goals: [
       "Define a term before using it in an argument",
       "Accept a premissa without accepting the conclusion",

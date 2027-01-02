@@ -151,6 +151,10 @@ test("#436: undici and Wrangler clear the vulnerable CLI fetch stack", () => {
   assert.equal(JSON.parse(read("node_modules/undici/package.json")).version, "7.30.4");
   assert.ok(versionAtLeast(lockedVersion("wrangler"), "4.177.0"));
   const wrangler = JSON.parse(read("node_modules/wrangler/package.json"));
+  // W#22: the declared version is informational only. The `overrides` pin above
+  // is the enforcement mechanism — it forces undici 7.30.4 regardless of what
+  // wrangler declares. The installed-version check above proves the override
+  // landed. This check only verifies wrangler declares an undici dependency.
   assert.equal(typeof wrangler.dependencies.undici, "string");
   assert.ok(versionAtLeast(wrangler.dependencies.undici, "7.30.4"));
   const cli = read("node_modules/wrangler/wrangler-dist/cli.js");

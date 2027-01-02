@@ -197,6 +197,7 @@ export async function checkGate({
     if (
       stored?.exp === session.exp &&
       stored.n === session.n &&
+      stored.nonce === session.nonce &&
       stored.scenarioId === scenarioId
     ) {
       const next = { exp: session.exp, n: session.n + 1, nonce: session.nonce, scenarioId };

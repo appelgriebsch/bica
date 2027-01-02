@@ -554,7 +554,12 @@ test("#433: limiter exceptions become a closed 503 refusal with a safe log", asy
   assert.equal(r.status, 503);
   assert.equal(r.mistral, 0);
   assert.equal(logs.length, 1);
-  assert.deepEqual(JSON.parse(logs[0][1]), { status: 503, error: m.UNAVAILABLE });
+  // W#25: the log carries a categorical detail, never the raw error message.
+  assert.deepEqual(JSON.parse(logs[0][1]), {
+    status: 503,
+    error: m.UNAVAILABLE,
+    detail: "prelude_error",
+  });
   assert.doesNotMatch(logs.flat().join(" "), /Olá|limiter-private/);
 });
 

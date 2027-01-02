@@ -152,7 +152,7 @@ export const c2Lessons: Lesson[] = [
         type: "dialogue",
         setting: "The seminar moves from disagreement to a steelman: each speaker must state the strongest opposing case.",
         lines: [
-          { speaker: "Professor", pt: "Antes de refutares, formula a objeção mais forte.", en: "Before refuting it, formulate the strongest objection." },
+          { speaker: "Professor", pt: "Antes de refutar, formule a objeção mais forte.", en: "Before refuting it, formulate the strongest objection." },
           { speaker: "You", pt: "Se a premissa for verdadeira, a conclusão segue-se. A minha reserva está noutra premissa.", en: "If the premise is true, the conclusion follows. My reservation concerns another premise." },
           { speaker: "Professor", pt: "E se essa segunda premissa for falsa?", en: "And if that second premise is false?" },
           { speaker: "You", pt: "Nesse caso, toda a construção cai. Aceito o condicional sem aceitar o antecedente.", en: "In that case, the whole construction falls. I accept the conditional without accepting the antecedent." },
@@ -167,7 +167,7 @@ export const c2Lessons: Lesson[] = [
     quiz: [
       { id: "q1", kind: "choice", prompt: "“Convém definir os termos” means…", promptSegments: [{ text: "“Convém definir os termos”", lang: "pt-PT" }, { text: " means…" }], options: ["It is forbidden to define terms", "It is worth defining the terms", "The terms are already defined", "Terms do not matter"], answer: 1, explain: "Convir = to be advisable/worth.", explainSegments: [{ text: "Convir", lang: "pt-PT" }, { text: " = to be advisable/worth." }] },
       { id: "q2", kind: "choice", prompt: "“Se a premissa fosse falsa” uses…", promptSegments: [{ text: "“Se a premissa fosse falsa”", lang: "pt-PT" }, { text: " uses…" }], options: ["Present indicative", "Imperfect subjunctive", "Future indicative", "The infinitive"], answer: 1, explain: "Fosse = imperfect subjunctive, for the counterfactual.", explainSegments: [{ text: "Fosse", lang: "pt-PT" }, { text: " = imperfect subjunctive, for the counterfactual." }] },
-      { id: "q3", kind: "type", prompt: "Type 'premise' in Portuguese.", accept: ["premissa", "a premissa", "pressuposto", "o pressuposto"], explain: "Premissa (or pressuposto).", explainSegments: [{ text: "Premissa", lang: "pt-PT" }, { text: " (or " }, { text: "pressuposto", lang: "pt-PT" }, { text: ")." }] },
+      { id: "q3", kind: "type", prompt: "Type 'premise' in Portuguese.", accept: ["premissa", "a premissa"], explain: "Premissa — a premise of an argument. Pressuposto is a presupposition, a different word.", explainSegments: [{ text: "Premissa", lang: "pt-PT" }, { text: " — a premise of an argument. " }, { text: "Pressuposto", lang: "pt-PT" }, { text: " is a presupposition, a different word." }] },
       { id: "q4", kind: "truefalse", prompt: "“Quer… quer…” frames alternatives (whether… or…).", promptSegments: [{ text: "“Quer… quer…”", lang: "pt-PT" }, { text: " frames alternatives (whether… or…)." }], options: ["True", "False"], answer: 0, explain: "Quer aceite quer recuse.", explainSegments: [{ text: "Quer aceite quer recuse.", lang: "pt-PT" }] },
       { id: "q5", kind: "listen", prompt: "What does the speaker accept?", speak: "Aceito a premissa. Não aceito que dela se siga a conclusão.", options: ["The conclusion", "The premise but not the conclusion", "Nothing", "Everything"], answer: 1, explain: "Aceito a premissa, não a conclusão.", explainSegments: [{ text: "Aceito a premissa, não a conclusão.", lang: "pt-PT" }] },
       { id: "q6", kind: "choice", prompt: "“Em abstrato” is closest to…", promptSegments: [{ text: "“Em abstrato”", lang: "pt-PT" }, { text: " is closest to…" }], options: ["In the abstract", "In practice", "In summary", "In Portuguese"], answer: 0, explain: "Em abstrato = in the abstract.", explainSegments: [{ text: "Em abstrato", lang: "pt-PT" }, { text: " = in the abstract." }] },
@@ -240,7 +240,7 @@ export const c2Lessons: Lesson[] = [
         lines: [
           { speaker: "Advogada", pt: "A mesóclise está correta, mas acumulá-la pesa sobre a frase.", en: "The mesoclisis is correct, but stacking it weighs down the sentence." },
           { speaker: "You", pt: "Posso substituir ‘dir-se-ia’ por ‘pode dizer-se’ sem perder o registo?", en: "Can I replace ‘dir-se-ia’ with ‘pode dizer-se’ without losing the register?" },
-          { speaker: "Advogada", pt: "Podes. A clareza também é formal. Reserva a mesóclise para onde acrescenta precisão.", en: "You can. Clarity is also formal. Reserve mesoclisis for where it adds precision." },
+          { speaker: "Advogada", pt: "Pode. A clareza também é formal. Reserve a mesóclise para onde acrescentar precisão.", en: "You can. Clarity is also formal. Reserve mesoclisis for where it adds precision." },
           { speaker: "You", pt: "Fico com ‘Informar-se-á o interessado’. As restantes frases ficam diretas.", en: "I will keep ‘Informar-se-á o interessado’. The remaining sentences stay direct." },
         ],
       },
@@ -486,7 +486,7 @@ export const c2Lessons: Lesson[] = [
           { speaker: "Colleague", pt: "Conseguiste seguir o raciocínio?", en: "Were you able to follow the reasoning?" },
           { speaker: "You", pt: "Sim. A digressão pareceu longa, mas, em síntese, a tese ficou clara.", en: "Yes. The digression seemed long, but, in summary, the thesis became clear." },
           { speaker: "Colleague", pt: "E as provas?", en: "And the evidence?" },
-          { speaker: "You", pt: "Quando terminar a exposição, apresentarei os contra-exemplos. Quero ouvir essa parte.", en: "When I finish the exposition, I will present the counterexamples. I want to hear that part." },
+          { speaker: "You", pt: "Quando terminar a exposição, quero ouvir os contra-exemplos. Essa parte interessa-me.", en: "When the exposition finishes, I want to hear the counterexamples. That part interests me." },
         ],
       },
       {

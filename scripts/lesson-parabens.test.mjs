@@ -64,9 +64,9 @@ test("#236: vocab section feeds Palavras — >=8 items and catalogVocab rows car
   }
 });
 
-test("#236: quiz — 7 questions, only the four existing kinds, explain/speak/accept invariants", () => {
+test("#236: quiz — 8 questions, only the four existing kinds, explain/speak/accept invariants", () => {
   const lesson = lessons.find((l) => l.id === "a1-parabens");
-  assert.equal(lesson.quiz.length, 7);
+  assert.equal(lesson.quiz.length, 8);
   assert.deepEqual(
     [...new Set(lesson.quiz.map((q) => q.kind))].sort(),
     ["choice", "listen", "truefalse", "type"],

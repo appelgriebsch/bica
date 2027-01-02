@@ -17,6 +17,14 @@ import {
   type Verdict,
 } from "@/lib/chat-limit";
 
+/** Non-enumerable side channel for W#25: log detail that never reaches the client. */
+const LOG_DETAIL = Symbol("logDetail");
+
+function withLogDetail<T extends { ok: false; error: string }>(refusal: T, detail: string): T {
+  Object.defineProperty(refusal, LOG_DETAIL, { value: detail, enumerable: false });
+  return refusal;
+}
+
 export const MAX_TOTAL_CHARS = 8000;
 /** #383: surfaced in the Conversas composer so the learner sees remaining capacity. */
 export const MAX_CHAT_MESSAGES = 16;
@@ -165,10 +173,12 @@ async function prelude(
     commit?: () => Promise<boolean>;
   },
 ): Promise<{ scenario: SpeakScenario; apiKey: string } | { refusal: TurnRefusal }> {
-  if (!apiKey) return { refusal: { ok: false, error: UNAVAILABLE } };
+  if (!apiKey)
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "missing_api_key") };
   // Fails closed before the gate and limiter: a bad base is a config error and
   // must neither spend a turn nor send the key anywhere but a Mistral host.
-  if (!mistralApiBaseOk(apiBase)) return { refusal: { ok: false, error: UNAVAILABLE } };
+  if (!mistralApiBaseOk(apiBase))
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "bad_api_base") };
   const scenario = speakScenarios.find((s) => s.id === data.scenarioId);
   if (!scenario) return { refusal: { ok: false, error: "Unknown scene." } };
   try {
@@ -191,7 +201,8 @@ async function prelude(
       return { refusal: { ok: false, error: CHALLENGE_REQUIRED } };
     }
   } catch {
-    return { refusal: { ok: false, error: UNAVAILABLE } };
+    // W#25: log a categorical detail, never the raw error (it may hold secrets).
+    return { refusal: withLogDetail({ ok: false, error: UNAVAILABLE }, "prelude_error") };
   }
   return { scenario, apiKey };
 }
@@ -420,7 +431,15 @@ function applyTurnOutcome(
   if (!result.ok && result.error !== CHALLENGE_REQUIRED && !refusedByLimit) {
     const status = result.error === UNAVAILABLE ? 503 : 502;
     req.setStatus(status);
-    console.error("[bica] chat-turn-failed", JSON.stringify({ status, error: result.error }));
+    const detail = (result as Record<symbol, unknown>)[LOG_DETAIL];
+    console.error(
+      "[bica] chat-turn-failed",
+      JSON.stringify({
+        status,
+        error: result.error,
+        ...(typeof detail === "string" ? { detail } : {}),
+      }),
+    );
   }
 }
 
